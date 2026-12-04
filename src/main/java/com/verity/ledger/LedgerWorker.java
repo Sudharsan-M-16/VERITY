@@ -3,6 +3,7 @@ package com.verity.ledger;
 
 import com.verity.domain.Event.Type;
 import com.verity.matching.Decisions;
+import com.verity.matching.ReconciliationLock;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -185,8 +186,7 @@ public class LedgerWorker {
     }
 
     private void lockTenant(String tenant) {
-        jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 923732))",
-                (org.springframework.jdbc.core.RowCallbackHandler) rs -> {}, tenant);
+        ReconciliationLock.forTenant(jdbc, tenant);
     }
 
     private boolean handle(Work work, TransactionStatus status, boolean first, boolean checkImmediately) {

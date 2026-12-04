@@ -19,10 +19,12 @@ public class Decisions {
     }
 
     private final JdbcTemplate jdbc;
+    private final PayoutPolicies policies;
     private final JsonMapper json = JsonMapper.builder().build();
 
-    public Decisions(JdbcTemplate jdbc) {
+    public Decisions(JdbcTemplate jdbc, PayoutPolicies policies) {
         this.jdbc = jdbc;
+        this.policies = policies;
     }
 
     public void update(String tenant, String payment, String payout) {
@@ -32,7 +34,8 @@ public class Decisions {
         }
         if (payout != null) {
             var inputs = inputs(tenant, payout, Scope.PAYOUT);
-            var decision = Reconciliation.payout(payout, inputs);
+            var policy = policies.current(tenant);
+            var decision = Reconciliation.payout(payout, inputs, policy.version(), policy.maxBankCandidates());
             var version = append(tenant, payout, Scope.PAYOUT, decision.status(), decision, decision.evidenceEventIds());
             if (version.isPresent() && !decision.allocatedEventIds().isEmpty()) {
                 var allocated = java.util.Set.copyOf(decision.allocatedEventIds());
@@ -86,14 +89,19 @@ public class Decisions {
     public List<JsonNode> cases(String tenant, String after, int limit, String status, String reason) {
         return jdbc.query("""
                 WITH combined AS (
-                    SELECT payout_ref AS case_id, 'PAYOUT' AS scope, status, details, decision_id
+                    SELECT tenant_id,payout_ref AS case_id, 'PAYOUT' AS scope, status, details, decision_id
                     FROM payout_decisions WHERE tenant_id=? AND payout_ref>?
                     UNION ALL
-                    SELECT 'payment:' || payment_ref, 'PAYMENT', status, details, decision_id
+                    SELECT tenant_id,'payment:' || payment_ref, 'PAYMENT', status, details, decision_id
                     FROM payment_decisions WHERE tenant_id=? AND 'payment:' || payment_ref>?
                 ), current_cases AS (
                     SELECT DISTINCT ON (case_id) case_id,scope,details,
-                        CASE WHEN status='MATCHED' THEN 'RESOLVED' ELSE 'OPEN' END AS case_status
+                        CASE WHEN status='MATCHED' THEN 'RESOLVED'
+                            WHEN scope='PAYOUT' AND EXISTS (
+                                SELECT 1 FROM payout_resolution_reviews r WHERE r.tenant_id=combined.tenant_id
+                                    AND r.payout_ref=combined.case_id AND r.decision_id=combined.decision_id AND r.verdict='APPROVED'
+                            ) THEN 'MANUALLY_RESOLVED'
+                            ELSE 'OPEN' END AS case_status
                     FROM combined
                     WHERE EXISTS (SELECT 1 FROM combined origin WHERE origin.case_id=combined.case_id
                         AND origin.status NOT IN ('PENDING','MATCHED'))
@@ -117,7 +125,12 @@ public class Decisions {
                 SELECT CASE WHEN d.decision_id IS NULL THEN NULL ELSE
                     d.details || jsonb_build_object('caseId',?::text,'version',d.decision_id,
                     'decidedAt',d.decided_at,'caseStatus',
-                    CASE WHEN d.status='MATCHED' THEN 'RESOLVED' ELSE 'OPEN' END,
+                    CASE WHEN d.status='MATCHED' THEN 'RESOLVED'
+                        WHEN '%1$s'='payout' AND EXISTS (
+                            SELECT 1 FROM payout_resolution_reviews r WHERE r.tenant_id=d.tenant_id
+                                AND r.payout_ref=d.%1$s_ref AND r.decision_id=d.decision_id AND r.verdict='APPROVED'
+                        ) THEN 'MANUALLY_RESOLVED'
+                        ELSE 'OPEN' END,
                     'sourceEvidence', coalesce((
                         SELECT jsonb_agg(e.canonical_payload ORDER BY e.source,e.source_event_id)
                         FROM %1$s_evidence p JOIN source_events e USING (tenant_id,event_id)

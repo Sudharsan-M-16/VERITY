@@ -1,0 +1,33 @@
+package com.verity.api;
+
+import org.springframework.dao.RecoverableDataAccessException;
+import org.springframework.dao.TransientDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestControllerAdvice(assignableTypes = {PayoutPolicyController.class, PayoutResolutionController.class})
+class ReconciliationProblems {
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<ProblemDetail> policyOrReview(ResponseStatusException error) {
+        return ResponseEntity.of(error.getBody()).build();
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class})
+    ResponseEntity<ProblemDetail> invalidRequest() {
+        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid reconciliation request")).build();
+    }
+
+    @ExceptionHandler({TransientDataAccessException.class, RecoverableDataAccessException.class})
+    ResponseEntity<ProblemDetail> temporaryStorageFailure() {
+        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "Reconciliation storage temporarily unavailable")).build();
+    }
+}

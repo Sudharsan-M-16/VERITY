@@ -30,6 +30,8 @@ The [OpenAPI document](specs/openapi.json) and [event schema](specs/events.schem
 
 The [local monitoring verifier](docs/design/observability.md) checks the optional Prometheus and Grafana setup.
 
+The [payout governance walkthrough](docs/design/payout-governance.md) covers rule preview, publication, historical replay and two-person review of payout cases.
+
 For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verification uses manual dispatch. Run the local command above for CI-equivalent checks without dispatching a hosted run.
 
 ## Verified workloads

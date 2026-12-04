@@ -29,6 +29,10 @@ public final class Reconciliation {
                           Long expectedMinor, Long observedMinor, BigInteger deltaMinor, List<UUID> evidenceEventIds) {}
 
     public static Payout payout(String ref, List<Input> input) {
+        return payout(ref, input, 1, null);
+    }
+
+    static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates) {
         List<Input> eligible = input.stream().filter(Input::eligible).toList();
         var declarations = ofType(eligible, Type.PAYOUT_DECLARED);
         var banks = ofType(eligible, Type.BANK_SETTLEMENT);
@@ -40,7 +44,8 @@ public final class Reconciliation {
         var chargebackReversals = sum(eligible, Type.CHARGEBACK_REVERSAL);
         var expected = gross.subtract(fee).subtract(refunds).subtract(chargebacks).add(chargebackReversals);
         BigInteger declared = declarations.size() == 1 ? sum(declarations, Type.PAYOUT_DECLARED) : null;
-        boolean explicitSplit = declarations.size() == 1 && banks.size() > 1
+        boolean exceedsCandidateLimit = maxBankCandidates != null && banks.size() > maxBankCandidates;
+        boolean explicitSplit = !exceedsCandidateLimit && declarations.size() == 1 && banks.size() > 1
                 && banks.stream().allMatch(bank -> declarations.getFirst().record().equals(bank.relatedRef()));
         boolean wrongDeclaration = declarations.size() == 1 && banks.size() == 1
                 && banks.getFirst().relatedRef() != null
@@ -55,6 +60,9 @@ public final class Reconciliation {
         String reason;
         if (hasReason(input, "ECONOMIC_CONFLICT")) {
             status = reason = "ECONOMIC_CONFLICT";
+        } else if (exceedsCandidateLimit) {
+            status = "AMBIGUOUS";
+            reason = "BANK_CANDIDATE_LIMIT_EXCEEDED";
         } else if (declarations.size() > 1 || banks.size() > 1 && !explicitSplit) {
             status = "AMBIGUOUS";
             reason = declarations.size() > 1 ? "MULTIPLE_PAYOUT_DECLARATIONS" : "MULTIPLE_BANK_SETTLEMENTS";
@@ -91,7 +99,7 @@ public final class Reconciliation {
                 default -> false;
             }).map(Input::eventId).forEach(allocated::add);
         }
-        return new Payout(ref, "INR", 1, status, reason, gross, fee, refunds, chargebacks, chargebackReversals,
+        return new Payout(ref, "INR", version, status, reason, gross, fee, refunds, chargebacks, chargebackReversals,
                 expected, declared, observed, delta, complete, cutoff, input.stream().map(Input::eventId).toList(),
                 List.copyOf(allocated));
     }

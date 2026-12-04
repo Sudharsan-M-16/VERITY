@@ -2,6 +2,8 @@
 package com.verity;
 
 import static org.assertj.core.api.Assertions.*;
+import com.verity.ingestion.EventCodec;
+import com.verity.ingestion.Receipts;
 import com.verity.ledger.LedgerWorker;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -31,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
+    private static final int SCHEMA_VERSION = 10;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -39,6 +42,8 @@ class VerityPostgresIT {
     private static final String AUDIT = "synthetic-audit-local";
     private static final String SECOND = "synthetic-second-audit-local";
     private static final String ADMIN_PASSWORD = "synthetic-admin-local";
+    private static final String ANALYST_PASSWORD = "synthetic-analyst-local";
+    private static final String REVIEWER_PASSWORD = "synthetic-reviewer-local";
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private static ConfigurableApplicationContext app;
@@ -58,7 +63,7 @@ class VerityPostgresIT {
     }
 
     private static String freshDatabase() throws SQLException {
-        return freshDatabase(8);
+        return freshDatabase(SCHEMA_VERSION);
     }
 
     private static String freshDatabase(int version) throws SQLException {
@@ -85,6 +90,7 @@ class VerityPostgresIT {
                 "--server.port=0", "--spring.datasource.url=" + url, "--spring.datasource.password=" + RUNTIME_PASSWORD,
                 "--VERITY_INGEST_PASSWORD=" + INGEST, "--VERITY_AUDIT_PASSWORD=" + AUDIT,
                 "--VERITY_SECOND_AUDIT_PASSWORD=" + SECOND, "--VERITY_ADMIN_PASSWORD=" + ADMIN_PASSWORD,
+                "--VERITY_ANALYST_PASSWORD=" + ANALYST_PASSWORD, "--VERITY_REVIEWER_PASSWORD=" + REVIEWER_PASSWORD,
                 "--VERITY_WORKER_ISOLATION=" + isolation);
     }
 
@@ -174,6 +180,236 @@ class VerityPostgresIT {
                   ON reversal.tenant_id=original.tenant_id AND reversal.reversal_of=original.journal_id
                 WHERE original.economic_effect_key IN ('BANK:BANK_SETTLEMENT:rev-bank','PROCESSOR:CHARGEBACK_DEBIT:cb-1')
                 """, Long.class)).isEqualTo(2);
+    }
+
+    @Test
+    void versionedPayoutPolicyRequiresPreviewAndReplaysHistoricalEvidence() throws Exception {
+        String url = freshDatabase();
+        try (var policyApi = api(url)) {
+            int policyPort = ((WebServerApplicationContext) policyApi).getWebServer().getPort();
+            var localWorker = policyApi.getBean(LedgerWorker.class);
+            String admin = "administrator:" + ADMIN_PASSWORD;
+            String auditor = "auditor:" + AUDIT;
+            String root = "/api/v1/reconciliation";
+            for (String body : policyPayout("policy-old")) {
+                assertThat(requestAt(policyPort, "POST", "/api/v1/events", "ingestor:" + INGEST, body, null).statusCode()).isEqualTo(202);
+            }
+            drain(localWorker);
+            String asOf = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).toString();
+            var draft = JSON.createObjectNode().put("expectedVersion", 1).put("maxBankCandidates", 1)
+                    .put("payoutRef", "policy-old").put("asOf", asOf);
+            String previewPath = root + "/payout-policies/preview";
+            assertThat(requestAt(policyPort, "POST", previewPath, auditor, draft.toString(), null).statusCode()).isEqualTo(403);
+            var invalid = draft.deepCopy().put("maxBankCandidates", 0);
+            assertThat(requestAt(policyPort, "POST", previewPath, admin, invalid.toString(), null).statusCode()).isEqualTo(400);
+            var unsupported = draft.deepCopy().put("matchStrategy", "AMOUNT_ONLY");
+            assertThat(requestAt(policyPort, "POST", previewPath, admin, unsupported.toString(), null).statusCode()).isEqualTo(400);
+            String repeated = "{\"maxBankCandidates\":2," + draft.toString().substring(1);
+            assertThat(requestAt(policyPort, "POST", previewPath, admin, repeated, null).statusCode()).isEqualTo(400);
+            assertThat(requestAt(policyPort, "POST", previewPath, admin, draft + " ".repeat(4096), null).statusCode()).isEqualTo(413);
+            var preview = requestAt(policyPort, "POST", previewPath, admin, draft.toString(), null);
+            assertThat(preview.statusCode()).as(preview.body()).isEqualTo(200);
+            var proposal = JSON.readTree(preview.body());
+            assertThat(proposal.path("decision").path("status").asString()).isEqualTo("AMBIGUOUS");
+            assertThat(proposal.path("decision").path("allocatedEventIds").size()).isZero();
+            String publishPath = root + "/payout-policies";
+            var publication = JSON.createObjectNode().put("previewDigest", "0".repeat(64));
+            publication.set("draft", draft);
+            assertThat(requestAt(policyPort, "POST", publishPath, admin, publication.toString(), null).statusCode()).isEqualTo(409);
+            publication.put("previewDigest", proposal.path("digest").asString());
+            try (var racers = Executors.newFixedThreadPool(2)) {
+                var first = racers.submit(() -> requestAt(policyPort, "POST", publishPath, admin, publication.toString(), null).statusCode());
+                var second = racers.submit(() -> requestAt(policyPort, "POST", publishPath, admin, publication.toString(), null).statusCode());
+                assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+                        .containsExactlyInAnyOrder(201, 409);
+            }
+            assertThat(requestAt(policyPort, "GET", publishPath + "/2", "auditor-two:" + SECOND, null, null).statusCode()).isEqualTo(404);
+            String replay = root + "/payout-replay?payoutRef=policy-old&asOf=" + asOf + "&version=";
+            var old = requestAt(policyPort, "GET", replay + "1", auditor, null, null);
+            assertThat(old.statusCode()).as(old.body()).isEqualTo(200);
+            assertThat(JSON.readTree(old.body()).path("status").asString()).isEqualTo("MATCHED");
+            var newReplay = requestAt(policyPort, "GET", replay + "2", auditor, null, null);
+            assertThat(newReplay.statusCode()).as(newReplay.body()).isEqualTo(200);
+            assertThat(JSON.readTree(newReplay.body())).isEqualTo(proposal.path("decision"));
+            assertThat(requestAt(policyPort, "GET", replay + "1", "auditor-two:" + SECOND, null, null).statusCode()).isEqualTo(404);
+            assertThat(requestAt(policyPort, "GET", replay + "1", "ingestor:" + INGEST, null, null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(policyPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                    event("policy-late", "policy-late", "BANK_SETTLEMENT", null, "policy-old", null, 2), null).statusCode())
+                    .isEqualTo(202);
+            drain(localWorker);
+            assertThat(requestAt(policyPort, "GET", replay + "1", auditor, null, null).body()).isEqualTo(old.body());
+            var decision = requestAt(policyPort, "GET", "/api/v1/payouts/policy-old", auditor, null, null);
+            assertThat(JSON.readTree(decision.body()).path("ruleVersion").asInt()).isEqualTo(2);
+            assertThat(JSON.readTree(decision.body()).path("allocatedEventIds").size()).isZero();
+            try (var conn = DriverManager.getConnection(url, "verity_runtime", RUNTIME_PASSWORD);
+                 var statement = conn.createStatement()) {
+                assertThatThrownBy(() -> statement.executeUpdate("UPDATE payout_policies SET max_bank_candidates=2 WHERE version=2"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+                assertThatThrownBy(() -> statement.executeUpdate("DELETE FROM payout_policies WHERE version=2"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+                try (var rows = statement.executeQuery("""
+                        SELECT array_agg(DISTINCT rule_version ORDER BY rule_version)
+                        FROM payout_decisions WHERE payout_ref='policy-old'
+                        """)) {
+                    assertThat(rows.next()).isTrue();
+                    assertThat(rows.getString(1)).isEqualTo("{1,2}");
+                }
+            }
+        }
+    }
+
+    private static List<String> policyPayout(String ref) {
+        return List.of(event(ref + "-cap", ref + "-cap", "CAPTURE", ref + "-pay", ref, null, 100),
+                event(ref + "-declared", ref + "-declared", "PAYOUT_DECLARED", null, ref, null, 100),
+                event(ref + "-bank-a", ref + "-bank-a", "BANK_SETTLEMENT", null, ref, ref + "-declared", 40),
+                event(ref + "-bank-b", ref + "-bank-b", "BANK_SETTLEMENT", null, ref, ref + "-declared", 60));
+    }
+
+    @Test
+    void payoutResolutionRequiresDistinctReviewerAndCurrentCaseVersion() throws Exception {
+        String url = freshDatabase();
+        try (var reviewApi = api(url)) {
+            int reviewPort = ((WebServerApplicationContext) reviewApi).getWebServer().getPort();
+            var localWorker = reviewApi.getBean(LedgerWorker.class);
+            var localJdbc = reviewApi.getBean(JdbcTemplate.class);
+            String analyst = "analyst:" + ANALYST_PASSWORD;
+            String reviewer = "reviewer:" + REVIEWER_PASSWORD;
+            String auditor = "auditor:" + AUDIT;
+            String path = "/api/v1/payouts/review-payout/resolutions";
+            var openingEvents = List.of(
+                    event("review-cap", "review-cap", "CAPTURE", "review-pay", "review-payout", null, 100),
+                    event("review-decl", "review-decl", "PAYOUT_DECLARED", null, "review-payout", null, 100),
+                    event("review-bank", "review-bank", "BANK_SETTLEMENT", null, "review-payout", null, 90));
+            UUID bankId = null;
+            for (String body : openingEvents) {
+                var receipt = requestAt(reviewPort, "POST", "/api/v1/events", "ingestor:" + INGEST, body, null);
+                assertThat(receipt.statusCode()).isEqualTo(202);
+                bankId = UUID.fromString(JSON.readTree(receipt.body()).path("eventId").asString());
+            }
+            drain(localWorker);
+            long oldVersion = payoutCaseHead(reviewPort, auditor).path("version").asLong();
+            UUID stale = UUID.randomUUID();
+            String proposal = proposal(stale, oldVersion, bankId);
+            assertThat(requestAt(reviewPort, "POST", path, reviewer, proposal, null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(reviewPort, "POST", path, auditor, proposal, null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(reviewPort, "POST", path, analyst, proposal(stale, oldVersion, UUID.randomUUID()), null)
+                    .statusCode()).isEqualTo(409);
+            var created = requestAt(reviewPort, "POST", path, analyst, proposal, null);
+            assertThat(created.statusCode()).as(created.body()).isEqualTo(200);
+            assertThat(requestAt(reviewPort, "POST", path, analyst, proposal, null).body()).isEqualTo(created.body());
+            assertThat(requestAt(reviewPort, "POST", path + "/" + stale + "/review", analyst,
+                    review(oldVersion, "APPROVED"), null).statusCode()).isEqualTo(403);
+
+            appendReviewSettlement(reviewPort, "review-late", 3);
+            drain(localWorker);
+            long currentVersion = payoutCaseHead(reviewPort, auditor).path("version").asLong();
+            assertThat(currentVersion).isGreaterThan(oldVersion);
+            assertThat(requestAt(reviewPort, "POST", path + "/" + stale + "/review", reviewer,
+                    review(oldVersion, "APPROVED"), null).statusCode()).isEqualTo(409);
+            UUID rejected = UUID.randomUUID();
+            UUID first = UUID.randomUUID();
+            UUID second = UUID.randomUUID();
+            for (UUID id : List.of(rejected, first, second)) {
+                assertThat(requestAt(reviewPort, "POST", path, analyst, proposal(id, currentVersion, bankId), null)
+                        .statusCode()).isEqualTo(200);
+            }
+            assertThat(requestAt(reviewPort, "POST", path + "/" + rejected + "/review", reviewer,
+                    review(currentVersion, "REJECTED"), null).statusCode()).isEqualTo(200);
+            assertThat(payoutCaseHead(reviewPort, auditor).path("caseStatus").asString()).isEqualTo("OPEN");
+            long journalsBefore = localJdbc.queryForObject("SELECT count(*) FROM journals", Long.class);
+            UUID approved;
+            try (var racers = Executors.newFixedThreadPool(2)) {
+                var a = racers.submit(() -> requestAt(reviewPort, "POST", path + "/" + first + "/review", reviewer,
+                        review(currentVersion, "APPROVED"), null).statusCode());
+                var b = racers.submit(() -> requestAt(reviewPort, "POST", path + "/" + second + "/review", reviewer,
+                        review(currentVersion, "APPROVED"), null).statusCode());
+                int aStatus = a.get(10, TimeUnit.SECONDS);
+                assertThat(List.of(aStatus, b.get(10, TimeUnit.SECONDS))).containsExactlyInAnyOrder(200, 409);
+                approved = aStatus == 200 ? first : second;
+            }
+            assertThat(requestAt(reviewPort, "POST", path + "/" + approved + "/review", reviewer,
+                    review(currentVersion, "APPROVED"), null).statusCode()).isEqualTo(200);
+            assertThat(requestAt(reviewPort, "GET", path, "auditor-two:" + SECOND, null, null).body()).isEqualTo("[]");
+            assertThat(payoutCaseHead(reviewPort, auditor).path("caseStatus").asString()).isEqualTo("MANUALLY_RESOLVED");
+            var listed = requestAt(reviewPort, "GET", "/api/v1/cases?status=MANUALLY_RESOLVED", auditor, null, null);
+            assertThat(JSON.readTree(listed.body()).get(0).path("caseId").asString()).isEqualTo("review-payout");
+            assertThat(localJdbc.queryForObject("SELECT count(*) FROM journals", Long.class)).isEqualTo(journalsBefore);
+            appendReviewSettlement(reviewPort, "review-reopen", 7);
+            drain(localWorker);
+            assertThat(payoutCaseHead(reviewPort, auditor).path("caseStatus").asString()).isEqualTo("OPEN");
+            var history = JSON.readTree(requestAt(reviewPort, "GET", path, auditor, null, null).body());
+            assertThat(history.size()).isEqualTo(4);
+            assertThat(localJdbc.queryForObject("SELECT count(*) FROM payout_resolution_reviews WHERE verdict='APPROVED'",
+                    Long.class)).isEqualTo(1);
+            try (var conn = DriverManager.getConnection(url, "verity_runtime", RUNTIME_PASSWORD);
+                 var statement = conn.createStatement()) {
+                assertThatThrownBy(() -> statement.executeUpdate("DELETE FROM payout_resolution_reviews"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+                assertThatThrownBy(() -> statement.executeUpdate("UPDATE payout_resolution_proposals SET reason='changed'"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+            }
+        }
+    }
+
+    private static JsonNode payoutCaseHead(int reviewPort, String auditor) throws Exception {
+        var response = requestAt(reviewPort, "GET", "/api/v1/cases/review-payout", auditor, null, null);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        var history = JSON.readTree(response.body()).path("history");
+        return history.get(history.size() - 1);
+    }
+
+    private static String proposal(UUID proposal, long version, UUID evidence) {
+        return JSON.createObjectNode().put("proposalId", proposal.toString()).put("expectedVersion", version)
+                .put("evidenceEventId", evidence.toString()).put("reason", "Confirmed separately by bank").toString();
+    }
+
+    private static String review(long version, String verdict) {
+        return JSON.createObjectNode().put("expectedVersion", version).put("verdict", verdict)
+                .put("reason", "Compared evidence and bank confirmation").toString();
+    }
+
+    private static void appendReviewSettlement(int reviewPort, String id, int amount) throws Exception {
+        var response = requestAt(reviewPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                event(id, id, "BANK_SETTLEMENT", null, "review-payout", null, amount), null);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(202);
+    }
+
+    @Test
+    void anotherTenantCanPostWhileTheFirstTenantIsLocked() throws Exception {
+        String url = freshDatabase();
+        try (var tenantApi = api(url);
+             var blocker = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+             var lock = blocker.createStatement();
+             var contender = Executors.newSingleThreadExecutor()) {
+            var codec = tenantApi.getBean(EventCodec.class);
+            var receipts = tenantApi.getBean(Receipts.class);
+            var localWorker = tenantApi.getBean(LedgerWorker.class);
+            var localJdbc = tenantApi.getBean(JdbcTemplate.class);
+            String first = event("isolation-cap", "isolation-cap", "CAPTURE", "same-pay", "same-payout", null, 100);
+            for (String body : List.of(first, first.replace("demo-merchant-01", "demo-merchant-02").replace("100", "200"))) {
+                byte[] raw = body.getBytes(StandardCharsets.UTF_8);
+                assertThat(receipts.accept(codec.decode(raw), raw, "fixture-ingestor", UUID.randomUUID()).disposition())
+                        .isEqualTo("ACCEPTED");
+            }
+            lock.execute("SELECT pg_advisory_lock(hashtextextended('demo-merchant-01', 923732))");
+            var firstWorker = contender.submit(localWorker::processOne);
+            try {
+                await(Duration.ofSeconds(1), () -> localJdbc.queryForObject("""
+                        SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+                            WHERE datname=current_database() AND wait_event='advisory')
+                        """, Boolean.class));
+                assertThat(localWorker.processOne()).isTrue();
+                assertThat(localJdbc.queryForList("SELECT tenant_id FROM journals", String.class))
+                        .containsExactly("demo-merchant-02");
+            } finally {
+                lock.execute("SELECT pg_advisory_unlock(hashtextextended('demo-merchant-01', 923732))");
+            }
+            assertThat(firstWorker.get(10, TimeUnit.SECONDS)).isTrue();
+            assertThat(localJdbc.queryForList("""
+                    SELECT l.tenant_id || ':' || l.amount_minor FROM journal_lines l
+                    WHERE l.account_code='PROCESSOR_RECEIVABLE' ORDER BY l.tenant_id
+                    """, String.class)).containsExactly("demo-merchant-01:100", "demo-merchant-02:200");
+        }
     }
 
     @Test
@@ -402,7 +638,7 @@ class VerityPostgresIT {
             }
         }
         assertThat(Flyway.configure().dataSource(legacyUrl, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
-                .isEqualTo(3);
+                .isEqualTo(SCHEMA_VERSION - 5);
         int originalPort = port;
         try (var upgraded = api(legacyUrl)) {
             port = ((WebServerApplicationContext) upgraded).getWebServer().getPort();
@@ -981,7 +1217,12 @@ class VerityPostgresIT {
     }
 
     private static HttpResponse<String> request(String method, String path, String auth, String body, String key) throws Exception {
-        var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).timeout(Duration.ofSeconds(30));
+        return requestAt(port, method, path, auth, body, key);
+    }
+
+    private static HttpResponse<String> requestAt(int apiPort, String method, String path, String auth, String body,
+                                                  String key) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + apiPort + path)).timeout(Duration.ofSeconds(30));
         if (key != null) {
             builder.header("Idempotency-Key", key);
         }

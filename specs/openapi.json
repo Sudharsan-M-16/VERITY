@@ -221,6 +221,421 @@
         }
       }
     },
+    "/api/v1/reconciliation/payout-policies/preview": {
+      "post": {
+        "summary": "Preview an allowlisted payout policy",
+        "description": "Administrator within the authenticated tenant.",
+        "responses": {
+          "200": {
+            "description": "Preview decision and digest"
+          },
+          "400": {
+            "description": "Invalid draft"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "No cutoff evidence"
+          },
+          "409": {
+            "description": "Stale policy version"
+          },
+          "422": {
+            "description": "Evidence limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expectedVersion",
+                  "maxBankCandidates",
+                  "payoutRef",
+                  "asOf"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "maxBankCandidates": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "payoutRef": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                  },
+                  "asOf": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/payout-policies": {
+      "post": {
+        "summary": "Publish the previewed payout policy",
+        "description": "Administrator within the authenticated tenant.",
+        "responses": {
+          "201": {
+            "description": "Immutable policy version"
+          },
+          "400": {
+            "description": "Invalid publication"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "No cutoff evidence"
+          },
+          "409": {
+            "description": "Stale version or preview mismatch"
+          },
+          "422": {
+            "description": "Evidence limit exceeded"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "draft",
+                  "previewDigest"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "draft": {
+                    "type": "object",
+                    "required": [
+                      "expectedVersion",
+                      "maxBankCandidates",
+                      "payoutRef",
+                      "asOf"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "expectedVersion": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "maxBankCandidates": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "payoutRef": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                      },
+                      "asOf": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  "previewDigest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/payout-policies/{version}": {
+      "get": {
+        "summary": "Read a payout policy version",
+        "description": "Administrator or auditor within the authenticated tenant.",
+        "responses": {
+          "200": {
+            "description": "Immutable policy metadata"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown version"
+          }
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/reconciliation/payout-replay": {
+      "get": {
+        "summary": "Replay payout evidence at a recorded cutoff",
+        "description": "Administrator or auditor within the authenticated tenant.",
+        "responses": {
+          "200": {
+            "description": "Read-only payout decision"
+          },
+          "400": {
+            "description": "Invalid cutoff or reference"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown policy or payout"
+          },
+          "422": {
+            "description": "Evidence limit exceeded"
+          }
+        },
+        "parameters": [
+          {
+            "name": "payoutRef",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/payouts/{ref}/resolutions": {
+      "get": {
+        "summary": "Read payout resolution history",
+        "description": "Auditor, analyst or reviewer within the authenticated tenant.",
+        "responses": {
+          "200": {
+            "description": "Page of proposals and reviews"
+          },
+          "400": {
+            "description": "Invalid cursor"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Propose a manual payout resolution",
+        "description": "Analyst within the authenticated tenant.",
+        "responses": {
+          "200": {
+            "description": "Created or previously accepted proposal"
+          },
+          "400": {
+            "description": "Invalid proposal"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown payout"
+          },
+          "409": {
+            "description": "Stale decision, mismatched evidence or proposal conflict"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "proposalId",
+                  "expectedVersion",
+                  "evidenceEventId",
+                  "reason"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "proposalId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "evidenceEventId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payouts/{ref}/resolutions/{id}/review": {
+      "post": {
+        "summary": "Approve or reject a payout resolution",
+        "description": "Reviewer within the authenticated tenant.",
+        "responses": {
+          "200": {
+            "description": "Recorded or previously accepted review"
+          },
+          "400": {
+            "description": "Invalid review"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown proposal"
+          },
+          "409": {
+            "description": "Stale decision or conflicting review"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expectedVersion",
+                  "verdict",
+                  "reason"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/payouts/{ref}": {
       "get": {
         "summary": "Read latest payout decision",

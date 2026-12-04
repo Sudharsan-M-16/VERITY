@@ -22,6 +22,8 @@ class ApiSecurity {
                                      @Value("${VERITY_AUDIT_PASSWORD}") String audit,
                                      @Value("${VERITY_SECOND_AUDIT_PASSWORD:}") String second,
                                      @Value("${VERITY_ADMIN_PASSWORD:}") String admin,
+                                     @Value("${VERITY_ANALYST_PASSWORD:}") String analyst,
+                                     @Value("${VERITY_REVIEWER_PASSWORD:}") String reviewer,
                                      @Value("${VERITY_MONITOR_PASSWORD:}") String monitor) {
         var encoder = new BCryptPasswordEncoder();
         var users = new InMemoryUserDetailsManager(
@@ -32,6 +34,12 @@ class ApiSecurity {
         }
         if (!admin.isBlank()) {
             users.createUser(User.withUsername("administrator").password(hash(encoder, admin)).roles("ADMIN").build());
+        }
+        if (!analyst.isBlank()) {
+            users.createUser(User.withUsername("analyst").password(hash(encoder, analyst)).roles("ANALYST").build());
+        }
+        if (!reviewer.isBlank()) {
+            users.createUser(User.withUsername("reviewer").password(hash(encoder, reviewer)).roles("REVIEWER").build());
         }
         if (!monitor.isBlank()) {
             users.createUser(User.withUsername("monitor").password(hash(encoder, monitor)).roles("MONITOR").build());
@@ -55,9 +63,17 @@ class ApiSecurity {
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/events", "/api/v1/events/batch").hasRole("INGESTOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/*").hasAnyRole("INGESTOR", "AUDITOR")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/ledger/**", "/api/v1/payments/*",
-                                "/api/v1/payouts/*", "/api/v1/cases", "/api/v1/cases/*").hasRole("AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ledger/**").hasRole("AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/payments/*", "/api/v1/payouts/*",
+                                "/api/v1/cases", "/api/v1/cases/*", "/api/v1/payouts/*/resolutions")
+                                .hasAnyRole("AUDITOR", "ANALYST", "REVIEWER")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payouts/*/resolutions").hasRole("ANALYST")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payouts/*/resolutions/*/review").hasRole("REVIEWER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/dead-letter").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reconciliation/payout-policies/*",
+                                "/api/v1/reconciliation/payout-replay").hasAnyRole("ADMIN", "AUDITOR")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/reconciliation/payout-policies",
+                                "/api/v1/reconciliation/payout-policies/preview").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/dead-letter/*/redrive").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasRole("MONITOR")
                         .anyRequest().denyAll())
@@ -66,7 +82,7 @@ class ApiSecurity {
 
     static String tenant(String user) {
         return switch (user) {
-            case "ingestor", "auditor", "administrator" -> "demo-merchant-01";
+            case "ingestor", "auditor", "administrator", "analyst", "reviewer" -> "demo-merchant-01";
             case "auditor-two" -> "demo-merchant-02";
             default -> throw new IllegalStateException("Unmapped authenticated user");
         };
