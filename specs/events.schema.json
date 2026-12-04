@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VERITY canonical event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tenantId",
+    "source",
+    "sourceEventId",
+    "sourceRecordId",
+    "eventType",
+    "amountMinor",
+    "currency",
+    "occurredAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "tenantId": {
+      "$ref": "#/$defs/reference"
+    },
+    "sourceEventId": {
+      "$ref": "#/$defs/reference"
+    },
+    "sourceRecordId": {
+      "$ref": "#/$defs/reference"
+    },
+    "source": {
+      "enum": [
+        "MERCHANT",
+        "PROCESSOR",
+        "BANK"
+      ]
+    },
+    "eventType": {
+      "enum": [
+        "ORDER_CREATED",
+        "AUTHORIZED",
+        "CAPTURE",
+        "CAPTURE_FAILED",
+        "PROCESSING_FEE",
+        "REFUND",
+        "CHARGEBACK_DEBIT",
+        "CHARGEBACK_REVERSAL",
+        "PAYOUT_DECLARED",
+        "BANK_SETTLEMENT",
+        "BANK_REVERSAL",
+        "SOURCE_WINDOW_CLOSED",
+        "MERCHANT_WINDOW_CLOSED",
+        "PROCESSOR_WINDOW_CLOSED"
+      ]
+    },
+    "paymentRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "orderRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "payoutRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "relatedRecordRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "amountMinor": {
+      "type": "integer",
+      "minimum": -9223372036854775807,
+      "maximum": 9223372036854775807
+    },
+    "currency": {
+      "const": "INR"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC-normalized, at most six fractional digits. Supported years 1900 through 2199."
+    },
+    "sourceSequence": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "attributes": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/reference"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 256
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "ORDER_CREATED"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "paymentRef",
+          "orderRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "MERCHANT"
+          },
+          "amountMinor": {
+            "minimum": 1
+          },
+          "paymentRef": {
+            "$ref": "#/$defs/reference"
+          },
+          "orderRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "AUTHORIZED",
+              "CAPTURE"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "paymentRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "PROCESSOR"
+          },
+          "amountMinor": {
+            "minimum": 1
+          },
+          "paymentRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "CAPTURE_FAILED"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "paymentRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "PROCESSOR"
+          },
+          "amountMinor": {
+            "minimum": 0
+          },
+          "paymentRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "PROCESSING_FEE",
+              "REFUND",
+              "CHARGEBACK_DEBIT",
+              "CHARGEBACK_REVERSAL"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "paymentRef",
+          "relatedRecordRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "PROCESSOR"
+          },
+          "amountMinor": {
+            "minimum": 1
+          },
+          "paymentRef": {
+            "$ref": "#/$defs/reference"
+          },
+          "relatedRecordRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "PAYOUT_DECLARED"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "payoutRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "PROCESSOR"
+          },
+          "amountMinor": {
+            "minimum": 0
+          },
+          "payoutRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "BANK_SETTLEMENT"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "payoutRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "BANK"
+          },
+          "amountMinor": {
+            "minimum": 1
+          },
+          "payoutRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "BANK_REVERSAL"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "payoutRef",
+          "relatedRecordRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "BANK"
+          },
+          "amountMinor": {
+            "maximum": -1
+          },
+          "payoutRef": {
+            "$ref": "#/$defs/reference"
+          },
+          "relatedRecordRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "enum": [
+              "SOURCE_WINDOW_CLOSED"
+            ]
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "payoutRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "BANK"
+          },
+          "amountMinor": {
+            "const": 0
+          },
+          "payoutRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "MERCHANT_WINDOW_CLOSED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "paymentRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "MERCHANT"
+          },
+          "amountMinor": {
+            "const": 0
+          },
+          "paymentRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "PROCESSOR_WINDOW_CLOSED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "required": [
+          "paymentRef"
+        ],
+        "properties": {
+          "source": {
+            "const": "PROCESSOR"
+          },
+          "amountMinor": {
+            "const": 0
+          },
+          "paymentRef": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "reference": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    }
+  }
+}

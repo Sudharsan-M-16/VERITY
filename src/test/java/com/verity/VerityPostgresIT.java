@@ -1,0 +1,1000 @@
+
+package com.verity;
+
+import static org.assertj.core.api.Assertions.*;
+import com.verity.ledger.LedgerWorker;
+import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.time.Duration;
+import java.util.Base64;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.web.server.context.WebServerApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+@EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
+class VerityPostgresIT {
+    private static final String TENANT = "demo-merchant-01";
+    private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
+    private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
+    private static final String RUNTIME_PASSWORD = System.getenv("VERITY_DB_PASSWORD");
+    private static final String INGEST = "synthetic-ingestion-local";
+    private static final String AUDIT = "synthetic-audit-local";
+    private static final String SECOND = "synthetic-second-audit-local";
+    private static final String ADMIN_PASSWORD = "synthetic-admin-local";
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private static ConfigurableApplicationContext app;
+    private static JdbcTemplate jdbc;
+    private static LedgerWorker worker;
+    private static String dbUrl;
+    private static int port;
+
+    @BeforeAll
+    static void createFreshDatabaseAndMigrate() throws Exception {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+        dbUrl = freshDatabase();
+        app = api(dbUrl);
+        port = ((WebServerApplicationContext) app).getWebServer().getPort();
+        jdbc = app.getBean(JdbcTemplate.class);
+        worker = app.getBean(LedgerWorker.class);
+    }
+
+    private static String freshDatabase() throws SQLException {
+        return freshDatabase(8);
+    }
+
+    private static String freshDatabase(int version) throws SQLException {
+        String adminUrl = System.getenv("VERITY_IT_ADMIN_JDBC_URL");
+        String database = "verity_it_" + UUID.randomUUID().toString().replace("-", "");
+        try (var connection = DriverManager.getConnection(adminUrl, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
+             var statement = connection.createStatement()) {
+            statement.execute("CREATE DATABASE " + database + " OWNER verity_owner");
+            statement.execute("REVOKE CONNECT, TEMPORARY ON DATABASE " + database + " FROM PUBLIC");
+            statement.execute("GRANT CONNECT ON DATABASE " + database + " TO verity_runtime");
+        }
+        String freshUrl = adminUrl.substring(0, adminUrl.lastIndexOf('/') + 1) + database;
+        assertThat(Flyway.configure().dataSource(freshUrl, "verity_owner", OWNER_PASSWORD).target(Integer.toString(version)).load().migrate().migrationsExecuted)
+                .isEqualTo(version);
+        return freshUrl;
+    }
+
+    private static ConfigurableApplicationContext api(String url) {
+        return api(url, "read_committed");
+    }
+
+    private static ConfigurableApplicationContext api(String url, String isolation) {
+        return new SpringApplicationBuilder(VerityApplication.class).profiles("api").run(
+                "--server.port=0", "--spring.datasource.url=" + url, "--spring.datasource.password=" + RUNTIME_PASSWORD,
+                "--VERITY_INGEST_PASSWORD=" + INGEST, "--VERITY_AUDIT_PASSWORD=" + AUDIT,
+                "--VERITY_SECOND_AUDIT_PASSWORD=" + SECOND, "--VERITY_ADMIN_PASSWORD=" + ADMIN_PASSWORD,
+                "--VERITY_WORKER_ISOLATION=" + isolation);
+    }
+
+    @AfterAll
+    static void stopApi() {
+        if (app != null) {
+            app.close();
+        }
+    }
+
+    @Test
+    void cleanMigrationHasTenantCurrencyForeignKeyAndApiIsHealthy() throws Exception {
+        assertThat(request("GET", "/actuator/health", null, null).statusCode()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT current_user", String.class)).isEqualTo("verity_runtime");
+        assertThat(jdbc.queryForObject("SELECT current_setting('server_version')", String.class)).startsWith("18.7");
+        assertThat(jdbc.queryForObject("""
+                SELECT pg_get_constraintdef(oid) FROM pg_constraint
+                WHERE conrelid='journals'::regclass AND confrelid='source_events'::regclass
+                """, String.class)).contains("REFERENCES source_events(tenant_id, event_id, currency)");
+        assertThat(jdbc.queryForObject("""
+                SELECT rolsuper FROM pg_roles WHERE rolname=current_user
+                """, Boolean.class)).isFalse();
+        assertThat(request("GET", "/api/v1/ledger/accounts", null, null).statusCode()).isEqualTo(401);
+        assertThat(request("GET", "/api/v1/ledger/accounts", "ingestor:" + INGEST, null).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void ingestionReplaysConflictAndTenantIsolation() throws Exception {
+        String body = event("identity", "cap-id", "CAPTURE", "pay-id", null, null, 1000);
+        var first = ingest(body, 202);
+        assertThat(ingest(body, 200).path("eventId")).isEqualTo(first.path("eventId"));
+        assertThat(ingest(body.replace("1000", "999"), 409).path("code").asString()).isEqualTo("IDENTITY_CONFLICT");
+        assertThat(ingest(body.replace(TENANT, "demo-merchant-02"), 403).path("code").asString()).isEqualTo("TENANT_DENIED");
+        var id = UUID.fromString(first.path("eventId").asString());
+        assertThat(request("GET", "/api/v1/events/" + id, "auditor-two:" + SECOND, null).statusCode()).isEqualTo(404);
+        assertThat(jdbc.queryForObject("SELECT amount_minor FROM source_events WHERE tenant_id=? AND event_id=?",
+                Long.class, TENANT, id)).isEqualTo(1000);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ingest_conflicts WHERE tenant_id=? AND event_id=?",
+                Long.class, TENANT, id)).isEqualTo(1);
+        drain();
+    }
+
+    @Test
+    void distinctEconomicEffectsAndWorkedBalances() throws Exception {
+        ingest(event("worked-cap", "worked-cap", "CAPTURE", "worked-pay", "worked-payout", null, 100_000), 202);
+        ingest(event("worked-fee", "worked-fee", "PROCESSING_FEE", "worked-pay", "worked-payout", "worked-cap", 2000), 202);
+        ingest(event("worked-bank", "worked-bank", "BANK_SETTLEMENT", null, "worked-payout", null, 98_000), 202);
+        var duplicate = ingest(event("worked-new-transport", "worked-cap", "CAPTURE", "worked-pay", "worked-payout", null, 100_000), 202);
+        var conflict = ingest(event("worked-bad-transport", "worked-cap", "CAPTURE", "worked-pay", "worked-payout", null, 90_000), 202);
+        drain();
+        assertThat(reason(duplicate)).isEqualTo("DUPLICATE_ECONOMIC_EFFECT");
+        assertThat(reason(conflict)).isEqualTo("ECONOMIC_CONFLICT");
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM journals j JOIN source_events e USING (tenant_id,event_id)
+                WHERE e.payout_ref='worked-payout'
+                """, Long.class)).isEqualTo(3);
+        assertThat(balance("worked-payout", "PROCESSOR_RECEIVABLE")).isEqualByComparingTo("0");
+        assertThat(balance("worked-payout", "BANK_CASH")).isEqualByComparingTo("98000");
+        assertThat(balance("worked-payout", "PROCESSING_FEE_EXPENSE")).isEqualByComparingTo("2000");
+        ingest(event("worked-cap-two", "worked-cap-two", "CAPTURE", "worked-pay-two", null, null, 100_000), 202);
+        drain();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key='PROCESSOR:CAPTURE:worked-cap-two'",
+                Long.class)).isEqualTo(1);
+    }
+
+    @Test
+    void lateParentRefundCapAndLinkedReversals() throws Exception {
+        var refund = ingest(event("refund-1", "refund-1", "REFUND", "reverse-pay", "rev-payout", "reverse-cap", 200), 202);
+        drain();
+        assertThat(receipt(refund).path("processingStatus").asString()).isEqualTo("WAITING");
+        ingest(event("reverse-cap", "reverse-cap", "CAPTURE", "reverse-pay", "rev-payout", null, 1000), 202);
+        drain();
+        assertThat(receipt(refund).path("processingStatus").asString()).isEqualTo("DONE");
+        var excessive = ingest(event("refund-2", "refund-2", "REFUND", "reverse-pay", "rev-payout", "reverse-cap", 801), 202);
+        ingest(event("cb-1", "cb-1", "CHARGEBACK_DEBIT", "reverse-pay", "rev-payout", "reverse-cap", 90), 202);
+        ingest(event("cb-2", "cb-2", "CHARGEBACK_REVERSAL", "reverse-pay", "rev-payout", "cb-1", 90), 202);
+        ingest(event("rev-bank", "rev-bank", "BANK_SETTLEMENT", null, "rev-payout", null, 800), 202);
+        ingest(event("rev-bank-back", "rev-bank-back", "BANK_REVERSAL", null, "rev-payout", "rev-bank", -800), 202);
+        drain();
+        assertThat(reason(excessive)).isEqualTo("INVALID_LIFECYCLE");
+        assertThat(balance("rev-payout", "PROCESSOR_RECEIVABLE")).isEqualByComparingTo("800");
+        assertThat(balance("rev-payout", "BANK_CASH")).isEqualByComparingTo("0");
+        assertThat(balance("rev-payout", "CHARGEBACK_EXPENSE")).isEqualByComparingTo("0");
+        assertThat(balance("rev-payout", "SALES_RETURNS")).isEqualByComparingTo("200");
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM journals reversal JOIN journals original
+                  ON reversal.tenant_id=original.tenant_id AND reversal.reversal_of=original.journal_id
+                WHERE original.economic_effect_key IN ('BANK:BANK_SETTLEMENT:rev-bank','PROCESSOR:CHARGEBACK_DEBIT:cb-1')
+                """, Long.class)).isEqualTo(2);
+    }
+
+    @Test
+    void restrictedRuntimeCannotCommitPartialJournalOrEditPostedJournal() throws Exception {
+        var pending = ingest(event("sql-cap", "sql-cap", "CAPTURE", "sql-pay", null, null, 77), 202);
+        UUID id = UUID.fromString(pending.path("eventId").asString());
+        UUID journal = UUID.randomUUID();
+        try (var connection = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD)) {
+            connection.setAutoCommit(false);
+            try (var header = connection.prepareStatement("""
+                    INSERT INTO journals (tenant_id,journal_id,economic_effect_key,currency,event_id,effective_at)
+                    VALUES (?,?,?,'INR',?,now())
+                    """); var line = connection.prepareStatement("""
+                    INSERT INTO journal_lines VALUES (?,?,1,'PROCESSOR_RECEIVABLE','INR','DEBIT',77)
+                    """)) {
+                header.setString(1, TENANT);
+                header.setObject(2, journal);
+                header.setString(3, "sql-incomplete");
+                header.setObject(4, id);
+                header.executeUpdate();
+                line.setString(1, TENANT);
+                line.setObject(2, journal);
+                line.executeUpdate();
+                assertThatThrownBy(connection::commit).isInstanceOfSatisfying(SQLException.class,
+                        ex -> assertThat(ex.getSQLState()).isEqualTo("23514"));
+                connection.rollback();
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE journal_id=?", Long.class, journal)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journal_lines WHERE journal_id=?", Long.class, journal)).isZero();
+        drain();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journal_lines l JOIN journals j USING (tenant_id,journal_id) WHERE j.event_id=?",
+                Long.class, id)).isEqualTo(2);
+        try (var connection = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD);
+             var sql = connection.createStatement()) {
+            for (String statement : new String[] {"UPDATE journals SET posted_at=now()", "DELETE FROM journal_lines",
+                    "DELETE FROM source_events", "UPDATE audit_events SET actor='other'"}) {
+                assertThatThrownBy(() -> sql.executeUpdate(statement)).isInstanceOfSatisfying(SQLException.class,
+                        ex -> assertThat(ex.getSQLState()).isEqualTo("42501"));
+            }
+        }
+    }
+
+    @Test
+    void concurrentIdenticalEventsHaveOneIdentityAndEffect() throws Exception {
+        String body = event("concurrent-cap", "concurrent-cap", "CAPTURE", "concurrent-pay", null, null, 420);
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(12)) {
+            var futures = new java.util.ArrayList<java.util.concurrent.Future<HttpResponse<String>>>();
+            for (int i = 0; i < 101; i++) {
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    return request("POST", "/api/v1/events", "ingestor:" + INGEST, body);
+                }));
+            }
+            start.countDown();
+            int accepted = 0;
+            var ids = new java.util.HashSet<String>();
+            for (var future : futures) {
+                var response = future.get(45, TimeUnit.SECONDS);
+                assertThat(response.statusCode()).isIn(200, 202);
+                accepted += response.statusCode() == 202 ? 1 : 0;
+                ids.add(JSON.readTree(response.body()).path("eventId").asString());
+            }
+            assertThat(accepted).isEqualTo(1);
+            assertThat(ids).hasSize(1);
+        }
+        drain();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key='PROCESSOR:CAPTURE:concurrent-cap'",
+                Long.class)).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentConflictingReceiptsPreserveOneCanonicalPayload() throws Exception {
+        String first = event("mutating-delivery", "mutating-cap", "CAPTURE", "mutating-pay", null, null, 812);
+        String second = first.replace("812", "913");
+        var start = new CountDownLatch(1);
+        var responses = new java.util.ArrayList<HttpResponse<String>>();
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            var calls = new java.util.ArrayList<java.util.concurrent.Future<HttpResponse<String>>>();
+            for (int i = 0; i < 20; i++) {
+                String payload = i % 2 == 0 ? first : second;
+                calls.add(pool.submit(() -> {
+                    start.await();
+                    return request("POST", "/api/v1/events", "ingestor:" + INGEST, payload);
+                }));
+            }
+            start.countDown();
+            for (var call : calls) {
+                responses.add(call.get(30, TimeUnit.SECONDS));
+            }
+        }
+        assertThat(responses.stream().map(HttpResponse::statusCode).toList()).containsOnlyOnce(202);
+        assertThat(responses.stream().filter(response -> response.statusCode() == 409).count()).isEqualTo(10);
+        assertThat(responses.stream().filter(response -> response.statusCode() == 200).count()).isEqualTo(9);
+        Long original = jdbc.queryForObject("""
+                SELECT amount_minor FROM source_events WHERE source_event_id='mutating-delivery'
+                """, Long.class);
+        assertThat(original).isIn(812L, 913L);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM ingest_conflicts c JOIN source_events e USING (tenant_id,event_id)
+                WHERE e.source_event_id='mutating-delivery'
+                """, Long.class)).isEqualTo(1);
+        drain();
+        assertThat(jdbc.queryForList("""
+                SELECT l.amount_minor FROM journals j JOIN journal_lines l USING (tenant_id,journal_id)
+                WHERE j.economic_effect_key='PROCESSOR:CAPTURE:mutating-cap'
+                """, Long.class)).containsExactlyInAnyOrder(original, original);
+    }
+
+
+
+    @Test
+    void launchesPackagedWorkerAndProcessesDurableReceipt() throws Exception {
+        var receipt = ingest(event("process-cap", "process-cap", "CAPTURE", "process-pay", null, null, 429), 202);
+        var builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-jar", "target/verity-0.1.0-SNAPSHOT.jar", "--spring.profiles.active=worker",
+                "--spring.datasource.url=" + dbUrl).redirectErrorStream(true)
+                .redirectOutput(Path.of("target", "worker-it.log").toFile());
+        builder.environment().put("VERITY_DB_PASSWORD", RUNTIME_PASSWORD);
+        builder.environment().remove("VERITY_MIGRATION_PASSWORD");
+        var process = builder.start();
+        try {
+            long deadline = System.nanoTime() + Duration.ofSeconds(25).toNanos();
+            while (process.isAlive() && System.nanoTime() < deadline
+                    && !"DONE".equals(receipt(receipt).path("processingStatus").asString())) {
+                Thread.sleep(100);
+            }
+            assertThat(process.isAlive()).isTrue();
+            assertThat(receipt(receipt).path("processingStatus").asString()).isEqualTo("DONE");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key='PROCESSOR:CAPTURE:process-cap'",
+                    Long.class)).isEqualTo(1);
+        } finally {
+            process.destroy();
+            if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                process.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+
+    @Test
+    void exactReferencesRequireAgreementAndNeverMatchEqualAmountAlone() throws Exception {
+        ingest(event("ex-order", "ex-order", "ORDER_CREATED", "exact", null, null, 1000), 202);
+        ingest(event("ex-other", "ex-other", "CAPTURE", "other-payment", null, null, 1000), 202);
+        drain();
+        assertThat(view("payments/exact").path("status").asString()).isEqualTo("PENDING");
+        ingest(event("ex-cap", "ex-cap", "CAPTURE", "exact", null, null, 900), 202);
+        drain();
+        assertThat(view("payments/exact").path("status").asString()).isEqualTo("AMOUNT_MISMATCH");
+        assertThat(view("payments/exact").path("deltaMinor").asLong()).isEqualTo(-100);
+        ingest(event("ex-ambiguous", "ex-ambiguous", "CAPTURE", "exact", null, null, 900), 202);
+        drain();
+        assertThat(view("payments/exact").path("status").asString()).isEqualTo("AMBIGUOUS");
+    }
+
+
+    @Test
+    void v5UpgradeMaterializesLegacyPaymentEvidenceWithoutChangingReceipts() throws Exception {
+        String legacyUrl = freshDatabase(5);
+        UUID order = UUID.randomUUID();
+        UUID capture = UUID.randomUUID();
+        try (var connection = DriverManager.getConnection(legacyUrl, "verity_owner", OWNER_PASSWORD);
+             var insert = connection.prepareStatement("""
+                     INSERT INTO source_events (tenant_id,event_id,source,source_event_id,source_record_id,
+                         schema_version,event_type,payment_ref,occurred_at,amount_minor,currency,canonical_payload,
+                         canonical_bytes,raw_payload,payload_hash,order_ref)
+                     VALUES (?,?,?,?,?,1,?,'legacy-payment',now(),?,'INR',?::jsonb,?,?,?,'legacy-order')
+                     """); var finish = connection.prepareStatement("""
+                     INSERT INTO work_items(tenant_id,event_id,status,completed_at) VALUES (?,?,'DONE',clock_timestamp())
+                     """)) {
+            for (var legacy : java.util.List.of(order, capture)) {
+                boolean merchant = legacy.equals(order);
+                String type = merchant ? "ORDER_CREATED" : "CAPTURE";
+                String ref = merchant ? "legacy-order" : "legacy-capture";
+                int amount = merchant ? 1500 : 1300;
+                String body = event(ref, ref, type, "legacy-payment", null, null, amount);
+                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                insert.setString(1, TENANT);
+                insert.setObject(2, legacy);
+                insert.setString(3, merchant ? "MERCHANT" : "PROCESSOR");
+                insert.setString(4, ref);
+                insert.setString(5, ref);
+                insert.setString(6, type);
+                insert.setInt(7, amount);
+                insert.setString(8, body);
+                insert.setBytes(9, bytes);
+                insert.setBytes(10, bytes);
+                insert.setString(11, java.util.HexFormat.of().formatHex(
+                        java.security.MessageDigest.getInstance("SHA-256").digest(bytes)));
+                insert.executeUpdate();
+                finish.setString(1, TENANT);
+                finish.setObject(2, legacy);
+                finish.executeUpdate();
+            }
+        }
+        assertThat(Flyway.configure().dataSource(legacyUrl, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                .isEqualTo(3);
+        int originalPort = port;
+        try (var upgraded = api(legacyUrl)) {
+            port = ((WebServerApplicationContext) upgraded).getWebServer().getPort();
+            drain(upgraded.getBean(LedgerWorker.class));
+            var history = view("cases/payment:legacy-payment").path("history");
+            assertThat(history.size()).isEqualTo(1);
+            assertThat(history.get(0).path("status").asString()).isEqualTo("AMOUNT_MISMATCH");
+            assertThat(history.get(0).path("deltaMinor").asLong()).isEqualTo(-200);
+            assertThat(history.get(0).path("sourceEvidence").size()).isEqualTo(2);
+            assertThat(view("events/" + order).path("processingStatus").asString()).isEqualTo("DONE");
+            assertThat(view("events/" + capture).path("processingStatus").asString()).isEqualTo("DONE");
+        } finally {
+            port = originalPort;
+        }
+    }
+
+
+    @Test
+    void paymentCaseHistoryTracksCutoffLateEvidenceAndAmbiguity() throws Exception {
+        ingest(event("pc-order", "pc-order", "ORDER_CREATED", "case-test", null, null, 1500), 202);
+        drain();
+        assertThat(view("payments/case-test").path("status").asString()).isEqualTo("PENDING");
+        assertThat(request("GET", "/api/v1/cases/payment:case-test", "auditor:" + AUDIT, null).statusCode()).isEqualTo(404);
+        ingest(event("pc-close", "pc-close", "PROCESSOR_WINDOW_CLOSED", "case-test", null, null, 0), 202);
+        drain();
+        assertThat(view("payments/case-test").path("status").asString()).isEqualTo("MISSING_PROCESSOR");
+        ingest(event("pc-cap", "pc-cap", "CAPTURE", "case-test", null, null, 1500), 202);
+        drain();
+        assertThat(view("payments/case-test").path("status").asString()).isEqualTo("MATCHED");
+        ingest(event("pc-amb", "pc-amb", "CAPTURE", "case-test", null, null, 1500), 202);
+        drain();
+        var history = view("cases/payment:case-test").path("history");
+        assertThat(history.size()).isEqualTo(3);
+        assertThat(history.get(0).path("status").asString()).isEqualTo("MISSING_PROCESSOR");
+        assertThat(history.get(0).path("sourceEvidence").size()).isEqualTo(2);
+        assertThat(history.get(1).path("caseStatus").asString()).isEqualTo("RESOLVED");
+        assertThat(history.get(2).path("status").asString()).isEqualTo("AMBIGUOUS");
+        assertThat(history.get(2).path("sourceEvidence").size()).isEqualTo(4);
+        assertThat(view("cases?reason=MULTIPLE_EXACT_REFERENCE_CANDIDATES&status=OPEN").valueStream()
+                .map(node -> node.path("caseId").asString()).toList()).contains("payment:case-test");
+        assertThat(request("GET", "/api/v1/cases/payment:case-test?after=99", "auditor-two:" + SECOND, null)
+                .statusCode()).isEqualTo(404);
+        try (var conn = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD);
+             var sql = conn.createStatement()) {
+            assertThatThrownBy(() -> sql.executeUpdate("DELETE FROM payment_evidence"))
+                    .isInstanceOfSatisfying(SQLException.class, ex -> assertThat(ex.getSQLState()).isEqualTo("42501"));
+        }
+    }
+
+    @Test
+    void payoutAllocationRejectsMutationAndAnAmountDifferentFromEvidence() throws Exception {
+        ingest(event("alloc-cap", "alloc-cap", "CAPTURE", "alloc-pay", "allocated", null, 200), 202);
+        ingest(event("alloc-decl", "alloc-decl", "PAYOUT_DECLARED", null, "allocated", null, 200), 202);
+        ingest(event("alloc-bank", "alloc-bank", "BANK_SETTLEMENT", null, "allocated", null, 200), 202);
+        drain();
+        assertThat(view("payouts/allocated").path("status").asString()).isEqualTo("MATCHED");
+        assertThat(jdbc.queryForList("SELECT amount_minor FROM payout_allocations WHERE payout_ref='allocated'",
+                Long.class)).containsExactlyInAnyOrder(200L, 200L);
+        try (var conn = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD);
+             var sql = conn.createStatement()) {
+            assertThatThrownBy(() -> sql.executeUpdate("""
+                    INSERT INTO payout_allocations (tenant_id,payout_ref,decision_id,event_id,amount_minor,event_type)
+                    SELECT a.tenant_id,a.payout_ref,a.decision_id,e.event_id,1,'CAPTURE'
+                    FROM payout_allocations a JOIN payout_evidence e USING (tenant_id,payout_ref,decision_id)
+                    JOIN source_events s ON s.tenant_id=e.tenant_id AND s.event_id=e.event_id
+                    WHERE a.payout_ref='allocated' AND s.event_type='PAYOUT_DECLARED' LIMIT 1
+                    """)).isInstanceOfSatisfying(SQLException.class, ex -> assertThat(ex.getSQLState()).isEqualTo("23503"));
+            assertThatThrownBy(() -> sql.executeUpdate("UPDATE payout_allocations SET amount_minor=1"))
+                    .isInstanceOfSatisfying(SQLException.class, ex -> assertThat(ex.getSQLState()).isEqualTo("42501"));
+        }
+    }
+
+
+    @Test
+    void payoutShortfallMatchesHandCalculatedAdjustmentTotals() throws Exception {
+        ingest(event("mis-cap1", "mis-cap1", "CAPTURE", "mis-pay1", "mis", null, 6_000_000), 202);
+        ingest(event("mis-cap2", "mis-cap2", "CAPTURE", "mis-pay2", "mis", null, 4_000_000), 202);
+        ingest(event("mis-fee", "mis-fee", "PROCESSING_FEE", "mis-pay1", "mis", "mis-cap1", 250_000), 202);
+        ingest(event("mis-ref", "mis-ref", "REFUND", "mis-pay1", "mis", "mis-cap1", 500_000), 202);
+        ingest(event("mis-cb", "mis-cb", "CHARGEBACK_DEBIT", "mis-pay2", "mis", "mis-cap2", 200_000), 202);
+        ingest(event("mis-decl", "mis-decl", "PAYOUT_DECLARED", null, "mis", null, 9_050_000), 202);
+        ingest(event("mis-bank", "mis-bank", "BANK_SETTLEMENT", null, "mis", null, 8_900_000), 202);
+        drain();
+        var payout = view("payouts/mis");
+        assertThat(payout.path("expectedNetMinor").asLong()).isEqualTo(9_050_000);
+        assertThat(payout.path("observedNetMinor").asLong()).isEqualTo(8_900_000);
+        assertThat(payout.path("deltaMinor").asLong()).isEqualTo(-150_000);
+        assertThat(payout.path("status").asString()).isEqualTo("AMOUNT_MISMATCH");
+        assertThat(payout.path("allocatedEventIds").size()).isZero();
+        assertThat(balance("mis", "PROCESSOR_RECEIVABLE")).isEqualByComparingTo("150000");
+        assertThat(view("cases/mis").path("history").get(0).path("sourceEvidence").size()).isEqualTo(7);
+    }
+
+    @Test
+    void cutoffAndLateEvidenceRetainCaseHistoryAndAmbiguityClearsAllocations() throws Exception {
+        ingest(event("late-cap", "late-cap", "CAPTURE", "late-pay", "late-bank", null, 1000), 202);
+        ingest(event("late-decl", "late-decl", "PAYOUT_DECLARED", null, "late-bank", null, 1000), 202);
+        drain();
+        assertThat(view("payouts/late-bank").path("status").asString()).isEqualTo("PENDING");
+        ingest(event("late-close", "late-close", "SOURCE_WINDOW_CLOSED", null, "late-bank", null, 0), 202);
+        drain();
+        assertThat(view("payouts/late-bank").path("status").asString()).isEqualTo("MISSING_BANK");
+        ingest(event("late-first", "late-first", "BANK_SETTLEMENT", null, "late-bank", null, 1000), 202);
+        drain();
+        assertThat(view("payouts/late-bank").path("status").asString()).isEqualTo("MATCHED");
+        assertThat(view("payouts/late-bank").path("allocatedEventIds").size()).isEqualTo(2);
+        ingest(event("late-next", "late-next", "BANK_SETTLEMENT", null, "late-bank", null, 1000), 202);
+        drain();
+        var payout = view("payouts/late-bank");
+        assertThat(payout.path("status").asString()).isEqualTo("AMBIGUOUS");
+        assertThat(payout.path("allocatedEventIds").size()).isZero();
+        var history = view("cases/late-bank").path("history");
+        assertThat(history.size()).isEqualTo(3);
+        assertThat(history.get(0).path("status").asString()).isEqualTo("MISSING_BANK");
+        assertThat(history.get(1).path("caseStatus").asString()).isEqualTo("RESOLVED");
+        assertThat(history.get(2).path("caseStatus").asString()).isEqualTo("OPEN");
+        assertThat(request("GET", "/api/v1/cases/late-bank", "auditor-two:" + SECOND, null).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void explicitSplitAllocatesEachDistinctBankLineOnce() throws Exception {
+        ingest(event("split-cap", "split-cap", "CAPTURE", "split-pay", "split", null, 1000), 202);
+        ingest(event("split-decl", "split-decl", "PAYOUT_DECLARED", null, "split", null, 1000), 202);
+        ingest(event("split-1", "split-1", "BANK_SETTLEMENT", null, "split", "split-decl", 700), 202);
+        ingest(event("split-2", "split-2", "BANK_SETTLEMENT", null, "split", "split-decl", 300), 202);
+        drain();
+        var payout = view("payouts/split");
+        assertThat(payout.path("status").asString()).isEqualTo("MATCHED");
+        assertThat(payout.path("observedNetMinor").asLong()).isEqualTo(1000);
+        assertThat(payout.path("allocatedEventIds").size()).isEqualTo(3);
+    }
+
+
+    @Test
+    void retriesQuarantineAfterFiveFailuresAndAdminCanRedriveOneCycle() throws Exception {
+        ownerSql("""
+                CREATE OR REPLACE FUNCTION test_retry_journal() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                  IF NEW.economic_effect_key='PROCESSOR:CAPTURE:retry-exhausted' THEN
+                    RAISE EXCEPTION 'synthetic serialization failure' USING ERRCODE='40001';
+                  END IF;
+                  IF NEW.economic_effect_key='PROCESSOR:CAPTURE:retry-once' AND NOT EXISTS (
+                    SELECT FROM work_failures WHERE tenant_id=NEW.tenant_id AND event_id=NEW.event_id
+                  ) THEN
+                    RAISE EXCEPTION 'synthetic deadlock' USING ERRCODE='40P01';
+                  END IF;
+                  RETURN NEW;
+                END
+                $$;
+                CREATE TRIGGER test_retry BEFORE INSERT ON journals FOR EACH ROW EXECUTE FUNCTION test_retry_journal();
+                """);
+        try {
+            var exhausted = ingest(event("retry-exhausted", "retry-exhausted", "CAPTURE", "retry-pay", null, null, 17), 202);
+            var recovered = ingest(event("retry-once", "retry-once", "CAPTURE", "recover-pay", null, null, 19), 202);
+            UUID exhaustedId = UUID.fromString(exhausted.path("eventId").asString());
+            UUID recoveredId = UUID.fromString(recovered.path("eventId").asString());
+            await(Duration.ofSeconds(15), () -> {
+                drain();
+                return "QUARANTINED".equals(receipt(exhausted).path("processingStatus").asString())
+                        && "DONE".equals(receipt(recovered).path("processingStatus").asString());
+            });
+            assertThat(reason(exhausted)).isEqualTo("RETRIES_EXHAUSTED");
+            assertThat(jdbc.queryForList("SELECT sqlstate FROM work_failures WHERE event_id=? ORDER BY attempt",
+                    String.class, exhaustedId)).containsExactly("40001", "40001", "40001", "40001", "40001");
+            assertThat(jdbc.queryForList("SELECT sqlstate FROM work_failures WHERE event_id=? ORDER BY attempt",
+                    String.class, recoveredId)).containsExactly("40P01");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM economic_facts WHERE event_id=?", Long.class,
+                    exhaustedId)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE event_id=?", Long.class, recoveredId))
+                    .isEqualTo(1);
+            var admin = "administrator:" + ADMIN_PASSWORD;
+            var deadLetters = request("GET", "/api/v1/admin/dead-letter", admin, null);
+            assertThat(deadLetters.statusCode()).isEqualTo(200);
+            assertThat(JSON.readTree(deadLetters.body()).valueStream()
+                    .map(entry -> entry.path("eventId").asString()).toList()).contains(exhaustedId.toString());
+            String redrive = "/api/v1/admin/dead-letter/" + exhaustedId + "/redrive";
+            assertThat(request("POST", redrive, "auditor:" + AUDIT, null, "redrive-exhausted").statusCode()).isEqualTo(403);
+            assertThat(request("POST", redrive, admin, null).statusCode()).isEqualTo(400);
+            ownerSql("DROP TRIGGER test_retry ON journals");
+            var accepted = request("POST", redrive, admin, null, "redrive-exhausted");
+            assertThat(accepted.statusCode()).isEqualTo(202);
+            drain();
+            var replay = request("POST", redrive, admin, null, "redrive-exhausted");
+            assertThat(replay.statusCode()).isEqualTo(200);
+            assertThat(JSON.readTree(replay.body()).path("correlationId"))
+                    .isEqualTo(JSON.readTree(accepted.body()).path("correlationId"));
+            assertThat(request("POST", redrive, admin, null, "another-redrive-key").statusCode()).isEqualTo(409);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM work_failures WHERE event_id=? AND retry_cycle=0",
+                    Long.class, exhaustedId)).isEqualTo(5);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM redrive_requests WHERE event_id=?", Long.class,
+                    exhaustedId)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE event_id=?", Long.class, exhaustedId))
+                    .isEqualTo(1);
+        } finally {
+            ownerSql("DROP TRIGGER IF EXISTS test_retry ON journals");
+        }
+    }
+
+    @Test
+    void ndjsonBatchAuthorizesAllRowsAndReplaysTransportIdentities() throws Exception {
+        String first = event("http-batch-a", "http-batch-a", "CAPTURE", "http-batch-a", null, null, 125);
+        String second = event("http-batch-b", "http-batch-b", "CAPTURE", "http-batch-b", null, null, 275);
+        assertThat(postNdjson(first + "\n" + second.replace(TENANT, "demo-merchant-02"), "ingestor:" + INGEST).statusCode())
+                .isEqualTo(403);
+        assertThat(postNdjson(first + "\nnot-json", "ingestor:" + INGEST).statusCode()).isEqualTo(400);
+        assertThat(postNdjson(String.join("\n", java.util.Collections.nCopies(65, first)), "ingestor:" + INGEST).statusCode())
+                .isEqualTo(413);
+        assertThat(postNdjson(first + "\n" + second, "auditor:" + AUDIT).statusCode()).isEqualTo(403);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM source_events WHERE source_event_id LIKE 'http-batch-%'", Long.class))
+                .isZero();
+
+        var accepted = postNdjson(first + "\r\n" + second + "\n", "ingestor:" + INGEST);
+        assertThat(accepted.statusCode()).isEqualTo(200);
+        var receipt = JSON.readTree(accepted.body());
+        assertThat(receipt.size()).isEqualTo(2);
+        assertThat(receipt.get(0).path("disposition").asString()).isEqualTo("ACCEPTED");
+        assertThat(receipt.get(1).path("disposition").asString()).isEqualTo("ACCEPTED");
+        var retried = JSON.readTree(postNdjson(first + "\n" + second.replace("275", "276"), "ingestor:" + INGEST).body());
+        assertThat(retried.get(0).path("eventId").asString()).isEqualTo(receipt.get(0).path("eventId").asString());
+        assertThat(retried.get(0).path("disposition").asString()).isEqualTo("DUPLICATE");
+        assertThat(retried.get(1).path("disposition").asString()).isEqualTo("IDENTITY_CONFLICT");
+        assertThat(jdbc.queryForObject("SELECT raw_payload FROM source_events WHERE source_event_id='http-batch-a'", byte[].class))
+                .isEqualTo(first.getBytes(StandardCharsets.UTF_8));
+        drain();
+        assertThat(journalCount("PROCESSOR:CAPTURE:http-batch-a")).isEqualTo(1);
+        assertThat(journalCount("PROCESSOR:CAPTURE:http-batch-b")).isEqualTo(1);
+    }
+
+    private static HttpResponse<String> postNdjson(String body, String auth) throws Exception {
+        var encoded = java.util.Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/events/batch"))
+                .header("Authorization", "Basic " + encoded).header("Content-Type", "application/x-ndjson")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        return HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+
+
+    @Test
+    void databaseDisconnectDuringJournalWriteLeavesDurableReceiptAndNoEffect() throws Exception {
+        var accepted = ingest(event("disconnect-event", "disconnect-cap", "CAPTURE", "disconnect-pay", null, null, 703), 202);
+        ownerSql("""
+                CREATE FUNCTION block_disconnect_journal() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.economic_effect_key='PROCESSOR:CAPTURE:disconnect-cap' THEN
+                        PERFORM set_config('lock_timeout','0',true);
+                        PERFORM pg_advisory_xact_lock(918747);
+                    END IF;
+                    RETURN NEW;
+                END $$;
+                CREATE TRIGGER block_disconnect_journal BEFORE INSERT ON journals
+                    FOR EACH ROW EXECUTE FUNCTION block_disconnect_journal();
+                """);
+        try (var gate = DriverManager.getConnection(dbUrl, "verity_owner", OWNER_PASSWORD);
+             var gateSql = gate.createStatement();
+             var pool = Executors.newSingleThreadExecutor()) {
+            gateSql.execute("SELECT pg_advisory_lock(918747)");
+            var active = pool.submit(() -> worker.processBatch(1));
+            try {
+                await(Duration.ofSeconds(5), () -> jdbc.queryForObject("""
+                        SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=918747 AND NOT granted
+                        """, Long.class) == 1);
+                try (var admin = DriverManager.getConnection(dbUrl, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
+                     var sql = admin.createStatement(); var result = sql.executeQuery("""
+                             SELECT pg_terminate_backend(a.pid)
+                             FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+                             WHERE l.locktype='advisory' AND l.classid=0 AND l.objid=918747 AND NOT l.granted
+                               AND a.datname=current_database() AND a.usename='verity_runtime'
+                             """)) {
+                    assertThat(result.next() && result.getBoolean(1)).isTrue();
+                    assertThat(result.next()).isFalse();
+                }
+                assertThatThrownBy(() -> active.get(10, TimeUnit.SECONDS))
+                        .isInstanceOf(java.util.concurrent.ExecutionException.class);
+                assertThat(receipt(accepted).path("processingStatus").asString()).isEqualTo("READY");
+                assertThat(journalCount("PROCESSOR:CAPTURE:disconnect-cap")).isZero();
+            } finally {
+                gateSql.execute("SELECT pg_advisory_unlock(918747)");
+            }
+        } finally {
+            ownerSql("DROP TRIGGER block_disconnect_journal ON journals");
+        }
+        drain();
+        assertThat(receipt(accepted).path("processingStatus").asString()).isEqualTo("DONE");
+        assertThat(journalCount("PROCESSOR:CAPTURE:disconnect-cap")).isEqualTo(1);
+    }
+
+
+
+    @Test
+    void serializableWorkerRestartsTheWholeBatchAfterSnapshotFailure() throws Exception {
+        ingest(event("serial-first", "serial-first", "CAPTURE", "serial-first", null, null, 150), 202);
+        ingest(event("serial-retry", "serial-retry", "CAPTURE", "serial-retry", null, null, 250), 202);
+        ownerSql("""
+                CREATE SEQUENCE serial_retry_probe;
+                GRANT USAGE ON SEQUENCE serial_retry_probe TO verity_runtime;
+                CREATE FUNCTION serial_fail_once() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.economic_effect_key='PROCESSOR:CAPTURE:serial-retry' THEN
+                        IF current_setting('transaction_isolation') <> 'serializable' THEN
+                            RAISE EXCEPTION 'test requires SERIALIZABLE' USING ERRCODE='23514';
+                        END IF;
+                        IF nextval('serial_retry_probe')=1 THEN
+                            RAISE EXCEPTION 'synthetic snapshot failure' USING ERRCODE='40001';
+                        END IF;
+                    END IF;
+                    RETURN NEW;
+                END $$;
+                CREATE TRIGGER serial_fail_once BEFORE INSERT ON journals
+                    FOR EACH ROW EXECUTE FUNCTION serial_fail_once();
+                """);
+        try (var serialApi = api(dbUrl, "serializable")) {
+            assertThat(serialApi.getBean(LedgerWorker.class).processBatch(2)).isEqualTo(2);
+            assertThat(journalCount("PROCESSOR:CAPTURE:serial-first")).isEqualTo(1);
+            assertThat(journalCount("PROCESSOR:CAPTURE:serial-retry")).isEqualTo(1);
+            assertThat(jdbc.queryForObject("""
+                    SELECT count(*) FROM work_failures f JOIN source_events e USING (tenant_id,event_id)
+                    WHERE e.source_event_id IN ('serial-first','serial-retry')
+                    """, Long.class)).isZero();
+            try (var owner = DriverManager.getConnection(dbUrl, "verity_owner", OWNER_PASSWORD);
+                 var statement = owner.createStatement();
+                 var result = statement.executeQuery("SELECT last_value FROM serial_retry_probe")) {
+                assertThat(result.next() && result.getLong(1) == 2).isTrue();
+            }
+        } finally {
+            ownerSql("DROP TRIGGER serial_fail_once ON journals");
+        }
+    }
+
+
+
+    @Test
+    void workerBatchRollsBackAllEntriesOnNonRetryableJournalFailure() throws Exception {
+        var first = ingest(event("batch-first", "batch-first", "CAPTURE", "batch-first-pay", null, null, 125), 202);
+        var second = ingest(event("batch-fault", "batch-fault", "CAPTURE", "batch-fault-pay", null, null, 275), 202);
+        ownerSql("""
+                CREATE FUNCTION fail_second_batch_journal() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.economic_effect_key='PROCESSOR:CAPTURE:batch-fault' THEN
+                        RAISE EXCEPTION 'batch test integrity failure' USING ERRCODE='23514';
+                    END IF;
+                    RETURN NEW;
+                END $$;
+                CREATE TRIGGER fail_second_batch_journal BEFORE INSERT ON journals
+                    FOR EACH ROW EXECUTE FUNCTION fail_second_batch_journal();
+                """);
+        try {
+            assertThatThrownBy(() -> worker.processBatch(2)).isInstanceOf(org.springframework.dao.DataAccessException.class);
+            assertThat(view("events/" + first.path("eventId").asString()).path("processingStatus").asString()).isEqualTo("READY");
+            assertThat(view("events/" + second.path("eventId").asString()).path("processingStatus").asString()).isEqualTo("READY");
+            assertThat(journalCount("PROCESSOR:CAPTURE:batch-first")).isZero();
+            assertThat(journalCount("PROCESSOR:CAPTURE:batch-fault")).isZero();
+        } finally {
+            ownerSql("DROP TRIGGER fail_second_batch_journal ON journals");
+        }
+        assertThat(worker.processBatch(2)).isEqualTo(2);
+        assertThat(journalCount("PROCESSOR:CAPTURE:batch-first")).isEqualTo(1);
+        assertThat(journalCount("PROCESSOR:CAPTURE:batch-fault")).isEqualTo(1);
+    }
+
+
+
+    @Test
+    void realProcessDeathBeforeCommitRollsBackAndSecondWorkerRecovers() throws Exception {
+        ownerSql("""
+                CREATE OR REPLACE FUNCTION test_crash_barrier() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                  IF NEW.economic_effect_key='PROCESSOR:CAPTURE:crash-precommit' THEN
+                    PERFORM set_config('lock_timeout','0',true);
+                    PERFORM set_config('statement_timeout','30s',true);
+                    PERFORM pg_advisory_xact_lock(917315);
+                  END IF;
+                  RETURN NEW;
+                END
+                $$;
+                CREATE TRIGGER test_crash BEFORE INSERT ON journals FOR EACH ROW EXECUTE FUNCTION test_crash_barrier();
+                """);
+        Process first = null;
+        Process second = null;
+        var input = event("crash-precommit", "crash-precommit", "CAPTURE", "crash-precommit", "crash-batch", null, 710);
+        try (var gate = DriverManager.getConnection(dbUrl, "verity_owner", OWNER_PASSWORD);
+             var sql = gate.createStatement()) {
+            sql.execute("SELECT pg_advisory_lock(917315)");
+            var accepted = ingest(input, 202);
+            first = startWorker("crash-first");
+            await(Duration.ofSeconds(20), () -> jdbc.queryForObject("""
+                    SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=917315 AND NOT granted
+                    """, Long.class) == 1);
+            assertThat(journalCount("PROCESSOR:CAPTURE:crash-precommit")).isZero();
+            assertThat(receipt(accepted).path("processingStatus").asString()).isEqualTo("READY");
+            var declaration = ingest(event("crash-decl", "crash-decl", "PAYOUT_DECLARED", null, "crash-batch", null, 710), 202);
+            var bank = ingest(event("crash-bank", "crash-bank", "BANK_SETTLEMENT", null, "crash-batch", null, 710), 202);
+            second = startWorker("crash-second");
+            await(Duration.ofSeconds(12), () -> jdbc.queryForObject("""
+                    WITH key AS (SELECT hashtextextended(?,923732) AS value)
+                    SELECT count(*) FROM pg_locks CROSS JOIN key WHERE locktype='advisory' AND NOT granted
+                      AND classid::bigint=((key.value >> 32) & 4294967295)
+                      AND objid::bigint=(key.value & 4294967295)
+                    """, Long.class, TENANT) == 1);
+            assertThat(first.isAlive() && second.isAlive()).isTrue();
+            assertThat(first.destroyForcibly().waitFor(10, TimeUnit.SECONDS)).isTrue();
+            // First worker is dead while the barrier remains closed. Its journal is still absent.
+            assertThat(journalCount("PROCESSOR:CAPTURE:crash-precommit")).isZero();
+            sql.execute("SELECT pg_advisory_unlock(917315)");
+            await(Duration.ofSeconds(25), () -> "DONE".equals(receipt(accepted).path("processingStatus").asString())
+                    && "DONE".equals(receipt(declaration).path("processingStatus").asString())
+                    && "DONE".equals(receipt(bank).path("processingStatus").asString()));
+            assertThat(second.isAlive()).isTrue();
+            assertThat(view("payouts/crash-batch").path("status").asString()).isEqualTo("MATCHED");
+            assertThat(journalCount("PROCESSOR:CAPTURE:crash-precommit")).isEqualTo(1);
+
+            // The second JVM is terminated after its commit is visible to independent connections.
+            assertThat(second.destroyForcibly().waitFor(10, TimeUnit.SECONDS)).isTrue();
+            assertThat(ingest(input, 200).path("eventId")).isEqualTo(accepted.path("eventId"));
+            second = startWorker("crash-restarted");
+            var probe = ingest(event("crash-probe", "crash-probe", "CAPTURE", "crash-probe", null, null, 1), 202);
+            await(Duration.ofSeconds(20), () -> "DONE".equals(receipt(probe).path("processingStatus").asString()));
+            assertThat(journalCount("PROCESSOR:CAPTURE:crash-precommit")).isEqualTo(1);
+            assertThat(view("payouts/crash-batch").path("allocatedEventIds").size()).isEqualTo(2);
+        } finally {
+            stopWorker(first);
+            stopWorker(second);
+            ownerSql("DROP TRIGGER test_crash ON journals");
+        }
+    }
+
+    @Test
+    void clientDisconnectAfterSendCanRecoverTheDurableReceipt() throws Exception {
+        String payload = event("lost-ack", "lost-ack", "CAPTURE", "lost-ack", null, null, 35);
+        byte[] body = payload.getBytes(StandardCharsets.UTF_8);
+        String auth = Base64.getEncoder().encodeToString(("ingestor:" + INGEST).getBytes(StandardCharsets.UTF_8));
+        try (var socket = new java.net.Socket("127.0.0.1", port)) {
+            var output = socket.getOutputStream();
+            output.write(("POST /api/v1/events HTTP/1.1\r\nHost: localhost\r\nAuthorization: Basic " + auth
+                    + "\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: " + body.length
+                    + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+            output.write(body);
+            output.flush();
+            socket.shutdownOutput();
+        }
+        await(Duration.ofSeconds(10), () -> jdbc.queryForObject("""
+                SELECT count(*) FROM source_events WHERE tenant_id=? AND source_event_id='lost-ack'
+                """, Long.class, TENANT) == 1);
+        var receipt = ingest(payload, 200);
+        assertThat(UUID.fromString(receipt.path("eventId").asString())).isEqualTo(jdbc.queryForObject("""
+                SELECT event_id FROM source_events WHERE tenant_id=? AND source_event_id='lost-ack'
+                """, UUID.class, TENANT));
+        drain();
+        assertThat(journalCount("PROCESSOR:CAPTURE:lost-ack")).isEqualTo(1);
+    }
+
+    private static Process startWorker(String tag) throws java.io.IOException {
+        var builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-jar", "target/verity-0.1.0-SNAPSHOT.jar", "--spring.profiles.active=worker",
+                "--spring.datasource.url=" + dbUrl).redirectErrorStream(true)
+                .redirectOutput(Path.of("target", "worker-" + tag + ".log").toFile());
+        builder.environment().put("VERITY_DB_PASSWORD", RUNTIME_PASSWORD);
+        builder.environment().remove("VERITY_MIGRATION_PASSWORD");
+        builder.environment().remove("VERITY_BOOTSTRAP_PASSWORD");
+        return builder.start();
+    }
+
+    private static void stopWorker(Process process) throws InterruptedException {
+        if (process != null && process.isAlive()) {
+            process.destroy();
+            if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                process.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+    private static void ownerSql(String command) throws SQLException {
+        try (var conn = DriverManager.getConnection(dbUrl, "verity_owner", OWNER_PASSWORD);
+             var sql = conn.createStatement()) {
+            sql.execute(command);
+        }
+    }
+
+    private static long journalCount(String key) {
+        return jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key=?", Long.class, key);
+    }
+
+    @FunctionalInterface
+    private interface Condition {
+        boolean satisfied() throws Exception;
+    }
+
+    private static void await(Duration timeout, Condition condition) throws Exception {
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (System.nanoTime() < deadline) {
+            if (condition.satisfied()) {
+                return;
+            }
+            Thread.sleep(75);
+        }
+        fail("Condition was not satisfied within " + timeout);
+    }
+
+
+
+    @Test
+    void reversedDeliveryIntoSeparateDatabaseConverges() throws Exception {
+        var inputs = java.util.List.of(
+                event("perm-order", "perm-order", "ORDER_CREATED", "perm-pay", null, null, 1000),
+                event("perm-cap", "perm-cap", "CAPTURE", "perm-pay", "perm", null, 1000),
+                event("perm-fee", "perm-fee", "PROCESSING_FEE", "perm-pay", "perm", "perm-cap", 20),
+                event("perm-ref", "perm-ref", "REFUND", "perm-pay", "perm", "perm-cap", 180),
+                event("perm-decl", "perm-decl", "PAYOUT_DECLARED", null, "perm", null, 800),
+                event("perm-bank", "perm-bank", "BANK_SETTLEMENT", null, "perm", null, 800),
+                event("perm-close", "perm-close", "SOURCE_WINDOW_CLOSED", null, "perm", null, 0));
+        for (String body : inputs) {
+            ingest(body, 202);
+            drain();
+        }
+        var expected = canonicalPayout(jdbc);
+        assertThat(view("payouts/perm").path("status").asString()).isEqualTo("MATCHED");
+        assertThat(expected).hasSize(9);
+        String replayUrl = freshDatabase();
+        int originalPort = port;
+        try (var replay = api(replayUrl)) {
+            port = ((WebServerApplicationContext) replay).getWebServer().getPort();
+            var replayWorker = replay.getBean(LedgerWorker.class);
+            for (String body : inputs.reversed()) {
+                ingest(body, 202);
+                drain(replayWorker);
+            }
+            assertThat(view("payments/perm-pay").path("status").asString()).isEqualTo("MATCHED");
+            assertThat(view("payouts/perm").path("status").asString()).isEqualTo("MATCHED");
+            assertThat(canonicalPayout(replay.getBean(JdbcTemplate.class))).containsExactlyElementsOf(expected);
+        } finally {
+            port = originalPort;
+        }
+    }
+
+    private static java.util.List<String> canonicalPayout(JdbcTemplate db) {
+        var rows = new java.util.ArrayList<>(db.queryForList("""
+                SELECT concat_ws(':',j.economic_effect_key,l.side,l.account_code,l.amount_minor,l.currency)
+                FROM journals j JOIN journal_lines l USING (tenant_id,journal_id)
+                JOIN source_events e USING (tenant_id,event_id)
+                WHERE j.tenant_id=? AND e.payout_ref='perm'
+                ORDER BY j.economic_effect_key,l.side
+                """, String.class, TENANT));
+        rows.add(db.queryForObject("""
+                SELECT concat_ws(':',status,details->>'expectedNetMinor',details->>'observedNetMinor',
+                          details->>'deltaMinor',details->>'sourceWindowComplete')
+                FROM payout_decisions WHERE tenant_id=? AND payout_ref='perm' ORDER BY decision_id DESC LIMIT 1
+                """, String.class, TENANT));
+        return rows;
+    }
+
+
+    private static JsonNode view(String path) throws Exception {
+        var result = request("GET", "/api/v1/" + path, "auditor:" + AUDIT, null);
+        assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
+        return JSON.readTree(result.body());
+    }
+
+    private static JsonNode ingest(String body, int status) throws Exception {
+        var result = request("POST", "/api/v1/events", "ingestor:" + INGEST, body);
+        assertThat(result.statusCode()).as(result.body()).isEqualTo(status);
+        return JSON.readTree(result.body());
+    }
+
+    private static JsonNode receipt(JsonNode initial) throws Exception {
+        var result = request("GET", "/api/v1/events/" + initial.path("eventId").asString(), "auditor:" + AUDIT, null);
+        assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
+        return JSON.readTree(result.body());
+    }
+
+    private static String reason(JsonNode initial) throws Exception {
+        return receipt(initial).path("reason").asString();
+    }
+
+    private static HttpResponse<String> request(String method, String path, String auth, String body) throws Exception {
+        return request(method, path, auth, body, null);
+    }
+
+    private static HttpResponse<String> request(String method, String path, String auth, String body, String key) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).timeout(Duration.ofSeconds(30));
+        if (key != null) {
+            builder.header("Idempotency-Key", key);
+        }
+        if (auth != null) {
+            builder.header("Authorization", "Basic " + Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8)));
+        }
+        if (body != null) {
+            builder.header("Content-Type", "application/json");
+        }
+        return HTTP.send(builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String event(String id, String record, String type, String payment, String payout, String related, long amount) {
+        var json = JSON.createObjectNode().put("schemaVersion", 1).put("tenantId", TENANT)
+                .put("source", type.startsWith("BANK") || "SOURCE_WINDOW_CLOSED".equals(type) ? "BANK"
+                        : ("ORDER_CREATED".equals(type) || "MERCHANT_WINDOW_CLOSED".equals(type)) ? "MERCHANT" : "PROCESSOR")
+                .put("sourceEventId", id).put("sourceRecordId", record).put("eventType", type)
+                .put("paymentRef", payment).put("payoutRef", payout).put("relatedRecordRef", related)
+                .put("amountMinor", amount).put("currency", "INR").put("occurredAt", "2026-12-03T10:00:00Z");
+        if ("ORDER_CREATED".equals(type)) {
+            json.put("orderRef", record);
+        }
+        return json.toString();
+    }
+
+    private static void drain() {
+        drain(worker);
+    }
+
+    private static void drain(LedgerWorker worker) {
+        for (int i = 0; i < 150; i++) {
+            if (!worker.processOne()) {
+                return;
+            }
+        }
+        fail("Unexpected persistent queue backlog");
+    }
+
+    private static BigDecimal balance(String payout, String account) {
+        return jdbc.queryForObject("""
+                SELECT coalesce(sum(CASE WHEN l.side='DEBIT' THEN l.amount_minor::numeric ELSE -l.amount_minor::numeric END),0)
+                FROM journal_lines l JOIN journals j USING (tenant_id,journal_id)
+                JOIN source_events e USING (tenant_id,event_id)
+                WHERE e.payout_ref=? AND l.account_code=?
+                """, BigDecimal.class, payout, account);
+    }
+}

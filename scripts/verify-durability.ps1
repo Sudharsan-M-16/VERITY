@@ -1,0 +1,149 @@
+
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidatePattern('^verity-check-[0-9a-f]{10}$')][string]$Project,
+    [string]$Distro = 'FedoraLinux-42',
+    [string]$ComposeOverride = '.local/verification-compose.yml',
+    [ValidateRange(1024,65535)][int]$HttpPort = 58080,
+    [ValidateRange(0,100000)][int]$SmokePayments = 0,
+    [ValidateRange(0,2147483647)][int]$SmokeSeed = 42,
+    [ValidateRange(1,16)][int]$SmokeClients = 1,
+    [ValidateRange(1,8)][int]$WorkerCount = 2,
+    [ValidateRange(1,64)][int]$HttpBatch = 1,
+    [ValidateRange(1,32)][int]$WorkerBatch = 1,
+    [switch]$DatabaseVerify,
+    [string]$InputDirectory,
+    [switch]$ProfileRun
+)
+$ErrorActionPreference = 'Stop'
+Push-Location (Split-Path -Parent $PSScriptRoot)
+$api = $null
+$workers = @()
+$sampler = $null
+try {
+    $java = Join-Path $env:JAVA_HOME 'bin/java.exe'
+    $jar = 'target/verity-0.1.0-SNAPSHOT.jar'
+    $url = "http://127.0.0.1:$HttpPort"
+    $run = ".local/$Project-durability"
+    New-Item -ItemType Directory -Path "$run/docker" -Force | Out-Null
+    if ($env:VERITY_JDBC_URL -notmatch '^jdbc:postgresql://127[.]0[.]0[.]1:[0-9]+/verity$') {
+        throw 'A loopback VERITY_JDBC_URL pointing to the disposable verity database is required'
+    }
+    $dbPort = ([uri]($env:VERITY_JDBC_URL.Substring(5))).Port
+    $wslRoot = (wsl -d $Distro -- pwd).Trim()
+    function Invoke-DbCompose {
+        wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $Project -f compose.yml -f $ComposeOverride @args
+        if ($LASTEXITCODE) { throw "Compose failed for $Project" }
+    }
+    $ports = @(Invoke-DbCompose port db 5432)
+    if ($ports -notcontains "127.0.0.1:$dbPort") { throw 'Unexpected disposable DB mapping' }
+    & $java -jar $jar --spring.profiles.active=migrate *> "$run/migrate.log"
+    if ($LASTEXITCODE) { throw 'Migration process failed' }
+    $api = Start-Process $java -ArgumentList '-jar',$jar,"--server.port=$HttpPort" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$run/api.log" -RedirectStandardError "$run/api-error.log"
+    foreach ($index in 1..$WorkerCount) {
+        $workers += Start-Process $java -ArgumentList '-jar',$jar,'--spring.profiles.active=worker',"--VERITY_WORKER_BATCH_SIZE=$WorkerBatch" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$run/worker-$index.log" -RedirectStandardError "$run/worker-$index-error.log"
+    }
+    $healthy = $false
+    for ($i=0; $i -lt 45; $i++) {
+        try { $healthy = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2).status -eq 'UP' } catch {}
+        if ($healthy) { break }
+        if ($api.HasExited) { throw 'API exited before becoming healthy' }
+        Start-Sleep -Milliseconds 500
+    }
+    if (!$healthy) { throw 'API never became healthy' }
+    python simulator/golden.py "$run/sources"
+    if ($LASTEXITCODE) { throw 'Golden source generation failed' }
+    python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/before.json"
+    if ($LASTEXITCODE) { throw 'Golden result did not match before database restart' }
+    Invoke-DbCompose stop db
+    python scripts/check-storage-outage.py "$run/sources" --url $url
+    if ($LASTEXITCODE) { throw 'The API did not reject the receipt during the planned outage' }
+    Invoke-DbCompose up -d --wait db
+    python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/after.json"
+    if ($LASTEXITCODE) { throw 'Golden result did not match after database restart' }
+    if ((Get-FileHash "$run/before.json").Hash -ne (Get-FileHash "$run/after.json").Hash) {
+        throw 'Canonical demo result or receipt IDs changed after restart'
+    }
+    'PASS: PostgreSQL restarted with persistent receipt IDs and financial effects.'
+    if ($SmokePayments -gt 0) {
+        $inputPath = if ($InputDirectory) { (Resolve-Path -LiteralPath $InputDirectory).Path } else { "$run/workload" }
+        if (!$InputDirectory) {
+            python bench/generate.py $inputPath --payments $SmokePayments --seed $SmokeSeed
+            if ($LASTEXITCODE) { throw 'Workload generation failed' }
+        }
+        $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
+        if ($manifest.logical_payments -ne $SmokePayments -or $manifest.seed -ne $SmokeSeed) {
+            throw 'Input manifest does not agree with the selected count and seed'
+        }
+        $databaseOptions = if ($DatabaseVerify) { @('--database-container', "$Project-db-1", '--distro', $Distro) } else { @() }
+        if ($ProfileRun) {
+            "CREATE EXTENSION IF NOT EXISTS pg_stat_statements; SELECT pg_stat_statements_reset();" |
+                wsl -d $Distro -- docker exec -i "$Project-db-1" psql -XAt -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity |
+                Set-Content "$run/profile-setup.txt"
+            if ($LASTEXITCODE) { throw 'Disposable PostgreSQL profiling setup failed' }
+            $jcmd = Join-Path $env:JAVA_HOME 'bin/jcmd.exe'
+            $pids = @($api.Id) + @($workers | ForEach-Object Id)
+            foreach ($id in $pids) {
+                & $jcmd $id JFR.start name=verity settings=profile *> "$run/jfr-$id-start.txt"
+                if ($LASTEXITCODE) { throw "JFR could not start for benchmark process $id" }
+            }
+            $sampler = Start-Job -ArgumentList (Get-Location).Path,$Distro,"$Project-db-1",$run,($pids -join ',') -ScriptBlock {
+                param($Root,$Distribution,$Container,$Output,$ProcessIds)
+                Set-Location -LiteralPath $Root
+                $ids = $ProcessIds -split ','
+                while ($true) {
+                    Get-Content verify/profile-snapshot.sql -Raw |
+                        wsl -d $Distribution -- docker exec -i $Container psql -XAtq -U verity_bootstrap -d verity |
+                        Add-Content "$Output/profile-postgres.ndjson"
+                    [pscustomobject]@{at=[DateTimeOffset]::UtcNow.ToString('o'); processes=@(
+                        Get-Process -Id $ids -ErrorAction SilentlyContinue | Select-Object Id,CPU,WorkingSet64,PeakWorkingSet64
+                    )} | ConvertTo-Json -Compress -Depth 3 | Add-Content "$Output/profile-jvm.ndjson"
+                    Start-Sleep -Seconds 8
+                }
+            }
+        }
+        python bench/run.py $inputPath "$run/oracle" --url $url --clients $SmokeClients --http-batch $HttpBatch @databaseOptions
+        $benchExit = $LASTEXITCODE
+        if ($ProfileRun) {
+            Stop-Job $sampler
+            foreach ($id in $pids) {
+                & $jcmd $id JFR.dump name=verity "filename=$run/jfr-$id.jfr" *> "$run/jfr-$id-dump.txt"
+                if ($LASTEXITCODE) { throw "JFR could not dump benchmark process $id" }
+            }
+            Get-Content verify/profile-statements.sql -Raw |
+                wsl -d $Distro -- docker exec -i "$Project-db-1" psql -Xq -U verity_bootstrap -d verity |
+                Set-Content "$run/profile-statements.csv"
+            if ($LASTEXITCODE) { throw 'PostgreSQL statement profile export failed' }
+        }
+        if ($benchExit) { throw 'Oracle workload failed' }
+        $measurements = Get-Content verify/invariants.sql -Raw |
+            wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $Project -f compose.yml -f $ComposeOverride exec -T db psql -X -A -t -q -U verity_bootstrap -d verity
+        if ($LASTEXITCODE) { throw 'Database invariant query failed' }
+        $measurements | Tee-Object "$run/oracle/sql-invariants.txt"
+        if (@($measurements | Where-Object { $_ -match '\|0$' }).Count -ne 8) { throw 'Database invariants failed' }
+        $timingJson = Get-Content verify/workload-metrics.sql -Raw |
+            wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $Project -f compose.yml -f $ComposeOverride exec -T db psql -X -A -t -q -U verity_bootstrap -d verity -v "prefix=bench-${SmokeSeed}-"
+        if ($LASTEXITCODE) { throw 'Payout times query failed' }
+        $timingJson | Tee-Object "$run/oracle/durable-timings.json"
+        $timing = $timingJson | ConvertFrom-Json
+        if ($timing.payout_samples -ne [math]::Ceiling($SmokePayments / 5) -or $timing.negative_last_receipt_samples -ne 0) {
+            throw 'Payout timing sample coverage is incomplete or ordered incorrectly'
+        }
+        Get-Content verify/workload-payments.sql -Raw |
+            wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $Project -f compose.yml -f $ComposeOverride exec -T db psql -X -A -t -q -U verity_bootstrap -d verity -v "prefix=bench-${SmokeSeed}-" |
+            Set-Content -Encoding utf8 "$run/oracle/payment-projection.ndjson"
+        if ($LASTEXITCODE) { throw 'Payment projection export failed' }
+        python verify/compare_payments.py $inputPath "$run/oracle/payment-projection.ndjson" |
+            Tee-Object "$run/oracle/payment-verification.json"
+        if ($LASTEXITCODE) { throw 'Payment projection verification failed' }
+    }
+} finally {
+    if ($null -ne $sampler) {
+        Stop-Job $sampler -ErrorAction SilentlyContinue
+        Remove-Job $sampler -ErrorAction SilentlyContinue
+    }
+    foreach ($process in @($api) + $workers) {
+        if ($null -ne $process -and !$process.HasExited) { Stop-Process -InputObject $process }
+    }
+    Pop-Location
+}

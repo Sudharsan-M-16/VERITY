@@ -1,0 +1,61 @@
+
+name: Verify VERITY
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERITY_IT_ADMIN_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/postgres
+      VERITY_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/verity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Configure disposable project
+        shell: bash
+        run: |
+          for name in BOOTSTRAP MIGRATION DB INGEST AUDIT; do
+            value="$(openssl rand -hex 16)"
+            echo "::add-mask::$value"
+            echo "VERITY_${name}_PASSWORD=$value" >> "$GITHUB_ENV"
+          done
+          mkdir -p .local
+          cat > .local/ci.override.yml <<'YAML'
+          services:
+            db:
+              ports:
+                - "127.0.0.1:55432:5432"
+          YAML
+      - name: Wait for PostgreSQL
+        run: docker compose -p "verity-ci-${{ github.run_id }}-${{ github.run_attempt }}" -f compose.yml -f .local/ci.override.yml up -d --wait db
+      - name: Verify unit, migration, API, SQL, and process tests
+        run: sh mvnw -B -ntp verify
+      - name: Test the independent reference model
+        run: python3 -m unittest discover -s verify -p "test_*.py" -v
+      - name: Check local API and event contract syntax
+        run: |
+          python3 -m json.tool specs/openapi.json >/dev/null
+          python3 -m json.tool specs/events.schema.json >/dev/null
+      - name: Retain test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verity-test-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/worker-*.log
+      - name: Stop disposable database service
+        if: always()
+        run: docker compose -p "verity-ci-${{ github.run_id }}-${{ github.run_attempt }}" -f compose.yml -f .local/ci.override.yml stop db

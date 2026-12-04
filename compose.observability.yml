@@ -1,0 +1,27 @@
+services:
+  api:
+    environment:
+      VERITY_MONITOR_PASSWORD: ${VERITY_MONITOR_PASSWORD:?required}
+      VERITY_MONITORING_ENABLED: "true"
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    command: ["--config.file=/etc/prometheus/verity.yml", "--storage.tsdb.retention.time=2d"]
+    volumes:
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/verity.yml:ro
+      - ${VERITY_MONITOR_SECRET_FILE:?required}:/etc/prometheus/verity-password:ro
+    depends_on: [api]
+  grafana:
+    image: grafana/grafana:12.4.0-ubuntu@sha256:9a14379bd5a91671e196f148a6e965b9db78fc70ed4f2f1716d70c240cd9161f
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${VERITY_GRAFANA_PASSWORD:?required}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infra/monitoring/datasource.yml:/etc/grafana/provisioning/datasources/verity.yml:ro
+      - ./infra/monitoring/dashboards.yml:/etc/grafana/provisioning/dashboards/verity.yml:ro
+      - ./infra/monitoring/verity-dashboard.json:/etc/grafana/verity-dashboards/verity.json:ro
+    ports:
+      - "127.0.0.1:${VERITY_GRAFANA_PORT:-3000}:3000"
+    depends_on: [prometheus]

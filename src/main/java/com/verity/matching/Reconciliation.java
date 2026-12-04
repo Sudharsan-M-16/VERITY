@@ -1,0 +1,164 @@
+
+package com.verity.matching;
+
+import com.verity.domain.Event.Type;
+import java.math.BigInteger;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+public final class Reconciliation {
+    private Reconciliation() {}
+
+    public record Input(UUID eventId, String source, Type type, String record, String orderRef, String relatedRef,
+                        long amount, OffsetDateTime occurredAt, String state, String reason) {
+        boolean eligible() {
+            return "DONE".equals(state) && reason == null;
+        }
+    }
+
+    public record Payout(String payoutRef, String currency, int ruleVersion, String status, String reason,
+                         BigInteger grossMinor, BigInteger feeMinor, BigInteger refundMinor, BigInteger chargebackMinor,
+                         BigInteger chargebackReversalMinor, BigInteger expectedNetMinor, BigInteger declaredNetMinor,
+                         BigInteger observedNetMinor, BigInteger deltaMinor, boolean sourceWindowComplete,
+                         OffsetDateTime bankCutoff, List<UUID> evidenceEventIds, List<UUID> allocatedEventIds) {}
+
+    public record Payment(String paymentRef, String currency, int ruleVersion, String status, String reason,
+                          Long expectedMinor, Long observedMinor, BigInteger deltaMinor, List<UUID> evidenceEventIds) {}
+
+    public static Payout payout(String ref, List<Input> input) {
+        List<Input> eligible = input.stream().filter(Input::eligible).toList();
+        var declarations = ofType(eligible, Type.PAYOUT_DECLARED);
+        var banks = ofType(eligible, Type.BANK_SETTLEMENT);
+        var closures = ofType(eligible, Type.SOURCE_WINDOW_CLOSED);
+        var gross = sum(eligible, Type.CAPTURE);
+        var fee = sum(eligible, Type.PROCESSING_FEE);
+        var refunds = sum(eligible, Type.REFUND);
+        var chargebacks = sum(eligible, Type.CHARGEBACK_DEBIT);
+        var chargebackReversals = sum(eligible, Type.CHARGEBACK_REVERSAL);
+        var expected = gross.subtract(fee).subtract(refunds).subtract(chargebacks).add(chargebackReversals);
+        BigInteger declared = declarations.size() == 1 ? sum(declarations, Type.PAYOUT_DECLARED) : null;
+        boolean explicitSplit = declarations.size() == 1 && banks.size() > 1
+                && banks.stream().allMatch(bank -> declarations.getFirst().record().equals(bank.relatedRef()));
+        boolean wrongDeclaration = declarations.size() == 1 && banks.size() == 1
+                && banks.getFirst().relatedRef() != null
+                && !declarations.getFirst().record().equals(banks.getFirst().relatedRef());
+        BigInteger observed = banks.size() == 1 || explicitSplit
+                ? sum(banks, Type.BANK_SETTLEMENT).add(sum(eligible, Type.BANK_REVERSAL)) : null;
+        BigInteger delta = observed == null ? null : observed.subtract(expected);
+        var cutoff = closures.stream().map(Input::occurredAt).max(OffsetDateTime::compareTo).orElse(null);
+        boolean complete = cutoff != null && declarations.size() == 1
+                && !declarations.getFirst().occurredAt().isAfter(cutoff);
+        String status;
+        String reason;
+        if (hasReason(input, "ECONOMIC_CONFLICT")) {
+            status = reason = "ECONOMIC_CONFLICT";
+        } else if (declarations.size() > 1 || banks.size() > 1 && !explicitSplit) {
+            status = "AMBIGUOUS";
+            reason = declarations.size() > 1 ? "MULTIPLE_PAYOUT_DECLARATIONS" : "MULTIPLE_BANK_SETTLEMENTS";
+        } else if (hasReason(input, "INVALID_LIFECYCLE") || hasReason(input, "RETRIES_EXHAUSTED")) {
+            status = reason = "INVALID_LIFECYCLE";
+        } else if (wrongDeclaration) {
+            status = "INVALID_LIFECYCLE";
+            reason = "BANK_DECLARATION_REFERENCE_DIFFERS";
+        } else if (input.stream().anyMatch(i -> "WAITING".equals(i.state()) || "READY".equals(i.state()) || "RETRY".equals(i.state()))) {
+            status = "PENDING";
+            reason = "UNPROCESSED_EVIDENCE";
+        } else if (declared == null || gross.signum() == 0) {
+            status = "PENDING";
+            reason = declared == null ? "NO_DECLARATION" : "NO_CAPTURE_MEMBERS";
+        } else if (expected.compareTo(declared) != 0) {
+            status = observed == null ? "PENDING" : "AMOUNT_MISMATCH";
+            reason = "DECLARATION_MEMBER_TOTAL_DIFFERS";
+        } else if (observed == null) {
+            status = complete && declared.signum() > 0 ? "MISSING_BANK" : "PENDING";
+            reason = complete && declared.signum() > 0 ? "BANK_WINDOW_CLOSED" : "AWAITING_BANK_EVIDENCE";
+        } else if (delta.signum() != 0) {
+            status = "AMOUNT_MISMATCH";
+            reason = "BANK_NET_DIFFERS";
+        } else {
+            status = "MATCHED";
+            reason = "EXPLICIT_PAYOUT_NET_AGREES";
+        }
+
+        List<UUID> allocated = new ArrayList<>();
+        if ("MATCHED".equals(status)) {
+            eligible.stream().filter(i -> switch (i.type()) {
+                case CAPTURE, PROCESSING_FEE, REFUND, CHARGEBACK_DEBIT, CHARGEBACK_REVERSAL, BANK_SETTLEMENT,
+                     BANK_REVERSAL -> true;
+                default -> false;
+            }).map(Input::eventId).forEach(allocated::add);
+        }
+        return new Payout(ref, "INR", 1, status, reason, gross, fee, refunds, chargebacks, chargebackReversals,
+                expected, declared, observed, delta, complete, cutoff, input.stream().map(Input::eventId).toList(),
+                List.copyOf(allocated));
+    }
+
+    public static Payment payment(String ref, List<Input> input) {
+        List<Input> eligible = input.stream().filter(Input::eligible).toList();
+        var orders = ofType(eligible, Type.ORDER_CREATED);
+        var captures = ofType(eligible, Type.CAPTURE);
+        var failures = ofType(eligible, Type.CAPTURE_FAILED);
+        Input order = orders.size() == 1 ? orders.getFirst() : null;
+        Input capture = captures.size() == 1 ? captures.getFirst() : null;
+        Long expected = order == null ? null : order.amount();
+        Long observed = capture == null ? null : capture.amount();
+        BigInteger delta = expected == null || observed == null ? null
+                : BigInteger.valueOf(observed).subtract(BigInteger.valueOf(expected));
+        String status;
+        String reason;
+        if (hasReason(input, "ECONOMIC_CONFLICT")) {
+            status = reason = "ECONOMIC_CONFLICT";
+        } else if (orders.size() > 1 || captures.size() > 1) {
+            status = "AMBIGUOUS";
+            reason = "MULTIPLE_EXACT_REFERENCE_CANDIDATES";
+        } else if (hasReason(input, "INVALID_LIFECYCLE") || hasReason(input, "RETRIES_EXHAUSTED")) {
+            status = reason = "INVALID_LIFECYCLE";
+        } else if (order != null && !failures.isEmpty()) {
+            status = "STATUS_MISMATCH";
+            reason = "PROCESSOR_REPORTED_CAPTURE_FAILURE";
+        } else if (input.stream().anyMatch(i -> ("READY".equals(i.state()) || "RETRY".equals(i.state()) || "WAITING".equals(i.state())))) {
+            status = "PENDING";
+            reason = "UNPROCESSED_EVIDENCE";
+        } else if (order != null && capture == null && closes(eligible, Type.PROCESSOR_WINDOW_CLOSED, order)) {
+            status = "MISSING_PROCESSOR";
+            reason = "PROCESSOR_WINDOW_CLOSED";
+        } else if (capture != null && order == null && closes(eligible, Type.MERCHANT_WINDOW_CLOSED, capture)) {
+            status = "MISSING_MERCHANT";
+            reason = "MERCHANT_WINDOW_CLOSED";
+        } else if (order == null || capture == null) {
+            status = "PENDING";
+            reason = "MISSING_EXACT_REFERENCE_COUNTERPART";
+        } else if (capture.orderRef() != null && !Objects.equals(capture.orderRef(), order.orderRef())) {
+            status = "STATUS_MISMATCH";
+            reason = "ORDER_REFERENCE_DIFFERS";
+        } else if (delta.signum() != 0) {
+            status = "AMOUNT_MISMATCH";
+            reason = "CAPTURE_AMOUNT_DIFFERS";
+        } else {
+            status = "MATCHED";
+            reason = "EXACT_PAYMENT_REFERENCE_AGREES";
+        }
+        return new Payment(ref, "INR", 1, status, reason, expected, observed, delta,
+                input.stream().map(Input::eventId).toList());
+    }
+
+    private static boolean closes(List<Input> evidence, Type closingType, Input counterpart) {
+        return evidence.stream().anyMatch(i -> i.type() == closingType && !i.occurredAt().isBefore(counterpart.occurredAt()));
+    }
+
+    private static List<Input> ofType(List<Input> input, Type type) {
+        return input.stream().filter(i -> i.type() == type).toList();
+    }
+
+    private static BigInteger sum(List<Input> input, Type type) {
+        return input.stream().filter(i -> i.type() == type).map(i -> BigInteger.valueOf(i.amount()))
+                .reduce(BigInteger.ZERO, BigInteger::add);
+    }
+
+    private static boolean hasReason(List<Input> input, String reason) {
+        return input.stream().anyMatch(i -> reason.equals(i.reason()));
+    }
+}

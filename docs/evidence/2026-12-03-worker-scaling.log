@@ -1,0 +1,13 @@
+Completed trial-1-workers-1
+Completed trial-1-workers-2
+Completed trial-2-workers-2
+Completed trial-2-workers-1
+Evidence: .local/scaling-02282d64b8
+
+workers repetition accepted_events_per_second receipt_p95_ms last_receipt_to_decision_p95_ms
+------- ---------- -------------------------- -------------- -------------------------------
+      1          1                      48.52          85.48                          203.90
+      2          1                      48.81          82.85                          143.09
+      2          2                      48.43          89.73                          106.61
+      1          2                      49.04          85.76                          127.47
+

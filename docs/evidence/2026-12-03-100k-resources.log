@@ -1,0 +1,330 @@
+2026-12-03T16:33:02.3446231+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       1.55%     72.56MiB / 15.44GiB   0.46%     229kB / 226kB     0B / 56.4MB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.18%     341.8MiB / 15.44GiB   2.16%     37.7kB / 44.6kB   0B / 0B       54
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   3.29%     301.1MiB / 15.44GiB   1.90%     93.9kB / 74.2kB   0B / 0B       39
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   2.77%     275.7MiB / 15.44GiB   1.74%     103kB / 85.6kB    0B / 0B       40
+2026-12-03T16:33:29.6480166+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       164.05%   194.3MiB / 15.44GiB   1.23%     101MB / 41.9MB    0B / 476MB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      197.08%   429.9MiB / 15.44GiB   2.72%     30.4MB / 81.2MB   0B / 0B      57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.62%     295.5MiB / 15.44GiB   1.87%     11MB / 11.6MB     0B / 0B      37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.04%    262.9MiB / 15.44GiB   1.66%     11.2MB / 11.8MB   0B / 0B      37
+2026-12-03T16:33:56.9741309+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       192.29%   224.5MiB / 15.44GiB   1.42%     203MB / 79.8MB    0B / 1.1GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      188.17%   431.3MiB / 15.44GiB   2.73%     66.1MB / 178MB    0B / 0B      57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.03%     296.7MiB / 15.44GiB   1.88%     19.2MB / 20.1MB   0B / 0B      37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   6.49%     263.4MiB / 15.44GiB   1.67%     19.1MB / 19.9MB   0B / 0B      37
+2026-12-03T16:34:24.1895060+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       254.42%   319.9MiB / 15.44GiB   2.02%     336MB / 129MB     0B / 1.9GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      343.43%   433.8MiB / 15.44GiB   2.74%     113MB / 304MB     0B / 0B      57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   20.99%    297.3MiB / 15.44GiB   1.88%     30.2MB / 31.5MB   0B / 0B      37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   22.91%    268.7MiB / 15.44GiB   1.70%     31MB / 32.3MB     0B / 0B      38
+2026-12-03T16:34:51.5555702+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       207.52%   332.7MiB / 15.44GiB   2.10%     487MB / 191MB     0B / 2.98GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      262.88%   434.2MiB / 15.44GiB   2.75%     157MB / 425MB     0B / 0B       57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   14.01%    312.1MiB / 15.44GiB   1.97%     46.4MB / 48.3MB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   15.03%    276.8MiB / 15.44GiB   1.75%     46.7MB / 48.7MB   0B / 0B       37
+2026-12-03T16:35:17.9477653+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       175.08%   532.2MiB / 15.44GiB   3.37%     640MB / 253MB     0B / 4.31GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      198.73%   438MiB / 15.44GiB     2.77%     205MB / 555MB     0B / 0B       60
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.09%    317.3MiB / 15.44GiB   2.01%     62.2MB / 64.8MB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.58%    279MiB / 15.44GiB     1.77%     62MB / 64.6MB     0B / 0B       37
+2026-12-03T16:35:45.3787724+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       215.17%   558.3MiB / 15.44GiB   3.53%     814MB / 320MB     0B / 5.21GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      247.09%   437.2MiB / 15.44GiB   2.77%     262MB / 709MB     0B / 0B       57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   15.25%    317.3MiB / 15.44GiB   2.01%     78.5MB / 81.6MB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.90%    279MiB / 15.44GiB     1.77%     79.3MB / 82.5MB   0B / 0B       37
+2026-12-03T16:36:12.7236578+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       63.04%    614.7MiB / 15.44GiB   3.89%     974MB / 384MB     0B / 6.52GB   28
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      1.98%     436.9MiB / 15.44GiB   2.76%     312MB / 845MB     0B / 0B       57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   6.32%     317.5MiB / 15.44GiB   2.01%     94.7MB / 98.4MB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   5.43%     279.1MiB / 15.44GiB   1.77%     94.9MB / 98.8MB   0B / 0B       37
+2026-12-03T16:36:40.3110194+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       197.00%   841MiB / 15.44GiB     5.32%     1.15GB / 454MB   0B / 7.65GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      244.07%   437.6MiB / 15.44GiB   2.77%     368MB / 997MB    0B / 0B       57
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.25%    317.5MiB / 15.44GiB   2.01%     112MB / 116MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   14.46%    279.2MiB / 15.44GiB   1.77%     112MB / 116MB    0B / 0B       37
+2026-12-03T16:37:07.7496071+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       147.45%   1.094GiB / 15.44GiB   7.09%     1.22GB / 505MB   0B / 8.18GB   28
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437.6MiB / 15.44GiB   2.77%     378MB / 1.02GB   0B / 0B       56
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   14.81%    317.6MiB / 15.44GiB   2.01%     135MB / 140MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   13.63%    279.3MiB / 15.44GiB   1.77%     135MB / 140MB    0B / 0B       37
+2026-12-03T16:37:35.4583395+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       56.32%    1.144GiB / 15.44GiB   7.41%     1.27GB / 552MB   0B / 8.64GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.15%     437.6MiB / 15.44GiB   2.77%     378MB / 1.02GB   0B / 0B       56
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.32%    317.9MiB / 15.44GiB   2.01%     159MB / 164MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   12.59%    279.3MiB / 15.44GiB   1.77%     158MB / 164MB    0B / 0B       37
+2026-12-03T16:38:03.0480514+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       63.17%    1.152GiB / 15.44GiB   7.46%     1.32GB / 599MB   0B / 8.83GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.61%    317.9MiB / 15.44GiB   2.01%     182MB / 188MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   13.10%    279.4MiB / 15.44GiB   1.77%     181MB / 187MB    0B / 0B       37
+2026-12-03T16:38:30.8351065+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       117.07%   1.185GiB / 15.44GiB   7.68%     1.37GB / 650MB   0B / 9.08GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.19%    317.7MiB / 15.44GiB   2.01%     207MB / 215MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.86%    279.4MiB / 15.44GiB   1.77%     206MB / 213MB    0B / 0B       37
+2026-12-03T16:38:58.6326991+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       67.93%    1.188GiB / 15.44GiB   7.70%     1.42GB / 701MB   0B / 9.29GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   16.48%    317.8MiB / 15.44GiB   2.01%     233MB / 241MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   13.74%    279.5MiB / 15.44GiB   1.77%     232MB / 240MB    0B / 0B       37
+2026-12-03T16:39:26.2326109+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       46.64%    1.235GiB / 15.44GiB   8.00%     1.47GB / 749MB   0B / 9.52GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.68%     326MiB / 15.44GiB     2.06%     257MB / 266MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.54%     276.5MiB / 15.44GiB   1.75%     256MB / 265MB    0B / 0B       37
+2026-12-03T16:39:53.9951470+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       104.38%   1.239GiB / 15.44GiB   8.03%     1.52GB / 800MB   0B / 9.71GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.46%     326.1MiB / 15.44GiB   2.06%     282MB / 292MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.61%     276.6MiB / 15.44GiB   1.75%     282MB / 291MB    0B / 0B       37
+2026-12-03T16:40:21.7945737+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       49.29%    1.291GiB / 15.44GiB   8.36%     1.58GB / 852MB   0B / 9.96GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.45%     326.3MiB / 15.44GiB   2.06%     308MB / 319MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.59%    281.7MiB / 15.44GiB   1.78%     308MB / 318MB    0B / 0B       37
+2026-12-03T16:40:49.5398246+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       53.36%    1.296GiB / 15.44GiB   8.39%     1.63GB / 900MB   0B / 10.1GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.90%     326.4MiB / 15.44GiB   2.06%     332MB / 344MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.58%    281.7MiB / 15.44GiB   1.78%     332MB / 343MB    0B / 0B       37
+2026-12-03T16:41:17.5115056+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       118.66%   1.34GiB / 15.44GiB    8.68%     1.68GB / 949MB   0B / 10.4GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.50%    326.4MiB / 15.44GiB   2.07%     357MB / 369MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.72%    281.8MiB / 15.44GiB   1.78%     356MB / 368MB    0B / 0B       37
+2026-12-03T16:41:45.2898463+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       50.39%    1.344GiB / 15.44GiB   8.71%     1.72GB / 992MB   0B / 10.6GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.14%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.30%     326.4MiB / 15.44GiB   2.07%     379MB / 392MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.12%     281.8MiB / 15.44GiB   1.78%     380MB / 392MB    0B / 0B       37
+2026-12-03T16:42:13.0675376+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       114.24%   1.377GiB / 15.44GiB   8.92%     1.77GB / 1.04GB   0B / 10.9GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   13.04%    326.4MiB / 15.44GiB   2.07%     401MB / 414MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   13.42%    281.8MiB / 15.44GiB   1.78%     402MB / 415MB     0B / 0B       37
+2026-12-03T16:42:41.0100339+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       52.63%    1.381GiB / 15.44GiB   8.95%     1.82GB / 1.08GB   0B / 11.1GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.08%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.93%    326.5MiB / 15.44GiB   2.07%     425MB / 439MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.80%    281.8MiB / 15.44GiB   1.78%     424MB / 438MB     0B / 0B       37
+2026-12-03T16:43:08.9989209+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       85.70%    1.473GiB / 15.44GiB   9.54%     1.87GB / 1.14GB   0B / 11.4GB   28
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     436.9MiB / 15.44GiB   2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.31%    326.6MiB / 15.44GiB   2.07%     451MB / 466MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   12.48%    281.9MiB / 15.44GiB   1.78%     452MB / 467MB     0B / 0B       37
+2026-12-03T16:43:36.8600519+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       109.84%   1.464GiB / 15.44GiB   9.49%     1.93GB / 1.19GB   0B / 11.7GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.29%    326.6MiB / 15.44GiB   2.07%     479MB / 495MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.06%    281.9MiB / 15.44GiB   1.78%     479MB / 494MB     0B / 0B       37
+2026-12-03T16:44:04.7758915+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       77.85%    1.469GiB / 15.44GiB   9.52%     1.98GB / 1.24GB   0B / 11.9GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.13%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.76%    326.6MiB / 15.44GiB   2.07%     504MB / 521MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   12.01%    282MiB / 15.44GiB     1.78%     505MB / 522MB     0B / 0B       37
+2026-12-03T16:44:32.7735419+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       95.75%    1.488GiB / 15.44GiB   9.64%     2.03GB / 1.29GB   0B / 12.3GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.85%     326.6MiB / 15.44GiB   2.07%     526MB / 543MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   8.63%     282.2MiB / 15.44GiB   1.79%     526MB / 543MB     0B / 0B       37
+2026-12-03T16:45:00.6278779+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       65.78%    1.493GiB / 15.44GiB   9.67%     2.07GB / 1.33GB   0B / 12.6GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.14%    326.7MiB / 15.44GiB   2.07%     549MB / 567MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.91%    282MiB / 15.44GiB     1.78%     549MB / 566MB     0B / 0B       37
+2026-12-03T16:45:28.4098897+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       48.59%    1.526GiB / 15.44GiB   9.88%     2.12GB / 1.38GB   0B / 12.8GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.12%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.72%     326.7MiB / 15.44GiB   2.07%     571MB / 590MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   8.80%     282MiB / 15.44GiB     1.78%     572MB / 590MB     0B / 0B       37
+2026-12-03T16:45:56.3044601+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       66.47%    1.53GiB / 15.44GiB    9.91%     2.17GB / 1.43GB   0B / 13.1GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.08%    326.7MiB / 15.44GiB   2.07%     595MB / 615MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   12.40%    282MiB / 15.44GiB     1.78%     595MB / 614MB     0B / 0B       37
+2026-12-03T16:46:24.1121607+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       61.89%    1.591GiB / 15.44GiB   10.31%    2.22GB / 1.48GB   0B / 13.3GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.82%    326.7MiB / 15.44GiB   2.07%     620MB / 640MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   12.22%    282.1MiB / 15.44GiB   1.78%     620MB / 640MB     0B / 0B       37
+2026-12-03T16:46:51.7152854+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       50.18%    1.595GiB / 15.44GiB   10.33%    2.27GB / 1.52GB   0B / 13.7GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.29%     326.7MiB / 15.44GiB   2.07%     643MB / 664MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.63%     282.1MiB / 15.44GiB   1.78%     643MB / 664MB     0B / 0B       37
+2026-12-03T16:47:19.6368419+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O   PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       47.93%    1.603GiB / 15.44GiB   10.39%    2.32GB / 1.57GB   0B / 14GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B     50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.27%     326.8MiB / 15.44GiB   2.07%     669MB / 690MB     0B / 0B     37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   8.95%     282.2MiB / 15.44GiB   1.79%     670MB / 691MB     0B / 0B     37
+2026-12-03T16:47:47.7632260+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       53.22%    1.607GiB / 15.44GiB   10.41%    2.37GB / 1.62GB   0B / 14.2GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.49%     326.9MiB / 15.44GiB   2.07%     691MB / 712MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.39%     282.2MiB / 15.44GiB   1.79%     691MB / 713MB     0B / 0B       37
+2026-12-03T16:48:15.8533386+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       51.16%    1.714GiB / 15.44GiB   11.10%    2.41GB / 1.66GB   0B / 14.5GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.48%    326.9MiB / 15.44GiB   2.07%     714MB / 736MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.64%     282.2MiB / 15.44GiB   1.79%     715MB / 737MB     0B / 0B       37
+2026-12-03T16:48:43.8037355+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       62.30%    1.718GiB / 15.44GiB   11.13%    2.46GB / 1.71GB   0B / 14.9GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.27%    326.9MiB / 15.44GiB   2.07%     736MB / 759MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.98%    282.5MiB / 15.44GiB   1.79%     736MB / 759MB     0B / 0B       37
+2026-12-03T16:49:11.9658918+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       52.04%    1.734GiB / 15.44GiB   11.23%    2.51GB / 1.76GB   0B / 15.2GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.13%     326.9MiB / 15.44GiB   2.07%     760MB / 783MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.24%    282.2MiB / 15.44GiB   1.79%     760MB / 783MB     0B / 0B       37
+2026-12-03T16:49:40.0292914+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       105.27%   1.738GiB / 15.44GiB   11.26%    2.56GB / 1.8GB   0B / 15.5GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.17%     326.9MiB / 15.44GiB   2.07%     783MB / 807MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   8.27%     282.2MiB / 15.44GiB   1.79%     784MB / 808MB    0B / 0B       37
+2026-12-03T16:50:08.0747807+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       92.08%    1.756GiB / 15.44GiB   11.38%    2.6GB / 1.85GB   0B / 15.8GB   28
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.80%    326.9MiB / 15.44GiB   2.07%     808MB / 832MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.75%    282.5MiB / 15.44GiB   1.79%     809MB / 833MB    0B / 0B       37
+2026-12-03T16:50:36.2004010+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       59.09%    1.755GiB / 15.44GiB   11.37%    2.66GB / 1.9GB   0B / 16.1GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437MiB / 15.44GiB     2.76%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.82%     326.9MiB / 15.44GiB   2.07%     832MB / 857MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.82%     282.2MiB / 15.44GiB   1.79%     832MB / 857MB    0B / 0B       37
+2026-12-03T16:51:04.1063244+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       61.23%    1.759GiB / 15.44GiB   11.40%    2.71GB / 1.95GB   0B / 16.4GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437.1MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.35%    326.9MiB / 15.44GiB   2.07%     858MB / 884MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.59%    282.3MiB / 15.44GiB   1.79%     858MB / 884MB     0B / 0B       37
+2026-12-03T16:51:32.3443564+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       62.30%    1.825GiB / 15.44GiB   11.82%    2.76GB / 2GB     0B / 16.9GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437.1MiB / 15.44GiB   2.77%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.25%    327.3MiB / 15.44GiB   2.07%     884MB / 911MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.20%    282.4MiB / 15.44GiB   1.79%     885MB / 911MB    0B / 0B       37
+2026-12-03T16:52:00.4688476+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       43.72%    1.829GiB / 15.44GiB   11.85%    2.81GB / 2.05GB   0B / 17.2GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.14%     437.1MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   7.90%     327.1MiB / 15.44GiB   2.07%     906MB / 934MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.46%     282.4MiB / 15.44GiB   1.79%     908MB / 935MB     0B / 0B       37
+2026-12-03T16:52:28.5059519+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       56.95%    1.903GiB / 15.44GiB   12.33%    2.86GB / 2.1GB   0B / 17.6GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.08%     437.1MiB / 15.44GiB   2.77%     378MB / 1.02GB   0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.86%    327.1MiB / 15.44GiB   2.07%     933MB / 961MB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.77%     282.7MiB / 15.44GiB   1.79%     933MB / 961MB    0B / 0B       37
+2026-12-03T16:52:56.4463015+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       65.10%    1.908GiB / 15.44GiB   12.36%    2.92GB / 2.16GB   0B / 17.9GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.21%     437.4MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.84%    322.2MiB / 15.44GiB   2.04%     960MB / 989MB     0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.00%    282.8MiB / 15.44GiB   1.79%     960MB / 988MB     0B / 0B       37
+2026-12-03T16:53:24.5672080+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       47.42%    1.912GiB / 15.44GiB   12.39%    2.97GB / 2.21GB   0B / 18.2GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.20%     322.2MiB / 15.44GiB   2.04%     985MB / 1.01GB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   8.58%     282.8MiB / 15.44GiB   1.79%     985MB / 1.01GB    0B / 0B       37
+2026-12-03T16:53:52.6475671+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       57.05%    1.917GiB / 15.44GiB   12.42%    3.02GB / 2.26GB   0B / 18.5GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.75%     322.3MiB / 15.44GiB   2.04%     1.01GB / 1.04GB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.49%    283.1MiB / 15.44GiB   1.79%     1.01GB / 1.04GB   0B / 0B       37
+2026-12-03T16:54:20.8104519+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O   PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       57.26%    1.958GiB / 15.44GiB   12.68%    3.08GB / 2.31GB   0B / 19GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B     50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.17%     322.3MiB / 15.44GiB   2.04%     1.04GB / 1.07GB   0B / 0B     37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   6.40%     282.9MiB / 15.44GiB   1.79%     1.04GB / 1.07GB   0B / 0B     37
+2026-12-03T16:54:49.0046084+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       126.08%   1.963GiB / 15.44GiB   12.72%    3.13GB / 2.37GB   0B / 19.2GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.89%    322.3MiB / 15.44GiB   2.04%     1.06GB / 1.1GB    0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.36%    282.9MiB / 15.44GiB   1.79%     1.06GB / 1.1GB    0B / 0B       37
+2026-12-03T16:55:17.2047555+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       51.01%    2.043GiB / 15.44GiB   13.23%    3.18GB / 2.42GB   0B / 19.7GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   8.46%     322.3MiB / 15.44GiB   2.04%     1.09GB / 1.12GB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   8.66%     282.9MiB / 15.44GiB   1.79%     1.09GB / 1.12GB   0B / 0B       37
+2026-12-03T16:55:45.4664136+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       114.20%   2.046GiB / 15.44GiB   13.25%    3.24GB / 2.47GB   0B / 20.2GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.13%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   10.29%    322.3MiB / 15.44GiB   2.04%     1.12GB / 1.15GB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.48%    282.9MiB / 15.44GiB   1.79%     1.11GB / 1.15GB   0B / 0B       37
+2026-12-03T16:56:13.6265929+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       58.56%    2.08GiB / 15.44GiB    13.47%    3.29GB / 2.52GB   0B / 20.6GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.67%    322.3MiB / 15.44GiB   2.04%     1.14GB / 1.17GB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   11.58%    282.9MiB / 15.44GiB   1.79%     1.14GB / 1.17GB   0B / 0B       37
+2026-12-03T16:56:41.6838705+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O   PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       62.60%    2.083GiB / 15.44GiB   13.49%    3.34GB / 2.57GB   0B / 21GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.09%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B     50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   12.65%    323MiB / 15.44GiB     2.04%     1.17GB / 1.2GB    0B / 0B     39
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.06%    283.3MiB / 15.44GiB   1.79%     1.17GB / 1.2GB    0B / 0B     37
+2026-12-03T16:57:09.8617567+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       134.79%   2.135GiB / 15.44GiB   13.83%    3.39GB / 2.62GB   0B / 21.3GB   28
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   11.43%    322.9MiB / 15.44GiB   2.04%     1.19GB / 1.23GB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   10.98%    283.1MiB / 15.44GiB   1.79%     1.19GB / 1.23GB   0B / 0B       37
+2026-12-03T16:57:37.9732582+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       53.61%    2.131GiB / 15.44GiB   13.80%    3.44GB / 2.66GB   0B / 21.7GB   27
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.10%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B       50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   9.18%     326.2MiB / 15.44GiB   2.06%     1.21GB / 1.25GB   0B / 0B       37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   9.58%     283.2MiB / 15.44GiB   1.79%     1.21GB / 1.25GB   0B / 0B       37
+2026-12-03T16:58:06.0449374+00:00
+CONTAINER ID   NAME                               CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+662373a5fa3f   verity-check-bb3fbbc1e6-db-1       62.27%    2.244GiB / 15.44GiB   14.54%    3.44GB / 2.67GB   6.08MB / 21.8GB   29
+48bf0ee3f2b0   verity-check-bb3fbbc1e6-api-1      0.11%     437.2MiB / 15.44GiB   2.77%     378MB / 1.02GB    0B / 0B           50
+da1177fe56b1   verity-check-bb3fbbc1e6-worker-1   0.62%     326.3MiB / 15.44GiB   2.06%     1.22GB / 1.25GB   0B / 0B           37
+3443ce1c0ed4   verity-check-bb3fbbc1e6-worker-2   0.70%     283.2MiB / 15.44GiB   1.79%     1.22GB / 1.25GB   0B / 0B           37

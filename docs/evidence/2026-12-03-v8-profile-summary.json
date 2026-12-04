@@ -1,0 +1,196 @@
+{
+  "postgres_sample_count": 72,
+  "jdbc_sessions_active_max": 4,
+  "queue_sample_max": {
+    "DONE": 36505,
+    "READY": 18920,
+    "WAITING": 5
+  },
+  "backend_wait_samples": [
+    {
+      "type": "Client",
+      "wait": "ClientRead",
+      "count": 1199
+    },
+    {
+      "type": "Lock",
+      "wait": "advisory",
+      "count": 38
+    },
+    {
+      "type": null,
+      "wait": null,
+      "count": 28
+    },
+    {
+      "type": "IO",
+      "wait": "WalSync",
+      "count": 28
+    },
+    {
+      "type": "LWLock",
+      "wait": "WALWrite",
+      "count": 4
+    },
+    {
+      "type": "IO",
+      "wait": "WalWrite",
+      "count": 1
+    }
+  ],
+  "observed_transaction_age_ms_median": 13.5,
+  "observed_transaction_age_ms_max": 250,
+  "database_counter_deltas": {
+    "blks_read": 54317,
+    "blks_hit": 21397111,
+    "blk_read_time": 3643.205,
+    "blk_write_time": 1736.474,
+    "xact_commit": 140408,
+    "xact_rollback": 0,
+    "deadlocks": 0
+  },
+  "jvm_cpu_delta_seconds": {
+    "16332": 72.656,
+    "21200": 73.016,
+    "22828": 7004.125
+  },
+  "jvm_observed_peak_working_set_bytes": {
+    "16332": 298168320,
+    "21200": 264691712,
+    "22828": 380477440
+  },
+  "top_pg_stat_statements": [
+    {
+      "calls": "42724",
+      "total_ms": "374711.291",
+      "mean_ms": "8.7705",
+      "rows": "42724",
+      "shared_blks_hit": "0",
+      "shared_blks_read": "0",
+      "shared_blks_written": "0",
+      "wal_bytes": "0",
+      "statement": "SELECT pg_advisory_xact_lock(hashtextextended($1, $2))"
+    },
+    {
+      "calls": "364278",
+      "total_ms": "15348.174",
+      "mean_ms": "0.0421",
+      "rows": "364278",
+      "shared_blks_hit": "5838119",
+      "shared_blks_read": "280",
+      "shared_blks_written": "9682",
+      "wal_bytes": "137226022",
+      "statement": "INSERT INTO payout_evidence (tenant_id,payout_ref,decision_id,event_id) VALUES ($1,$2,$3,$4)"
+    },
+    {
+      "calls": "32724",
+      "total_ms": "8478.840",
+      "mean_ms": "0.2591",
+      "rows": "434154",
+      "shared_blks_hit": "2419375",
+      "shared_blks_read": "967",
+      "shared_blks_written": "0",
+      "wal_bytes": "157822",
+      "statement": "SELECT e.event_id,e.source,e.event_type,e.source_record_id,e.order_ref,e.related_record_ref,e.amount_minor,e.occurred_at, w.status,w.reason FROM source_events e JOIN work_items w USING (tenant_id,event_id) WHERE e.tenant_id=$1 AND e.payout_ref=$2 ORDER BY e.source,e.event_type,e.source_record_id,e.source_event_id"
+    },
+    {
+      "calls": "57944",
+      "total_ms": "7497.168",
+      "mean_ms": "0.1294",
+      "rows": "57944",
+      "shared_blks_hit": "457567",
+      "shared_blks_read": "8788",
+      "shared_blks_written": "1",
+      "wal_bytes": "4526",
+      "statement": "SELECT e.event_id,e.payload_hash,e.canonical_bytes,w.status,w.reason,e.received_at FROM source_events e JOIN work_items w USING (tenant_id,event_id) WHERE e.tenant_id=$1 AND e.event_id=$2"
+    },
+    {
+      "calls": "43344",
+      "total_ms": "6509.750",
+      "mean_ms": "0.1502",
+      "rows": "42724",
+      "shared_blks_hit": "2390813",
+      "shared_blks_read": "153",
+      "shared_blks_written": "1",
+      "wal_bytes": "5276521",
+      "statement": "SELECT w.attempt_count,w.retry_cycle,e.* FROM work_items w JOIN source_events e USING (tenant_id,event_id) WHERE w.status IN ($1 /*, ... */) AND (w.status=$2 OR (w.status=$3 AND w.available_at<=clock_timestamp()) OR (w.status=$4 AND EXISTS ( SELECT $5 FROM economic_facts f WHERE f.tenant_id=e.tenant_id AND f.source=e.source AND f.event_type=w.reason AND f.source_record_id=e.related_record_ref))) ORDER BY w.work_id LIMIT $6 FOR UPDATE OF w SKIP LOCKED"
+    },
+    {
+      "calls": "100372",
+      "total_ms": "5903.335",
+      "mean_ms": "0.0588",
+      "rows": "100372",
+      "shared_blks_hit": "1622756",
+      "shared_blks_read": "138",
+      "shared_blks_written": "2905",
+      "wal_bytes": "44724206",
+      "statement": "INSERT INTO payment_evidence (tenant_id,payment_ref,decision_id,event_id) VALUES ($1,$2,$3,$4)"
+    },
+    {
+      "calls": "32724",
+      "total_ms": "4367.040",
+      "mean_ms": "0.1335",
+      "rows": "27464",
+      "shared_blks_hit": "422041",
+      "shared_blks_read": "57",
+      "shared_blks_written": "4848",
+      "wal_bytes": "41799552",
+      "statement": "INSERT INTO payout_decisions (tenant_id,payout_ref,status,details) SELECT $1,$2,$3,$4::jsonb WHERE (SELECT details FROM payout_decisions WHERE tenant_id=$5 AND payout_ref=$6 ORDER BY decision_id DESC LIMIT $8) IS DISTINCT FROM $7::jsonb RETURNING decision_id"
+    },
+    {
+      "calls": "36500",
+      "total_ms": "4321.804",
+      "mean_ms": "0.1184",
+      "rows": "36500",
+      "shared_blks_hit": "606938",
+      "shared_blks_read": "31",
+      "shared_blks_written": "1034",
+      "wal_bytes": "18850496",
+      "statement": "INSERT INTO work_items (tenant_id,event_id) VALUES ($1,$2)"
+    },
+    {
+      "calls": "38724",
+      "total_ms": "3934.994",
+      "mean_ms": "0.1016",
+      "rows": "30744",
+      "shared_blks_hit": "400944",
+      "shared_blks_read": "70",
+      "shared_blks_written": "2325",
+      "wal_bytes": "23122145",
+      "statement": "INSERT INTO payment_decisions (tenant_id,payment_ref,status,details) SELECT $1,$2,$3,$4::jsonb WHERE (SELECT details FROM payment_decisions WHERE tenant_id=$5 AND payment_ref=$6 ORDER BY decision_id DESC LIMIT $8) IS DISTINCT FROM $7::jsonb RETURNING decision_id"
+    },
+    {
+      "calls": "24500",
+      "total_ms": "3844.066",
+      "mean_ms": "0.1569",
+      "rows": "49000",
+      "shared_blks_hit": "735695",
+      "shared_blks_read": "21",
+      "shared_blks_written": "1150",
+      "wal_bytes": "25355129",
+      "statement": "INSERT INTO journal_lines (tenant_id,journal_id,line_no,account_code,currency,side,amount_minor) VALUES ($1,$2,$11,$3,$4,$12,$5), ($6,$7,$13,$8,$9,$14,$10)"
+    },
+    {
+      "calls": "42724",
+      "total_ms": "3753.178",
+      "mean_ms": "0.0878",
+      "rows": "0",
+      "shared_blks_hit": "456991",
+      "shared_blks_read": "12",
+      "shared_blks_written": "0",
+      "wal_bytes": "388",
+      "statement": "SET CONSTRAINTS journal_balanced_at_commit IMMEDIATE"
+    },
+    {
+      "calls": "36500",
+      "total_ms": "3658.792",
+      "mean_ms": "0.1002",
+      "rows": "36500",
+      "shared_blks_hit": "593340",
+      "shared_blks_read": "46",
+      "shared_blks_written": "278",
+      "wal_bytes": "19305234",
+      "statement": "UPDATE work_items SET status=$1,reason=$2,completed_at=CASE WHEN $3=$6 THEN $7 ELSE clock_timestamp() END WHERE tenant_id=$4 AND event_id=$5"
+    }
+  ]
+}

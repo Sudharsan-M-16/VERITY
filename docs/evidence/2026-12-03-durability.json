@@ -1,0 +1,17 @@
+{
+  "source_events": 5,
+  "receipt_ids": [
+    "dff765f2-a86f-48e8-a954-277fa13c4e3a",
+    "3e23e655-017e-4b06-aa36-8db6b92ae06e",
+    "ea399679-88b8-401b-9ad1-4a1187fa62ee",
+    "0c71a11c-6ebc-4adc-ae17-eef8f541e6d4",
+    "e8f9ad3a-be86-4bfc-a360-2789201e0af0"
+  ],
+  "replay_status": 200,
+  "payout_status": "MATCHED",
+  "payment_status": "MATCHED",
+  "journal_count": 3,
+  "receivable_minor": 0,
+  "bank_minor": 98000,
+  "fees_minor": 2000
+}

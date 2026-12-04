@@ -1,0 +1,19 @@
+{
+  "source_events": 5,
+  "receipt_ids": [
+    "b1d26d74-5c16-425f-b73c-d4fc385732c4",
+    "d7384b84-111e-4402-87e5-d674a6b1ed79",
+    "5091a1df-b606-47f2-9bca-fc7c30d3f238",
+    "14869642-cdf0-4c02-987a-e90423f7558f",
+    "437946fc-c117-4893-9bbb-632a378ea4ae"
+  ],
+  "replay_status": 200,
+  "payout_status": "MATCHED",
+  "payment_status": "MATCHED",
+  "journal_count": 3,
+  "receivable_minor": 0,
+  "bank_minor": 98000,
+  "fees_minor": 2000
+}
+PASS: five queue completions reached Prometheus, Grafana loaded six panels, and auditor scraping was denied.
+Evidence: .local/verity-observe-a8c7f0d179

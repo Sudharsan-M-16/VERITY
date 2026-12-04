@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: VERITY
+    folder: VERITY
+    type: file
+    options:
+      path: /etc/grafana/verity-dashboards

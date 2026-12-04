@@ -1,0 +1,25 @@
+{
+  "project": "verity-check-bb3fbbc1e6",
+  "input": {
+    "seed": 52,
+    "generator_version": 1,
+    "rule_version": 1,
+    "logical_payments": 100000,
+    "batch_size": 5,
+    "payout_count": 20000,
+    "source_counts": {
+      "BANK": 20000,
+      "MERCHANT": 100000,
+      "PROCESSOR": 245000
+    },
+    "event_sha256": "ce63e8b7f8a7cc63519f8db8d0072cc37d76d103cb7102953afea09fcc448737",
+    "label_sha256": "74ef7d7d6b1ab13d3fe3627dea01966f014bf81c3596904e398a7e0f79bde46a"
+  },
+  "http_batch": 64,
+  "worker_batch": 8,
+  "workers": 2,
+  "clients": 16,
+  "worker_isolation": "read_committed",
+  "distro": "FedoraLinux-42",
+  "api_port": 58088
+}

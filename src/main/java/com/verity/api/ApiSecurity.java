@@ -1,0 +1,74 @@
+
+package com.verity.api;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
+
+@Configuration
+@Profile("api")
+class ApiSecurity {
+    @Bean
+    InMemoryUserDetailsManager users(@Value("${VERITY_INGEST_PASSWORD}") String ingest,
+                                     @Value("${VERITY_AUDIT_PASSWORD}") String audit,
+                                     @Value("${VERITY_SECOND_AUDIT_PASSWORD:}") String second,
+                                     @Value("${VERITY_ADMIN_PASSWORD:}") String admin,
+                                     @Value("${VERITY_MONITOR_PASSWORD:}") String monitor) {
+        var encoder = new BCryptPasswordEncoder();
+        var users = new InMemoryUserDetailsManager(
+                User.withUsername("ingestor").password(hash(encoder, ingest)).roles("INGESTOR").build(),
+                User.withUsername("auditor").password(hash(encoder, audit)).roles("AUDITOR").build());
+        if (!second.isBlank()) {
+            users.createUser(User.withUsername("auditor-two").password(hash(encoder, second)).roles("AUDITOR").build());
+        }
+        if (!admin.isBlank()) {
+            users.createUser(User.withUsername("administrator").password(hash(encoder, admin)).roles("ADMIN").build());
+        }
+        if (!monitor.isBlank()) {
+            users.createUser(User.withUsername("monitor").password(hash(encoder, monitor)).roles("MONITOR").build());
+        }
+        return users;
+    }
+
+    private String hash(BCryptPasswordEncoder encoder, String password) {
+        if (password.isBlank() || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Demo credential must be nonblank and at most 72 UTF-8 bytes");
+        }
+        return "{bcrypt}" + encoder.encode(password);
+    }
+
+    @Bean
+    SecurityFilterChain security(HttpSecurity http) {
+        return http
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/events", "/api/v1/events/batch").hasRole("INGESTOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/events/*").hasAnyRole("INGESTOR", "AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ledger/**", "/api/v1/payments/*",
+                                "/api/v1/payouts/*", "/api/v1/cases", "/api/v1/cases/*").hasRole("AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/dead-letter").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/dead-letter/*/redrive").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasRole("MONITOR")
+                        .anyRequest().denyAll())
+                .httpBasic(Customizer.withDefaults()).build();
+    }
+
+    static String tenant(String user) {
+        return switch (user) {
+            case "ingestor", "auditor", "administrator" -> "demo-merchant-01";
+            case "auditor-two" -> "demo-merchant-02";
+            default -> throw new IllegalStateException("Unmapped authenticated user");
+        };
+    }
+}

@@ -1,0 +1,69 @@
+
+"""Sequential oracle for supported benchmark histories. Uses canonical input only."""
+from collections import defaultdict
+
+
+def identities(events):
+    transport = {}
+    economics = {}
+    for event in events:
+        key = event["tenantId"], event["source"], event["sourceEventId"]
+        if key in transport:
+            if transport[key] != event:
+                raise ValueError(f"Conflicting transport identity {key}")
+            continue
+        transport[key] = event
+        effect = event["tenantId"], event["source"], event["eventType"], event["sourceRecordId"]
+        if effect in economics:
+            raise ValueError(f"Economic duplicates are outside this workload: {effect}")
+        economics[effect] = event
+    return economics
+
+
+def evaluate(events):
+    economic = identities(events)
+    expected_journals = {}
+    expected_payouts = defaultdict(lambda: {"member_total": 0, "processor": None, "bank": None, "members": []})
+    accounts = {
+        "CAPTURE": ("PROCESSOR_RECEIVABLE", "SALES_REVENUE"),
+        "PROCESSING_FEE": ("PROCESSING_FEE_EXPENSE", "PROCESSOR_RECEIVABLE"),
+        "REFUND": ("SALES_RETURNS", "PROCESSOR_RECEIVABLE"),
+        "BANK_SETTLEMENT": ("BANK_CASH", "PROCESSOR_RECEIVABLE"),
+    }
+    for (tenant, source, kind, record), row in economic.items():
+        if row["currency"] != "INR" or type(row["amountMinor"]) is not int:
+            raise ValueError("Oracle supports canonical INR minor units")
+        amount = row["amountMinor"]
+        if kind == "ORDER_CREATED":
+            continue
+        batch = expected_payouts[row["payoutRef"]]
+        ref = row["sourceEventId"]
+        if kind == "PAYOUT_DECLARED":
+            if batch["processor"] is not None:
+                raise ValueError("Workload has a duplicate payout declaration")
+            batch["processor"] = amount
+            continue
+        debit, credit = accounts[kind]
+        expected_journals[f"{source}:{kind}:{record}"] = {
+            "debit": debit, "credit": credit, "amountMinor": amount, "currency": "INR"}
+        batch["members"].append(ref)
+        if kind == "BANK_SETTLEMENT":
+            if batch["bank"] is not None:
+                raise ValueError("Workload has more than one statement line per payout")
+            batch["bank"] = amount
+        else:
+            batch["member_total"] += amount if debit == "PROCESSOR_RECEIVABLE" else -amount
+    decisions = {}
+    for ref, batch in expected_payouts.items():
+        bank, declared, member_total = batch["bank"], batch["processor"], batch["member_total"]
+        if bank is None or declared != member_total:
+            raise ValueError(f"Unsupported incomplete payout history {ref}")
+        residual = bank - member_total
+        decisions[ref] = {"status": "MATCHED" if residual == 0 else "AMOUNT_MISMATCH",
+                          "expectedNetMinor": member_total, "observedNetMinor": bank, "deltaMinor": residual,
+                          "allocated": sorted(batch["members"]) if residual == 0 else []}
+    balances = defaultdict(int)
+    for item in expected_journals.values():
+        balances[item["debit"]] += item["amountMinor"]
+        balances[item["credit"]] -= item["amountMinor"]
+    return {"journals": expected_journals, "payouts": decisions, "debit_positive_balances": dict(balances)}

@@ -1,0 +1,63 @@
+BEGIN
+UPDATE 100
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.69..105.09 rows=1 width=1549) (actual time=0.474..0.475 rows=1.00 loops=1)
+   Buffers: shared hit=10 read=16 dirtied=1
+   I/O Timings: shared read=0.386
+   ->  LockRows  (cost=0.69..627.11 rows=6 width=1549) (actual time=0.473..0.474 rows=1.00 loops=1)
+         Buffers: shared hit=10 read=16 dirtied=1
+         I/O Timings: shared read=0.386
+         ->  Nested Loop  (cost=0.69..627.05 rows=6 width=1549) (actual time=0.468..0.469 rows=1.00 loops=1)
+               Buffers: shared hit=9 read=16 dirtied=1
+               I/O Timings: shared read=0.386
+               ->  Index Scan using work_unfinished_by_id on work_items w  (cost=0.27..525.67 rows=6 width=100) (actual time=0.300..0.300 rows=1.00 loops=1)
+                     Filter: ((status = ANY ('{READY,RETRY,WAITING}'::text[])) AND ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text)))
+                     Index Searches: 1
+                     Buffers: shared hit=9 read=12 dirtied=1
+                     I/O Timings: shared read=0.248
+               ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=1527) (actual time=0.162..0.163 rows=1.00 loops=1)
+                     Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                     Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                     Index Searches: 1
+                     Buffers: shared read=4
+                     I/O Timings: shared read=0.138
+                     SubPlan 1
+                       ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                             Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                             Heap Fetches: 0
+                             Index Searches: 0
+ Planning:
+   Buffers: shared hit=533 read=34
+   I/O Timings: shared read=0.855
+ Planning Time: 2.612 ms
+ Execution Time: 0.588 ms
+(30 rows)
+
+                                                                                             QUERY PLAN                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=140.70..140.73 rows=13 width=184) (actual time=0.667..0.669 rows=14.00 loops=1)
+   Sort Key: e.source, e.event_type, e.source_record_id, e.source_event_id
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=50 read=24
+   I/O Timings: shared read=0.478
+   ->  Nested Loop  (cost=0.83..140.46 rows=13 width=184) (actual time=0.173..0.608 rows=14.00 loops=1)
+         Buffers: shared hit=47 read=24
+         I/O Timings: shared read=0.478
+         ->  Index Scan using source_events_tenant_id_payout_ref_event_id_amount_minor_ev_key on source_events e  (cost=0.41..30.80 rows=13 width=164) (actual time=0.151..0.322 rows=14.00 loops=1)
+               Index Cond: ((tenant_id = 'demo-merchant-01'::text) AND (payout_ref = 'bench-52-1000'::text))
+               Index Searches: 1
+               Buffers: shared hit=6 read=9
+               I/O Timings: shared read=0.284
+         ->  Index Scan using work_items_tenant_id_event_id_key on work_items w  (cost=0.41..8.43 rows=1 width=70) (actual time=0.019..0.019 rows=1.00 loops=14)
+               Index Cond: ((tenant_id = 'demo-merchant-01'::text) AND (event_id = e.event_id))
+               Index Searches: 14
+               Buffers: shared hit=41 read=15
+               I/O Timings: shared read=0.195
+ Planning:
+   Buffers: shared hit=7
+ Planning Time: 0.262 ms
+ Execution Time: 0.693 ms
+(22 rows)
+
+ROLLBACK

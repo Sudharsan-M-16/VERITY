@@ -1,0 +1,81 @@
+[CmdletBinding()]
+param(
+    [string]$Distro = 'FedoraLinux-42',
+    [ValidateRange(1024,65535)][int]$ApiPort = 58084,
+    [ValidateRange(1024,65535)][int]$GrafanaPort = 53000
+)
+$ErrorActionPreference = 'Stop'
+Push-Location (Split-Path -Parent $PSScriptRoot)
+try {
+    $project = 'verity-observe-' + [guid]::NewGuid().ToString('N').Substring(0,10)
+    $run = ".local/$project"
+    New-Item -ItemType Directory -Path "$run/docker" | Out-Null
+    $passwords = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_DB_PASSWORD',
+                   'VERITY_INGEST_PASSWORD','VERITY_AUDIT_PASSWORD','VERITY_MONITOR_PASSWORD','VERITY_GRAFANA_PASSWORD')
+    foreach ($name in $passwords) {
+        [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process')
+    }
+    $env:VERITY_HTTP_PORT = $ApiPort
+    $env:VERITY_GRAFANA_PORT = $GrafanaPort
+    $env:VERITY_MONITOR_SECRET_FILE = "./$run/monitor-password"
+    [IO.File]::WriteAllText($env:VERITY_MONITOR_SECRET_FILE, $env:VERITY_MONITOR_PASSWORD)
+    $variables = ($passwords + @('VERITY_HTTP_PORT','VERITY_GRAFANA_PORT','VERITY_MONITOR_SECRET_FILE')) -join ':'
+    $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
+    $wslRoot = (wsl -d $Distro -- pwd).Trim()
+    function Invoke-MonitorCompose {
+        wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $project -f compose.yml -f compose.observability.yml @args
+        if ($LASTEXITCODE) { throw "Compose failure in $project" }
+    }
+    function Basic([string]$Name, [string]$Password) {
+        return @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${Name}:$Password")) }
+    }
+    $api = "http://127.0.0.1:$ApiPort"
+    $grafana = "http://127.0.0.1:$GrafanaPort"
+    try {
+        Invoke-MonitorCompose up -d --build --wait *> "$run/compose.log"
+        $ready = $false
+        for ($i = 0; $i -lt 60; $i++) {
+            try {
+                $ready = (Invoke-RestMethod "$api/actuator/health" -TimeoutSec 2).status -eq 'UP'
+                if ($ready) { break }
+            } catch {}
+            Start-Sleep -Seconds 1
+        }
+        if (!$ready) { throw "API not ready. See $run/compose.log" }
+        python simulator/golden.py "$run/sources"
+        if ($LASTEXITCODE) { throw 'Golden source generation failed' }
+        python scripts/demo.py "$run/sources" --url $api | Tee-Object "$run/golden.json"
+        if ($LASTEXITCODE) { throw 'Golden smoke failed' }
+        $auditor = Basic 'auditor' $env:VERITY_AUDIT_PASSWORD
+        if ((Invoke-WebRequest "$api/actuator/prometheus" -Headers $auditor -SkipHttpErrorCheck).StatusCode -ne 403) {
+            throw 'An auditor accessed the monitor endpoint'
+        }
+        $admin = Basic 'admin' $env:VERITY_GRAFANA_PASSWORD
+        $proxy = "$grafana/api/datasources/proxy/uid/verity-prometheus/api/v1/query"
+        $scraped = $false
+        for ($i = 0; $i -lt 60; $i++) {
+            try {
+                $data = Invoke-RestMethod "${proxy}?query=verity_queue_items" -Headers $admin -TimeoutSec 3
+                $done = $data.data.result | Where-Object { $_.metric.state -eq 'DONE' }
+                $scraped = $null -ne $done -and [int]$done.value[1] -eq 5
+                if ($scraped) { break }
+            } catch {}
+            Start-Sleep -Seconds 1
+        }
+        if (!$scraped) { throw "Prometheus did not expose five DONE events. See $run" }
+        $data | ConvertTo-Json -Depth 12 | Set-Content "$run/prometheus-result.json"
+        $dashboard = Invoke-RestMethod "$grafana/api/dashboards/uid/verity-operations" -Headers $admin
+        if ($dashboard.dashboard.panels.Count -ne 6) { throw 'Grafana dashboard did not provision correctly' }
+        $monitor = Basic 'monitor' $env:VERITY_MONITOR_PASSWORD
+        $metrics = Invoke-WebRequest "$api/actuator/prometheus" -Headers $monitor
+        $metrics.Content -split "\n" |
+            Where-Object { $_ -match '^(verity_|hikaricp_connections_active)' } |
+            Set-Content "$run/metric-samples.txt"
+        "PASS: five queue completions reached Prometheus, Grafana loaded six panels, and auditor scraping was denied."
+        "Evidence: $run"
+    } finally {
+        Invoke-MonitorCompose stop *> "$run/stop.log"
+    }
+} finally {
+    Pop-Location
+}

@@ -1,0 +1,8 @@
+test_seeded_shuffles_replays_and_independent_truth (test_properties.WorkloadProperties.test_seeded_shuffles_replays_and_independent_truth) ... ok
+test_hand_calculated_golden_and_metamorphic_duplicate_reorder (test_reference.ReferenceTest.test_hand_calculated_golden_and_metamorphic_duplicate_reorder) ... ok
+test_missing_source_movement_is_detectable_despite_balanced_journals (test_reference.ReferenceTest.test_missing_source_movement_is_detectable_despite_balanced_journals) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.863s
+
+OK

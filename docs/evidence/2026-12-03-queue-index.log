@@ -1,0 +1,213 @@
+BEGIN
+UPDATE 100
+ANALYZE
+PREPARE
+Baseline, existing indexes
+                                                                                            QUERY PLAN                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=621.26..621.27 rows=1 width=20) (actual time=1.942..1.944 rows=1.00 loops=1)
+   Buffers: shared hit=369 read=182
+   ->  LockRows  (cost=621.26..621.27 rows=1 width=20) (actual time=1.942..1.943 rows=1.00 loops=1)
+         Buffers: shared hit=369 read=182
+         ->  Sort  (cost=621.26..621.26 rows=1 width=20) (actual time=1.931..1.932 rows=1.00 loops=1)
+               Sort Key: w.work_id
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=368 read=182
+               ->  Nested Loop  (cost=341.46..621.25 rows=1 width=20) (actual time=0.848..1.911 rows=100.00 loops=1)
+                     Buffers: shared hit=368 read=182
+                     ->  Bitmap Heap Scan on work_items w  (cost=341.04..604.35 rows=1 width=92) (actual time=0.810..0.830 rows=100.00 loops=1)
+                           Recheck Cond: ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text))
+                           Heap Blocks: exact=135
+                           Buffers: shared hit=84 read=66
+                           ->  BitmapOr  (cost=341.04..341.04 rows=103 width=0) (actual time=0.178..0.179 rows=0.00 loops=1)
+                                 Buffers: shared hit=3 read=12
+                                 ->  Bitmap Index Scan on work_ready  (cost=0.00..332.78 rows=103 width=0) (actual time=0.168..0.168 rows=4262.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=2 read=11
+                                 ->  Bitmap Index Scan on work_retry  (cost=0.00..4.13 rows=1 width=0) (actual time=0.001..0.001 rows=0.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=1
+                                 ->  Bitmap Index Scan on work_tenant_waiting  (cost=0.00..4.13 rows=1 width=0) (actual time=0.009..0.009 rows=148.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared read=1
+                     ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=71) (actual time=0.010..0.010 rows=1.00 loops=100)
+                           Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                           Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                           Index Searches: 100
+                           Buffers: shared hit=284 read=116
+                           SubPlan 1
+                             ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                                   Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                                   Heap Fetches: 0
+                                   Index Searches: 0
+ Planning:
+   Buffers: shared hit=349 read=20 dirtied=1
+ Planning Time: 0.763 ms
+ Execution Time: 1.967 ms
+(39 rows)
+
+                                                                                            QUERY PLAN                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=621.26..621.27 rows=1 width=20) (actual time=0.336..0.337 rows=1.00 loops=1)
+   Buffers: shared hit=551
+   ->  LockRows  (cost=621.26..621.27 rows=1 width=20) (actual time=0.335..0.336 rows=1.00 loops=1)
+         Buffers: shared hit=551
+         ->  Sort  (cost=621.26..621.26 rows=1 width=20) (actual time=0.335..0.335 rows=1.00 loops=1)
+               Sort Key: w.work_id
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=550
+               ->  Nested Loop  (cost=341.46..621.25 rows=1 width=20) (actual time=0.138..0.323 rows=100.00 loops=1)
+                     Buffers: shared hit=550
+                     ->  Bitmap Heap Scan on work_items w  (cost=341.04..604.35 rows=1 width=92) (actual time=0.132..0.148 rows=100.00 loops=1)
+                           Recheck Cond: ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text))
+                           Heap Blocks: exact=135
+                           Buffers: shared hit=150
+                           ->  BitmapOr  (cost=341.04..341.04 rows=103 width=0) (actual time=0.072..0.073 rows=0.00 loops=1)
+                                 Buffers: shared hit=15
+                                 ->  Bitmap Index Scan on work_ready  (cost=0.00..332.78 rows=103 width=0) (actual time=0.068..0.068 rows=4262.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=13
+                                 ->  Bitmap Index Scan on work_retry  (cost=0.00..4.13 rows=1 width=0) (actual time=0.000..0.000 rows=0.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=1
+                                 ->  Bitmap Index Scan on work_tenant_waiting  (cost=0.00..4.13 rows=1 width=0) (actual time=0.003..0.003 rows=148.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=1
+                     ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=71) (actual time=0.002..0.002 rows=1.00 loops=100)
+                           Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                           Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                           Index Searches: 100
+                           Buffers: shared hit=400
+                           SubPlan 1
+                             ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                                   Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                                   Heap Fetches: 0
+                                   Index Searches: 0
+ Planning Time: 0.003 ms
+ Execution Time: 0.356 ms
+(37 rows)
+
+                                                                                            QUERY PLAN                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=621.26..621.27 rows=1 width=20) (actual time=0.298..0.299 rows=1.00 loops=1)
+   Buffers: shared hit=551
+   ->  LockRows  (cost=621.26..621.27 rows=1 width=20) (actual time=0.298..0.299 rows=1.00 loops=1)
+         Buffers: shared hit=551
+         ->  Sort  (cost=621.26..621.26 rows=1 width=20) (actual time=0.297..0.298 rows=1.00 loops=1)
+               Sort Key: w.work_id
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=550
+               ->  Nested Loop  (cost=341.46..621.25 rows=1 width=20) (actual time=0.122..0.287 rows=100.00 loops=1)
+                     Buffers: shared hit=550
+                     ->  Bitmap Heap Scan on work_items w  (cost=341.04..604.35 rows=1 width=92) (actual time=0.118..0.132 rows=100.00 loops=1)
+                           Recheck Cond: ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text))
+                           Heap Blocks: exact=135
+                           Buffers: shared hit=150
+                           ->  BitmapOr  (cost=341.04..341.04 rows=103 width=0) (actual time=0.070..0.070 rows=0.00 loops=1)
+                                 Buffers: shared hit=15
+                                 ->  Bitmap Index Scan on work_ready  (cost=0.00..332.78 rows=103 width=0) (actual time=0.066..0.066 rows=4262.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=13
+                                 ->  Bitmap Index Scan on work_retry  (cost=0.00..4.13 rows=1 width=0) (actual time=0.000..0.000 rows=0.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=1
+                                 ->  Bitmap Index Scan on work_tenant_waiting  (cost=0.00..4.13 rows=1 width=0) (actual time=0.003..0.003 rows=148.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=1
+                     ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=71) (actual time=0.001..0.001 rows=1.00 loops=100)
+                           Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                           Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                           Index Searches: 100
+                           Buffers: shared hit=400
+                           SubPlan 1
+                             ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                                   Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                                   Heap Fetches: 0
+                                   Index Searches: 0
+ Planning Time: 0.002 ms
+ Execution Time: 0.314 ms
+(37 rows)
+
+CREATE INDEX
+Candidate, partial unfinished-work index
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.56..109.94 rows=1 width=20) (actual time=0.019..0.019 rows=1.00 loops=1)
+   Buffers: shared hit=6 read=1
+   ->  LockRows  (cost=0.56..109.94 rows=1 width=20) (actual time=0.018..0.019 rows=1.00 loops=1)
+         Buffers: shared hit=6 read=1
+         ->  Nested Loop  (cost=0.56..109.93 rows=1 width=20) (actual time=0.018..0.018 rows=1.00 loops=1)
+               Buffers: shared hit=5 read=1
+               ->  Index Scan using experiment_unfinished_work on work_items w  (cost=0.14..93.04 rows=1 width=92) (actual time=0.010..0.010 rows=1.00 loops=1)
+                     Filter: ((status = ANY ('{READY,RETRY,WAITING}'::text[])) AND ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text)))
+                     Index Searches: 1
+                     Buffers: shared hit=1 read=1
+               ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=71) (actual time=0.006..0.006 rows=1.00 loops=1)
+                     Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                     Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                     Index Searches: 1
+                     Buffers: shared hit=4
+                     SubPlan 1
+                       ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                             Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                             Heap Fetches: 0
+                             Index Searches: 0
+ Planning:
+   Buffers: shared hit=15 read=1
+ Planning Time: 0.358 ms
+ Execution Time: 0.035 ms
+(24 rows)
+
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.56..109.94 rows=1 width=20) (actual time=0.010..0.011 rows=1.00 loops=1)
+   Buffers: shared hit=7
+   ->  LockRows  (cost=0.56..109.94 rows=1 width=20) (actual time=0.010..0.010 rows=1.00 loops=1)
+         Buffers: shared hit=7
+         ->  Nested Loop  (cost=0.56..109.93 rows=1 width=20) (actual time=0.009..0.009 rows=1.00 loops=1)
+               Buffers: shared hit=6
+               ->  Index Scan using experiment_unfinished_work on work_items w  (cost=0.14..93.04 rows=1 width=92) (actual time=0.004..0.004 rows=1.00 loops=1)
+                     Filter: ((status = ANY ('{READY,RETRY,WAITING}'::text[])) AND ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text)))
+                     Index Searches: 1
+                     Buffers: shared hit=2
+               ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=71) (actual time=0.004..0.004 rows=1.00 loops=1)
+                     Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                     Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                     Index Searches: 1
+                     Buffers: shared hit=4
+                     SubPlan 1
+                       ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                             Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                             Heap Fetches: 0
+                             Index Searches: 0
+ Planning Time: 0.002 ms
+ Execution Time: 0.024 ms
+(22 rows)
+
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.56..109.94 rows=1 width=20) (actual time=0.037..0.038 rows=1.00 loops=1)
+   Buffers: shared hit=7
+   ->  LockRows  (cost=0.56..109.94 rows=1 width=20) (actual time=0.036..0.037 rows=1.00 loops=1)
+         Buffers: shared hit=7
+         ->  Nested Loop  (cost=0.56..109.93 rows=1 width=20) (actual time=0.034..0.034 rows=1.00 loops=1)
+               Buffers: shared hit=6
+               ->  Index Scan using experiment_unfinished_work on work_items w  (cost=0.14..93.04 rows=1 width=92) (actual time=0.015..0.016 rows=1.00 loops=1)
+                     Filter: ((status = ANY ('{READY,RETRY,WAITING}'::text[])) AND ((status = 'READY'::text) OR (status = 'RETRY'::text) OR (status = 'WAITING'::text)))
+                     Index Searches: 1
+                     Buffers: shared hit=2
+               ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..16.89 rows=1 width=71) (actual time=0.015..0.015 rows=1.00 loops=1)
+                     Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                     Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                     Index Searches: 1
+                     Buffers: shared hit=4
+                     SubPlan 1
+                       ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.41..8.44 rows=1 width=0) (never executed)
+                             Index Cond: ((tenant_id = e.tenant_id) AND (source = e.source) AND (event_type = w.reason) AND (source_record_id = e.related_record_ref))
+                             Heap Fetches: 0
+                             Index Searches: 0
+ Planning Time: 0.008 ms
+ Execution Time: 0.084 ms
+(22 rows)
+
+ROLLBACK

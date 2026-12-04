@@ -1,0 +1,4 @@
+* text=auto eol=lf
+mvnw.cmd text eol=crlf
+docs/MASTER_PRD.md -text
+docs/evidence/*.log -text -whitespace

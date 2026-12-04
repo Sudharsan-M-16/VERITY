@@ -1,0 +1,382 @@
+ Network verity-check-ea6df85aee_default Creating 
+ Network verity-check-ea6df85aee_default Created 
+ Volume verity-check-ea6df85aee_verity-db Creating 
+ Volume verity-check-ea6df85aee_verity-db Created 
+ Container verity-check-ea6df85aee-db-1 Creating 
+ Container verity-check-ea6df85aee-db-1 Created 
+ Container verity-check-ea6df85aee-db-1 Starting 
+ Container verity-check-ea6df85aee-db-1 Started 
+ Container verity-check-ea6df85aee-db-1 Waiting 
+ Container verity-check-ea6df85aee-db-1 Healthy 
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< com.verity:verity >--------------------------
+[INFO] Building verity 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ verity ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 8 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ verity ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 17 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/sudha/VERITY/.local/final-batch-ecb9161c/src/main/java/com/verity/ingestion/EventCodec.java: C:\Users\sudha\VERITY\.local\final-batch-ecb9161c\src\main\java\com\verity\ingestion\EventCodec.java uses or overrides a deprecated API.
+[INFO] /C:/Users/sudha/VERITY/.local/final-batch-ecb9161c/src/main/java/com/verity/ingestion/EventCodec.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ verity ---
+[INFO] skip non existing resourceDirectory C:\Users\sudha\VERITY\.local\final-batch-ecb9161c\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ verity ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ verity ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.verity.ingestion.EventCodecTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.486 s -- in com.verity.ingestion.EventCodecTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ verity ---
+[INFO] Building jar: C:\Users\sudha\VERITY\.local\final-batch-ecb9161c\target\verity-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.1.3:repackage (repackage) @ verity ---
+[INFO] Replacing main artifact C:\Users\sudha\VERITY\.local\final-batch-ecb9161c\target\verity-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\sudha\VERITY\.local\final-batch-ecb9161c\target\verity-0.1.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ verity ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.verity.VerityPostgresIT
+16:28:28.024 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55437/verity_it_75fb9794164f44569236d6fa01da8cd2 (PostgreSQL 18.7)
+16:28:28.197 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+16:28:28.201 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 8 migrations (execution time 00:00.042s)
+16:28:28.220 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+16:28:28.292 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+16:28:28.308 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "1 - tenants"
+16:28:28.375 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "2 - ingestion and ledger"
+16:28:28.454 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "3 - payout decisions"
+16:28:28.476 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "4 - worker retries"
+16:28:28.504 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "5 - dead letter redrive"
+16:28:28.529 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "6 - payment cases and allocations"
+16:28:28.558 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "7 - projection refresh and allocation types"
+16:28:28.585 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "8 - unfinished work index"
+16:28:28.602 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 8 migrations to schema "public", now at version v8 (execution time 00:00.103s)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-03T16:28:29.580Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 21.0.13.1 with PID 25944 (started by sudha in C:\Users\sudha\VERITY\.local\final-batch-ecb9161c)
+2026-12-03T16:28:29.584Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "api"
+2026-12-03T16:28:31.962Z  INFO 25944 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-03T16:28:31.993Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T16:28:31.994Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-03T16:28:32.135Z  INFO 25944 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2496 ms
+2026-12-03T16:28:33.514Z  INFO 25944 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name users
+2026-12-03T16:28:34.781Z  INFO 25944 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-03T16:28:34.940Z  INFO 25944 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62974 (http) with context path '/'
+2026-12-03T16:28:34.957Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 6.067 seconds (process running for 9.874)
+2026-12-03T16:28:35.337Z  INFO 25944 --- [1-auto-1-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03T16:28:35.338Z  INFO 25944 --- [1-auto-1-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-03T16:28:35.339Z  INFO 25944 --- [1-auto-1-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-03T16:28:35.566Z  INFO 25944 --- [1-auto-1-exec-2] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T16:28:35.593Z  INFO 25944 --- [1-auto-1-exec-2] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@5f02cdea
+2026-12-03T16:28:35.598Z  INFO 25944 --- [1-auto-1-exec-2] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T16:28:44.852Z  INFO 25944 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55437/verity_it_97de460951fb4691af764b891976cff4 (PostgreSQL 18.7)
+2026-12-03T16:28:44.876Z  INFO 25944 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-03T16:28:44.877Z  INFO 25944 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 8 migrations (execution time 00:00.011s)
+2026-12-03T16:28:44.883Z  INFO 25944 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-03T16:28:44.916Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-03T16:28:44.919Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - tenants"
+2026-12-03T16:28:44.959Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - ingestion and ledger"
+2026-12-03T16:28:45.021Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - payout decisions"
+2026-12-03T16:28:45.042Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - worker retries"
+2026-12-03T16:28:45.063Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - dead letter redrive"
+2026-12-03T16:28:45.081Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 5 migrations to schema "public", now at version v5 (execution time 00:00.063s)
+2026-12-03T16:28:45.133Z  INFO 25944 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55437/verity_it_97de460951fb4691af764b891976cff4 (PostgreSQL 18.7)
+2026-12-03T16:28:45.155Z  INFO 25944 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 8 migrations (execution time 00:00.010s)
+2026-12-03T16:28:45.177Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-12-03T16:28:45.181Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - payment cases and allocations"
+2026-12-03T16:28:45.226Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - projection refresh and allocation types"
+2026-12-03T16:28:45.273Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - unfinished work index"
+2026-12-03T16:28:45.280Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v8 (execution time 00:00.031s)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-03T16:28:45.314Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 21.0.13.1 with PID 25944 (started by sudha in C:\Users\sudha\VERITY\.local\final-batch-ecb9161c)
+2026-12-03T16:28:45.315Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "api"
+2026-12-03T16:28:45.679Z  INFO 25944 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-03T16:28:45.682Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T16:28:45.682Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-03T16:28:45.737Z  INFO 25944 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 421 ms
+2026-12-03T16:28:46.076Z  INFO 25944 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name users
+2026-12-03T16:28:46.177Z  INFO 25944 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-03T16:28:46.194Z  INFO 25944 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 63004 (http) with context path '/'
+2026-12-03T16:28:46.196Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.912 seconds (process running for 21.114)
+2026-12-03T16:28:46.198Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-03T16:28:46.213Z  INFO 25944 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@6a087c72
+2026-12-03T16:28:46.214Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-03T16:28:46.237Z  INFO 25944 --- [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03T16:28:46.238Z  INFO 25944 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-03T16:28:46.238Z  INFO 25944 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-03T16:28:46.493Z  INFO 25944 --- [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-03T16:28:46.497Z  INFO 25944 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-03T16:28:46.501Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-03T16:28:46.514Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-03T16:28:46.516Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardService   : Stopping service [Tomcat]
+2026-12-03T16:28:46.518Z  INFO 25944 --- [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Destroying Spring FrameworkServlet 'dispatcherServlet'
+2026-12-03T16:29:04.608Z  WARN 25944 --- [pool-3-thread-1] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@241ec3cf marked as broken because of SQLSTATE(57P01), ErrorCode(0)
+
+org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
+  Where: SQL statement "SELECT pg_advisory_xact_lock(918747)"
+PL/pgSQL function block_disconnect_journal() line 5 at PERFORM
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:446) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:533) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:449) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:197) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:158) ~[postgresql-42.7.14.jar:42.7.14]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61) ~[HikariCP-7.0.2.jar:na]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java) ~[HikariCP-7.0.2.jar:na]
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$0(JdbcTemplate.java:971) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:670) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at com.verity.ledger.LedgerWorker.post(LedgerWorker.java:263) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.process(LedgerWorker.java:246) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.handle(LedgerWorker.java:152) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.lambda$executeBatch$0(LedgerWorker.java:99) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.11.jar:7.0.11]
+	at com.verity.ledger.LedgerWorker.executeBatch(LedgerWorker.java:89) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.processBatch(LedgerWorker.java:73) ~[classes/:na]
+	at com.verity.VerityPostgresIT.lambda$databaseDisconnectDuringJournalWriteLeavesDurableReceiptAndNoEffect$16(VerityPostgresIT.java:626) ~[test-classes/:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-12-03T16:29:04.614Z ERROR 25944 --- [pool-3-thread-1] o.s.t.support.TransactionTemplate        : Application exception overridden by rollback exception
+
+org.springframework.dao.DataAccessResourceFailureException: PreparedStatementCallback; SQL [INSERT INTO journals (tenant_id,journal_id,economic_effect_key,currency,event_id,reversal_of,effective_at)
+VALUES (?,?,?,?,?,?,?)
+]; FATAL: terminating connection due to administrator command
+  Where: SQL statement "SELECT pg_advisory_xact_lock(918747)"
+PL/pgSQL function block_disconnect_journal() line 5 at PERFORM
+	at org.springframework.jdbc.support.SQLStateSQLExceptionTranslator.doTranslate(SQLStateSQLExceptionTranslator.java:152) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:102) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:111) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1549) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:689) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at com.verity.ledger.LedgerWorker.post(LedgerWorker.java:263) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.process(LedgerWorker.java:246) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.handle(LedgerWorker.java:152) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.lambda$executeBatch$0(LedgerWorker.java:99) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.11.jar:7.0.11]
+	at com.verity.ledger.LedgerWorker.executeBatch(LedgerWorker.java:89) ~[classes/:na]
+	at com.verity.ledger.LedgerWorker.processBatch(LedgerWorker.java:73) ~[classes/:na]
+	at com.verity.VerityPostgresIT.lambda$databaseDisconnectDuringJournalWriteLeavesDurableReceiptAndNoEffect$16(VerityPostgresIT.java:626) ~[test-classes/:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+Caused by: org.postgresql.util.PSQLException: FATAL: terminating connection due to administrator command
+  Where: SQL statement "SELECT pg_advisory_xact_lock(918747)"
+PL/pgSQL function block_disconnect_journal() line 5 at PERFORM
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:446) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:533) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:449) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:197) ~[postgresql-42.7.14.jar:42.7.14]
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:158) ~[postgresql-42.7.14.jar:42.7.14]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61) ~[HikariCP-7.0.2.jar:na]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java) ~[HikariCP-7.0.2.jar:na]
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$0(JdbcTemplate.java:971) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:670) ~[spring-jdbc-7.0.11.jar:7.0.11]
+	... 15 common frames omitted
+
+2026-12-03T16:29:10.634Z  INFO 25944 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55437/verity_it_2b13e0fd19b7448e9a09c17a1d956eec (PostgreSQL 18.7)
+2026-12-03T16:29:10.658Z  INFO 25944 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-03T16:29:10.658Z  INFO 25944 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 8 migrations (execution time 00:00.009s)
+2026-12-03T16:29:10.667Z  INFO 25944 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-03T16:29:10.697Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-03T16:29:10.703Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - tenants"
+2026-12-03T16:29:10.745Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - ingestion and ledger"
+2026-12-03T16:29:10.790Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - payout decisions"
+2026-12-03T16:29:10.808Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - worker retries"
+2026-12-03T16:29:10.840Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - dead letter redrive"
+2026-12-03T16:29:10.862Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - payment cases and allocations"
+2026-12-03T16:29:10.885Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - projection refresh and allocation types"
+2026-12-03T16:29:10.909Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - unfinished work index"
+2026-12-03T16:29:10.923Z  INFO 25944 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 8 migrations to schema "public", now at version v8 (execution time 00:00.099s)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-03T16:29:10.963Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 21.0.13.1 with PID 25944 (started by sudha in C:\Users\sudha\VERITY\.local\final-batch-ecb9161c)
+2026-12-03T16:29:10.963Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "api"
+2026-12-03T16:29:11.294Z  INFO 25944 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-03T16:29:11.295Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T16:29:11.296Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-03T16:29:11.356Z  INFO 25944 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 391 ms
+2026-12-03T16:29:11.718Z  INFO 25944 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name users
+2026-12-03T16:29:11.789Z  INFO 25944 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-03T16:29:11.805Z  INFO 25944 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 63067 (http) with context path '/'
+2026-12-03T16:29:11.808Z  INFO 25944 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.88 seconds (process running for 46.726)
+2026-12-03T16:29:11.818Z  INFO 25944 --- [1-auto-3-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03T16:29:11.818Z  INFO 25944 --- [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-03T16:29:11.819Z  INFO 25944 --- [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-03T16:29:11.943Z  INFO 25944 --- [1-auto-3-exec-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-03T16:29:11.957Z  INFO 25944 --- [1-auto-3-exec-1] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@6cabe5ff
+2026-12-03T16:29:11.958Z  INFO 25944 --- [1-auto-3-exec-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-03T16:29:12.660Z  INFO 25944 --- [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-03T16:29:12.664Z  INFO 25944 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-03T16:29:12.667Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-03T16:29:12.669Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+2026-12-03T16:29:12.670Z  INFO 25944 --- [           main] o.apache.catalina.core.StandardService   : Stopping service [Tomcat]
+2026-12-03T16:29:12.670Z  INFO 25944 --- [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Destroying Spring FrameworkServlet 'dispatcherServlet'
+2026-12-03T16:29:14.183Z  INFO 25944 --- [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-03T16:29:14.186Z  INFO 25944 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-03T16:29:14.188Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T16:29:14.190Z  INFO 25944 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 47.91 s -- in com.verity.VerityPostgresIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ verity ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:00 min
+[INFO] Finished at: 2026-12-03T21:59:14+05:30
+[INFO] ------------------------------------------------------------------------
+{
+  "source_events": 5,
+  "receipt_ids": [
+    "053ed572-1337-4621-857f-22bd3cb584e2",
+    "edbc9dc2-fef6-4f2b-a1e4-ca1d312a05f6",
+    "87d6c3ef-4a14-4abd-806e-8ea705be2411",
+    "291870f3-0350-4f84-b3a8-fdb5100e036e",
+    "9961153a-14f8-45b9-86a8-f28606c8bc3c"
+  ],
+  "replay_status": 200,
+  "payout_status": "MATCHED",
+  "payment_status": "MATCHED",
+  "journal_count": 3,
+  "receivable_minor": 0,
+  "bank_minor": 98000,
+  "fees_minor": 2000
+}
+ Container verity-check-ea6df85aee-db-1 Stopping 
+ Container verity-check-ea6df85aee-db-1 Stopped 
+PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.
+ Container verity-check-ea6df85aee-db-1 Starting 
+ Container verity-check-ea6df85aee-db-1 Started 
+ Container verity-check-ea6df85aee-db-1 Waiting 
+ Container verity-check-ea6df85aee-db-1 Healthy 
+{
+  "source_events": 5,
+  "receipt_ids": [
+    "053ed572-1337-4621-857f-22bd3cb584e2",
+    "edbc9dc2-fef6-4f2b-a1e4-ca1d312a05f6",
+    "87d6c3ef-4a14-4abd-806e-8ea705be2411",
+    "291870f3-0350-4f84-b3a8-fdb5100e036e",
+    "9961153a-14f8-45b9-86a8-f28606c8bc3c"
+  ],
+  "replay_status": 200,
+  "payout_status": "MATCHED",
+  "payment_status": "MATCHED",
+  "journal_count": 3,
+  "receivable_minor": 0,
+  "bank_minor": 98000,
+  "fees_minor": 2000
+}
+PASS: PostgreSQL restarted with persistent receipt IDs and financial effects.
+{
+  "manifest": {
+    "seed": 62,
+    "generator_version": 1,
+    "rule_version": 1,
+    "logical_payments": 20,
+    "batch_size": 5,
+    "payout_count": 4,
+    "source_counts": {
+      "MERCHANT": 20,
+      "PROCESSOR": 49,
+      "BANK": 4
+    },
+    "event_sha256": "55742ac47815ba62f815f144ee603a42d11ea9d9f4f8591329fcc83dd32c77ab",
+    "label_sha256": "ab59d62babb6970628f330122589216d0da5a2b9f348b52706cc4ce9c28e222d"
+  },
+  "python": "3.12.4",
+  "os": "Windows-11-10.0.26300-SP0",
+  "accepted": 73,
+  "verified_payouts": 4,
+  "verified_journals": 49,
+  "canonical_sha256": "1c4e0744ae2da67b1093bef06f15a3a82002fac4e524949f8abfc52aee589cfc",
+  "receipt_samples": 5,
+  "receipt_latency": {
+    "p50_ms": 2205.257,
+    "p95_ms": 2208.356,
+    "p99_ms": 2208.356
+  },
+  "ingest_seconds": 2.744,
+  "observed_terminal_seconds": 3.389,
+  "accepted_events_per_second": 26.602,
+  "total_verified_seconds": 3.576,
+  "clients": 4,
+  "http_batch_size": 16,
+  "verification_transport": "postgres",
+  "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+}
+unbalanced_journals|0
+events_without_work|0
+duplicate_economic_effects|0
+work_not_done|0
+cross_payout_reuse|0
+allocation_projection_disagreements|0
+posted_without_economic_fact|0
+payment_case_evidence_disagreements|0
+{"fsync": "on", "payout_samples": 4, "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)", "synchronous_commit": "on", "default_transaction_isolation": "read committed", "negative_last_receipt_samples": 0, "last_receipt_to_final_decision_ms": [406.2345, 431.1819, 433.48278], "first_receipt_to_final_decision_ms": [1654.9144999999999, 1913.75885, 1946.46137]}
+{"verified_payment_projections": 20}
+ Container verity-check-ea6df85aee-db-1 Stopping 
+ Container verity-check-ea6df85aee-db-1 Stopped 

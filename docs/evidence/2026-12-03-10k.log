@@ -1,0 +1,106 @@
+ Network verity-check-7735ee7eef_default Creating 
+ Network verity-check-7735ee7eef_default Created 
+ Volume verity-check-7735ee7eef_verity-db Creating 
+ Volume verity-check-7735ee7eef_verity-db Created 
+ Container verity-check-7735ee7eef-db-1 Creating 
+ Container verity-check-7735ee7eef-db-1 Created 
+ Container verity-check-7735ee7eef-db-1 Starting 
+ Container verity-check-7735ee7eef-db-1 Started 
+ Container verity-check-7735ee7eef-db-1 Waiting 
+ Container verity-check-7735ee7eef-db-1 Healthy 
+Using existing packaged artifact SHA-256 722139CFDC368ADBF72EB8DD00CCFF1C6385555C5FDE77E074B15D2BD18A4D7C
+{
+  "source_events": 5,
+  "receipt_ids": [
+    "701c8d7b-b9c3-4a2c-baac-54ce22c4c0f7",
+    "7d789655-157b-4692-bf3b-1f08aefc433b",
+    "18dfa250-bb5c-4132-8cb1-5b4a57d89012",
+    "96cd6167-8822-4441-aa98-c97351d554c9",
+    "24159f27-5dca-495d-a436-e4ea8e77c85d"
+  ],
+  "replay_status": 200,
+  "payout_status": "MATCHED",
+  "payment_status": "MATCHED",
+  "journal_count": 3,
+  "receivable_minor": 0,
+  "bank_minor": 98000,
+  "fees_minor": 2000
+}
+ Container verity-check-7735ee7eef-db-1 Stopping 
+ Container verity-check-7735ee7eef-db-1 Stopped 
+PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.
+ Container verity-check-7735ee7eef-db-1 Starting 
+ Container verity-check-7735ee7eef-db-1 Started 
+ Container verity-check-7735ee7eef-db-1 Waiting 
+ Container verity-check-7735ee7eef-db-1 Healthy 
+{
+  "source_events": 5,
+  "receipt_ids": [
+    "701c8d7b-b9c3-4a2c-baac-54ce22c4c0f7",
+    "7d789655-157b-4692-bf3b-1f08aefc433b",
+    "18dfa250-bb5c-4132-8cb1-5b4a57d89012",
+    "96cd6167-8822-4441-aa98-c97351d554c9",
+    "24159f27-5dca-495d-a436-e4ea8e77c85d"
+  ],
+  "replay_status": 200,
+  "payout_status": "MATCHED",
+  "payment_status": "MATCHED",
+  "journal_count": 3,
+  "receivable_minor": 0,
+  "bank_minor": 98000,
+  "fees_minor": 2000
+}
+PASS: PostgreSQL restarted with persistent receipt IDs and financial effects.
+Accepted 5000 / 36500 source events
+Accepted 10000 / 36500 source events
+Accepted 15000 / 36500 source events
+Accepted 20000 / 36500 source events
+Accepted 25000 / 36500 source events
+Accepted 30000 / 36500 source events
+Accepted 35000 / 36500 source events
+{
+  "manifest": {
+    "seed": 52,
+    "generator_version": 1,
+    "rule_version": 1,
+    "logical_payments": 10000,
+    "batch_size": 5,
+    "payout_count": 2000,
+    "source_counts": {
+      "BANK": 2000,
+      "MERCHANT": 10000,
+      "PROCESSOR": 24500
+    },
+    "event_sha256": "7e5217c35e4b233d1fafce992ef18f7cd3a9689e4457855fb42f4655c9953751",
+    "label_sha256": "925543dfa6264b4e39d9e934a16de4004dbb65057ce3dbbc6a4f8ac205d267aa"
+  },
+  "python": "3.12.4",
+  "os": "Windows-11-10.0.26300-SP0",
+  "accepted": 36500,
+  "verified_payouts": 2000,
+  "verified_journals": 24500,
+  "canonical_sha256": "3b2f8c769ce03cdcad7aad69bc3b4dff0acd1ca4136590181c031b0c977efef6",
+  "receipt_samples": 36500,
+  "receipt_latency": {
+    "p50_ms": 94.173,
+    "p95_ms": 119.13,
+    "p99_ms": 141.902
+  },
+  "ingest_seconds": 221.699,
+  "observed_terminal_seconds": 1016.356,
+  "accepted_events_per_second": 164.637,
+  "total_verified_seconds": 1024.515,
+  "clients": 16,
+  "method": "One closed-loop run, receipt drain and payout states sampled after intake"
+}
+unbalanced_journals|0
+events_without_work|0
+duplicate_economic_effects|0
+work_not_done|0
+cross_payout_reuse|0
+allocation_projection_disagreements|0
+posted_without_economic_fact|0
+payment_case_evidence_disagreements|0
+{"fsync": "on", "payout_samples": 2000, "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)", "synchronous_commit": "on", "default_transaction_isolation": "read committed", "negative_last_receipt_samples": 0, "last_receipt_to_final_decision_ms": [223115.765, 590229.4966, 635946.82477], "first_receipt_to_final_decision_ms": [223286.2305, 590328.2065, 636049.63651]}
+ Container verity-check-7735ee7eef-db-1 Stopping 
+ Container verity-check-7735ee7eef-db-1 Stopped 

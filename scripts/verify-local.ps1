@@ -1,0 +1,83 @@
+
+[CmdletBinding()]
+param(
+    [string]$Distro = 'FedoraLinux-42',
+    [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
+    [ValidateRange(1024,65535)][int]$DbPort = 55432,
+    [switch]$KeepRunning,
+    [switch]$UsePackagedBuild,
+    [ValidateRange(1,64)][int]$HttpBatch = 1,
+    [ValidateRange(1,32)][int]$WorkerBatch = 1,
+    [switch]$DatabaseVerify,
+    [string]$InputDirectory,
+    [switch]$ProfileRun,
+    [ValidateRange(1024,65535)][int]$HttpPort = 58080,
+    [switch]$Durability,
+    [ValidateRange(0,100000)][int]$SmokePayments = 0,
+    [ValidateRange(0,2147483647)][int]$SmokeSeed = 42,
+    [ValidateRange(1,16)][int]$SmokeClients = 1,
+    [ValidateRange(1,8)][int]$WorkerCount = 2
+)
+$ErrorActionPreference = 'Stop'
+Push-Location (Split-Path -Parent $PSScriptRoot)
+try {
+    $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
+    $run = ".local/$project"
+    New-Item -ItemType Directory -Path "$run/docker" | Out-Null
+    $env:VERITY_BOOTSTRAP_PASSWORD = [guid]::NewGuid().ToString('N')
+    $env:VERITY_MIGRATION_PASSWORD = [guid]::NewGuid().ToString('N')
+    $env:VERITY_DB_PASSWORD = [guid]::NewGuid().ToString('N')
+    $env:VERITY_INGEST_PASSWORD = [guid]::NewGuid().ToString('N')
+    $env:VERITY_AUDIT_PASSWORD = [guid]::NewGuid().ToString('N')
+    $variables = 'VERITY_BOOTSTRAP_PASSWORD:VERITY_MIGRATION_PASSWORD:VERITY_DB_PASSWORD:VERITY_INGEST_PASSWORD:VERITY_AUDIT_PASSWORD'
+    $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
+    $override = "$run/compose.override.yml"
+    @"
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DbPort}:5432"
+"@ | Set-Content -LiteralPath $override
+    if ($ProfileRun) {
+        Add-Content -LiteralPath $override '    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on"]'
+    }
+    if ($NetworkSubnet) {
+        @"
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: $NetworkSubnet
+"@ | Add-Content -LiteralPath $override
+    }
+    $wslRoot = (wsl -d $Distro -- pwd).Trim()
+    if ($LASTEXITCODE) { throw 'Cannot resolve the workspace in WSL' }
+    function Invoke-DbCompose {
+        wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $project -f compose.yml -f $override @args
+        if ($LASTEXITCODE) { throw "Compose operation failed for $project" }
+    }
+    $env:VERITY_IT_ADMIN_JDBC_URL = "jdbc:postgresql://127.0.0.1:$DbPort/postgres"
+    $env:VERITY_JDBC_URL = "jdbc:postgresql://127.0.0.1:$DbPort/verity"
+    $started = $false
+    try {
+        Invoke-DbCompose up -d --wait db
+        $started = $true
+        if ($UsePackagedBuild) {
+            $jar = Get-FileHash 'target/verity-0.1.0-SNAPSHOT.jar' -Algorithm SHA256
+            "Using existing packaged artifact SHA-256 $($jar.Hash)" | Tee-Object -FilePath "$run/package.txt"
+        } else {
+            .\mvnw.cmd -B -ntp verify 2>&1 | Tee-Object -FilePath "$run/maven-verify.log"
+            if ($LASTEXITCODE) { throw 'Maven verification failed' }
+        }
+        if ($Durability -or $SmokePayments -gt 0) {
+            & "$PSScriptRoot/verify-durability.ps1" -Project $project -Distro $Distro -ComposeOverride $override -HttpPort $HttpPort -SmokePayments $SmokePayments -SmokeSeed $SmokeSeed -SmokeClients $SmokeClients -WorkerCount $WorkerCount -ProfileRun:$ProfileRun -HttpBatch $HttpBatch -WorkerBatch $WorkerBatch -DatabaseVerify:$DatabaseVerify -InputDirectory $InputDirectory |
+                Tee-Object -FilePath "$run/durability.log"
+        }
+    } finally {
+        if ($started -and !$KeepRunning) {
+            Invoke-DbCompose stop db
+        }
+    }
+} finally {
+    Pop-Location
+}

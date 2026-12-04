@@ -1,0 +1,1 @@
+{"fsync": "on", "payout_samples": 2000, "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)", "synchronous_commit": "on", "default_transaction_isolation": "read committed", "negative_last_receipt_samples": 0, "last_receipt_to_final_decision_ms": [123309.025, 336251.256, 385133.72865], "first_receipt_to_final_decision_ms": [123410.4895, 336355.73755, 385241.45964]}

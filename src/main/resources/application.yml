@@ -1,0 +1,37 @@
+server:
+  address: 127.0.0.1
+  port: ${VERITY_HTTP_PORT:8080}
+spring:
+  profiles:
+    default: api
+  datasource:
+    url: ${VERITY_JDBC_URL:jdbc:postgresql://127.0.0.1:55432/verity}
+    username: verity_runtime
+    password: ${VERITY_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 6
+      connection-timeout: 3000
+      connection-init-sql: SET statement_timeout = '8s'
+  flyway:
+    enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+---
+spring:
+  config.activate.on-profile: migrate
+  main.web-application-type: none
+  flyway:
+    enabled: true
+    url: ${VERITY_JDBC_URL:jdbc:postgresql://127.0.0.1:55432/verity}
+    user: ${VERITY_MIGRATION_USER:verity_owner}
+    password: ${VERITY_MIGRATION_PASSWORD}
+---
+spring:
+  config.activate.on-profile: worker
+  main.web-application-type: none

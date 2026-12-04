@@ -1,0 +1,11 @@
+/target/
+/.local/
+/.env
+/.env.*
+!/.env.example
+**/__pycache__/
+*.pyc
+*.jfr
+*.hprof
+*.sqlite
+*.sqlite3

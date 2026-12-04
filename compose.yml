@@ -1,0 +1,56 @@
+x-app: &app
+  build: .
+  environment: &app-env
+    VERITY_JDBC_URL: jdbc:postgresql://db:5432/verity
+    VERITY_DB_PASSWORD: ${VERITY_DB_PASSWORD:?required}
+services:
+  db:
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_DB: verity
+      POSTGRES_USER: verity_bootstrap
+      POSTGRES_PASSWORD: ${VERITY_BOOTSTRAP_PASSWORD:?required}
+      VERITY_MIGRATION_PASSWORD: ${VERITY_MIGRATION_PASSWORD:?required}
+      VERITY_DB_PASSWORD: ${VERITY_DB_PASSWORD:?required}
+    volumes:
+      - verity-db:/var/lib/postgresql
+      - ./infra/init-db.sh:/docker-entrypoint-initdb.d/10-runtime.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "verity_bootstrap", "-d", "verity", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    command: ["--spring.profiles.active=migrate"]
+    environment:
+      <<: *app-env
+      VERITY_MIGRATION_PASSWORD: ${VERITY_MIGRATION_PASSWORD:?required}
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    environment:
+      <<: *app-env
+      VERITY_INGEST_PASSWORD: ${VERITY_INGEST_PASSWORD:?required}
+      VERITY_AUDIT_PASSWORD: ${VERITY_AUDIT_PASSWORD:?required}
+      VERITY_ADMIN_PASSWORD: ${VERITY_ADMIN_PASSWORD:-}
+      SERVER_ADDRESS: 0.0.0.0
+    ports:
+      - "127.0.0.1:${VERITY_HTTP_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  worker:
+    <<: *app
+    command: ["--spring.profiles.active=worker"]
+    environment:
+      <<: *app-env
+      VERITY_WORKER_BATCH_SIZE: ${VERITY_WORKER_BATCH_SIZE:-1}
+      VERITY_WORKER_ISOLATION: ${VERITY_WORKER_ISOLATION:-read_committed}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  verity-db:
