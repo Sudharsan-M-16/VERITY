@@ -72,6 +72,9 @@ class ApiSecurity {
                                 "/api/v1/cases", "/api/v1/cases/*", "/api/v1/payouts/*/resolutions")
                                 .hasAnyRole("AUDITOR", "ANALYST", "REVIEWER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/payouts/*/resolutions").hasRole("ANALYST")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payouts/*/recommendations").hasRole("ANALYST")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/payouts/*/recommendations/*",
+                                "/api/v1/payouts/*/recommendations/*/replay").hasAnyRole("ANALYST", "REVIEWER", "AUDITOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/payouts/*/resolutions/*/review").hasRole("REVIEWER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/admin/dead-letter").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/reconciliation/payout-policies/*",

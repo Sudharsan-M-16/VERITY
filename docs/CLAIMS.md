@@ -16,3 +16,4 @@
 - Verified 100,000 synthetic payments on V11 against an independent oracle and eight SQL invariants, including 245,000 expected journals. [V11 100k](evidence/2026-12-04-v11-100k.md)
 - Verified a V11 adjustment in Prometheus and eight Grafana panels on a disposable Compose stack with scoped scraping. [Observed metric samples](evidence/2026-12-04-v11-monitoring.txt)
 - Verified separate tenant financial state across six synthetic runs at 1, 2, and 4 workers. Compared throughput, queue latency, and tenant-lock waiting under balanced and dominant traffic. [Multi-tenant matrix](evidence/2026-12-04-multi-tenant.md)
+- Built durable, tenant-scoped payout recommendations with immutable evidence, bounded integer subset search, stale detection and replay. Java evaluation matched 1,280 independently labeled synthetic cases including 896 abstentions. [V12 evidence](evidence/2026-12-04-v12-recommendations.md)

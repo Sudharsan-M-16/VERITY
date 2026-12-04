@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-@RestControllerAdvice(assignableTypes = {PayoutPolicyController.class, PayoutResolutionController.class})
+@RestControllerAdvice(assignableTypes = {PayoutPolicyController.class, PayoutResolutionController.class,
+        PayoutRecommendationController.class})
 class ReconciliationProblems {
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ProblemDetail> policyOrReview(ResponseStatusException error) {

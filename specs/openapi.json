@@ -641,6 +641,175 @@
         }
       }
     },
+    "/api/v1/payouts/{ref}/recommendations": {
+      "post": {
+        "summary": "Create an immutable recommendation",
+        "description": "Analyst only. Uses the authenticated tenant and up to 4,096 request bytes. Exact replay of the same request ID returns its original snapshot.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded recommendation"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown anchor"
+          },
+          "409": {
+            "description": "ID, policy or scope conflict"
+          },
+          "413": {
+            "description": "Too large"
+          },
+          "503": {
+            "description": "Storage temporarily unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "recommendationId",
+                  "anchorId",
+                  "expectedRuleVersion",
+                  "candidateLimit",
+                  "amountToleranceMinor",
+                  "timeToleranceMinutes"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "recommendationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "anchorId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedRuleVersion": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "candidateLimit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "amountToleranceMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "timeToleranceMinutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1440
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payouts/{ref}/recommendations/{id}": {
+      "get": {
+        "summary": "Read recommendation evidence",
+        "description": "Analyst, reviewer or auditor within the authenticated tenant.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Immutable snapshot and observation of currentness and overlapping recommendations"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown recommendation in the authenticated tenant"
+          },
+          "503": {
+            "description": "Storage temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/payouts/{ref}/recommendations/{id}/replay": {
+      "get": {
+        "summary": "Replay stored evidence and bounded policy",
+        "description": "Evaluates the immutable snapshot, then returns its result and separately compares live evidence for staleness.",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Immutable snapshot and observation of currentness and overlapping recommendations"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown recommendation in the authenticated tenant"
+          },
+          "503": {
+            "description": "Storage temporarily unavailable"
+          },
+          "409": {
+            "description": "Stored outcome differs from deterministic replay"
+          }
+        }
+      }
+    },
     "/api/v1/payouts/{ref}": {
       "get": {
         "summary": "Read latest payout decision",

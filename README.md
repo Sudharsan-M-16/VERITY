@@ -34,6 +34,8 @@ The [payout governance walkthrough](docs/design/payout-governance.md) covers rul
 
 The [accounting policy](docs/adr/0008-confirmed-payout-shortfall.md) explains the V11 compensating journal. The [trust-boundary diagram](docs/design/security-and-boundaries.md) shows how source identities, maker-checker roles and ledger writes relate.
 
+V12 adds [durable payout recommendations](docs/design/recommendations.md), including overlap detection, stale evidence, and historical replay. The [technical interview guide](learning/VERITY-INTERVIEW-GUIDE.md) contains a walkthrough and 75 exercises with separate model answers.
+
 For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verification uses manual dispatch. Run the local command above for CI-equivalent checks without dispatching a hosted run.
 
 ## Verified workloads

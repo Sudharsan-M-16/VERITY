@@ -64,6 +64,8 @@ V11 verified 100k on the fresh eight-client retry after the first intake stopped
 
 The offline versioned preview found three correct unique suggestions and seven cases with no suggestion across ten labeled fixtures. It can search split candidates within explicit group, currency, tenant and timing boundaries. Its suggestion quality has no production accuracy interpretation. [Preview results](evidence/2026-12-04-matching-preview.md)
 
+V12 persisted recommendation snapshots and added a separate labeled Java evaluation. The matcher returned 128 correct exact suggestions, 256 correct inferred suggestions, and 896 abstentions out of 1,280 cases. The tested candidate-search p95 was 38.4 microseconds, with exhaustiveness bounded by the 12-candidate limit. The experiment excludes transport and database time and uses designed synthetic cases. V12 recommendations preserve existing allocation and monetary state. [V12 evaluation](evidence/2026-12-04-v12-recommendations.md)
+
 ## Reproduction
 
 ```powershell

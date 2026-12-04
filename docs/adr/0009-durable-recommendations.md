@@ -1,0 +1,9 @@
+# 0009. Persist bounded payout recommendations as investigation evidence
+
+V12 records an analyst's recommendation request, current tenant payout policy version, algorithm settings, candidate evidence, outcome, actor, and timestamp in one append-only row. The caller supplies a UUID for retry. Reusing it with an identical request returns the same record. A changed request conflicts. The PostgreSQL runtime role has SELECT and INSERT grants on the recommendation table.
+
+The search considers bank settlements against a declaration or declarations against a bank settlement inside an explicit tenant payout group. An explicit bank reference must agree with the declaration. The algorithm abstains for unfinished work, noncanonical economic facts, bank reversals, ambiguous subsets, and search limits. It compares integral minor units with BigInteger sums and applies inclusive amount and time tolerances. The candidate cap is at most 12, for at most 4,095 nonempty subsets. The snapshot retains up to 257 evidence rows and abstains above 256.
+
+The creation transaction serializes with worker processing and policy publication via the existing tenant lock. Intake commits independently. The stored digest records the evidence observed at creation. Later reads compare it to the current scope in a repeatable-read transaction. Historical replay recomputes the stored result and reports freshness separately. Existing unique recommendations that share an anchor or selected movement in the same current scope are exposed as overlaps. The scope is capped at 128 records to bound overlap checks.
+
+The recommendation path has no approval, reservation, allocation, or ledger write. Financial allocation requires a separate design that accounts for preexisting automatic allocations, candidate reuse across reviews and stale approvals during ingestion. The tested manual shortfall approval remains a separate workflow.

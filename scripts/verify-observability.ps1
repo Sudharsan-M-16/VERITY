@@ -61,6 +61,8 @@ networks:
         if ($LASTEXITCODE) { throw 'Golden smoke failed' }
         python scripts/demo_adjustment.py --url $api | Tee-Object "$run/adjustment.json"
         if ($LASTEXITCODE) { throw 'Adjustment smoke failed' }
+        python scripts/demo_recommendations.py --url $api | Tee-Object "$run/recommendation.json"
+        if ($LASTEXITCODE) { throw 'Recommendation smoke failed' }
         $auditor = Basic 'auditor' $env:VERITY_AUDIT_PASSWORD
         if ((Invoke-WebRequest "$api/actuator/prometheus" -Headers $auditor -SkipHttpErrorCheck).StatusCode -ne 403) {
             throw 'An auditor accessed the monitor endpoint'
@@ -73,13 +75,13 @@ networks:
                 $data = Invoke-RestMethod "${proxy}?query=verity_queue_items" -Headers $admin -TimeoutSec 3
                 $adjustments = Invoke-RestMethod "${proxy}?query=verity_payout_adjustment_records" -Headers $admin -TimeoutSec 3
                 $done = $data.data.result | Where-Object { $_.metric.state -eq 'DONE' }
-                $scraped = $null -ne $done -and [int]$done.value[1] -eq 9 -and
+                $scraped = $null -ne $done -and [int]$done.value[1] -eq 14 -and
                     [int]$adjustments.data.result[0].value[1] -eq 1
                 if ($scraped) { break }
             } catch {}
             Start-Sleep -Seconds 1
         }
-        if (!$scraped) { throw "Prometheus did not expose nine DONE events and one adjustment. See $run" }
+        if (!$scraped) { throw "Prometheus did not expose fourteen DONE events and one adjustment. See $run" }
         $data | ConvertTo-Json -Depth 12 | Set-Content "$run/prometheus-result.json"
         $dashboard = Invoke-RestMethod "$grafana/api/dashboards/uid/verity-operations" -Headers $admin
         if ($dashboard.dashboard.panels.Count -ne 8) { throw 'Grafana dashboard did not provision correctly' }
@@ -88,7 +90,7 @@ networks:
         $metrics.Content -split "\n" |
             Where-Object { $_ -match '^(verity_|hikaricp_connections_active)' } |
             Set-Content "$run/metric-samples.txt"
-        "PASS: nine queue completions and one adjustment reached Prometheus, Grafana loaded eight panels, and auditor scraping was denied."
+        "PASS: fourteen queue completions and one adjustment reached Prometheus, Grafana loaded eight panels, and auditor scraping was denied."
         "Evidence: $run"
     } finally {
         Invoke-MonitorCompose stop *> "$run/stop.log"

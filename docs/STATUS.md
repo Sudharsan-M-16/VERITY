@@ -1,5 +1,18 @@
 # VERITY checkpoint · 2026-12-04
 
+## V12 flagship checkpoint
+
+V12 durably records read-only payout recommendations with immutable evidence and rule settings, overlap detection, stale evidence and historical replay. The PostgreSQL suite verified fresh schema installation, upgrade from V11, tenant isolation, ledger immutability and the worked split workload. The final test counts are 36 Java and 12 Python. [Verification](evidence/2026-12-04-v12-recommendations.md)
+
+The V11 100k remains the latest full-scale result. Raw NDJSON parsing streams, the financial verifier holds state in memory, and available disk remains below the preliminary 1M database-only estimate. The original V11 HTTP 503 remains unexplained. The successful retry saw zero live HTTP 503 retries. Hosted CI and remote publication remain pending.
+
+Recommendation approval and financial allocation remain open. The next production gate needs an exclusive movement ownership protocol that also accounts for existing automatic allocations. Begin with the reproducible recommendation specification on a fresh disposable database:
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.92.252.0/24 -DbPort 55455
+```
+
 ## V11 advanced checkpoint
 
 The latest local schema is V11. The adjustment feature is in local commit `bb727bf`. The private release checkpoint remains `5b3cdd4`.

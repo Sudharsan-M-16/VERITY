@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 11;
+    private static final int SCHEMA_VERSION = 12;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -133,6 +133,91 @@ class VerityPostgresIT {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM ingest_conflicts WHERE tenant_id=? AND event_id=?",
                 Long.class, TENANT, id)).isEqualTo(1);
         drain();
+    }
+
+    @Test
+    void durableRecommendationsReplayAndBecomeStaleWithoutFinancialWrites() throws Exception {
+        String url = freshDatabase(11);
+        assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                .isEqualTo(1);
+        try (var application = api(url)) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var database = application.getBean(JdbcTemplate.class);
+            var localWorker = application.getBean(LedgerWorker.class);
+            String payout = "recommend-split";
+            String ingestor = "ingestor:" + INGEST;
+            String analyst = "analyst:" + ANALYST_PASSWORD;
+            String auditor = "auditor:" + AUDIT;
+            String path = "/api/v1/payouts/" + payout + "/recommendations";
+            List<String> bodies = List.of(
+                    event("reco-cap", "reco-cap", "CAPTURE", "reco-pay", payout, null, 100),
+                    event("reco-declaration", "reco-declaration", "PAYOUT_DECLARED", null, payout, null, 100),
+                    event("reco-bank-a", "reco-bank-a", "BANK_SETTLEMENT", null, payout, null, 40),
+                    event("reco-bank-b", "reco-bank-b", "BANK_SETTLEMENT", null, payout, null, 60));
+            var receipts = new java.util.ArrayList<String>();
+            for (String body : bodies) {
+                var receipt = requestAt(localPort, "POST", "/api/v1/events", ingestor, body, null);
+                assertThat(receipt.statusCode()).isEqualTo(202);
+                receipts.add(JSON.readTree(receipt.body()).path("eventId").asString());
+            }
+            drain(localWorker);
+            long financialEffects = database.queryForObject("SELECT count(*) FROM journals", Long.class);
+            String firstId = UUID.randomUUID().toString();
+            var draft = recommendation(firstId, receipts.get(1));
+            assertThat(requestAt(localPort, "POST", path, auditor, draft.toString(), null).statusCode()).isEqualTo(403);
+            var fractional = draft.deepCopy().put("amountToleranceMinor", 0.5);
+            assertThat(requestAt(localPort, "POST", path, analyst, fractional.toString(), null).statusCode()).isEqualTo(400);
+            var result = requestAt(localPort, "POST", path, analyst, draft.toString(), null);
+            assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
+            var stored = JSON.readTree(result.body());
+            assertThat(stored.path("outcome").path("status").asString()).isEqualTo("UNIQUE");
+            assertThat(stored.path("outcome").path("candidates").values())
+                    .extracting(JsonNode::asString).containsExactlyInAnyOrder(receipts.get(2), receipts.get(3));
+            assertThat(stored.path("evidence").size()).isEqualTo(4);
+            assertThat(stored.path("current").asBoolean()).isTrue();
+            assertThat(requestAt(localPort, "POST", path, analyst, draft.toString(), null).body()).isEqualTo(result.body());
+            var changed = draft.deepCopy().put("candidateLimit", 5);
+            assertThat(requestAt(localPort, "POST", path, analyst, changed.toString(), null).statusCode()).isEqualTo(409);
+            assertThat(requestAt(localPort, "GET", path + "/" + firstId, "auditor-two:" + SECOND, null, null)
+                    .statusCode()).isEqualTo(404);
+            String secondId = UUID.randomUUID().toString();
+            var alternate = recommendation(secondId, receipts.get(1)).put("amountToleranceMinor", 1);
+            var competing = requestAt(localPort, "POST", path, analyst, alternate.toString(), null);
+            assertThat(JSON.readTree(competing.body()).path("overlaps").get(0).asString()).isEqualTo(firstId);
+            assertThat(database.queryForObject("SELECT count(*) FROM journals", Long.class)).isEqualTo(financialEffects);
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_allocations", Long.class)).isZero();
+
+            var late = requestAt(localPort, "POST", "/api/v1/events", ingestor,
+                    event("reco-bank-late", "reco-bank-late", "BANK_SETTLEMENT", null, payout, null, 100), null);
+            assertThat(late.statusCode()).isEqualTo(202);
+            var replay = requestAt(localPort, "GET", path + "/" + firstId + "/replay", auditor, null, null);
+            assertThat(replay.statusCode()).as(replay.body()).isEqualTo(200);
+            var replayed = JSON.readTree(replay.body());
+            assertThat(replayed.path("current").asBoolean()).isFalse();
+            assertThat(replayed.path("outcome")).isEqualTo(stored.path("outcome"));
+            var pending = requestAt(localPort, "POST", path, analyst,
+                    recommendation(UUID.randomUUID().toString(), receipts.get(1)).toString(), null);
+            assertThat(JSON.readTree(pending.body()).path("outcome").path("status").asString())
+                    .isEqualTo("INSUFFICIENT_EVIDENCE");
+            drain(localWorker);
+            var ambiguous = requestAt(localPort, "POST", path, analyst,
+                    recommendation(UUID.randomUUID().toString(), receipts.get(1)).toString(), null);
+            assertThat(JSON.readTree(ambiguous.body()).path("outcome").path("status").asString()).isEqualTo("AMBIGUOUS");
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_allocations", Long.class)).isZero();
+            try (var connection = DriverManager.getConnection(url, "verity_runtime", RUNTIME_PASSWORD);
+                 var sql = connection.createStatement()) {
+                assertThatThrownBy(() -> sql.executeUpdate("DELETE FROM payout_recommendations"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+                assertThatThrownBy(() -> sql.executeUpdate("UPDATE payout_recommendations SET outcome='{}'"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+            }
+        }
+    }
+
+    private static tools.jackson.databind.node.ObjectNode recommendation(String id, String anchor) {
+        return JSON.createObjectNode().put("recommendationId", id).put("anchorId", anchor)
+                .put("expectedRuleVersion", 1).put("candidateLimit", 6)
+                .put("amountToleranceMinor", 0).put("timeToleranceMinutes", 0);
     }
 
     @Test
@@ -286,7 +371,7 @@ class VerityPostgresIT {
     void shortfallApprovalIsAtomicProtectedAndReplayable() throws Exception {
         String url = freshDatabase(10);
         assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
-                .isEqualTo(1);
+                .isEqualTo(SCHEMA_VERSION - 10);
         try (var adjustmentApi = api(url)) {
             int apiPort = ((WebServerApplicationContext) adjustmentApi).getWebServer().getPort();
             var localJdbc = adjustmentApi.getBean(JdbcTemplate.class);

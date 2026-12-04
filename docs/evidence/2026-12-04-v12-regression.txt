@@ -1,0 +1,32 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.457 s -- in com.verity.ingestion.EventCodecTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in com.verity.matching.PayoutPolicyTest
+MATCH_LABELS seed=81219 cases=1280 exact_tp=128 inferred_tp=256 abstained=896 fp=0 fn=0 p95_ns=38400 max_subsets=6
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in com.verity.matching.SubsetRecommendationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 59.57 s -- in com.verity.VerityPostgresIT
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.
+PASS: PostgreSQL restarted with persistent receipt IDs and financial effects.
+unbalanced_journals|0
+events_without_work|0
+duplicate_economic_effects|0
+work_not_done|0
+cross_payout_reuse|0
+allocation_projection_disagreements|0
+posted_without_economic_fact|0
+payment_case_evidence_disagreements|0
+{"verified_payment_projections": 20}
+test_tenants_can_reuse_identical_event_and_effect_keys (test_properties.WorkloadProperties.test_tenants_can_reuse_identical_event_and_effect_keys) ... ok
+test_hand_calculated_golden_and_metamorphic_duplicate_reorder (test_reference.ReferenceTest.test_hand_calculated_golden_and_metamorphic_duplicate_reorder) ... ok
+test_missing_source_movement_is_detectable_despite_balanced_journals (test_reference.ReferenceTest.test_missing_source_movement_is_detectable_despite_balanced_journals) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.298s
+
+OK
+  "unique_candidates": 2,
+  "overlap": true,
+  "historical_replay": "STALE",
+  "late_outcome": "AMBIGUOUS"
+PASS: fourteen queue completions and one adjustment reached Prometheus, Grafana loaded eight panels, and auditor scraping was denied.
