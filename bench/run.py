@@ -16,13 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.demo import request
 from bench import database_state
 from verify.reference import evaluate
+from verify.workload_input import verified_rows
 
 
 def read_verified(path, digest):
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise RuntimeError(f"Checksum mismatch: {path}")
-    return [json.loads(line) for line in data.splitlines()]
+    return list(verified_rows(path, digest))
 
 
 def summarize(samples):
@@ -97,11 +95,16 @@ def read_http_state(url, receipts, expected, clients, deadline):
 
 
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
-        admission_marker=None, completion_timeout=None):
+        admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01"):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     rows = read_verified(folder / "events.ndjson", manifest["event_sha256"])
     labels = read_verified(folder / "labels.ndjson", manifest["label_sha256"])
     expected = evaluate(rows)
+    if any(row["tenantId"] != tenant for row in rows) or tenant not in {"demo-merchant-01", "demo-merchant-02"}:
+        raise ValueError("Input tenant must agree with the selected ingestion principal")
+    if tenant == "demo-merchant-02" and not database_container:
+        raise ValueError("Second-tenant verification requires the disposable PostgreSQL snapshot")
+    ingestor = "ingestor-two" if tenant == "demo-merchant-02" else "ingestor"
     if len(rows) != sum(manifest["source_counts"].values()):
         raise RuntimeError("Source event count differs from the manifest")
     keys = [label["payoutRef"] for label in labels]
@@ -115,27 +118,48 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
     start = time.perf_counter_ns()
     receipts = {}
     latencies = []
+    new_receipts = 0
+    replayed_receipts = 0
+
     def submit(batch):
         payloads = [json.dumps(row).encode() for row in batch]
         offered = time.perf_counter_ns()
-        if http_batch == 1:
-            status, receipt = request(url, "events", "ingestor", payloads[0])
-            result = [receipt]
-            valid = status == 202
-        else:
-            status, result = request(url, "events/batch", "ingestor", b"\n".join(payloads),
-                                     content_type="application/x-ndjson", timeout=60)
-            valid = status == 200 and len(result) == len(batch)
+        retries = 0
+        while True:
+            try:
+                if http_batch == 1:
+                    status, receipt = request(url, "events", ingestor, payloads[0])
+                    result = [receipt]
+                    valid = (status == 202 and receipt["disposition"] == "ACCEPTED"
+                             or resume and status == 200 and receipt["disposition"] == "DUPLICATE")
+                else:
+                    status, result = request(url, "events/batch", ingestor, b"\n".join(payloads),
+                                             content_type="application/x-ndjson", timeout=60)
+                    valid = status == 200 and len(result) == len(batch)
+                break
+            except HTTPError as error:
+                retry = resume and error.code == 503 and retries < 4
+                error.close()
+                if not retry:
+                    raise
+                retries += 1
+                time.sleep(retries)
         latency = time.perf_counter_ns() - offered
-        if not valid or any(item["disposition"] != "ACCEPTED" for item in result):
-            raise RuntimeError(f"Expected a fresh workload with every event accepted. HTTP status {status}")
-        return [(item["eventId"], row["sourceEventId"]) for row, item in zip(batch, result, strict=True)], latency
+        allowed = {"ACCEPTED", "DUPLICATE"} if resume else {"ACCEPTED"}
+        if not valid or any(item["disposition"] not in allowed for item in result):
+            raise RuntimeError(f"Unexpected workload disposition. HTTP status {status}")
+        entries = [(item["eventId"], row["sourceEventId"]) for row, item in zip(batch, result, strict=True)]
+        return entries, latency, sum(item["disposition"] == "ACCEPTED" for item in result), retries
 
+    retries_total = 0
     with ThreadPoolExecutor(max_workers=clients) as pool:
         last_progress = 0
-        for entries, latency in bounded_map(pool, submit, batched(rows, http_batch), clients):
+        for entries, latency, accepted_rows, retries in bounded_map(pool, submit, batched(rows, http_batch), clients):
             receipts.update(entries)
             latencies.append(latency)
+            new_receipts += accepted_rows
+            replayed_receipts += len(entries) - accepted_rows
+            retries_total += retries
             progress = len(receipts) // 5000
             if progress > last_progress:
                 print(f"Accepted {len(receipts)} / {len(rows)} source events", file=sys.stderr, flush=True)
@@ -150,7 +174,7 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
                   else max((1800 if admission_marker else 180) * 10**9, (accepted - start) * 8))
     deadline = accepted + timeout_ns
     if database_container:
-        observed_payouts, actual_journals = database_state.collect(database_container, distro, manifest["seed"], receipts, deadline)
+        observed_payouts, actual_journals = database_state.collect(database_container, distro, manifest["seed"], receipts, deadline, tenant)
     else:
         observed_payouts, actual_journals = read_http_state(url, receipts, expected, clients, deadline)
     if observed_payouts.keys() != expected["payouts"].keys():
@@ -185,6 +209,10 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
               "total_verified_seconds": round((time.perf_counter_ns() - start) / 1e9, 3),
               "clients": clients, "http_batch_size": http_batch, "verification_transport": "postgres" if database_container else "http",
               "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"}
+    if resume:
+        report.update(method="Recovery replay of the same checksummed input; sampled HTTP requests can include replays",
+                      new_receipts=new_receipts, replayed_receipts=replayed_receipts, http_503_retries=retries_total)
+        report["recovery_receipts_per_second"] = report.pop("accepted_events_per_second")
     output.mkdir(parents=True, exist_ok=True)
     (output / "canonical.json").write_bytes(state + b"\n")
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -202,8 +230,9 @@ if __name__ == "__main__":
     parser.add_argument("--distro", default="FedoraLinux-42")
     parser.add_argument("--admission-marker", type=Path)
     parser.add_argument("--completion-timeout", type=int, help="Seconds to wait for terminal state after intake")
+    parser.add_argument("--resume", action="store_true", help="Accept exact durable replays from a retained, interrupted run")
     options = parser.parse_args()
     if options.completion_timeout is not None and options.completion_timeout < 1:
         parser.error("--completion-timeout must be positive")
     run(options.url, options.workload, options.output, options.clients, options.http_batch,
-        options.database_container, options.distro, options.admission_marker, options.completion_timeout)
+        options.database_container, options.distro, options.admission_marker, options.completion_timeout, options.resume)

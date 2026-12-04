@@ -58,6 +58,12 @@ A million-payment run remains deferred. Linear extrapolation suggests roughly 4.
 
 On V10 a 5k polling trial with the keyed query and driver rewriting increased completion throughput from 285.459 to 380.595 events/s as the interval shortened from 100 to 20 ms. Aggregate tenant-lock SQL time rose from 7.670 to 32.307 seconds. Both trials matched the V8 canonical result. The 20 ms setting remains experimental pending a reversed repeat and an idle CPU measurement. [V10 polling evidence](evidence/2026-12-04-v10-polling.md)
 
+The reversed pair also favored 20 ms for drain and measured 4.7× more empty-queue claims and 2.4× idle worker CPU in short samples. The 100 ms default is retained. V11's balanced and dominant tenant matrix showed useful scaling from one to two workers. Four workers increased balanced throughput by another 30.4% and dominant throughput by 5.7%, with substantially more cumulative advisory locking in the dominant case. These are six small runs and support targeted scale studies rather than a fairness or capacity guarantee. [Reversed polling](evidence/2026-12-04-v10-reverse-polling.md) · [Tenant matrix](evidence/2026-12-04-multi-tenant.md)
+
+V11 verified 100k on the fresh eight-client retry after the first intake stopped on HTTP 503. The successful run produced 242.438 recorded completions/s and a 1,216.666-second durable payout p95. Logs from the failed attempt did not isolate the 503 cause. The successful run used a different admission and worker configuration, so this is an observed recovery path. The shortfall fixture verifies financial adjustment separately from the standard 100k input. [Latest 100k](evidence/2026-12-04-v11-100k.md)
+
+The offline versioned preview found three correct unique suggestions and seven cases with no suggestion across ten labeled fixtures. It can search split candidates within explicit group, currency, tenant and timing boundaries. Its suggestion quality has no production accuracy interpretation. [Preview results](evidence/2026-12-04-matching-preview.md)
+
 ## Reproduction
 
 ```powershell

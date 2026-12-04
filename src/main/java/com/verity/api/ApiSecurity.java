@@ -21,6 +21,7 @@ class ApiSecurity {
     InMemoryUserDetailsManager users(@Value("${VERITY_INGEST_PASSWORD}") String ingest,
                                      @Value("${VERITY_AUDIT_PASSWORD}") String audit,
                                      @Value("${VERITY_SECOND_AUDIT_PASSWORD:}") String second,
+                                     @Value("${VERITY_SECOND_INGEST_PASSWORD:}") String secondIngest,
                                      @Value("${VERITY_ADMIN_PASSWORD:}") String admin,
                                      @Value("${VERITY_ANALYST_PASSWORD:}") String analyst,
                                      @Value("${VERITY_REVIEWER_PASSWORD:}") String reviewer,
@@ -31,6 +32,9 @@ class ApiSecurity {
                 User.withUsername("auditor").password(hash(encoder, audit)).roles("AUDITOR").build());
         if (!second.isBlank()) {
             users.createUser(User.withUsername("auditor-two").password(hash(encoder, second)).roles("AUDITOR").build());
+        }
+        if (!secondIngest.isBlank()) {
+            users.createUser(User.withUsername("ingestor-two").password(hash(encoder, secondIngest)).roles("INGESTOR").build());
         }
         if (!admin.isBlank()) {
             users.createUser(User.withUsername("administrator").password(hash(encoder, admin)).roles("ADMIN").build());
@@ -83,7 +87,7 @@ class ApiSecurity {
     static String tenant(String user) {
         return switch (user) {
             case "ingestor", "auditor", "administrator", "analyst", "reviewer" -> "demo-merchant-01";
-            case "auditor-two" -> "demo-merchant-02";
+            case "auditor-two", "ingestor-two" -> "demo-merchant-02";
             default -> throw new IllegalStateException("Unmapped authenticated user");
         };
     }

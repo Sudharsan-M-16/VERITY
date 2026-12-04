@@ -1,0 +1,14 @@
+Positive exit 0
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Model checking completed. No error has been found.
+35 states generated, 29 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+Mutation exit 12
+Error: Invariant AtomicEffect is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+State 2: <NewEvidence line 17, col 16 to line 19, col 57 of module ShortfallPosting>
+State 3: <Propose("one") line 13, col 16 to line 15, col 55 of module ShortfallPosting>
+State 4: <Commit("one") line 21, col 15 to line 25, col 43 of module ShortfallPosting>
+9 states generated, 9 distinct states found, 3 states left on queue.
+The depth of the complete state graph search is 4.

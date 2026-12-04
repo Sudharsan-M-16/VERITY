@@ -1,0 +1,17 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.895 s -- in com.verity.ingestion.EventCodecTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in com.verity.matching.PayoutPolicyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 63.37 s -- in com.verity.VerityPostgresIT
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.
+PASS: PostgreSQL restarted with persistent receipt IDs and financial effects.
+unbalanced_journals|0
+events_without_work|0
+duplicate_economic_effects|0
+work_not_done|0
+cross_payout_reuse|0
+allocation_projection_disagreements|0
+posted_without_economic_fact|0
+payment_case_evidence_disagreements|0
+{"verified_payment_projections": 20}

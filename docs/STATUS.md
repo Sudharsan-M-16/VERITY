@@ -1,5 +1,24 @@
 # VERITY checkpoint · 2026-12-04
 
+## V11 advanced checkpoint
+
+The latest local schema is V11. The adjustment feature is in local commit `bb727bf`. The private release checkpoint remains `5b3cdd4`.
+
+| Gate | Observed state |
+| --- | --- |
+| Polling | Both V10 orders and idle costs verified. Keep the 100 ms default. [Evidence](evidence/2026-12-04-v10-reverse-polling.md) |
+| Adjustments | One reviewer-approved INR shortfall policy verified with stale and concurrent approvals, restricted privileges, and a forced journal-line rollback. [Accounting policy](adr/0008-confirmed-payout-shortfall.md) · [Regression](evidence/2026-12-04-v11-adjustment-regression.txt) |
+| Matching | Production retains versioned exact references and explicit splits. The offline bounded subset preview verified three unique suggestions and seven abstentions in ten independent synthetic cases. Production allocation with the preview remains open. [Evidence](evidence/2026-12-04-matching-preview.md) |
+| Multi-tenant | Six verified runs with balanced and dominant traffic and 1, 2, 4 workers. Distinct HTTP credentials and independent tenant oracles. [Results](evidence/2026-12-04-multi-tenant.md) |
+| Correctness | The final local gate passed 33 Java and 12 Python tests, with zero failures or skips. It included the added tenant-ingestor isolation test. TLC reached 29 distinct states and the deliberately partial posting failed the invariant. [Formal evidence](evidence/2026-12-04-shortfall-tlc.txt) |
+| 100k | V11 passed the complete 100k gate with 365,000 receipts and eight SQL checks. The initial HTTP 503 failure and its volume are retained. [Exact command and results](evidence/2026-12-04-v11-100k.md) |
+| 1M | Deferred. Host free disk space is about 25 GB, below the preliminary database-only estimate. Raw NDJSON hashing now streams, and financial maps still grow with the workload. |
+| Observability | Live Compose verification observed nine completed inputs and one adjustment in Prometheus, eight Grafana panels, and auditor denial at the scrape endpoint. [Observed metrics](evidence/2026-12-04-v11-monitoring.txt) |
+
+Raw V11 100k evidence is in `.local/verity-check-0a45260e8e-workload`. The initial failed volume is `verity-check-697ea69b03`. The final adjustment regression used `verify-local.ps1 -NetworkSubnet 10.92.238.0/24 -DbPort 55451` from the adjustment worktree. The observability gate used `verify-observability.ps1 -NetworkSubnet 10.92.241.0/24 -ApiPort 58119 -GrafanaPort 53004`.
+
+## V10 historical checkpoint
+
 Workspace `C:\Users\sudha\VERITY`, branch `codex/verity-core`, PostgreSQL schema V10. This release descends from private GitHub checkpoint `5c86ffe`. Product code and the matched benchmark are in local revisions `0e3912a` and `72fa564`. The original Recon checkout is preserved. The authoritative `MASTER_PRD.md` has SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
 
 | Milestone | Verified scope and gaps |
@@ -55,7 +74,7 @@ $env:JAVA_HOME = (Get-ChildItem ../jdk21 -Directory | Select-Object -First 1).Fu
 python -m unittest discover -s verify -p 'test_*.py' -v
 ```
 
-## Next executable action
+## Completed reverse polling commands
 
 Repeat the V10 polling comparison in reverse order, including an idle observation sample. Use a process-scoped wake request. From the repository root use the same verified input and fresh subnets:
 
@@ -65,3 +84,19 @@ Repeat the V10 polling comparison in reverse order, including an idle observatio
 ```
 
 A subsequent matched V10 100k pair can test the chosen poll interval while controlling input, instrumentation, and durability. The broader matching and compensating-adjustment gates remain separate from those timing experiments.
+
+## Next executable action
+
+Run the bounded preview fixtures as the starting point for a persisted, read-only case recommendation. The next production gate must test overlapping candidates, proposal staleness, and tenant isolation before it permits an allocation.
+
+```powershell
+python -m unittest verify.test_match_preview -v
+```
+
+The current local release gate used the following command after the two-tenant matrix. GitHub hosted CI and publication remain pending.
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.92.248.0/24 -DbPort 55452 -HttpPort 58126 -Durability -SmokePayments 20 -SmokeSeed 76 -SmokeClients 4 -HttpBatch 16 -WorkerBatch 8 -DatabaseVerify
+python -m unittest discover -s verify -p 'test_*.py' -v
+```

@@ -2,7 +2,7 @@
   "title": "VERITY operations",
   "uid": "verity-operations",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "time": {
     "from": "now-30m",
     "to": "now"
@@ -131,6 +131,56 @@
         {
           "refId": "A",
           "expr": "verity_queue_snapshot_up"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Worker completions per second",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "verity-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(deriv(verity_queue_items{state=\"DONE\"}[5m]), 0)"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Payout outcomes and reviews",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "verity-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "verity_payout_decision_records"
+        },
+        {
+          "refId": "B",
+          "expr": "verity_payout_review_records"
+        },
+        {
+          "refId": "C",
+          "expr": "verity_payout_adjustment_records"
         }
       ]
     }

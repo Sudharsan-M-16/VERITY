@@ -32,10 +32,12 @@ The [local monitoring verifier](docs/design/observability.md) checks the optiona
 
 The [payout governance walkthrough](docs/design/payout-governance.md) covers rule preview, publication, historical replay and two-person review of payout cases.
 
+The [accounting policy](docs/adr/0008-confirmed-payout-shortfall.md) explains the V11 compensating journal. The [trust-boundary diagram](docs/design/security-and-boundaries.md) shows how source identities, maker-checker roles and ledger writes relate.
+
 For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verification uses manual dispatch. Run the local command above for CI-equivalent checks without dispatching a hosted run.
 
 ## Verified workloads
 
-Four verified V8 runs each reconciled 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. All produced the same canonical financial digest. See the [original 100k evidence](docs/evidence/2026-12-03-100k.md), [matched pair](docs/evidence/2026-12-04-matched-100k.md), and [V10 checkpoint](docs/STATUS.md).
+V11 independently verified 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. Its canonical financial digest matched the four historical V8 runs. See the [V11 100k benchmark](docs/evidence/2026-12-04-v11-100k.md) and [current checkpoint](docs/STATUS.md).
 
 The [research report](docs/RESEARCH.md) documents the backlog experiment, allocation and execution guarantees, and the limits of the measurements. [Portfolio claims](docs/CLAIMS.md) link each claim to its evidence.

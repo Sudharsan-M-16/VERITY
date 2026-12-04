@@ -25,6 +25,14 @@ def identities(events):
     return economics
 
 
+def evaluate_by_tenant(events):
+    """Keep separate effect, payout, and balance maps even when references overlap."""
+    partitions = defaultdict(list)
+    for row in events:
+        partitions[row["tenantId"]].append(row)
+    return {tenant: evaluate(rows) for tenant, rows in sorted(partitions.items())}
+
+
 def evaluate(events):
     economic = identities(events)
     expected_journals = {}

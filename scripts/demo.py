@@ -14,7 +14,8 @@ from simulator.adapters import events
 
 
 def request(url, path, username, data=None, content_type="application/json", timeout=5):
-    password = os.environ["VERITY_INGEST_PASSWORD" if username == "ingestor" else "VERITY_AUDIT_PASSWORD"]
+    password = os.environ[{"ingestor": "VERITY_INGEST_PASSWORD", "ingestor-two": "VERITY_SECOND_INGEST_PASSWORD",
+                           "auditor": "VERITY_AUDIT_PASSWORD"}[username]]
     auth = base64.b64encode(f"{username}:{password}".encode()).decode()
     req = urllib.request.Request(url + "/api/v1/" + path, data=data, headers={
         "Authorization": "Basic " + auth, "Content-Type": content_type,

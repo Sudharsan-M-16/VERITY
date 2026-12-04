@@ -1,0 +1,1328 @@
+[
+  {
+    "shape": "balanced",
+    "workers": 1,
+    "configuration": {
+      "project": "verity-check-924057ffff",
+      "input": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "6a73d4b07c8ad806bf650f3311e4a329c65da045bd3b6d8aa054e2bf8644d3bd",
+        "label_sha256": "d6a7672d6889db180c04ffba3e4f6d6ec600816e35ccc0717f71fb07c3b5d2a1",
+        "tenant_topology": "balanced",
+        "tenant_event_counts": {
+          "demo-merchant-01": 925,
+          "demo-merchant-02": 900
+        }
+      },
+      "http_batch": 32,
+      "worker_batch": 8,
+      "workers": 1,
+      "clients": 4,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 2,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.242.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58120,
+      "source_revision": "bb727bf21573a23ba06033b529190a079560e7af",
+      "worktree_dirty": true
+    },
+    "report": {
+      "manifest": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "6a73d4b07c8ad806bf650f3311e4a329c65da045bd3b6d8aa054e2bf8644d3bd",
+        "label_sha256": "d6a7672d6889db180c04ffba3e4f6d6ec600816e35ccc0717f71fb07c3b5d2a1",
+        "tenant_topology": "balanced",
+        "tenant_event_counts": {
+          "demo-merchant-01": 925,
+          "demo-merchant-02": 900
+        }
+      },
+      "tenants": {
+        "demo-merchant-01": {
+          "events": 925,
+          "last_done": "2026-12-04T15:33:56.585083+00:00",
+          "first_receipt": "2026-12-04T15:33:42.531649+00:00",
+          "backlog_span_seconds": 14.053434,
+          "receipt_to_done_seconds": [
+            6.812198,
+            11.8906726,
+            12.05849832
+          ],
+          "durable_events_per_second": 65.82021162941385,
+          "verified_payments": 250,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 250,
+            "batch_size": 5,
+            "payout_count": 50,
+            "source_counts": {
+              "PROCESSOR": 625,
+              "MERCHANT": 250,
+              "BANK": 50
+            },
+            "event_sha256": "c60b63fd543d3865e71b20630cabfa951443607314fbbeeb7b174816c5ddc9c1",
+            "label_sha256": "396376dd5039c4810147938768f079e7c64366c7ee3b99a71c0c5846a06f8fd1",
+            "tenant_topology": "balanced",
+            "tenant_event_counts": {
+              "demo-merchant-01": 925,
+              "demo-merchant-02": 900
+            },
+            "tenant": "demo-merchant-01"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 925,
+          "verified_payouts": 50,
+          "verified_journals": 625,
+          "canonical_sha256": "258dc7b0d50c3373a7c64dcdaa3f38f2e19dc63b1f9fe42aed71c4c4deee5db6",
+          "receipt_samples": 29,
+          "receipt_latency": {
+            "p50_ms": 129.575,
+            "p95_ms": 360.627,
+            "p99_ms": 362.559
+          },
+          "ingest_seconds": 2.165,
+          "observed_terminal_seconds": 15.361,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 427.256,
+          "total_verified_seconds": 15.499,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        },
+        "demo-merchant-02": {
+          "events": 900,
+          "last_done": "2026-12-04T15:33:56.420622+00:00",
+          "first_receipt": "2026-12-04T15:33:42.530714+00:00",
+          "backlog_span_seconds": 13.889908,
+          "receipt_to_done_seconds": [
+            6.6833425,
+            11.52472275,
+            11.775953869999999
+          ],
+          "durable_events_per_second": 64.79524558406003,
+          "verified_payments": 250,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 250,
+            "batch_size": 5,
+            "payout_count": 50,
+            "source_counts": {
+              "PROCESSOR": 600,
+              "MERCHANT": 250,
+              "BANK": 50
+            },
+            "event_sha256": "ad5ecf921cda69a56158b0959e7e80342b489b3058a77a79fdaa0f1065635d1a",
+            "label_sha256": "fddd87d70d79d4a913d4169bc76833508595c04ef9844d56bf577c63afe81312",
+            "tenant_topology": "balanced",
+            "tenant_event_counts": {
+              "demo-merchant-01": 925,
+              "demo-merchant-02": 900
+            },
+            "tenant": "demo-merchant-02"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 900,
+          "verified_payouts": 50,
+          "verified_journals": 600,
+          "canonical_sha256": "f764f71ff734f8c021856218c1da49bf88c7754ea6ab25d8bfe61ce0b29d21fe",
+          "receipt_samples": 29,
+          "receipt_latency": {
+            "p50_ms": 126.728,
+            "p95_ms": 158.229,
+            "p99_ms": 361.37
+          },
+          "ingest_seconds": 2.109,
+          "observed_terminal_seconds": 15.341,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 426.828,
+          "total_verified_seconds": 15.5,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        }
+      },
+      "aggregate_receipt_to_done_seconds": 14.054369,
+      "aggregate_durable_events_per_second": 129.8528592781362
+    },
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "advisory_ms": 1.021,
+    "wal_bytes": 23153615,
+    "container_samples": {
+      "db-1": {
+        "samples": 1,
+        "peak_cpu_percent": 108.22,
+        "peak_memory_bytes": 109366477,
+        "last_sample_block_written_bytes": 92200000
+      },
+      "api-1": {
+        "samples": 1,
+        "peak_cpu_percent": 240.45,
+        "peak_memory_bytes": 363541299,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 1,
+        "peak_cpu_percent": 55.3,
+        "peak_memory_bytes": 275146342,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "shape": "balanced",
+    "workers": 2,
+    "configuration": {
+      "project": "verity-check-70dd7377e7",
+      "input": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "6a73d4b07c8ad806bf650f3311e4a329c65da045bd3b6d8aa054e2bf8644d3bd",
+        "label_sha256": "d6a7672d6889db180c04ffba3e4f6d6ec600816e35ccc0717f71fb07c3b5d2a1",
+        "tenant_topology": "balanced",
+        "tenant_event_counts": {
+          "demo-merchant-01": 925,
+          "demo-merchant-02": 900
+        }
+      },
+      "http_batch": 32,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 4,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 2,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.243.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58121,
+      "source_revision": "bb727bf21573a23ba06033b529190a079560e7af",
+      "worktree_dirty": true
+    },
+    "report": {
+      "manifest": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "6a73d4b07c8ad806bf650f3311e4a329c65da045bd3b6d8aa054e2bf8644d3bd",
+        "label_sha256": "d6a7672d6889db180c04ffba3e4f6d6ec600816e35ccc0717f71fb07c3b5d2a1",
+        "tenant_topology": "balanced",
+        "tenant_event_counts": {
+          "demo-merchant-01": 925,
+          "demo-merchant-02": 900
+        }
+      },
+      "tenants": {
+        "demo-merchant-01": {
+          "events": 925,
+          "last_done": "2026-12-04T15:34:34.226757+00:00",
+          "first_receipt": "2026-12-04T15:34:26.015502+00:00",
+          "backlog_span_seconds": 8.211255,
+          "receipt_to_done_seconds": [
+            3.2647,
+            5.208537799999999,
+            5.46409992
+          ],
+          "durable_events_per_second": 112.65025869979681,
+          "verified_payments": 250,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 250,
+            "batch_size": 5,
+            "payout_count": 50,
+            "source_counts": {
+              "PROCESSOR": 625,
+              "MERCHANT": 250,
+              "BANK": 50
+            },
+            "event_sha256": "c60b63fd543d3865e71b20630cabfa951443607314fbbeeb7b174816c5ddc9c1",
+            "label_sha256": "396376dd5039c4810147938768f079e7c64366c7ee3b99a71c0c5846a06f8fd1",
+            "tenant_topology": "balanced",
+            "tenant_event_counts": {
+              "demo-merchant-01": 925,
+              "demo-merchant-02": 900
+            },
+            "tenant": "demo-merchant-01"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 925,
+          "verified_payouts": 50,
+          "verified_journals": 625,
+          "canonical_sha256": "258dc7b0d50c3373a7c64dcdaa3f38f2e19dc63b1f9fe42aed71c4c4deee5db6",
+          "receipt_samples": 29,
+          "receipt_latency": {
+            "p50_ms": 190.399,
+            "p95_ms": 478.837,
+            "p99_ms": 480.948
+          },
+          "ingest_seconds": 3.241,
+          "observed_terminal_seconds": 10.283,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 285.401,
+          "total_verified_seconds": 10.421,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        },
+        "demo-merchant-02": {
+          "events": 900,
+          "last_done": "2026-12-04T15:34:34.226773+00:00",
+          "first_receipt": "2026-12-04T15:34:26.005973+00:00",
+          "backlog_span_seconds": 8.2208,
+          "receipt_to_done_seconds": [
+            3.1895100000000003,
+            5.273211849999999,
+            5.4755358
+          ],
+          "durable_events_per_second": 109.4783962631374,
+          "verified_payments": 250,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 250,
+            "batch_size": 5,
+            "payout_count": 50,
+            "source_counts": {
+              "PROCESSOR": 600,
+              "MERCHANT": 250,
+              "BANK": 50
+            },
+            "event_sha256": "ad5ecf921cda69a56158b0959e7e80342b489b3058a77a79fdaa0f1065635d1a",
+            "label_sha256": "fddd87d70d79d4a913d4169bc76833508595c04ef9844d56bf577c63afe81312",
+            "tenant_topology": "balanced",
+            "tenant_event_counts": {
+              "demo-merchant-01": 925,
+              "demo-merchant-02": 900
+            },
+            "tenant": "demo-merchant-02"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 900,
+          "verified_payouts": 50,
+          "verified_journals": 600,
+          "canonical_sha256": "f764f71ff734f8c021856218c1da49bf88c7754ea6ab25d8bfe61ce0b29d21fe",
+          "receipt_samples": 29,
+          "receipt_latency": {
+            "p50_ms": 191.442,
+            "p95_ms": 665.933,
+            "p99_ms": 677.373
+          },
+          "ingest_seconds": 3.317,
+          "observed_terminal_seconds": 10.372,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 271.365,
+          "total_verified_seconds": 10.468,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        }
+      },
+      "aggregate_receipt_to_done_seconds": 8.2208,
+      "aggregate_durable_events_per_second": 221.99785908913972
+    },
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "advisory_ms": 1555.698,
+    "wal_bytes": 21176367,
+    "container_samples": {
+      "db-1": {
+        "samples": 1,
+        "peak_cpu_percent": 99.4,
+        "peak_memory_bytes": 88059412,
+        "last_sample_block_written_bytes": 81900000
+      },
+      "api-1": {
+        "samples": 1,
+        "peak_cpu_percent": 258.34,
+        "peak_memory_bytes": 361863578,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 1,
+        "peak_cpu_percent": 79.95,
+        "peak_memory_bytes": 291818701,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 1,
+        "peak_cpu_percent": 4.39,
+        "peak_memory_bytes": 325268275,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "shape": "balanced",
+    "workers": 4,
+    "configuration": {
+      "project": "verity-check-77e9882d17",
+      "input": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "6a73d4b07c8ad806bf650f3311e4a329c65da045bd3b6d8aa054e2bf8644d3bd",
+        "label_sha256": "d6a7672d6889db180c04ffba3e4f6d6ec600816e35ccc0717f71fb07c3b5d2a1",
+        "tenant_topology": "balanced",
+        "tenant_event_counts": {
+          "demo-merchant-01": 925,
+          "demo-merchant-02": 900
+        }
+      },
+      "http_batch": 32,
+      "worker_batch": 8,
+      "workers": 4,
+      "clients": 4,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 2,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.244.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58122,
+      "source_revision": "bb727bf21573a23ba06033b529190a079560e7af",
+      "worktree_dirty": true
+    },
+    "report": {
+      "manifest": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "6a73d4b07c8ad806bf650f3311e4a329c65da045bd3b6d8aa054e2bf8644d3bd",
+        "label_sha256": "d6a7672d6889db180c04ffba3e4f6d6ec600816e35ccc0717f71fb07c3b5d2a1",
+        "tenant_topology": "balanced",
+        "tenant_event_counts": {
+          "demo-merchant-01": 925,
+          "demo-merchant-02": 900
+        }
+      },
+      "tenants": {
+        "demo-merchant-01": {
+          "events": 925,
+          "last_done": "2026-12-04T15:35:17.45447+00:00",
+          "first_receipt": "2026-12-04T15:35:11.151785+00:00",
+          "backlog_span_seconds": 6.302685,
+          "receipt_to_done_seconds": [
+            2.276588,
+            4.1617514,
+            4.242494959999999
+          ],
+          "durable_events_per_second": 146.76284789736437,
+          "verified_payments": 250,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 250,
+            "batch_size": 5,
+            "payout_count": 50,
+            "source_counts": {
+              "PROCESSOR": 625,
+              "MERCHANT": 250,
+              "BANK": 50
+            },
+            "event_sha256": "c60b63fd543d3865e71b20630cabfa951443607314fbbeeb7b174816c5ddc9c1",
+            "label_sha256": "396376dd5039c4810147938768f079e7c64366c7ee3b99a71c0c5846a06f8fd1",
+            "tenant_topology": "balanced",
+            "tenant_event_counts": {
+              "demo-merchant-01": 925,
+              "demo-merchant-02": 900
+            },
+            "tenant": "demo-merchant-01"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 925,
+          "verified_payouts": 50,
+          "verified_journals": 625,
+          "canonical_sha256": "258dc7b0d50c3373a7c64dcdaa3f38f2e19dc63b1f9fe42aed71c4c4deee5db6",
+          "receipt_samples": 29,
+          "receipt_latency": {
+            "p50_ms": 138.216,
+            "p95_ms": 386.391,
+            "p99_ms": 391.515
+          },
+          "ingest_seconds": 2.331,
+          "observed_terminal_seconds": 9.545,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 396.816,
+          "total_verified_seconds": 9.698,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        },
+        "demo-merchant-02": {
+          "events": 900,
+          "last_done": "2026-12-04T15:35:17.353494+00:00",
+          "first_receipt": "2026-12-04T15:35:11.152649+00:00",
+          "backlog_span_seconds": 6.200845,
+          "receipt_to_done_seconds": [
+            2.258334,
+            4.03136085,
+            4.18290293
+          ],
+          "durable_events_per_second": 145.14150893950745,
+          "verified_payments": 250,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 250,
+            "batch_size": 5,
+            "payout_count": 50,
+            "source_counts": {
+              "PROCESSOR": 600,
+              "MERCHANT": 250,
+              "BANK": 50
+            },
+            "event_sha256": "ad5ecf921cda69a56158b0959e7e80342b489b3058a77a79fdaa0f1065635d1a",
+            "label_sha256": "fddd87d70d79d4a913d4169bc76833508595c04ef9844d56bf577c63afe81312",
+            "tenant_topology": "balanced",
+            "tenant_event_counts": {
+              "demo-merchant-01": 925,
+              "demo-merchant-02": 900
+            },
+            "tenant": "demo-merchant-02"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 900,
+          "verified_payouts": 50,
+          "verified_journals": 600,
+          "canonical_sha256": "f764f71ff734f8c021856218c1da49bf88c7754ea6ab25d8bfe61ce0b29d21fe",
+          "receipt_samples": 29,
+          "receipt_latency": {
+            "p50_ms": 137.144,
+            "p95_ms": 172.562,
+            "p99_ms": 173.733
+          },
+          "ingest_seconds": 2.078,
+          "observed_terminal_seconds": 9.32,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 433.119,
+          "total_verified_seconds": 9.49,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        }
+      },
+      "aggregate_receipt_to_done_seconds": 6.302685,
+      "aggregate_durable_events_per_second": 289.55913233804324
+    },
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "advisory_ms": 7396.156,
+    "wal_bytes": 19177430,
+    "container_samples": {
+      "db-1": {
+        "samples": 1,
+        "peak_cpu_percent": 158.27,
+        "peak_memory_bytes": 118593946,
+        "last_sample_block_written_bytes": 90600000
+      },
+      "api-1": {
+        "samples": 1,
+        "peak_cpu_percent": 346.6,
+        "peak_memory_bytes": 335858893,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 1,
+        "peak_cpu_percent": 48.77,
+        "peak_memory_bytes": 255747686,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 1,
+        "peak_cpu_percent": 53.73,
+        "peak_memory_bytes": 248512512,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-3": {
+        "samples": 1,
+        "peak_cpu_percent": 50.55,
+        "peak_memory_bytes": 245366784,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-4": {
+        "samples": 1,
+        "peak_cpu_percent": 39.25,
+        "peak_memory_bytes": 238655898,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "shape": "dominant",
+    "workers": 1,
+    "configuration": {
+      "project": "verity-check-2afd890bf2",
+      "input": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "ca32d2a2ce34b0c82a1e66523f29af4e87fda8ab3b9441f99f016e85c3fca3f2",
+        "label_sha256": "21ca16ca5f61486d2fce2428ba93d50374dd32cbcca4284b5b95c9950f29d525",
+        "tenant_topology": "dominant",
+        "tenant_event_counts": {
+          "demo-merchant-01": 1645,
+          "demo-merchant-02": 180
+        }
+      },
+      "http_batch": 32,
+      "worker_batch": 8,
+      "workers": 1,
+      "clients": 4,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 2,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.245.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58123,
+      "source_revision": "bb727bf21573a23ba06033b529190a079560e7af",
+      "worktree_dirty": true
+    },
+    "report": {
+      "manifest": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "ca32d2a2ce34b0c82a1e66523f29af4e87fda8ab3b9441f99f016e85c3fca3f2",
+        "label_sha256": "21ca16ca5f61486d2fce2428ba93d50374dd32cbcca4284b5b95c9950f29d525",
+        "tenant_topology": "dominant",
+        "tenant_event_counts": {
+          "demo-merchant-01": 1645,
+          "demo-merchant-02": 180
+        }
+      },
+      "tenants": {
+        "demo-merchant-01": {
+          "events": 1645,
+          "last_done": "2026-12-04T15:36:02.206012+00:00",
+          "first_receipt": "2026-12-04T15:35:48.667797+00:00",
+          "backlog_span_seconds": 13.538215,
+          "receipt_to_done_seconds": [
+            6.771275,
+            10.3499066,
+            10.614266839999999
+          ],
+          "durable_events_per_second": 121.50789450455618,
+          "verified_payments": 450,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 450,
+            "batch_size": 5,
+            "payout_count": 90,
+            "source_counts": {
+              "PROCESSOR": 1105,
+              "MERCHANT": 450,
+              "BANK": 90
+            },
+            "event_sha256": "b5189eff1fc938c4791ad6b7625bbeb2be406e9a9ae9066f3c4ee5b1fa3ec060",
+            "label_sha256": "018888bc5f6e509b1e18375b8474dbc20880dfe003828c214ecc1a070424417e",
+            "tenant_topology": "dominant",
+            "tenant_event_counts": {
+              "demo-merchant-01": 1645,
+              "demo-merchant-02": 180
+            },
+            "tenant": "demo-merchant-01"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 1645,
+          "verified_payouts": 90,
+          "verified_journals": 1105,
+          "canonical_sha256": "29416ded429503ece6c0fafeeea7a4b1ece186e0c5d10a4e4ed0f89ca00771e6",
+          "receipt_samples": 52,
+          "receipt_latency": {
+            "p50_ms": 107.649,
+            "p95_ms": 149.679,
+            "p99_ms": 168.973
+          },
+          "ingest_seconds": 2.997,
+          "observed_terminal_seconds": 16.165,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 548.835,
+          "total_verified_seconds": 16.168,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        },
+        "demo-merchant-02": {
+          "events": 180,
+          "last_done": "2026-12-04T15:35:51.72777+00:00",
+          "first_receipt": "2026-12-04T15:35:48.665028+00:00",
+          "backlog_span_seconds": 3.062742,
+          "receipt_to_done_seconds": [
+            1.3609485000000001,
+            2.68163355,
+            2.70007526
+          ],
+          "durable_events_per_second": 58.770866106253806,
+          "verified_payments": 50,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 50,
+            "batch_size": 5,
+            "payout_count": 10,
+            "source_counts": {
+              "PROCESSOR": 120,
+              "MERCHANT": 50,
+              "BANK": 10
+            },
+            "event_sha256": "f04f1e11961a8225115d202c9a512a3a5f448e4a00a6ed104934c2b7bcd029e0",
+            "label_sha256": "13757f69d62312c3ed05199088590b38dfa3d8545e3c5fb080569635d2cedda8",
+            "tenant_topology": "dominant",
+            "tenant_event_counts": {
+              "demo-merchant-01": 1645,
+              "demo-merchant-02": 180
+            },
+            "tenant": "demo-merchant-02"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 180,
+          "verified_payouts": 10,
+          "verified_journals": 120,
+          "canonical_sha256": "3c5175cf9f437c58aa8acfe80249b19b8197f8172422f15278eb92efad8bb02f",
+          "receipt_samples": 6,
+          "receipt_latency": {
+            "p50_ms": 150.561,
+            "p95_ms": 314.715,
+            "p99_ms": 314.715
+          },
+          "ingest_seconds": 0.594,
+          "observed_terminal_seconds": 4.164,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 303.182,
+          "total_verified_seconds": 4.311,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        }
+      },
+      "aggregate_receipt_to_done_seconds": 13.540984,
+      "aggregate_durable_events_per_second": 134.77602513967966
+    },
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "advisory_ms": 1.051,
+    "wal_bytes": 23423833,
+    "container_samples": {
+      "db-1": {
+        "samples": 1,
+        "peak_cpu_percent": 60.98,
+        "peak_memory_bytes": 76493619,
+        "last_sample_block_written_bytes": 87600000
+      },
+      "api-1": {
+        "samples": 1,
+        "peak_cpu_percent": 166.56,
+        "peak_memory_bytes": 353265254,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 1,
+        "peak_cpu_percent": 56.69,
+        "peak_memory_bytes": 259207987,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "shape": "dominant",
+    "workers": 2,
+    "configuration": {
+      "project": "verity-check-d77e017dd0",
+      "input": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "ca32d2a2ce34b0c82a1e66523f29af4e87fda8ab3b9441f99f016e85c3fca3f2",
+        "label_sha256": "21ca16ca5f61486d2fce2428ba93d50374dd32cbcca4284b5b95c9950f29d525",
+        "tenant_topology": "dominant",
+        "tenant_event_counts": {
+          "demo-merchant-01": 1645,
+          "demo-merchant-02": 180
+        }
+      },
+      "http_batch": 32,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 4,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 2,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.246.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58124,
+      "source_revision": "bb727bf21573a23ba06033b529190a079560e7af",
+      "worktree_dirty": true
+    },
+    "report": {
+      "manifest": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "ca32d2a2ce34b0c82a1e66523f29af4e87fda8ab3b9441f99f016e85c3fca3f2",
+        "label_sha256": "21ca16ca5f61486d2fce2428ba93d50374dd32cbcca4284b5b95c9950f29d525",
+        "tenant_topology": "dominant",
+        "tenant_event_counts": {
+          "demo-merchant-01": 1645,
+          "demo-merchant-02": 180
+        }
+      },
+      "tenants": {
+        "demo-merchant-01": {
+          "events": 1645,
+          "last_done": "2026-12-04T15:36:40.08095+00:00",
+          "first_receipt": "2026-12-04T15:36:32.173201+00:00",
+          "backlog_span_seconds": 7.907749,
+          "receipt_to_done_seconds": [
+            3.473344,
+            4.7968742,
+            4.88427356
+          ],
+          "durable_events_per_second": 208.02380045193644,
+          "verified_payments": 450,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 450,
+            "batch_size": 5,
+            "payout_count": 90,
+            "source_counts": {
+              "PROCESSOR": 1105,
+              "MERCHANT": 450,
+              "BANK": 90
+            },
+            "event_sha256": "b5189eff1fc938c4791ad6b7625bbeb2be406e9a9ae9066f3c4ee5b1fa3ec060",
+            "label_sha256": "018888bc5f6e509b1e18375b8474dbc20880dfe003828c214ecc1a070424417e",
+            "tenant_topology": "dominant",
+            "tenant_event_counts": {
+              "demo-merchant-01": 1645,
+              "demo-merchant-02": 180
+            },
+            "tenant": "demo-merchant-01"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 1645,
+          "verified_payouts": 90,
+          "verified_journals": 1105,
+          "canonical_sha256": "29416ded429503ece6c0fafeeea7a4b1ece186e0c5d10a4e4ed0f89ca00771e6",
+          "receipt_samples": 52,
+          "receipt_latency": {
+            "p50_ms": 114.076,
+            "p95_ms": 159.049,
+            "p99_ms": 164.497
+          },
+          "ingest_seconds": 3.101,
+          "observed_terminal_seconds": 9.868,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 530.483,
+          "total_verified_seconds": 9.87,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        },
+        "demo-merchant-02": {
+          "events": 180,
+          "last_done": "2026-12-04T15:36:34.014505+00:00",
+          "first_receipt": "2026-12-04T15:36:32.171489+00:00",
+          "backlog_span_seconds": 1.843016,
+          "receipt_to_done_seconds": [
+            0.8384925000000001,
+            1.4400894499999999,
+            1.4696632600000001
+          ],
+          "durable_events_per_second": 97.66599964406169,
+          "verified_payments": 50,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 50,
+            "batch_size": 5,
+            "payout_count": 10,
+            "source_counts": {
+              "PROCESSOR": 120,
+              "MERCHANT": 50,
+              "BANK": 10
+            },
+            "event_sha256": "f04f1e11961a8225115d202c9a512a3a5f448e4a00a6ed104934c2b7bcd029e0",
+            "label_sha256": "13757f69d62312c3ed05199088590b38dfa3d8545e3c5fb080569635d2cedda8",
+            "tenant_topology": "dominant",
+            "tenant_event_counts": {
+              "demo-merchant-01": 1645,
+              "demo-merchant-02": 180
+            },
+            "tenant": "demo-merchant-02"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 180,
+          "verified_payouts": 10,
+          "verified_journals": 120,
+          "canonical_sha256": "3c5175cf9f437c58aa8acfe80249b19b8197f8172422f15278eb92efad8bb02f",
+          "receipt_samples": 6,
+          "receipt_latency": {
+            "p50_ms": 152.266,
+            "p95_ms": 310.499,
+            "p99_ms": 310.499
+          },
+          "ingest_seconds": 0.606,
+          "observed_terminal_seconds": 4.245,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 296.824,
+          "total_verified_seconds": 4.38,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        }
+      },
+      "aggregate_receipt_to_done_seconds": 7.909461,
+      "aggregate_durable_events_per_second": 230.73632956784286
+    },
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "advisory_ms": 1291.2,
+    "wal_bytes": 21242477,
+    "container_samples": {
+      "db-1": {
+        "samples": 1,
+        "peak_cpu_percent": 88.71,
+        "peak_memory_bytes": 90292879,
+        "last_sample_block_written_bytes": 88600000
+      },
+      "api-1": {
+        "samples": 1,
+        "peak_cpu_percent": 167.24,
+        "peak_memory_bytes": 333552026,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 1,
+        "peak_cpu_percent": 62.36,
+        "peak_memory_bytes": 275565773,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 1,
+        "peak_cpu_percent": 42.34,
+        "peak_memory_bytes": 281123226,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "shape": "dominant",
+    "workers": 4,
+    "configuration": {
+      "project": "verity-check-9601c976ab",
+      "input": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "ca32d2a2ce34b0c82a1e66523f29af4e87fda8ab3b9441f99f016e85c3fca3f2",
+        "label_sha256": "21ca16ca5f61486d2fce2428ba93d50374dd32cbcca4284b5b95c9950f29d525",
+        "tenant_topology": "dominant",
+        "tenant_event_counts": {
+          "demo-merchant-01": 1645,
+          "demo-merchant-02": 180
+        }
+      },
+      "http_batch": 32,
+      "worker_batch": 8,
+      "workers": 4,
+      "clients": 4,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 2,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.247.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58125,
+      "source_revision": "bb727bf21573a23ba06033b529190a079560e7af",
+      "worktree_dirty": true
+    },
+    "report": {
+      "manifest": {
+        "seed": 82,
+        "generator_version": 2,
+        "rule_version": 1,
+        "logical_payments": 500,
+        "batch_size": 5,
+        "payout_count": 100,
+        "source_counts": {
+          "PROCESSOR": 1225,
+          "MERCHANT": 500,
+          "BANK": 100
+        },
+        "event_sha256": "ca32d2a2ce34b0c82a1e66523f29af4e87fda8ab3b9441f99f016e85c3fca3f2",
+        "label_sha256": "21ca16ca5f61486d2fce2428ba93d50374dd32cbcca4284b5b95c9950f29d525",
+        "tenant_topology": "dominant",
+        "tenant_event_counts": {
+          "demo-merchant-01": 1645,
+          "demo-merchant-02": 180
+        }
+      },
+      "tenants": {
+        "demo-merchant-01": {
+          "events": 1645,
+          "last_done": "2026-12-04T15:37:18.097364+00:00",
+          "first_receipt": "2026-12-04T15:37:10.619324+00:00",
+          "backlog_span_seconds": 7.47804,
+          "receipt_to_done_seconds": [
+            3.242485,
+            4.3707612,
+            4.4276858
+          ],
+          "durable_events_per_second": 219.9774272402929,
+          "verified_payments": 450,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 450,
+            "batch_size": 5,
+            "payout_count": 90,
+            "source_counts": {
+              "PROCESSOR": 1105,
+              "MERCHANT": 450,
+              "BANK": 90
+            },
+            "event_sha256": "b5189eff1fc938c4791ad6b7625bbeb2be406e9a9ae9066f3c4ee5b1fa3ec060",
+            "label_sha256": "018888bc5f6e509b1e18375b8474dbc20880dfe003828c214ecc1a070424417e",
+            "tenant_topology": "dominant",
+            "tenant_event_counts": {
+              "demo-merchant-01": 1645,
+              "demo-merchant-02": 180
+            },
+            "tenant": "demo-merchant-01"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 1645,
+          "verified_payouts": 90,
+          "verified_journals": 1105,
+          "canonical_sha256": "29416ded429503ece6c0fafeeea7a4b1ece186e0c5d10a4e4ed0f89ca00771e6",
+          "receipt_samples": 52,
+          "receipt_latency": {
+            "p50_ms": 110.865,
+            "p95_ms": 160.207,
+            "p99_ms": 181.944
+          },
+          "ingest_seconds": 3.118,
+          "observed_terminal_seconds": 9.881,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 527.585,
+          "total_verified_seconds": 9.883,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        },
+        "demo-merchant-02": {
+          "events": 180,
+          "last_done": "2026-12-04T15:37:12.182182+00:00",
+          "first_receipt": "2026-12-04T15:37:10.61743+00:00",
+          "backlog_span_seconds": 1.564752,
+          "receipt_to_done_seconds": [
+            0.7671365,
+            1.09301265,
+            1.17526836
+          ],
+          "durable_events_per_second": 115.03420350317495,
+          "verified_payments": 50,
+          "manifest": {
+            "seed": 82,
+            "generator_version": 2,
+            "rule_version": 1,
+            "logical_payments": 50,
+            "batch_size": 5,
+            "payout_count": 10,
+            "source_counts": {
+              "PROCESSOR": 120,
+              "MERCHANT": 50,
+              "BANK": 10
+            },
+            "event_sha256": "f04f1e11961a8225115d202c9a512a3a5f448e4a00a6ed104934c2b7bcd029e0",
+            "label_sha256": "13757f69d62312c3ed05199088590b38dfa3d8545e3c5fb080569635d2cedda8",
+            "tenant_topology": "dominant",
+            "tenant_event_counts": {
+              "demo-merchant-01": 1645,
+              "demo-merchant-02": 180
+            },
+            "tenant": "demo-merchant-02"
+          },
+          "python": "3.12.4",
+          "os": "Windows-11-10.0.26300-SP0",
+          "accepted": 180,
+          "verified_payouts": 10,
+          "verified_journals": 120,
+          "canonical_sha256": "3c5175cf9f437c58aa8acfe80249b19b8197f8172422f15278eb92efad8bb02f",
+          "receipt_samples": 6,
+          "receipt_latency": {
+            "p50_ms": 156.959,
+            "p95_ms": 329.96,
+            "p99_ms": 329.96
+          },
+          "ingest_seconds": 0.621,
+          "observed_terminal_seconds": 4.237,
+          "completion_timeout_seconds": 300.0,
+          "accepted_events_per_second": 289.941,
+          "total_verified_seconds": 4.382,
+          "clients": 2,
+          "http_batch_size": 32,
+          "verification_transport": "postgres",
+          "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+        }
+      },
+      "aggregate_receipt_to_done_seconds": 7.479934,
+      "aggregate_durable_events_per_second": 243.9861100378693
+    },
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "advisory_ms": 14201.698,
+    "wal_bytes": 21234839,
+    "container_samples": {
+      "db-1": {
+        "samples": 1,
+        "peak_cpu_percent": 113.32,
+        "peak_memory_bytes": 116391936,
+        "last_sample_block_written_bytes": 88400000
+      },
+      "api-1": {
+        "samples": 1,
+        "peak_cpu_percent": 175.83,
+        "peak_memory_bytes": 354313830,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 1,
+        "peak_cpu_percent": 51.05,
+        "peak_memory_bytes": 256376832,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 1,
+        "peak_cpu_percent": 51.65,
+        "peak_memory_bytes": 267911168,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-3": {
+        "samples": 1,
+        "peak_cpu_percent": 44.56,
+        "peak_memory_bytes": 265080013,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-4": {
+        "samples": 1,
+        "peak_cpu_percent": 61.51,
+        "peak_memory_bytes": 221039821,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  }
+]

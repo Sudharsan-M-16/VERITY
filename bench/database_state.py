@@ -8,16 +8,16 @@ import time
 SQL_ROOT = Path(__file__).resolve().parents[1] / "verify"
 
 
-def command(container, distro, seed):
+def command(container, distro, seed, tenant="demo-merchant-01"):
     if not re.fullmatch(r"verity-check-[0-9a-f]{10}-db-1", container):
         raise ValueError("Expected a disposable VERITY database container")
     return ["wsl", "-d", distro, "--", "docker", "exec", "-i", container,
             "psql", "-XAtq", "-F", ",", "-U", "verity_bootstrap", "-d", "verity",
-            "-v", f"prefix=bench-{int(seed)}-"]
+            "-v", f"prefix=bench-{int(seed)}-", "-v", f"tenant={tenant}"]
 
 
-def collect(container, distro, seed, receipts, deadline):
-    args = command(container, distro, seed)
+def collect(container, distro, seed, receipts, deadline, tenant="demo-merchant-01"):
+    args = command(container, distro, seed, tenant)
     progress_sql = (SQL_ROOT / "workload-progress.sql").read_text(encoding="utf-8")
     counts = {}
     while time.perf_counter_ns() < deadline:

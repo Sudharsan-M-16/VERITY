@@ -1,0 +1,3 @@
+/verity-check-0a45260e8e-db-1 sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+/verity-check-0a45260e8e-api-1 sha256:42ac98dc1a477d4af52a0700bb26a1de792f1d53d72d0f0fdb70f447f77ee115
+/verity-check-0a45260e8e-worker-1 sha256:f0dbaba185baddaa54cec4e8d3eee6befbb6fbf19b747ad0777473e51b2bfc58

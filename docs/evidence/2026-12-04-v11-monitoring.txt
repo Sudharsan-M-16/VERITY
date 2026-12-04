@@ -1,0 +1,15 @@
+verity_payout_adjustment_records 1.0
+verity_payout_decision_records{status="AMBIGUOUS"} 0.0
+verity_payout_decision_records{status="AMOUNT_MISMATCH"} 2.0
+verity_payout_decision_records{status="ECONOMIC_CONFLICT"} 0.0
+verity_payout_decision_records{status="INVALID_LIFECYCLE"} 0.0
+verity_payout_decision_records{status="MATCHED"} 1.0
+verity_payout_decision_records{status="MISSING_BANK"} 0.0
+verity_payout_decision_records{status="PENDING"} 5.0
+verity_payout_review_records{verdict="APPROVED"} 1.0
+verity_payout_review_records{verdict="REJECTED"} 0.0
+verity_queue_items{state="DONE"} 9.0
+verity_queue_items{state="QUARANTINED"} 0.0
+verity_queue_items{state="READY"} 0.0
+verity_queue_items{state="RETRY"} 0.0
+verity_queue_items{state="WAITING"} 0.0

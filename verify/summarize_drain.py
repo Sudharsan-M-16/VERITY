@@ -100,7 +100,11 @@ def summarize(folder):
         "canonical_sha256": report["canonical_sha256"],
         "verified": {"payments": verified, "payouts": report["verified_payouts"],
                      "journals": report["verified_journals"], "sql_checks": len(counts)},
-        "admission_events_per_second": report["accepted_events_per_second"],
+        **({"admission_events_per_second": report["accepted_events_per_second"]}
+           if "accepted_events_per_second" in report else {
+               "recovery_receipts_per_second": report["recovery_receipts_per_second"],
+               "new_receipts": report["new_receipts"], "replayed_receipts": report["replayed_receipts"],
+               "http_503_retries": report["http_503_retries"]}),
         "receipt_ms": report["receipt_latency"],
         "drain": completed,
         "durable_payout_timings": load(oracle / "durable-timings.json"),

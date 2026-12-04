@@ -6,6 +6,7 @@ param(
     [ValidateRange(1024,65535)][int]$HttpPort = 58087,
     [switch]$ProfileDrain,
     [switch]$ProfileConcurrent,
+    [switch]$RecoveryReplay,
     [ValidateRange(1,60)][int]$ProfileIntervalSeconds = 5,
     [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
     [ValidateSet('joined','staged','keyed')][string]$ClaimLayout = 'joined',
@@ -26,11 +27,16 @@ try {
     $collectProfile = $ProfileDrain -or $ProfileConcurrent
     $inputPath = (Resolve-Path -LiteralPath $InputDirectory).Path
     $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
+    $multiTenant = $null -ne $manifest.tenant_topology
+    if ($multiTenant -and ($ProfileDrain -or $RecoveryReplay -or $Clients -lt 2)) {
+        throw 'Two-tenant workload requires at least two HTTP clients and concurrent admission'
+    }
     $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
     $run = ".local/$project-workload"
     New-Item -ItemType Directory -Path "$run/docker" | Out-Null
     $passwords = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_DB_PASSWORD',
                    'VERITY_INGEST_PASSWORD','VERITY_AUDIT_PASSWORD')
+    if ($multiTenant) { $passwords += 'VERITY_SECOND_INGEST_PASSWORD' }
     foreach ($name in $passwords) {
         [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process')
     }
@@ -77,7 +83,7 @@ services:
     $dirty = [bool](git status --porcelain)
     [pscustomobject]@{ project=$project; input=$manifest; http_batch=$HttpBatch; worker_batch=$WorkerBatch
         workers=$Workers; clients=$Clients; worker_isolation=$Isolation; claim_layout=$ClaimLayout; worker_poll_ms=$WorkerPollMs
-        rewrite_batched_inserts=[bool]$RewriteBatchedInserts
+        rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
         profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
@@ -100,6 +106,7 @@ services:
         }
         if (!$ready) { throw "Workload API is unavailable. See $run/compose.log" }
         $admissionArgs = @()
+        if ($RecoveryReplay) { $admissionArgs += '--resume' }
         if ($CompletionTimeoutSeconds) { $admissionArgs += @('--completion-timeout',"$CompletionTimeoutSeconds") }
         if (!$ProfileDrain) {
             python simulator/golden.py "$run/sources"
@@ -157,7 +164,11 @@ services:
                 Start-Sleep -Seconds 25
             }
         }
-        python bench/run.py $inputPath "$run/oracle" --url $url --clients $Clients --http-batch $HttpBatch --database-container "$project-db-1" --distro $Distro @admissionArgs
+        if ($multiTenant) {
+            python bench/multitenant.py $inputPath "$run/oracle" --url $url --clients $Clients --http-batch $HttpBatch --database-container "$project-db-1" --distro $Distro @admissionArgs
+        } else {
+            python bench/run.py $inputPath "$run/oracle" --url $url --clients $Clients --http-batch $HttpBatch --database-container "$project-db-1" --distro $Distro @admissionArgs
+        }
         if ($LASTEXITCODE) {
             if ($gate) { Receive-Job $gate -Keep -ErrorAction Continue }
             throw 'Workload oracle verification failed'
@@ -177,11 +188,17 @@ services:
         $images = (wsl -d $Distro -- docker inspect --format '{{.Name}} {{.Image}}' "$project-db-1" "$project-api-1" "$project-worker-1")
         if ($LASTEXITCODE) { throw 'Container image metadata export failed' }
         $images | Set-Content "$run/images.txt"
-        Export-WorkloadSql 'verify/drain-completions.sql' | Tee-Object "$run/drain-completions.json"
+        if (!$multiTenant) {
+            Export-WorkloadSql 'verify/drain-completions.sql' | Tee-Object "$run/drain-completions.json"
+        }
         $counts = @(Export-WorkloadSql 'verify/invariants.sql')
         $counts | Tee-Object "$run/oracle/sql-invariants.txt"
         if ($counts.Count -ne 8 -or @($counts | Where-Object { $_ -match '\|0$' }).Count -ne 8) {
             throw 'One or more SQL invariants failed'
+        }
+        if ($multiTenant) {
+            "PASS: workload matched the per-tenant oracles and SQL invariants. Evidence: $run"
+            return
         }
         $timing = Export-WorkloadSql 'verify/workload-metrics.sql'
         $timing | Tee-Object "$run/oracle/durable-timings.json"

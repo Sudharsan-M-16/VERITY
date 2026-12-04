@@ -16,6 +16,9 @@ The verifier creates a unique Compose project and temporary credentials, checks 
 | `verity_worker_receipt_to_done_seconds` | p50 and p95 over the latest 1,000 completed work rows. Includes queue wait. |
 | `verity_queue_snapshot_up` | Whether the last database snapshot succeeded. Missing snapshots publish NaN for counts and durations. |
 | `hikaricp_connections_active` | Active JDBC connections in the API pool. |
+| `verity_payout_decision_records` | Durable decision-history count by bounded reconciliation status. |
+| `verity_payout_review_records` | Durable review records by verdict. |
+| `verity_payout_adjustment_records` | Number of persisted shortfall adjustments. |
 
 The optional API poller refreshes database gauges every 15 seconds. Queue and retry figures are shared database observations, so do not sum them across API replicas. The dashboard omits event, payment, tenant and payout IDs. Host workload reports remain the source of controlled benchmark evidence.
 

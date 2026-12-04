@@ -16,9 +16,10 @@ import org.springframework.stereotype.Component;
 @Profile("api")
 @ConditionalOnProperty(name = "verity.monitoring.enabled", havingValue = "true")
 class QueueMetrics {
-    private record Sample(Map<String, Long> counts, double oldest, double retries, double median, double p95, int up) {}
+    private record Sample(Map<String, Long> counts, Map<String, Long> outcomes, double oldest, double retries,
+                          double median, double p95, int up) {}
     private final AtomicReference<Sample> sample =
-            new AtomicReference<>(new Sample(Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0));
+            new AtomicReference<>(new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0));
     private final JdbcTemplate jdbc;
 
     QueueMetrics(JdbcTemplate jdbc, MeterRegistry registry) {
@@ -35,6 +36,20 @@ class QueueMetrics {
         Gauge.builder("verity.worker.receipt.to.done.seconds", sample, s -> s.get().p95())
                 .tag("quantile", "0.95").register(registry);
         Gauge.builder("verity.queue.snapshot.up", sample, s -> s.get().up()).register(registry);
+        for (String verdict : new String[] {"APPROVED", "REJECTED"}) {
+            Gauge.builder("verity.payout.review.records", sample, s -> outcome(s.get(), "review:" + verdict))
+                    .tag("verdict", verdict).register(registry);
+        }
+        for (String status : new String[] {"PENDING", "MATCHED", "AMOUNT_MISMATCH", "MISSING_BANK",
+                "AMBIGUOUS", "INVALID_LIFECYCLE", "ECONOMIC_CONFLICT"}) {
+            Gauge.builder("verity.payout.decision.records", sample, s -> outcome(s.get(), "payout:" + status))
+                    .tag("status", status).register(registry);
+        }
+        Gauge.builder("verity.payout.adjustment.records", sample, s -> outcome(s.get(), "adjustment")).register(registry);
+    }
+
+    private static double outcome(Sample value, String key) {
+        return value.up() == 0 ? Double.NaN : value.outcomes().getOrDefault(key, 0L);
     }
 
     @Scheduled(fixedDelayString = "${verity.monitoring.refresh-ms:15000}")
@@ -60,9 +75,16 @@ class QueueMetrics {
                 boolean empty = rs.wasNull();
                 return empty ? new double[] {Double.NaN, Double.NaN} : new double[] {p50, rs.getDouble(2)};
             });
-            sample.set(new Sample(Map.copyOf(counts), oldest, retries, latency[0], latency[1], 1));
+            var outcomes = new HashMap<String, Long>();
+            jdbc.query("""
+                    SELECT 'review:' || verdict,count(*) FROM payout_resolution_reviews GROUP BY verdict
+                    UNION ALL SELECT 'payout:' || status,count(*) FROM payout_decisions GROUP BY status
+                    UNION ALL SELECT 'adjustment',count(*) FROM payout_shortfall_adjustments
+                    """, (org.springframework.jdbc.core.RowCallbackHandler) rs ->
+                    outcomes.put(rs.getString(1), rs.getLong(2)));
+            sample.set(new Sample(Map.copyOf(counts), Map.copyOf(outcomes), oldest, retries, latency[0], latency[1], 1));
         } catch (DataAccessException failure) {
-            sample.set(new Sample(Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0));
+            sample.set(new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0));
         }
     }
 }

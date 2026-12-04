@@ -1,6 +1,5 @@
 """Verify the final exact-reference projection independently of payout journals."""
 import argparse
-import hashlib
 import json
 import sys
 from collections import defaultdict
@@ -8,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from verify.reference import identities
+from verify.workload_input import verified_rows
 
 
 def expected_payments(events):
@@ -45,10 +45,7 @@ if __name__ == "__main__":
     parser.add_argument("actual", type=Path)
     args = parser.parse_args()
     manifest = json.loads((args.workload / "manifest.json").read_text(encoding="utf-8"))
-    data = (args.workload / "events.ndjson").read_bytes()
-    if hashlib.sha256(data).hexdigest() != manifest["event_sha256"]:
-        raise SystemExit("Input checksum mismatch")
-    expected = expected_payments(map(json.loads, data.splitlines()))
+    expected = expected_payments(verified_rows(args.workload / "events.ndjson", manifest["event_sha256"]))
     with args.actual.open(encoding="utf-8-sig") as stream:
         rows = [json.loads(line) for line in stream if line.strip()]
     actual = {row["paymentRef"]: row for row in rows}

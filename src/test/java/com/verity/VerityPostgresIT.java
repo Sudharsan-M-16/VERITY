@@ -41,6 +41,7 @@ class VerityPostgresIT {
     private static final String INGEST = "synthetic-ingestion-local";
     private static final String AUDIT = "synthetic-audit-local";
     private static final String SECOND = "synthetic-second-audit-local";
+    private static final String SECOND_INGEST = "synthetic-second-ingestion-local";
     private static final String ADMIN_PASSWORD = "synthetic-admin-local";
     private static final String ANALYST_PASSWORD = "synthetic-analyst-local";
     private static final String REVIEWER_PASSWORD = "synthetic-reviewer-local";
@@ -90,6 +91,7 @@ class VerityPostgresIT {
                 "--server.port=0", "--spring.datasource.url=" + url, "--spring.datasource.password=" + RUNTIME_PASSWORD,
                 "--VERITY_INGEST_PASSWORD=" + INGEST, "--VERITY_AUDIT_PASSWORD=" + AUDIT,
                 "--VERITY_SECOND_AUDIT_PASSWORD=" + SECOND, "--VERITY_ADMIN_PASSWORD=" + ADMIN_PASSWORD,
+                "--VERITY_SECOND_INGEST_PASSWORD=" + SECOND_INGEST,
                 "--VERITY_ANALYST_PASSWORD=" + ANALYST_PASSWORD, "--VERITY_REVIEWER_PASSWORD=" + REVIEWER_PASSWORD,
                 "--VERITY_WORKER_ISOLATION=" + isolation);
     }
@@ -130,6 +132,21 @@ class VerityPostgresIT {
                 Long.class, TENANT, id)).isEqualTo(1000);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM ingest_conflicts WHERE tenant_id=? AND event_id=?",
                 Long.class, TENANT, id)).isEqualTo(1);
+        drain();
+    }
+
+    @Test
+    void secondTenantIngestorIsBoundToItsOwnTenant() throws Exception {
+        String first = event("second-auth-cap", "second-auth-cap", "CAPTURE", "second-auth-pay", null, null, 37);
+        String second = first.replace(TENANT, "demo-merchant-02");
+        String login = "ingestor-two:" + SECOND_INGEST;
+        assertThat(request("POST", "/api/v1/events", login, first).statusCode()).isEqualTo(403);
+        assertThat(request("POST", "/api/v1/events", "ingestor:" + INGEST, second).statusCode()).isEqualTo(403);
+        var accepted = request("POST", "/api/v1/events", login, second);
+        assertThat(accepted.statusCode()).as(accepted.body()).isEqualTo(202);
+        String id = JSON.readTree(accepted.body()).path("eventId").asString();
+        assertThat(request("GET", "/api/v1/events/" + id, "auditor:" + AUDIT, null).statusCode()).isEqualTo(404);
+        assertThat(request("GET", "/api/v1/events/" + id, "auditor-two:" + SECOND, null).statusCode()).isEqualTo(200);
         drain();
     }
 
