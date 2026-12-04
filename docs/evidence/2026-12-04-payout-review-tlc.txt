@@ -1,0 +1,14 @@
+Positive exit: 0
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Model checking completed. No error has been found.
+70 states generated, 62 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+Mutation exit: 12
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Error: Invariant ReviewWasCurrent is violated.
+State 1: <Initial predicate>
+State 2: <Propose("one") line 22, col 5 to line 25, col 65 of module PayoutReview>
+State 3: <NewEvidence line 28, col 5 to line 30, col 71 of module PayoutReview>
+State 4: <Review("one","reviewer","APPROVED") line 33, col 5 to line 41, col 37 of module PayoutReview>
+42 states generated, 26 distinct states found, 11 states left on queue.
+The depth of the complete state graph search is 5.

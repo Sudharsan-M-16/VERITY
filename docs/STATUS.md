@@ -1,16 +1,16 @@
 # VERITY checkpoint · 2026-12-04
 
-Workspace `C:\Users\sudha\VERITY`, branch `codex/verity-core`, PostgreSQL schema V8. GitHub confirmed private repository visibility and remote `main` at `5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5`. The new experiment and verification changes are local. The original Recon checkout is preserved. The authoritative `MASTER_PRD.md` still has its supplied SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+Workspace `C:\Users\sudha\VERITY`, branch `codex/verity-core`, PostgreSQL schema V10. This release descends from private GitHub checkpoint `5c86ffe`. Product code and the matched benchmark are in local revisions `0e3912a` and `72fa564`. The original Recon checkout is preserved. The authoritative `MASTER_PRD.md` has SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
 
 | Milestone | Verified scope and gaps |
 | --- | --- |
 | M0 | Fresh PostgreSQL migration, V5-to-V8 upgrade and payment-projection backfill, local worker/API startup, and pinned Compose deployment verified. |
 | M1 | Durable intake and raw evidence, idempotency, scoped authorization, exact ledger arithmetic, refund caps, immutable records and linked reversals passed. The NDJSON path validates every event and tenant before using the same per-event receipt transaction. |
-| M2 | Durable exact-reference and payout cases, source cutoffs, late resolution and reopening, safe ambiguity, and normalized payout allocations passed for the synthetic INR contract. Broader source completeness, unsupported-currency routing and maker-checker workflows remain open. |
-| M3 | Concurrent workers, real process death, a database connection terminated during journal processing, unavailable storage, bounded retries, replay, and batch rollback passed. Full reviewer authorization is still open. |
-| M4 | Two verified 100k runs matched their complete canonical financial state. Ten backlog profiles at 5,000 payments verified identical full state. The full-key query reached 261.785–267.982 events/s versus 225.803–232.355 in two joined controls. One additional driver batch-rewrite trial reached 280.628 events/s. The 100k timing result includes host standby and additional observation overhead. |
-| M5 | Three Windows release-equivalent runs passed 27 Java tests each under joined, keyed, and keyed with pgJDBC rewriting enabled in Hikari. Six Python tests passed. All runs reported zero failures or skips. The keyed packaged smoke verified PostgreSQL outage/restart and a 20-payment workload. Prometheus/Grafana has prior local evidence. Hosted CI is pending authorization and cost confirmation. |
-| P2/P3 | Verified a bounded TLA+ receipt/worker model and its partial-commit mutation. Verified six independent Python tests, including 384 seeded history or matching checks across three families. Configurable rule governance, maker-checker, broader matching, and the million-payment trial are deferred. |
+| M2 | Verified durable payment and payout cases, exact references, source cutoffs, late resolution and reopening, safe ambiguity, and normalized allocation. V10 adds version-pinned manual payout review with append-only evidence. Payment review, compensating adjustment posting, broader matching, and unsupported-currency cases remain open. |
+| M3 | Verified worker death, backend termination, unavailable storage, bounded retries, replay, rollback, concurrent approvals, and progress by one tenant while another held an advisory lock. Tenant serialization remains part of the design. |
+| M4 | Four V8 100k runs verified the same complete state. The matched pair showed 241.999 versus 249.494 DONE events/s and payout p95 1,280.533 versus 1,220.751 s. HTTP admission was slower for the candidate. V10 verified two 5k polling trials and the packaged smoke. Tuning stays opt-in. |
+| M5 | V10 local release-equivalent verification passed 31 Java and six Python tests, a disposable PostgreSQL restart, and a 20-payment oracle check. The API schema and policy walkthrough are updated. Hosted CI is pending authorization and cost confirmation. |
+| P2/P3 | Verified immutable payout-policy versions, a bounded draft and historical replay, manual payout maker-checker, and the bounded receipt and payout review models with their mutations. The extended suite adds 128 Java explicit-split seeds. Broader matching, compensating journals, and 1M remain open. |
 
 ## Reproduction and evidence
 
@@ -19,10 +19,13 @@ Workspace `C:\Users\sudha\VERITY`, branch `codex/verity-core`, PostgreSQL schema
 - [Verified 100k run](evidence/2026-12-03-100k.md). 100,000 payments, 365,000 events, 20,000 payouts, 245,000 journals, eight zero SQL counts, and 5,704 request latency samples.
 - [Backlog drain evidence](evidence/2026-12-04-backlog-drain.md), [raw profile summary](evidence/2026-12-04-backlog-drain.json), and [research report](RESEARCH.md). The joined baseline recorded 225.803 completed events/s and 83.351 s payout p95 in the 5,000-payment drain. The same-configuration staged query recorded 185.563 and 105.710 s. Both verified the same payments, payouts, receipts, journals and eight SQL invariants.
 - [Keyed 100k repeat](evidence/2026-12-04-100k-repeat.md). Complete oracle and SQL verification passed. Payout p95 from the last receipt was 1,363.670 s, including observed Windows Modern Standby, versus 1,194.513 s previously. At receipt admission the repeat recorded 2,512.573 events/s, versus 1,643.599 previously. The profiled repeat confirmed correctness. Timing needs an uninterrupted matched comparison.
+- [Matched awake-host pair](evidence/2026-12-04-matched-100k.md). Both oracle gates passed and both worker JARs contained identical file data.
+- [V10 polling comparison](evidence/2026-12-04-v10-polling.md). Observed throughput increased 33.3%. Aggregate advisory-lock time increased 4.2×. Both results matched the independent oracle.
+- [V10 release regression](evidence/2026-12-04-v10-regression.txt) and [payout review model](evidence/2026-12-04-payout-review-tlc.txt). The first V10 migration attempt exposed an implicit primary-key reference. Explicit foreign-key columns fixed it. The next regression exposed the old migration-count expectation and MVC error dispatch masking 400/409 as 403. A scoped problem handler restored the API responses.
 - [Formal evidence](evidence/2026-12-04-tlc-results.txt). The good run exited `0`, generated 7,392 states and reached 1,741 distinct states at depth 17. The deliberately weakened transition exited `12` on `PostedFromTerminalEvent` at depth four. [Exact TLC commands](../verify/formal/README.md)
 - [Keyed regression](evidence/2026-12-04-keyed-regression.txt) includes the concurrent refund cap fixture, real process failures, SERIALIZABLE retry and database restart. Separate runs checked the [joined control](evidence/2026-12-04-joined-regression.txt) and [batch rewriting](evidence/2026-12-04-rewrite-regression.txt). See the [transaction-mode trials](evidence/2026-12-04-transaction-modes.md), [golden case matrix](evidence/golden-matrix.md), [core gates](evidence/core-gates.md), and [observability evidence](evidence/2026-12-03-monitoring.md).
 
-## Next executable action
+## Completed benchmark and verification commands
 
 The exact keyed regression and completed 100k commands were:
 
@@ -37,9 +40,28 @@ python -m unittest discover -s verify -p 'test_*.py' -v
 
 The joined verification used `VERITY_WORKER_CLAIM_LAYOUT=joined` and `.\scripts\verify-local.ps1 -NetworkSubnet 10.92.221.0/24 -DbPort 55443`. The rewrite verification used `VERITY_WORKER_CLAIM_LAYOUT=keyed`, `SPRING_APPLICATION_JSON={"spring":{"datasource":{"hikari":{"data-source-properties":{"reWriteBatchedInserts":"true"}}}}}`, and `.\scripts\verify-local.ps1 -NetworkSubnet 10.92.224.0/24 -DbPort 55444`. Both used the same local Temurin installation.
 
-Keep the host awake through both 100k runs. Run the matched joined control first, then the keyed layout with worker insert rewriting. Run each in a fresh Compose project with the same input, polling interval, durability, and profiler settings. The following two unused networks and ports were reserved for a future pair from this checkpoint:
+The joined and keyed-plus-rewrite commands below ran sequentially on an awake host. Those named test networks are retained with the stopped projects.
 
 ```powershell
 .\scripts\run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.92.225.0/24 -HttpPort 58104 -HttpBatch 64 -WorkerBatch 8 -Clients 16 -Workers 2 -ClaimLayout joined -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600
 .\scripts\run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.92.226.0/24 -HttpPort 58105 -HttpBatch 64 -WorkerBatch 8 -Clients 16 -Workers 2 -ClaimLayout keyed -WorkerPollMs 100 -RewriteBatchedInserts -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600
 ```
+
+The V10 Java gate ran from `.local/policy-worktree` with the same Temurin 21 distribution.
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem ../jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.92.230.0/24 -DbPort 55448 -HttpPort 58109 -Durability -SmokePayments 20 -SmokeSeed 76 -SmokeClients 4 -HttpBatch 16 -WorkerBatch 8 -DatabaseVerify
+python -m unittest discover -s verify -p 'test_*.py' -v
+```
+
+## Next executable action
+
+Repeat the V10 polling comparison in reverse order, including an idle observation sample. Use a process-scoped wake request. From the repository root use the same verified input and fresh subnets:
+
+```powershell
+.\scripts\run-container-workload.ps1 -InputDirectory .local/research-5k -NetworkSubnet 10.92.233.0/24 -HttpPort 58112 -HttpBatch 64 -WorkerBatch 8 -Clients 16 -Workers 2 -ProfileDrain -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 20
+.\scripts\run-container-workload.ps1 -InputDirectory .local/research-5k -NetworkSubnet 10.92.234.0/24 -HttpPort 58113 -HttpBatch 64 -WorkerBatch 8 -Clients 16 -Workers 2 -ProfileDrain -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100
+```
+
+A subsequent matched V10 100k pair can test the chosen poll interval while controlling input, instrumentation, and durability. The broader matching and compensating-adjustment gates remain separate from those timing experiments.

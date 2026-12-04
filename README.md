@@ -36,6 +36,6 @@ For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verif
 
 ## Verified workloads
 
-Two verified local runs each reconciled 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. Both produced the same canonical financial digest. See the [original 100k evidence](docs/evidence/2026-12-03-100k.md), [profiled repeat](docs/evidence/2026-12-04-100k-repeat.md), and [checkpoint](docs/STATUS.md).
+Four verified V8 runs each reconciled 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. All produced the same canonical financial digest. See the [original 100k evidence](docs/evidence/2026-12-03-100k.md), [matched pair](docs/evidence/2026-12-04-matched-100k.md), and [V10 checkpoint](docs/STATUS.md).
 
 The [research report](docs/RESEARCH.md) documents the backlog experiment, allocation and execution guarantees, and the limits of the measurements. [Portfolio claims](docs/CLAIMS.md) link each claim to its evidence.
