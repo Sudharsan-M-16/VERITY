@@ -14,6 +14,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -173,6 +174,37 @@ class VerityPostgresIT {
                   ON reversal.tenant_id=original.tenant_id AND reversal.reversal_of=original.journal_id
                 WHERE original.economic_effect_key IN ('BANK:BANK_SETTLEMENT:rev-bank','PROCESSOR:CHARGEBACK_DEBIT:cb-1')
                 """, Long.class)).isEqualTo(2);
+    }
+
+    @Test
+    void competingWorkersCannotExceedAParentCapture() throws Exception {
+        ingest(event("cap-race-parent", "cap-race-parent", "CAPTURE", "cap-race-pay", "cap-race-payout", null, 100), 202);
+        drain();
+        String firstBody = event("cap-race-first", "cap-race-first", "REFUND", "cap-race-pay", "cap-race-payout", "cap-race-parent", 70);
+        var first = ingest(firstBody, 202);
+        var second = ingest(event("cap-race-second", "cap-race-second", "REFUND", "cap-race-pay", "cap-race-payout", "cap-race-parent", 70), 202);
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var workers = new java.util.ArrayList<java.util.concurrent.Future<Boolean>>();
+            for (int i = 0; i < 2; i++) {
+                workers.add(pool.submit(() -> {
+                    start.await();
+                    return worker.processOne();
+                }));
+            }
+            start.countDown();
+            for (var completion : workers) {
+                assertThat(completion.get(10, TimeUnit.SECONDS)).isTrue();
+            }
+        }
+        assertThat(List.of(receipt(first).path("processingStatus").asString(),
+                receipt(second).path("processingStatus").asString())).containsExactlyInAnyOrder("DONE", "QUARANTINED");
+        assertThat(balance("cap-race-payout", "SALES_RETURNS")).isEqualByComparingTo("70");
+        assertThat(ingest(firstBody, 200).path("eventId")).isEqualTo(first.path("eventId"));
+        ingest(event("cap-race-final", "cap-race-final", "REFUND", "cap-race-pay", "cap-race-payout", "cap-race-parent", 30), 202);
+        drain();
+        assertThat(balance("cap-race-payout", "SALES_RETURNS")).isEqualByComparingTo("100");
+        assertThat(balance("cap-race-payout", "PROCESSOR_RECEIVABLE")).isEqualByComparingTo("0");
     }
 
     @Test

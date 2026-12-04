@@ -4,8 +4,15 @@ param(
     [string]$Distro = 'FedoraLinux-42',
     [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$HttpPort = 58087,
+    [switch]$ProfileDrain,
+    [switch]$ProfileConcurrent,
+    [ValidateRange(1,60)][int]$ProfileIntervalSeconds = 5,
+    [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
+    [ValidateSet('joined','staged','keyed')][string]$ClaimLayout = 'joined',
+    [switch]$RewriteBatchedInserts,
     [ValidateRange(1,64)][int]$HttpBatch = 64,
     [ValidateRange(1,32)][int]$WorkerBatch = 8,
+    [ValidateRange(1,10000)][int]$WorkerPollMs = 100,
     [ValidateRange(1,8)][int]$Workers = 2,
     [ValidateRange(1,16)][int]$Clients = 8,
     [ValidateSet("read_committed","serializable")][string]$Isolation = "read_committed"
@@ -13,7 +20,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 $sampler = $null
+$gate = $null
 try {
+    if ($ProfileDrain -and $ProfileConcurrent) { throw 'Choose one profiling mode' }
+    $collectProfile = $ProfileDrain -or $ProfileConcurrent
     $inputPath = (Resolve-Path -LiteralPath $InputDirectory).Path
     $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
     $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
@@ -26,8 +36,13 @@ try {
     }
     $env:VERITY_HTTP_PORT = $HttpPort
     $env:VERITY_WORKER_BATCH_SIZE = $WorkerBatch
+    $env:VERITY_WORKER_POLL_MS = $WorkerPollMs
     $env:VERITY_WORKER_ISOLATION = $Isolation
-    $variables = ($passwords + @('VERITY_HTTP_PORT','VERITY_WORKER_BATCH_SIZE','VERITY_WORKER_ISOLATION')) -join ':'
+    $env:VERITY_WORKER_CLAIM_LAYOUT = $ClaimLayout
+    $env:VERITY_WORKER_REWRITE_BATCHED_INSERTS = $RewriteBatchedInserts.IsPresent.ToString().ToLowerInvariant()
+    $variables = ($passwords + @('VERITY_HTTP_PORT','VERITY_WORKER_BATCH_SIZE','VERITY_WORKER_POLL_MS',
+                                  'VERITY_WORKER_ISOLATION','VERITY_WORKER_CLAIM_LAYOUT',
+                                  'VERITY_WORKER_REWRITE_BATCHED_INSERTS')) -join ':'
     $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
     $composeFiles = @('-f','compose.yml')
     if ($NetworkSubnet) {
@@ -40,6 +55,14 @@ networks:
 "@ | Set-Content -LiteralPath "$run/network.yml"
         $composeFiles += @('-f',"$run/network.yml")
     }
+    if ($collectProfile) {
+        @"
+services:
+  db:
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "track_wal_io_timing=on"]
+"@ | Set-Content "$run/profile.yml"
+        $composeFiles += @('-f',"$run/profile.yml")
+    }
     $wslRoot = (wsl -d $Distro -- pwd).Trim()
     function Invoke-WorkloadCompose {
         wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose @composeFiles -p $project @args
@@ -50,13 +73,25 @@ networks:
             wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -U verity_bootstrap -d verity -v "prefix=bench-$($manifest.seed)-"
         if ($LASTEXITCODE) { throw "Workload SQL failed: $File" }
     }
+    $revision = (git rev-parse HEAD).Trim()
+    $dirty = [bool](git status --porcelain)
     [pscustomobject]@{ project=$project; input=$manifest; http_batch=$HttpBatch; worker_batch=$WorkerBatch
-        workers=$Workers; clients=$Clients; worker_isolation=$Isolation; distro=$Distro; api_port=$HttpPort } |
+        workers=$Workers; clients=$Clients; worker_isolation=$Isolation; claim_layout=$ClaimLayout; worker_poll_ms=$WorkerPollMs
+        rewrite_batched_inserts=[bool]$RewriteBatchedInserts
+        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent
+        profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
+        subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
+        source_revision=$revision; worktree_dirty=$dirty } |
         ConvertTo-Json -Depth 8 | Set-Content "$run/configuration.json"
     "Evidence: $run"
     $url = "http://127.0.0.1:$HttpPort"
     try {
-        Invoke-WorkloadCompose up -d --build --wait --scale "worker=$Workers" *> "$run/compose.log"
+        if ($ProfileDrain) {
+            Invoke-WorkloadCompose build worker *> "$run/compose.log"
+            Invoke-WorkloadCompose up -d --build --wait api *>> "$run/compose.log"
+        } else {
+            Invoke-WorkloadCompose up -d --build --wait --scale "worker=$Workers" *> "$run/compose.log"
+        }
         $ready = $false
         for ($i=0; $i -lt 45; $i++) {
             try { $ready = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2).status -eq 'UP' } catch {}
@@ -64,23 +99,85 @@ networks:
             Start-Sleep -Seconds 1
         }
         if (!$ready) { throw "Workload API is unavailable. See $run/compose.log" }
-        python simulator/golden.py "$run/sources"
-        if ($LASTEXITCODE) { throw 'Golden source generation failed' }
-        python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/golden.json"
-        if ($LASTEXITCODE) { throw 'Golden verification failed' }
-        $sampler = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers -ScriptBlock {
-            param($Root,$Distribution,$ProjectName,$Output,$WorkerTotal)
+        $admissionArgs = @()
+        if ($CompletionTimeoutSeconds) { $admissionArgs += @('--completion-timeout',"$CompletionTimeoutSeconds") }
+        if (!$ProfileDrain) {
+            python simulator/golden.py "$run/sources"
+            if ($LASTEXITCODE) { throw 'Golden source generation failed' }
+            python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/golden.json"
+            if ($LASTEXITCODE) { throw 'Golden verification failed' }
+        }
+        if ($collectProfile) {
+            if ($ProfileDrain) {
+                $admissionArgs += @('--admission-marker',"$run/admission-complete")
+            } else {
+                'CREATE EXTENSION IF NOT EXISTS pg_stat_statements; SELECT pg_stat_statements_reset();' |
+                    wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity |
+                    Set-Content "$run/profile-setup.txt"
+                if ($LASTEXITCODE) { throw 'Could not initialize concurrent profile' }
+                Export-WorkloadSql 'verify/drain-counters.sql' | Set-Content "$run/drain-before.json"
+            }
+            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds -ScriptBlock {
+                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval)
+                $ErrorActionPreference='Stop'
+                Set-Location -LiteralPath $Root
+                $files = $FileList -split '\|'
+                $container = "$ProjectName-db-1"
+                function Sql {
+                    $input | wsl -d $Dist -- docker exec -i $container psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity
+                    if ($LASTEXITCODE) { throw 'Profile database command failed' }
+                }
+                if ($WaitForAdmission) {
+                    while (!(Test-Path "$Output/admission-complete")) { Start-Sleep -Milliseconds 250 }
+                    'CREATE EXTENSION IF NOT EXISTS pg_stat_statements; SELECT pg_stat_statements_reset();' | Sql |
+                        Set-Content "$Output/profile-setup.txt"
+                    Get-Content verify/drain-counters.sql -Raw | Sql | Set-Content "$Output/drain-before.json"
+                    Get-Content verify/profile-snapshot.sql -Raw | Sql | Add-Content "$Output/drain-samples.ndjson"
+                    wsl -d $Dist -- env "DOCKER_CONFIG=$LinuxRoot/$Output/docker" docker compose @files -p $ProjectName up -d --no-deps --scale "worker=$WorkerTotal" worker *> "$Output/worker-start.log"
+                    if ($LASTEXITCODE) { throw 'Profile workers could not start' }
+                    New-Item -ItemType File -Path "$Output/workers-started" | Out-Null
+                }
+                while ($true) {
+                    Get-Content verify/profile-snapshot.sql -Raw | Sql | Add-Content "$Output/drain-samples.ndjson"
+                    Start-Sleep -Seconds $Interval
+                }
+            }
+        }
+        $sampler = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,([bool]$ProfileDrain) -ScriptBlock {
+            param($Root,$Distribution,$ProjectName,$Output,$WorkerTotal,$WorkersStartAfterAdmission)
             Set-Location -LiteralPath $Root
-            $containers = @("$ProjectName-db-1","$ProjectName-api-1") +
-                @(1..$WorkerTotal | ForEach-Object { "$ProjectName-worker-$_" })
+            $always = @("$ProjectName-db-1","$ProjectName-api-1")
+            $workers = @(1..$WorkerTotal | ForEach-Object { "$ProjectName-worker-$_" })
             while ($true) {
                 [DateTimeOffset]::UtcNow.ToString('o') | Add-Content "$Output/container-samples.log"
+                $containers = if (!$WorkersStartAfterAdmission -or (Test-Path "$Output/workers-started")) {
+                    $always + $workers
+                } else { $always }
                 wsl -d $Distribution -- docker stats --no-stream @containers | Add-Content "$Output/container-samples.log"
                 Start-Sleep -Seconds 25
             }
         }
-        python bench/run.py $inputPath "$run/oracle" --url $url --clients $Clients --http-batch $HttpBatch --database-container "$project-db-1" --distro $Distro
-        if ($LASTEXITCODE) { throw 'Workload oracle verification failed' }
+        python bench/run.py $inputPath "$run/oracle" --url $url --clients $Clients --http-batch $HttpBatch --database-container "$project-db-1" --distro $Distro @admissionArgs
+        if ($LASTEXITCODE) {
+            if ($gate) { Receive-Job $gate -Keep -ErrorAction Continue }
+            throw 'Workload oracle verification failed'
+        }
+        if ($collectProfile) {
+            if ($gate.State -eq 'Failed') { Receive-Job $gate -Keep -ErrorAction Stop }
+            Stop-Job $gate
+            if (!(Test-Path "$run/drain-before.json") -or !(Test-Path "$run/drain-samples.ndjson")) {
+                throw 'Drain profile did not produce the initial counters and samples'
+            }
+            Export-WorkloadSql 'verify/drain-counters.sql' | Set-Content "$run/drain-after.json"
+            Get-Content verify/profile-statements.sql -Raw |
+                wsl -d $Distro -- docker exec -i "$project-db-1" psql -Xq -U verity_bootstrap -d verity |
+                Set-Content "$run/drain-statements.csv"
+            if ($LASTEXITCODE) { throw 'Statement statistics export failed' }
+        }
+        $images = (wsl -d $Distro -- docker inspect --format '{{.Name}} {{.Image}}' "$project-db-1" "$project-api-1" "$project-worker-1")
+        if ($LASTEXITCODE) { throw 'Container image metadata export failed' }
+        $images | Set-Content "$run/images.txt"
+        Export-WorkloadSql 'verify/drain-completions.sql' | Tee-Object "$run/drain-completions.json"
         $counts = @(Export-WorkloadSql 'verify/invariants.sql')
         $counts | Tee-Object "$run/oracle/sql-invariants.txt"
         if ($counts.Count -ne 8 -or @($counts | Where-Object { $_ -match '\|0$' }).Count -ne 8) {
@@ -98,6 +195,10 @@ networks:
         if ($LASTEXITCODE) { throw 'Exact payment oracle verification failed' }
         "PASS: workload matched the oracle and SQL invariants. Evidence: $run"
     } finally {
+        if ($null -ne $gate) {
+            Stop-Job $gate -ErrorAction SilentlyContinue
+            Remove-Job $gate -ErrorAction SilentlyContinue
+        }
         if ($null -ne $sampler) {
             Stop-Job $sampler -ErrorAction SilentlyContinue
             Remove-Job $sampler -ErrorAction SilentlyContinue

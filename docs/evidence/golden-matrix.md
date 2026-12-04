@@ -7,7 +7,7 @@ This checklist tracks exercised behavior against MASTER_PRD. It records capabili
 | T01–T05 | PostgreSQL worked ledger, shortfall arithmetic, bank cutoff, late bank evidence, and case reopen. V6 adds cutoff, late evidence, and reopened ambiguity for exact-reference payments. |
 | T06–T09 | Durable receipt replay, payload conflict retention, economic duplicates, and distinct equal-amount captures. Concurrent HTTP delivery is exercised with one durable receipt and one effect. |
 | T10–T11 | Equal-candidate ambiguity abstains. Explicit settlement splits and normalized, immutable payout allocation checks. |
-| T12–T14 | Refund under and over cap, late parent, chargeback and bank reversal links. |
+| T12–T14 | Refund under and over cap, late parent, chargeback and bank reversal links. Two PostgreSQL worker transactions competed for the same 100-minor-unit capture with refunds of 70 each. Exactly one posted. Replay left the effect unchanged and an additional refund of 30 brought the receivable to zero. [Keyed regression](2026-12-04-keyed-regression.txt) |
 | T15 | Foreign currency and cross-tenant operations cannot match or post in V1. Unsupported currency returns an explicit rejection. A cross-currency discrepancy case is outside the INR-only supported event contract. |
 | T16 | Fractional and overflowing minor units are rejected. Payout aggregates use exact unbounded integer arithmetic. |
 | T17–T20 | Overlapping worker processes, direct partial-journal rollback, and forced death before and after commit. The process tests use a disposable SQL trigger as a barrier. |

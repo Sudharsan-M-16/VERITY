@@ -39,10 +39,13 @@ public class LedgerWorker {
     private final Decisions decisions;
     private final int maxAttempts;
     private final boolean serializable;
+    private final String globalClaimSql;
+    private final String tenantClaimSql;
 
     LedgerWorker(JdbcTemplate jdbc, TransactionTemplate tx, Decisions decisions,
                  @Value("${VERITY_WORKER_MAX_FAILURES:5}") int maxAttempts,
-                 @Value("${VERITY_WORKER_ISOLATION:read_committed}") String isolation) {
+                 @Value("${VERITY_WORKER_ISOLATION:read_committed}") String isolation,
+                 @Value("${VERITY_WORKER_CLAIM_LAYOUT:joined}") String claimLayout) {
         if (maxAttempts < 1 || maxAttempts > 20) {
             throw new IllegalArgumentException("VERITY_WORKER_MAX_FAILURES must be between 1 and 20");
         }
@@ -53,6 +56,14 @@ public class LedgerWorker {
             case "serializable" -> true;
             default -> throw new IllegalArgumentException("Unsupported worker isolation");
         };
+        String claimSql = switch (claimLayout) {
+            case "joined" -> joinedClaimSql();
+            case "staged" -> stagedClaimSql(false);
+            case "keyed" -> stagedClaimSql(true);
+            default -> throw new IllegalArgumentException("Unsupported worker claim layout");
+        };
+        globalClaimSql = claimSql.replace("/* tenant filter */", "");
+        tenantClaimSql = claimSql.replace("/* tenant filter */", "AND w.tenant_id=?");
         this.tx = new TransactionTemplate(java.util.Objects.requireNonNull(tx.getTransactionManager()));
         this.tx.setIsolationLevel(serializable ? TransactionDefinition.ISOLATION_SERIALIZABLE
                 : TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -106,18 +117,55 @@ public class LedgerWorker {
     }
 
     private Work claim(String tenant) {
-        String tenantFilter = tenant == null ? "" : "AND w.tenant_id=?";
         Object[] arguments = tenant == null ? new Object[0] : new Object[] {tenant};
-        return jdbc.query("""
+        var rows = jdbc.query(tenant == null ? globalClaimSql : tenantClaimSql, (rs, row) ->
+                new Work(fact(rs), rs.getInt("attempt_count"), rs.getInt("retry_cycle")), arguments);
+        return rows.isEmpty() ? null : rows.getFirst();
+    }
+
+    private static String joinedClaimSql() {
+        return """
                 SELECT w.attempt_count,w.retry_cycle,e.* FROM work_items w JOIN source_events e USING (tenant_id,event_id)
                 WHERE w.status IN ('READY','RETRY','WAITING')
                   AND (w.status='READY' OR (w.status='RETRY' AND w.available_at<=clock_timestamp()) OR (w.status='WAITING' AND EXISTS (
                     SELECT 1 FROM economic_facts f
                     WHERE f.tenant_id=e.tenant_id AND f.source=e.source
                       AND f.event_type=w.reason AND f.source_record_id=e.related_record_ref)))
-                %s ORDER BY w.work_id LIMIT 1 FOR UPDATE OF w SKIP LOCKED
-                """.formatted(tenantFilter), (rs, row) -> new Work(fact(rs), rs.getInt("attempt_count"), rs.getInt("retry_cycle")),
-                arguments).stream().findFirst().orElse(null);
+                /* tenant filter */ ORDER BY w.work_id LIMIT 1 FOR UPDATE OF w SKIP LOCKED
+                """;
+    }
+
+    private static String stagedClaimSql(boolean keyed) {
+        String prerequisite = keyed ? """
+                SELECT 1 FROM economic_facts f
+                WHERE f.tenant_id=w.tenant_id AND f.event_type=w.reason
+                  AND (f.source,f.source_record_id) = (
+                    SELECT e.source,e.related_record_ref FROM source_events e
+                    WHERE e.tenant_id=w.tenant_id AND e.event_id=w.event_id)
+                """ : """
+                SELECT 1 FROM source_events e JOIN economic_facts f
+                  ON f.tenant_id=e.tenant_id AND f.source=e.source
+                 AND f.event_type=w.reason AND f.source_record_id=e.related_record_ref
+                WHERE e.tenant_id=w.tenant_id AND e.event_id=w.event_id
+                """;
+        return """
+                WITH claimed AS MATERIALIZED (
+                    SELECT w.tenant_id,w.event_id,w.attempt_count,w.retry_cycle
+                    FROM work_items w
+                    WHERE w.status IN ('READY','RETRY','WAITING')
+                      AND CASE w.status
+                        WHEN 'READY' THEN true
+                        WHEN 'RETRY' THEN w.available_at <= clock_timestamp()
+                        WHEN 'WAITING' THEN EXISTS (%s)
+                        ELSE false
+                      END
+                    /* tenant filter */ ORDER BY w.work_id LIMIT 1 FOR UPDATE OF w SKIP LOCKED
+                )
+                SELECT e.event_id,e.tenant_id,e.source,e.event_type,e.source_record_id,e.payment_ref,
+                       e.order_ref,e.payout_ref,e.related_record_ref,e.currency,e.amount_minor,e.occurred_at,
+                       c.attempt_count,c.retry_cycle
+                FROM claimed c JOIN source_events e USING (tenant_id,event_id)
+                """.formatted(prerequisite);
     }
 
     private boolean refreshProjection() {

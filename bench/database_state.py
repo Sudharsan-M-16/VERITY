@@ -19,6 +19,7 @@ def command(container, distro, seed):
 def collect(container, distro, seed, receipts, deadline):
     args = command(container, distro, seed)
     progress_sql = (SQL_ROOT / "workload-progress.sql").read_text(encoding="utf-8")
+    counts = {}
     while time.perf_counter_ns() < deadline:
         answer = subprocess.run(args, input=progress_sql, text=True, encoding="utf-8",
                                 capture_output=True, check=True)
@@ -30,7 +31,7 @@ def collect(container, distro, seed, receipts, deadline):
             break
         time.sleep(3)
     else:
-        raise RuntimeError("Database did not drain to the expected receipt count")
+        raise RuntimeError(f"Database did not drain to {len(receipts)} DONE receipts. Last status counts: {counts}")
 
     verified_receipts = set()
     payouts = {}

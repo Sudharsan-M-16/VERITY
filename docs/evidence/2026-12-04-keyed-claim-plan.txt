@@ -1,0 +1,46 @@
+Pager usage is off.
+BEGIN
+SET
+                                                                                                                                           QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=34.30..42.34 rows=1 width=180) (actual time=0.513..0.514 rows=1.00 loops=1)
+   Buffers: shared hit=270
+   WAL: records=1 bytes=54
+   CTE claimed
+     ->  Limit  (cost=0.29..33.89 rows=1 width=55) (actual time=0.500..0.501 rows=1.00 loops=1)
+           Buffers: shared hit=266
+           WAL: records=1 bytes=54
+           ->  LockRows  (cost=0.29..319078.54 rows=9496 width=55) (actual time=0.499..0.500 rows=1.00 loops=1)
+                 Buffers: shared hit=266
+                 WAL: records=1 bytes=54
+                 ->  Index Scan using work_unfinished_by_id on work_items w  (cost=0.29..318983.58 rows=9496 width=55) (actual time=0.462..0.473 rows=2.00 loops=1)
+                       Filter: ((tenant_id = 'demo-merchant-01'::text) AND (status = ANY ('{READY,RETRY,WAITING}'::text[])) AND CASE status WHEN 'READY'::text THEN true WHEN 'RETRY'::text THEN (available_at <= clock_timestamp()) WHEN 'WAITING'::text THEN EXISTS(SubPlan 2) ELSE false END)
+                       Rows Removed by Filter: 33
+                       Index Searches: 1
+                       Buffers: shared hit=264
+                       SubPlan 2
+                         ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=8.71..16.74 rows=1 width=0) (actual time=0.003..0.003 rows=0.00 loops=33)
+                               Index Cond: ((tenant_id = w.tenant_id) AND (source = (InitPlan 1).col1) AND (event_type = w.reason) AND (source_record_id = (InitPlan 1).col2))
+                               Heap Fetches: 0
+                               Index Searches: 33
+                               Buffers: shared hit=66
+                               InitPlan 1
+                                 ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e_1  (cost=0.41..8.43 rows=1 width=31) (actual time=0.006..0.006 rows=1.00 loops=33)
+                                       Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                                       Index Searches: 33
+                                       Buffers: shared hit=132
+   ->  CTE Scan on claimed c  (cost=0.00..0.02 rows=1 width=56) (actual time=0.502..0.503 rows=1.00 loops=1)
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=266
+         WAL: records=1 bytes=54
+   ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..8.43 rows=1 width=172) (actual time=0.009..0.009 rows=1.00 loops=1)
+         Index Cond: ((tenant_id = c.tenant_id) AND (event_id = c.event_id))
+         Index Searches: 1
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=700
+ Planning Time: 1.099 ms
+ Execution Time: 0.578 ms
+(38 rows)
+
+ROLLBACK

@@ -1,22 +1,32 @@
 
 name: Verify VERITY
 on:
-  push:
-  pull_request:
   workflow_dispatch:
+    inputs:
+      claim_layout:
+        description: Worker claim query to verify
+        type: choice
+        options:
+          - joined
+          - staged
+          - keyed
+        default: joined
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       VERITY_IT_ADMIN_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/postgres
       VERITY_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/verity
+      VERITY_WORKER_CLAIM_LAYOUT: ${{ inputs.claim_layout }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

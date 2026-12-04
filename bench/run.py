@@ -96,7 +96,8 @@ def read_http_state(url, receipts, expected, clients, deadline):
     return payouts, journals
 
 
-def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42"):
+def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
+        admission_marker=None, completion_timeout=None):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     rows = read_verified(folder / "events.ndjson", manifest["event_sha256"])
     labels = read_verified(folder / "labels.ndjson", manifest["label_sha256"])
@@ -143,7 +144,11 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
     if len(receipts) != len(rows):
         raise RuntimeError("Ingestion returned duplicate or missing receipt identities")
 
-    deadline = accepted + max(180e9, (accepted - start) * 8)
+    if admission_marker:
+        admission_marker.write_text(str(len(receipts)), encoding="utf-8")
+    timeout_ns = (completion_timeout * 10**9 if completion_timeout is not None
+                  else max((1800 if admission_marker else 180) * 10**9, (accepted - start) * 8))
+    deadline = accepted + timeout_ns
     if database_container:
         observed_payouts, actual_journals = database_state.collect(database_container, distro, manifest["seed"], receipts, deadline)
     else:
@@ -175,6 +180,7 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
               "receipt_latency": summarize(latencies), "receipt_latency_ns": latencies,
               "ingest_seconds": round((accepted - start) / 1e9, 3),
               "observed_terminal_seconds": round((terminal - start) / 1e9, 3),
+              "completion_timeout_seconds": round(timeout_ns / 1e9, 3),
               "accepted_events_per_second": round(len(receipts) * 1e9 / (accepted - start), 3),
               "total_verified_seconds": round((time.perf_counter_ns() - start) / 1e9, 3),
               "clients": clients, "http_batch_size": http_batch, "verification_transport": "postgres" if database_container else "http",
@@ -194,5 +200,10 @@ if __name__ == "__main__":
     parser.add_argument("--http-batch", type=int, choices=range(1, 65), default=1)
     parser.add_argument("--database-container")
     parser.add_argument("--distro", default="FedoraLinux-42")
+    parser.add_argument("--admission-marker", type=Path)
+    parser.add_argument("--completion-timeout", type=int, help="Seconds to wait for terminal state after intake")
     options = parser.parse_args()
-    run(options.url, options.workload, options.output, options.clients, options.http_batch, options.database_container, options.distro)
+    if options.completion_timeout is not None and options.completion_timeout < 1:
+        parser.error("--completion-timeout must be positive")
+    run(options.url, options.workload, options.output, options.clients, options.http_batch,
+        options.database_container, options.distro, options.admission_marker, options.completion_timeout)

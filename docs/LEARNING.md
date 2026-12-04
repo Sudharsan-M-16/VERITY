@@ -7,3 +7,5 @@
 
 - Compare the queue claim plans from the SQL probe. Identify where the baseline filters completed history and why PostgreSQL can choose the partial index when the SQL explicitly states its predicate. Explain why a lookup result is independent of end-to-end throughput.
 - Explain how the payment case timeline differs from its latest snapshot. Trace an order from pending to a missing case after a processor closure, then to resolved after matching late evidence.
+- Run the two [TLC configurations](../verify/formal/README.md). Identify the first state where an economic effect is visible without a terminal work item, and explain which database transaction rules out that transition in the implementation.
+- Compare queue claim and advisory-lock time in the [research report](RESEARCH.md). Explain why sampled lock waits and cumulative SQL time cannot be added to estimate elapsed time. Compare buffer hits, physical reads, and WAL bytes before changing an index.

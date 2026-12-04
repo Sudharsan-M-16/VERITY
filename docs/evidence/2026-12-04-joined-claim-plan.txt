@@ -1,0 +1,21 @@
+                                                                                                                                                                                         QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.69..13.48 rows=1 width=1536)
+   Output: w.attempt_count, w.retry_cycle, e.tenant_id, e.event_id, e.source, e.source_event_id, e.source_record_id, e.schema_version, e.event_type, e.payment_ref, e.order_ref, e.payout_ref, e.related_record_ref, e.occurred_at, e.received_at, e.amount_minor, e.currency, e.canonical_payload, e.canonical_bytes, e.raw_payload, e.payload_hash, w.work_id, w.ctid, e.ctid
+   ->  LockRows  (cost=0.69..26793.99 rows=2095 width=1536)
+         Output: w.attempt_count, w.retry_cycle, e.tenant_id, e.event_id, e.source, e.source_event_id, e.source_record_id, e.schema_version, e.event_type, e.payment_ref, e.order_ref, e.payout_ref, e.related_record_ref, e.occurred_at, e.received_at, e.amount_minor, e.currency, e.canonical_payload, e.canonical_bytes, e.raw_payload, e.payload_hash, w.work_id, w.ctid, e.ctid
+         ->  Nested Loop  (cost=0.69..26773.04 rows=2095 width=1536)
+               Output: w.attempt_count, w.retry_cycle, e.tenant_id, e.event_id, e.source, e.source_event_id, e.source_record_id, e.schema_version, e.event_type, e.payment_ref, e.order_ref, e.payout_ref, e.related_record_ref, e.occurred_at, e.received_at, e.amount_minor, e.currency, e.canonical_payload, e.canonical_bytes, e.raw_payload, e.payload_hash, w.work_id, w.ctid, e.ctid
+               Inner Unique: true
+               ->  Index Scan using work_unfinished_by_id on public.work_items w  (cost=0.28..925.47 rows=2097 width=76)
+                     Output: w.attempt_count, w.retry_cycle, w.work_id, w.ctid, w.tenant_id, w.event_id, w.status, w.available_at, w.reason
+                     Filter: ((w.tenant_id = 'demo-merchant-01'::text) AND (w.status = ANY ('{READY,RETRY,WAITING}'::text[])) AND ((w.status = 'READY'::text) OR (w.status = 'RETRY'::text) OR (w.status = 'WAITING'::text)))
+               ->  Index Scan using source_events_tenant_id_event_id_currency_key on public.source_events e  (cost=0.41..12.32 rows=1 width=1514)
+                     Output: e.tenant_id, e.event_id, e.source, e.source_event_id, e.source_record_id, e.schema_version, e.event_type, e.payment_ref, e.order_ref, e.payout_ref, e.related_record_ref, e.occurred_at, e.received_at, e.amount_minor, e.currency, e.canonical_payload, e.canonical_bytes, e.raw_payload, e.payload_hash, e.ctid
+                     Index Cond: ((e.tenant_id = 'demo-merchant-01'::text) AND (e.event_id = w.event_id))
+                     Filter: ((w.status = 'READY'::text) OR ((w.status = 'RETRY'::text) AND (w.available_at <= clock_timestamp())) OR ((w.status = 'WAITING'::text) AND EXISTS(SubPlan 1)))
+                     SubPlan 1
+                       ->  Index Only Scan using economic_facts_pkey on public.economic_facts f  (cost=0.41..8.44 rows=1 width=0)
+                             Index Cond: ((f.tenant_id = e.tenant_id) AND (f.source = e.source) AND (f.event_type = w.reason) AND (f.source_record_id = e.related_record_ref))
+ Query Identifier: -5182179228309660198
+(18 rows)

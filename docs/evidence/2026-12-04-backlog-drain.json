@@ -1,0 +1,1436 @@
+[
+  {
+    "configuration": {
+      "project": "verity-check-01cb78622f",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 1,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "joined",
+      "profile_drain": true,
+      "subnet": "10.92.214.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58095
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2260.463,
+    "receipt_ms": {
+      "p50_ms": 398.921,
+      "p95_ms": 764.665,
+      "p99_ms": 1031.775
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:36:11.204141+00:00",
+      "first_completed": "2026-12-04T05:34:04.87736+00:00",
+      "completed_events": 18250,
+      "events_per_second": 144.46659572525638,
+      "completion_span_seconds": 126.326781
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        79231.332,
+        127555.86129999999,
+        131993.4042
+      ],
+      "first_receipt_to_final_decision_ms": [
+        79364.32250000001,
+        127953.74035000001,
+        132194.23807
+      ]
+    },
+    "verified_elapsed_seconds": 143.233,
+    "wal_bytes": 160244484,
+    "client_wal_io_delta": {
+      "writes": 3508,
+      "write_bytes": 180224000,
+      "write_time": 67.263,
+      "fsyncs": 3480,
+      "fsync_time": 5978.298000000001
+    },
+    "database_counter_delta": {
+      "xact_commit": 6850,
+      "xact_rollback": 0,
+      "blks_hit": 12089996,
+      "blks_read": 526,
+      "blk_read_time": 3.398999999999999,
+      "blk_write_time": 398.36299999999994
+    },
+    "queue_claim": {
+      "calls": 21457,
+      "milliseconds": 10623.881,
+      "shared_buffer_hits": 3625912
+    },
+    "tenant_advisory_guard": {
+      "calls": 2678,
+      "milliseconds": 9.627
+    },
+    "case_evidence_inserts": {
+      "calls": 232193,
+      "rows": 232193,
+      "milliseconds": 4219.093
+    },
+    "activity_snapshots": 26,
+    "sampled_backlog_intervals": {
+      "samples": 25,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 150.80021494131498,
+      "max_events_per_second": 165.57705673987053,
+      "longest_sample_interval_seconds": 5.391239
+    },
+    "sampled_wait_events": {
+      "none": 9,
+      "ClientRead": 3,
+      "WalSync": 1,
+      "DataFileExtend": 1
+    },
+    "sampled_open_transaction_age_p95_ms": 27,
+    "container_resources": {
+      "db-1": {
+        "samples": 6,
+        "peak_cpu_percent": 206.41,
+        "peak_memory_bytes": 216845517,
+        "last_sample_block_written_bytes": 787000000
+      },
+      "api-1": {
+        "samples": 6,
+        "peak_cpu_percent": 429.39,
+        "peak_memory_bytes": 382415667,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 5,
+        "peak_cpu_percent": 15.22,
+        "peak_memory_bytes": 332922880,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-042975b8c0",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 8,
+      "worker_isolation": "read_committed",
+      "claim_layout": "staged",
+      "profile_drain": true,
+      "subnet": "10.92.212.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58093
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 1934.873,
+    "receipt_ms": {
+      "p50_ms": 233.778,
+      "p95_ms": 402.023,
+      "p99_ms": 827.994
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:29:59.517942+00:00",
+      "first_completed": "2026-12-04T05:28:32.298469+00:00",
+      "completed_events": 18250,
+      "events_per_second": 209.24226405266174,
+      "completion_span_seconds": 87.219473
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        64180.269,
+        91162.211,
+        93742.84929
+      ],
+      "first_receipt_to_final_decision_ms": [
+        64281.742,
+        91289.42665,
+        93778.04387
+      ]
+    },
+    "verified_elapsed_seconds": 106.699,
+    "wal_bytes": 161007115,
+    "client_wal_io_delta": {
+      "writes": 3749,
+      "write_bytes": 182165504,
+      "write_time": 72.477,
+      "fsyncs": 3721,
+      "fsync_time": 4837.237
+    },
+    "database_counter_delta": {
+      "xact_commit": 7172,
+      "xact_rollback": 0,
+      "blks_hit": 131345381,
+      "blks_read": 355,
+      "blk_read_time": 2.3289999999999997,
+      "blk_write_time": 204.50199999999998
+    },
+    "queue_claim": {
+      "calls": 21508,
+      "milliseconds": 29802.782,
+      "shared_buffer_hits": 121961215
+    },
+    "tenant_advisory_guard": {
+      "calls": 2680,
+      "milliseconds": 28636.816
+    },
+    "case_evidence_inserts": {
+      "calls": 232221,
+      "rows": 232221,
+      "milliseconds": 4354.239
+    },
+    "activity_snapshots": 19,
+    "sampled_backlog_intervals": {
+      "samples": 18,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 183.44097241678378,
+      "max_events_per_second": 329.2904512328713,
+      "longest_sample_interval_seconds": 5.357135
+    },
+    "sampled_wait_events": {
+      "none": 13,
+      "WalSync": 1,
+      "advisory": 3
+    },
+    "sampled_open_transaction_age_p95_ms": 121,
+    "container_resources": {
+      "db-1": {
+        "samples": 3,
+        "peak_cpu_percent": 86.16,
+        "peak_memory_bytes": 223451546,
+        "last_sample_block_written_bytes": 621000000
+      },
+      "api-1": {
+        "samples": 3,
+        "peak_cpu_percent": 0.18,
+        "peak_memory_bytes": 382205952,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 11.9,
+        "peak_memory_bytes": 321493402,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 19.8,
+        "peak_memory_bytes": 334181171,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-17e80d6af5",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "staged",
+      "profile_drain": true,
+      "subnet": "10.92.213.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58094
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2317.717,
+    "receipt_ms": {
+      "p50_ms": 387.363,
+      "p95_ms": 704.009,
+      "p99_ms": 1051.225
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:32:48.744788+00:00",
+      "first_completed": "2026-12-04T05:31:10.395313+00:00",
+      "completed_events": 18250,
+      "events_per_second": 185.56275974020195,
+      "completion_span_seconds": 98.349475
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        76544.02100000001,
+        105710.47535,
+        107808.75074999999
+      ],
+      "first_receipt_to_final_decision_ms": [
+        76686.15849999999,
+        106134.2734,
+        107867.54155
+      ]
+    },
+    "verified_elapsed_seconds": 117.415,
+    "wal_bytes": 157748140,
+    "client_wal_io_delta": {
+      "writes": 3110,
+      "write_bytes": 173031424,
+      "write_time": 64.49599999999998,
+      "fsyncs": 3087,
+      "fsync_time": 6276.551
+    },
+    "database_counter_delta": {
+      "xact_commit": 6252,
+      "xact_rollback": 2,
+      "blks_hit": 170712140,
+      "blks_read": 320,
+      "blk_read_time": 2.857,
+      "blk_write_time": 203.076
+    },
+    "queue_claim": {
+      "calls": 21476,
+      "milliseconds": 36399.343,
+      "shared_buffer_hits": 162075241
+    },
+    "tenant_advisory_guard": {
+      "calls": 2678,
+      "milliseconds": 41866.44
+    },
+    "case_evidence_inserts": {
+      "calls": 232190,
+      "rows": 232190,
+      "milliseconds": 4390.597
+    },
+    "activity_snapshots": 21,
+    "sampled_backlog_intervals": {
+      "samples": 20,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 166.33746576731517,
+      "max_events_per_second": 316.08815597431925,
+      "longest_sample_interval_seconds": 6.272207
+    },
+    "sampled_wait_events": {
+      "advisory": 10,
+      "ClientRead": 5,
+      "none": 11,
+      "WalSync": 2
+    },
+    "sampled_open_transaction_age_p95_ms": 123,
+    "container_resources": {
+      "db-1": {
+        "samples": 5,
+        "peak_cpu_percent": 208.7,
+        "peak_memory_bytes": 229008998,
+        "last_sample_block_written_bytes": 723000000
+      },
+      "api-1": {
+        "samples": 5,
+        "peak_cpu_percent": 368.36,
+        "peak_memory_bytes": 439772774,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 4,
+        "peak_cpu_percent": 16.19,
+        "peak_memory_bytes": 309854208,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 4,
+        "peak_cpu_percent": 18.61,
+        "peak_memory_bytes": 300417024,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-3e5d7ad9fd",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "joined",
+      "worker_poll_ms": 100,
+      "profile_drain": true,
+      "profile_concurrent": false,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.216.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58097,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2241.199,
+    "receipt_ms": {
+      "p50_ms": 399.966,
+      "p95_ms": 703.087,
+      "p99_ms": 1120.717
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:40:26.112798+00:00",
+      "first_completed": "2026-12-04T05:39:07.569258+00:00",
+      "completed_events": 18250,
+      "events_per_second": 232.35520069505398,
+      "completion_span_seconds": 78.54354
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        48659.343,
+        80939.2221,
+        83536.36695
+      ],
+      "first_receipt_to_final_decision_ms": [
+        48812.209,
+        81202.59955,
+        83762.81395
+      ]
+    },
+    "verified_elapsed_seconds": 93.355,
+    "wal_bytes": 159912586,
+    "client_wal_io_delta": {
+      "writes": 3488,
+      "write_bytes": 179298304,
+      "write_time": 69.84599999999999,
+      "fsyncs": 3464,
+      "fsync_time": 3086.9939999999997
+    },
+    "database_counter_delta": {
+      "xact_commit": 6763,
+      "xact_rollback": 0,
+      "blks_hit": 14695099,
+      "blks_read": 330,
+      "blk_read_time": 2.2359999999999998,
+      "blk_write_time": 182.026
+    },
+    "queue_claim": {
+      "calls": 21469,
+      "milliseconds": 25439.336,
+      "shared_buffer_hits": 4794179
+    },
+    "tenant_advisory_guard": {
+      "calls": 2679,
+      "milliseconds": 16388.244
+    },
+    "case_evidence_inserts": {
+      "calls": 232256,
+      "rows": 232256,
+      "milliseconds": 4349.554
+    },
+    "activity_snapshots": 17,
+    "sampled_backlog_intervals": {
+      "samples": 16,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 221.21134620269822,
+      "max_events_per_second": 308.5835826422951,
+      "longest_sample_interval_seconds": 5.45196
+    },
+    "sampled_wait_events": {
+      "ClientRead": 7,
+      "none": 7,
+      "advisory": 3
+    },
+    "sampled_open_transaction_age_p95_ms": 68,
+    "container_resources": {
+      "db-1": {
+        "samples": 4,
+        "peak_cpu_percent": 95.5,
+        "peak_memory_bytes": 228274995,
+        "last_sample_block_written_bytes": 709000000
+      },
+      "api-1": {
+        "samples": 4,
+        "peak_cpu_percent": 581.16,
+        "peak_memory_bytes": 420478976,
+        "last_sample_block_written_bytes": 774000
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 20.65,
+        "peak_memory_bytes": 316879667,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 19.93,
+        "peak_memory_bytes": 323275981,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-61f3ae05bc",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "profile_drain": true,
+      "profile_concurrent": false,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.223.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58103,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2257.368,
+    "receipt_ms": {
+      "p50_ms": 400.422,
+      "p95_ms": 745.762,
+      "p99_ms": 1164.173
+    },
+    "drain": {
+      "last_completed": "2026-12-04T06:18:33.272165+00:00",
+      "first_completed": "2026-12-04T06:17:28.239341+00:00",
+      "completed_events": 18250,
+      "events_per_second": 280.6275181898913,
+      "completion_span_seconds": 65.032824
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        40506.128,
+        67949.78150000001,
+        70235.51494
+      ],
+      "first_receipt_to_final_decision_ms": [
+        40662.076499999996,
+        68087.52505,
+        70411.60584
+      ]
+    },
+    "verified_elapsed_seconds": 80.376,
+    "wal_bytes": 159252157,
+    "client_wal_io_delta": {
+      "writes": 3325,
+      "write_bytes": 179437568,
+      "write_time": 67.86200000000001,
+      "fsyncs": 3297,
+      "fsync_time": 6941.407
+    },
+    "database_counter_delta": {
+      "xact_commit": 6508,
+      "xact_rollback": 0,
+      "blks_hit": 15400367,
+      "blks_read": 503,
+      "blk_read_time": 3.422,
+      "blk_write_time": 298.598
+    },
+    "queue_claim": {
+      "calls": 21478,
+      "milliseconds": 3625.746,
+      "shared_buffer_hits": 4427844
+    },
+    "tenant_advisory_guard": {
+      "calls": 2678,
+      "milliseconds": 7847.62
+    },
+    "case_evidence_inserts": {
+      "calls": 67840,
+      "rows": 232209,
+      "milliseconds": 4406.678
+    },
+    "activity_snapshots": 14,
+    "sampled_backlog_intervals": {
+      "samples": 13,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 283.0747156241142,
+      "max_events_per_second": 318.9319141983521,
+      "longest_sample_interval_seconds": 5.558007
+    },
+    "sampled_wait_events": {
+      "advisory": 3,
+      "ClientRead": 3,
+      "WalSync": 1,
+      "none": 7
+    },
+    "sampled_open_transaction_age_p95_ms": 42,
+    "container_resources": {
+      "db-1": {
+        "samples": 4,
+        "peak_cpu_percent": 179.81,
+        "peak_memory_bytes": 230581862,
+        "last_sample_block_written_bytes": 818000000
+      },
+      "api-1": {
+        "samples": 4,
+        "peak_cpu_percent": 348.64,
+        "peak_memory_bytes": 394369434,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 23.79,
+        "peak_memory_bytes": 320130253,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 14.65,
+        "peak_memory_bytes": 326107136,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-77f4cf7c28",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": false,
+      "profile_drain": true,
+      "profile_concurrent": false,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.222.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58102,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2184.754,
+    "receipt_ms": {
+      "p50_ms": 397.283,
+      "p95_ms": 765.756,
+      "p99_ms": 1434.77
+    },
+    "drain": {
+      "last_completed": "2026-12-04T06:16:27.542126+00:00",
+      "first_completed": "2026-12-04T06:15:17.828433+00:00",
+      "completed_events": 18250,
+      "events_per_second": 261.78501259429765,
+      "completion_span_seconds": 69.713693
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        45970.604999999996,
+        72992.2649,
+        75102.1034
+      ],
+      "first_receipt_to_final_decision_ms": [
+        46183.6625,
+        73320.5702,
+        75239.32542
+      ]
+    },
+    "verified_elapsed_seconds": 87.389,
+    "wal_bytes": 159470449,
+    "client_wal_io_delta": {
+      "writes": 3406,
+      "write_bytes": 180305920,
+      "write_time": 71.642,
+      "fsyncs": 3380,
+      "fsync_time": 3761.2130000000006
+    },
+    "database_counter_delta": {
+      "xact_commit": 6660,
+      "xact_rollback": 0,
+      "blks_hit": 14789999,
+      "blks_read": 356,
+      "blk_read_time": 2.6709999999999994,
+      "blk_write_time": 214.8
+    },
+    "queue_claim": {
+      "calls": 21508,
+      "milliseconds": 3553.032,
+      "shared_buffer_hits": 4449564
+    },
+    "tenant_advisory_guard": {
+      "calls": 2678,
+      "milliseconds": 19782.84
+    },
+    "case_evidence_inserts": {
+      "calls": 232244,
+      "rows": 232244,
+      "milliseconds": 4490.142
+    },
+    "activity_snapshots": 16,
+    "sampled_backlog_intervals": {
+      "samples": 15,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 233.59776279239287,
+      "max_events_per_second": 319.4228683278521,
+      "longest_sample_interval_seconds": 5.446386
+    },
+    "sampled_wait_events": {
+      "ClientRead": 6,
+      "none": 4,
+      "advisory": 3
+    },
+    "sampled_open_transaction_age_p95_ms": 32,
+    "container_resources": {
+      "db-1": {
+        "samples": 4,
+        "peak_cpu_percent": 101.53,
+        "peak_memory_bytes": 229428429,
+        "last_sample_block_written_bytes": 795000000
+      },
+      "api-1": {
+        "samples": 4,
+        "peak_cpu_percent": 0.19,
+        "peak_memory_bytes": 408734925,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 12.49,
+        "peak_memory_bytes": 344981504,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 13.55,
+        "peak_memory_bytes": 317718528,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-8c0f5ec0e8",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "profile_drain": true,
+      "profile_concurrent": false,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.217.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58098,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2414.198,
+    "receipt_ms": {
+      "p50_ms": 377.315,
+      "p95_ms": 682.799,
+      "p99_ms": 989.16
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:42:24.641335+00:00",
+      "first_completed": "2026-12-04T05:41:16.539732+00:00",
+      "completed_events": 18250,
+      "events_per_second": 267.98194456597446,
+      "completion_span_seconds": 68.101603
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        42511.7145,
+        69897.37904999999,
+        72671.8636
+      ],
+      "first_receipt_to_final_decision_ms": [
+        42589.744999999995,
+        70237.09569999999,
+        72914.13642000001
+      ]
+    },
+    "verified_elapsed_seconds": 82.46,
+    "wal_bytes": 164512297,
+    "client_wal_io_delta": {
+      "writes": 4259,
+      "write_bytes": 193183744,
+      "write_time": 76.39500000000001,
+      "fsyncs": 4231,
+      "fsync_time": 3729.1950000000006
+    },
+    "database_counter_delta": {
+      "xact_commit": 7876,
+      "xact_rollback": 0,
+      "blks_hit": 16622866,
+      "blks_read": 450,
+      "blk_read_time": 3.46,
+      "blk_write_time": 215.36700000000002
+    },
+    "queue_claim": {
+      "calls": 21473,
+      "milliseconds": 3493.418,
+      "shared_buffer_hits": 4526617
+    },
+    "tenant_advisory_guard": {
+      "calls": 2679,
+      "milliseconds": 17421.214
+    },
+    "case_evidence_inserts": {
+      "calls": 232264,
+      "rows": 232264,
+      "milliseconds": 4373.842
+    },
+    "activity_snapshots": 15,
+    "sampled_backlog_intervals": {
+      "samples": 14,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 261.0223137086698,
+      "max_events_per_second": 314.2839711031989,
+      "longest_sample_interval_seconds": 5.385675
+    },
+    "sampled_wait_events": {
+      "none": 7,
+      "ClientRead": 5,
+      "advisory": 8,
+      "WalSync": 1
+    },
+    "sampled_open_transaction_age_p95_ms": 39,
+    "container_resources": {
+      "db-1": {
+        "samples": 4,
+        "peak_cpu_percent": 209.68,
+        "peak_memory_bytes": 229847859,
+        "last_sample_block_written_bytes": 812000000
+      },
+      "api-1": {
+        "samples": 4,
+        "peak_cpu_percent": 339.88,
+        "peak_memory_bytes": 413034086,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 22.98,
+        "peak_memory_bytes": 330091725,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 15.99,
+        "peak_memory_bytes": 280284365,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-931e97e646",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "joined",
+      "worker_poll_ms": 20,
+      "profile_drain": true,
+      "profile_concurrent": false,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.218.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58099,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2317.206,
+    "receipt_ms": {
+      "p50_ms": 387.95,
+      "p95_ms": 738.918,
+      "p99_ms": 1198.855
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:44:23.041189+00:00",
+      "first_completed": "2026-12-04T05:43:14.715045+00:00",
+      "completed_events": 18250,
+      "events_per_second": 267.10127239142895,
+      "completion_span_seconds": 68.326144
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        44702.061,
+        72319.8084,
+        73735.16547
+      ],
+      "first_receipt_to_final_decision_ms": [
+        44770.042,
+        72622.8162,
+        73896.36742000001
+      ]
+    },
+    "verified_elapsed_seconds": 83.864,
+    "wal_bytes": 157071316,
+    "client_wal_io_delta": {
+      "writes": 2970,
+      "write_bytes": 171966464,
+      "write_time": 57.613000000000014,
+      "fsyncs": 2943,
+      "fsync_time": 2325.3849999999993
+    },
+    "database_counter_delta": {
+      "xact_commit": 6329,
+      "xact_rollback": 0,
+      "blks_hit": 14787929,
+      "blks_read": 350,
+      "blk_read_time": 2.49,
+      "blk_write_time": 165.716
+    },
+    "queue_claim": {
+      "calls": 21700,
+      "milliseconds": 27704.747,
+      "shared_buffer_hits": 5010299
+    },
+    "tenant_advisory_guard": {
+      "calls": 2678,
+      "milliseconds": 49172.318
+    },
+    "case_evidence_inserts": {
+      "calls": 232138,
+      "rows": 232138,
+      "milliseconds": 4243.41
+    },
+    "activity_snapshots": 15,
+    "sampled_backlog_intervals": {
+      "samples": 14,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 209.9090348079592,
+      "max_events_per_second": 446.75818417824775,
+      "longest_sample_interval_seconds": 5.502294
+    },
+    "sampled_wait_events": {
+      "ClientRead": 7,
+      "advisory": 8,
+      "none": 8
+    },
+    "sampled_open_transaction_age_p95_ms": 66,
+    "container_resources": {
+      "db-1": {
+        "samples": 4,
+        "peak_cpu_percent": 140.73,
+        "peak_memory_bytes": 240962765,
+        "last_sample_block_written_bytes": 805000000
+      },
+      "api-1": {
+        "samples": 4,
+        "peak_cpu_percent": 0.18,
+        "peak_memory_bytes": 403177472,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 13.17,
+        "peak_memory_bytes": 314258227,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 13.4,
+        "peak_memory_bytes": 303143322,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-b99401f744",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 4,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "joined",
+      "worker_poll_ms": 100,
+      "profile_drain": true,
+      "profile_concurrent": false,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": null,
+      "subnet": "10.92.215.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58096,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2295.689,
+    "receipt_ms": {
+      "p50_ms": 390.14,
+      "p95_ms": 744.59,
+      "p99_ms": 1115.967
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:38:17.90754+00:00",
+      "first_completed": "2026-12-04T05:37:06.257759+00:00",
+      "completed_events": 18250,
+      "events_per_second": 254.7111762979429,
+      "completion_span_seconds": 71.649781
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        51558.0225,
+        77646.52160000001,
+        79135.73736
+      ],
+      "first_receipt_to_final_decision_ms": [
+        51772.8195,
+        77900.02660000001,
+        79244.17334000001
+      ]
+    },
+    "verified_elapsed_seconds": 89.897,
+    "wal_bytes": 158868638,
+    "client_wal_io_delta": {
+      "writes": 3246,
+      "write_bytes": 175112192,
+      "write_time": 78.417,
+      "fsyncs": 3220,
+      "fsync_time": 2415.776
+    },
+    "database_counter_delta": {
+      "xact_commit": 6580,
+      "xact_rollback": 0,
+      "blks_hit": 14346566,
+      "blks_read": 322,
+      "blk_read_time": 2.6079999999999997,
+      "blk_write_time": 200.555
+    },
+    "queue_claim": {
+      "calls": 21555,
+      "milliseconds": 25149.481,
+      "shared_buffer_hits": 4897308
+    },
+    "tenant_advisory_guard": {
+      "calls": 2679,
+      "milliseconds": 140044.992
+    },
+    "case_evidence_inserts": {
+      "calls": 232279,
+      "rows": 232279,
+      "milliseconds": 4396.057
+    },
+    "activity_snapshots": 16,
+    "sampled_backlog_intervals": {
+      "samples": 15,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 209.2976454014892,
+      "max_events_per_second": 407.3526974163514,
+      "longest_sample_interval_seconds": 5.477524
+    },
+    "sampled_wait_events": {
+      "ClientRead": 3,
+      "advisory": 29,
+      "none": 10
+    },
+    "sampled_open_transaction_age_p95_ms": 153,
+    "container_resources": {
+      "db-1": {
+        "samples": 4,
+        "peak_cpu_percent": 179.34,
+        "peak_memory_bytes": 255013683,
+        "last_sample_block_written_bytes": 745000000
+      },
+      "api-1": {
+        "samples": 4,
+        "peak_cpu_percent": 289.26,
+        "peak_memory_bytes": 436731904,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 9.85,
+        "peak_memory_bytes": 267072307,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 19.91,
+        "peak_memory_bytes": 288148685,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-3": {
+        "samples": 3,
+        "peak_cpu_percent": 8.78,
+        "peak_memory_bytes": 298319872,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-4": {
+        "samples": 3,
+        "peak_cpu_percent": 8.67,
+        "peak_memory_bytes": 285736960,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  },
+  {
+    "configuration": {
+      "project": "verity-check-d88da873d1",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 5000,
+        "batch_size": 5,
+        "payout_count": 1000,
+        "source_counts": {
+          "BANK": 1000,
+          "MERCHANT": 5000,
+          "PROCESSOR": 12250
+        },
+        "event_sha256": "a1f25a7f8c66013c57bf6f230e0de62acb0b8f921f338d3348b97fc1cd530988",
+        "label_sha256": "d775c64df62b7a025019c38a088d09a883a0a7f39d12b9cbb4becb0004d99756"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "distro": "FedoraLinux-42",
+      "api_port": 58091
+    },
+    "canonical_sha256": "8e9e77199c457c16b8591be7cd63430dae8a975a87946df54a56d3e7a898f20a",
+    "verified": {
+      "payments": 5000,
+      "payouts": 1000,
+      "journals": 12250,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2302.728,
+    "receipt_ms": {
+      "p50_ms": 390.221,
+      "p95_ms": 815.019,
+      "p99_ms": 1117.242
+    },
+    "drain": {
+      "last_completed": "2026-12-04T05:24:15.575102+00:00",
+      "first_completed": "2026-12-04T05:22:54.752496+00:00",
+      "completed_events": 18250,
+      "events_per_second": 225.8031620509737,
+      "completion_span_seconds": 80.822606
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 1000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        48536.2965,
+        83350.93604999999,
+        86025.7109
+      ],
+      "first_receipt_to_final_decision_ms": [
+        48702.725999999995,
+        83507.01544999999,
+        86102.79465
+      ]
+    },
+    "verified_elapsed_seconds": 96.122,
+    "wal_bytes": 158831675,
+    "client_wal_io_delta": {
+      "writes": 3267,
+      "write_bytes": 176160768,
+      "write_time": 69.478,
+      "fsyncs": 3242,
+      "fsync_time": 4729.264999999999
+    },
+    "database_counter_delta": {
+      "xact_commit": 6509,
+      "xact_rollback": 0,
+      "blks_hit": 15524971,
+      "blks_read": 336,
+      "blk_read_time": 2.564,
+      "blk_write_time": 196.459
+    },
+    "queue_claim": {
+      "calls": 21491,
+      "milliseconds": 25124.92,
+      "shared_buffer_hits": 4789055
+    },
+    "tenant_advisory_guard": {
+      "calls": 2680,
+      "milliseconds": 18034.611
+    },
+    "case_evidence_inserts": {
+      "calls": 232164,
+      "rows": 232164,
+      "milliseconds": 4393.441
+    },
+    "activity_snapshots": 17,
+    "sampled_backlog_intervals": {
+      "samples": 16,
+      "min_events_per_second": 0.0,
+      "median_events_per_second": 217.23542294608347,
+      "max_events_per_second": 294.09275119809803,
+      "longest_sample_interval_seconds": 5.448044
+    },
+    "sampled_wait_events": {
+      "none": 14,
+      "advisory": 8
+    },
+    "sampled_open_transaction_age_p95_ms": 78,
+    "container_resources": {
+      "db-1": {
+        "samples": 3,
+        "peak_cpu_percent": 90.26,
+        "peak_memory_bytes": 259941990,
+        "last_sample_block_written_bytes": 728000000
+      },
+      "api-1": {
+        "samples": 3,
+        "peak_cpu_percent": 0.12,
+        "peak_memory_bytes": 394788864,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 3,
+        "peak_cpu_percent": 14.26,
+        "peak_memory_bytes": 313943654,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 3,
+        "peak_cpu_percent": 18.15,
+        "peak_memory_bytes": 300941312,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  }
+]

@@ -6,8 +6,13 @@ from collections import defaultdict
 def identities(events):
     transport = {}
     economics = {}
+    tenant = None
     for event in events:
         key = event["tenantId"], event["source"], event["sourceEventId"]
+        if tenant is None:
+            tenant = key[0]
+        elif key[0] != tenant:
+            raise ValueError("Oracle export keys require a single tenant")
         if key in transport:
             if transport[key] != event:
                 raise ValueError(f"Conflicting transport identity {key}")

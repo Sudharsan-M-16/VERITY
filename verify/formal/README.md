@@ -1,0 +1,15 @@
+# Bounded receipt and worker model
+
+`ReceiptWorker.tla` represents three accepted deliveries, two economic identities, two workers, and a budget of two pre-commit crashes. One delivery replays the same capture under a different delivery identity. A worker atomically finishes its item and posts its effect if the economic identity has not posted. Lost response handling is represented by the separation of durable receipt and acknowledgement. The liveness assertion uses weak fairness for claiming and finishing, with a finite crash budget.
+
+Run with Java 21 and [TLC 1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0). The verified `tla2tools.jar` SHA-256 is `05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e`. Put the jar in `.local` at the repository root.
+
+```powershell
+Push-Location verify/formal
+try {
+    & "$env:JAVA_HOME/bin/java.exe" -XX:+UseParallelGC -cp ../../.local/tla2tools-1.8.0.jar tlc2.TLC -workers 2 -metadir ../../.local/tlc-receipt ReceiptWorker
+    & "$env:JAVA_HOME/bin/java.exe" -XX:+UseParallelGC -cp ../../.local/tla2tools-1.8.0.jar tlc2.TLC -workers 2 -metadir ../../.local/tlc-partial -config PartialCommit.cfg ReceiptWorker
+} finally { Pop-Location }
+```
+
+The first run must exit `0`. The second must fail with exit `12` and report `PostedFromTerminalEvent`: enabling the mutation lets a worker post without marking its delivery terminal. The model explores a bounded state space. Ledger arithmetic, SQL lock behavior, authorizations, and retry timing are covered separately by the implementation and integration tests.

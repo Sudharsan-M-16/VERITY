@@ -1,0 +1,62 @@
+# Evaluating correctness, fault tolerance and performance in VERITY
+
+## Abstract
+
+VERITY reconciles synthetic merchant, processor and bank evidence while atomically committing financial effects, audit evidence and work completion. We verified recoverability against process termination and an interrupted database connection, checked the resulting financial state independently at 100,000 payments, and isolated queue drain at 5,000 payments. A narrower queue claim with a full-key prerequisite lookup improved measured two-worker drain throughput by 12.7–18.7% across observed run ranges. Four workers raised throughput and substantially increased tenant-lock waiting. The experiment uses one hot tenant and a bounded, synthetic INR workload.
+
+## Architecture and correctness
+
+Receipt acceptance stores the original evidence and canonical identity, creates work, and commits before the HTTP acknowledgement. A worker claims an eligible queue row with `SKIP LOCKED` and serializes the financial operations for its tenant using a transaction-scoped advisory lock. Posting, canonical effect registration, projections, evidence, and terminal work status commit together. Audit readers use tenant-scoped interfaces. Flyway runs under a separate owner role and the application uses restricted runtime credentials.
+
+The independent workload verifier compares stored receipts, every expected payout, exact payment status and amounts, and normalized journal decompositions with synthetic inputs. SQL checks add ledger balance, economic uniqueness, allocation, work completion and evidence invariants. The [golden matrix](evidence/golden-matrix.md) and [release audit](evidence/core-gates.md) cover financial and failure cases outside the synthetic benchmark distribution.
+
+The bootstrap and migration roles are trusted to install schema and inspect the disposable benchmark. The API enforces actor and tenant scopes for synthetic clients and the runtime database role has bounded grants. Runtime tests cover duplicate receipts, client disconnect, forced worker death before and after commit, server restart, bounded retry and terminal quarantine. PostgreSQL lock release and transaction rollback are part of the failure model. [Recovery evidence](evidence/core-gates.md)
+
+## Related mechanisms and hypotheses
+
+PostgreSQL presents `SKIP LOCKED` as suitable for multiple consumers of a queue-like table. The advisory lock protects a business boundary across rows. The earlier transaction comparison tested READ COMMITTED with explicit locking and SERIALIZABLE with bounded whole-transaction retries on small workloads. This experiment kept READ COMMITTED constant. [PostgreSQL locking](https://www.postgresql.org/docs/18/explicit-locking.html) · [Isolation semantics](https://www.postgresql.org/docs/18/transaction-iso.html) · [Local comparison](evidence/2026-12-04-transaction-modes.md)
+
+| Hypothesis | Evidence and remaining question |
+| --- | --- |
+| Atomic effects and unique economic identities prevent duplicates under the exercised failures | Recovered receipts and rollback tests produced the expected journals. Independent 100k verification checked all journals and economic uniqueness. Broader fault schedules and production permission models remain open. |
+| More workers eventually saturate a shared tenant lock | At four workers the gain over two was 9.6–12.8%, with much more time in the tenant guard. Higher worker counts and mixed-tenant scaling remain open. |
+| Tailored indexes can reduce read cost at an ingestion and storage cost | The V8 partial queue index and a keyed prerequisite use targeted plans. The current comparison keeps the indexes constant. A write-cost and size sensitivity study needs its own matched runs. |
+| Independent verification detects defects beyond a balanced journal | A test removes an otherwise balanced fee journal and the comparison rejects it. The TLA+ partial-commit mutant independently exposes the atomicity violation. |
+| Conservative matching abstains safely on ambiguous cases | Hand-calculated and adversarial properties check ambiguity and reference disagreement. Comparative precision, recall and coverage for bounded composite matching remain open. |
+
+## Why profile worker drain separately
+
+The [historical 100k run](evidence/2026-12-03-100k.md) admitted 1,643.599 source events/s. The median and p95 between durable receipt and final payout decision were 661.283 and 1,194.513 seconds. A faster admission path can build a larger backlog, so receipt throughput is insufficient to explain durable latency.
+
+The isolated profile admits the complete seed-52 dataset into fresh storage before starting workers. It resets `pg_stat_statements` and records SQL, waits, queue state, WAL and I/O counters before starting workers. All layouts use Java 21, PostgreSQL 18.7, READ COMMITTED, `fsync=on`, `synchronous_commit=on`, a worker batch limit of eight, and the same financial verifier. `completed_at` is recorded within the worker transaction, so its first-to-last span is an approximate drain rate. Payout latency includes worker startup when measured from the last receipt in this experiment. The historical 100k run overlapped workers and receipt admission.
+
+The dominant measured baseline statements were queue claims and the tenant advisory lock. At one live sample the same-tenant claim accumulated 20.881 seconds over 12,693 calls, the global claim accumulated 3.113 seconds over 1,815 calls and the advisory lock accumulated 11.613 seconds over 1,814 calls. Claim SQL joins wide source records before `LockRows`. The wait samples and database counters measure advisory-lock waiting and storage cost alongside SQL execution. SQL elapsed totals are cumulative across backends and include overlapping work and waits.
+
+Worker scaling showed diminishing returns in the tested range. One worker achieved 144.467 events/s and four achieved 254.711 events/s, with approximately 140 aggregate seconds spent under the advisory-lock statement at four workers. The worker loop also sleeps 100 ms after each group of up to 32 events at the default interval. The interval is an experiment setting independent of the number of workers, the worker transaction batch, and the HTTP admission batch.
+
+## Experiment and limits
+
+The staged claim locks a queue row before loading its source data. Every layout holds the same database transaction and tenant advisory lock through the financial operation. [ADR 0006](adr/0006-profiled-queue-claims.md)
+
+The first staged design was a negative result. At two workers and 16 HTTP clients the baseline drained at 225.803 events/s and the staged control at 185.563 events/s. The claim accumulated 162.1 million shared-buffer hits compared with 4.8 million in the joined baseline. The live plan showed a partial prerequisite index lookup. The keyed variant changes this to a full economic-key lookup. [Measured runs and execution plans](evidence/2026-12-04-backlog-drain.md)
+
+The keyed query increased two-worker drain throughput to 261.785–267.982 events/s across two runs, versus 225.803–232.355 in the two joined controls. Claim SQL dropped from 25.1–25.4 to 3.5–3.6 cumulative seconds while retaining the same verified financial state. Durable payout p95 was 69.897–72.992 seconds, compared with 80.939–83.351 seconds for the controls. These ranges describe four runs of the synthetic workload. [Complete measurements](evidence/2026-12-04-backlog-drain.md)
+
+The 100k keyed repeat matched the earlier run's complete financial state. Admission was 2,512.573 source events/s. Durable payout p95 rose to 1,363.670 seconds and the run spent 1,580.732 seconds through canonical comparison. Windows Modern Standby occurred during drain. The repeat also added PostgreSQL instrumentation. The raw timing result therefore supports reproducible correctness at 100k and leaves the 100k speedup hypothesis open. The remaining large measured SQL costs include tenant serialization, 4.64 million case-evidence inserts, and the progress query itself. [Profiled 100k evidence](evidence/2026-12-04-100k-repeat.md)
+
+One subsequent 5k trial enabled PostgreSQL JDBC batch rewriting on worker connections only. This lowered evidence insert calls from about 232,000 to 67,840 while producing approximately the same number of evidence rows and the same canonical financial result. Drain throughput was 280.628 events/s, 4.7–7.2% above the two keyed controls. Cumulative server time for those inserts stayed within the control range, so the measured change is statement frequency and end-to-end drain, with the exact contribution of client protocol work still open. [Experiment](evidence/2026-12-04-backlog-drain.md) · [pgJDBC setting](https://jdbc.postgresql.org/documentation/use/#connection-parameters)
+
+The [bounded receipt model](../verify/formal/README.md) explores durable acceptance, crashes, duplicate economic identity, and atomic completion. TLC generated 7,392 states, reached 1,741 distinct states at depth 17, and reported no errors. The partial-commit mutation violated `PostedFromTerminalEvent` at depth four. The model covers a finite execution protocol. Python verification exercises 128 valid seeds with shuffles and replays, and 128 seeds with transport conflicts, economic aliases, and missing fees. [TLC results](evidence/2026-12-04-tlc-results.txt)
+
+The benchmark generator emits a fixed payout size of five with seeded variable amounts, fees, refunds, exact references and a seeded order of delivery. The result includes expected shortfalls. The production matcher has no access to the labels. The Python oracle recomputes expected ledger postings and allocations, cross-checks generator labels, then compares the complete output after verifying durable completion. The 5k and 100k timing workloads do not estimate industry precision or recall. Additional fixture families exercise exact-reference boundaries across 128 seeded amounts and fail closed on mixed-tenant inputs to the current export format.
+
+Rule lifecycle, maker-checker permissions, and advanced matching outside canonical references remain separate feature work. A million-payment run also remains open. The 100k evidence establishes cardinality and durability at the tested size. Linear extrapolation suggests roughly 4.2–4.4 hours through comparison and 216–218 GB cumulative database block writes. The repeat measured about 2.94 GB of database storage near completion and 986 MB peak observed verifier memory. The million-payment workload still needs bounded verifier memory, retained-volume capacity and an uninterrupted execution window.
+
+## Reproduction
+
+```powershell
+python bench/generate.py .local/research-5k --payments 5000 --seed 52
+.\scripts\run-container-workload.ps1 -InputDirectory .local/research-5k -NetworkSubnet 10.92.212.0/24 -HttpPort 58093 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ProfileDrain -ClaimLayout staged
+```
+
+Choose an unused subnet and API port for each run. The runner prints the evidence directory, verifies input hashes before submission, and stops only the new project's containers. The database volume, raw workload, and unredacted local process logs remain under local infrastructure. Git tracks the commands, compact evidence, and code. Hosted CI requires dispatch after separate authorization and cost confirmation.

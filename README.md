@@ -30,6 +30,10 @@ The [OpenAPI document](specs/openapi.json) and [event schema](specs/events.schem
 
 The [local monitoring verifier](docs/design/observability.md) checks the optional Prometheus and Grafana setup.
 
+For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verification uses manual dispatch. Run the local command above for CI-equivalent checks without dispatching a hosted run.
+
 ## Verified workloads
 
-The largest verified local run reconciled 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. The [100k evidence](docs/evidence/2026-12-03-100k.md) includes the commands, hashes, timings, and measured limits. See the [checkpoint](docs/STATUS.md) for remaining release work.
+Two verified local runs each reconciled 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. Both produced the same canonical financial digest. See the [original 100k evidence](docs/evidence/2026-12-03-100k.md), [profiled repeat](docs/evidence/2026-12-04-100k-repeat.md), and [checkpoint](docs/STATUS.md).
+
+The [research report](docs/RESEARCH.md) documents the backlog experiment, allocation and execution guarantees, and the limits of the measurements. [Portfolio claims](docs/CLAIMS.md) link each claim to its evidence.

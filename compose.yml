@@ -47,8 +47,11 @@ services:
     command: ["--spring.profiles.active=worker"]
     environment:
       <<: *app-env
+      VERITY_JDBC_URL: jdbc:postgresql://db:5432/verity?reWriteBatchedInserts=${VERITY_WORKER_REWRITE_BATCHED_INSERTS:-false}
       VERITY_WORKER_BATCH_SIZE: ${VERITY_WORKER_BATCH_SIZE:-1}
+      VERITY_WORKER_POLL_MS: ${VERITY_WORKER_POLL_MS:-100}
       VERITY_WORKER_ISOLATION: ${VERITY_WORKER_ISOLATION:-read_committed}
+      VERITY_WORKER_CLAIM_LAYOUT: ${VERITY_WORKER_CLAIM_LAYOUT:-joined}
     depends_on:
       migrate:
         condition: service_completed_successfully

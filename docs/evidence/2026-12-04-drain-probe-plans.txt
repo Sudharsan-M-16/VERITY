@@ -1,0 +1,97 @@
+Pager usage is off.
+BEGIN
+SET
+staged claim
+                                                                                                                                           QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=34.56..42.60 rows=1 width=180) (actual time=1.821..1.823 rows=1.00 loops=1)
+   Buffers: shared hit=4900
+   WAL: records=1 bytes=54
+   CTE claimed
+     ->  Limit  (cost=0.29..34.15 rows=1 width=55) (actual time=1.812..1.813 rows=1.00 loops=1)
+           Buffers: shared hit=4896
+           WAL: records=1 bytes=54
+           ->  LockRows  (cost=0.29..317775.51 rows=9384 width=55) (actual time=1.811..1.812 rows=1.00 loops=1)
+                 Buffers: shared hit=4896
+                 WAL: records=1 bytes=54
+                 ->  Index Scan using work_unfinished_by_id on work_items w  (cost=0.29..317681.67 rows=9384 width=55) (actual time=1.764..1.774 rows=9.00 loops=1)
+                       Filter: ((tenant_id = 'demo-merchant-01'::text) AND (status = ANY ('{READY,RETRY,WAITING}'::text[])) AND CASE status WHEN 'READY'::text THEN true WHEN 'RETRY'::text THEN (available_at <= clock_timestamp()) WHEN 'WAITING'::text THEN EXISTS(SubPlan 1) ELSE false END)
+                       Rows Removed by Filter: 5
+                       Index Searches: 1
+                       Buffers: shared hit=4887
+                       SubPlan 1
+                         ->  Nested Loop  (cost=0.69..16.87 rows=1 width=0) (actual time=0.337..0.337 rows=0.00 loops=5)
+                               Join Filter: ((e_1.source = f.source) AND (e_1.related_record_ref = f.source_record_id))
+                               Rows Removed by Join Filter: 1155
+                               Buffers: shared hit=4862
+                               ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e_1  (cost=0.41..8.43 rows=1 width=48) (actual time=0.010..0.010 rows=1.00 loops=5)
+                                     Index Cond: ((tenant_id = w.tenant_id) AND (event_id = w.event_id))
+                                     Index Searches: 5
+                                     Buffers: shared hit=20
+                               ->  Index Only Scan using economic_facts_pkey on economic_facts f  (cost=0.28..8.42 rows=1 width=96) (actual time=0.018..0.270 rows=1155.00 loops=5)
+                                     Index Cond: ((tenant_id = w.tenant_id) AND (event_type = w.reason))
+                                     Heap Fetches: 5775
+                                     Index Searches: 20
+                                     Buffers: shared hit=4842
+   ->  CTE Scan on claimed c  (cost=0.00..0.02 rows=1 width=56) (actual time=1.814..1.815 rows=1.00 loops=1)
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=4896
+         WAL: records=1 bytes=54
+   ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..8.43 rows=1 width=172) (actual time=0.006..0.006 rows=1.00 loops=1)
+         Index Cond: ((tenant_id = c.tenant_id) AND (event_id = c.event_id))
+         Index Searches: 1
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=712
+ Planning Time: 1.018 ms
+ Execution Time: 1.882 ms
+(41 rows)
+
+existing refund-cap sum
+                                                                                   QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=22.10..22.11 rows=1 width=32) (actual time=1.159..1.160 rows=1.00 loops=1)
+   Buffers: shared hit=1419
+   ->  Nested Loop  (cost=0.69..22.09 rows=1 width=8) (actual time=0.023..1.155 rows=1.00 loops=1)
+         Buffers: shared hit=1419
+         ->  Index Scan using economic_facts_pkey on economic_facts f  (cost=0.28..8.30 rows=1 width=48) (actual time=0.009..0.096 rows=287.00 loops=1)
+               Index Cond: ((tenant_id = 'demo-merchant-01'::text) AND (source = 'PROCESSOR'::text) AND (event_type = 'REFUND'::text))
+               Index Searches: 1
+               Buffers: shared hit=271
+         ->  Index Scan using source_events_tenant_id_event_id_currency_key on source_events e  (cost=0.41..8.43 rows=1 width=41) (actual time=0.004..0.004 rows=0.00 loops=287)
+               Index Cond: ((tenant_id = 'demo-merchant-01'::text) AND (event_id = f.event_id))
+               Filter: (related_record_ref = 'bench-52-0-p0-cap'::text)
+               Rows Removed by Filter: 1
+               Index Searches: 287
+               Buffers: shared hit=1148
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.140 ms
+ Execution Time: 1.178 ms
+(18 rows)
+
+guarded source-first refund-cap sum
+                                                                                       QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=24.80..24.81 rows=1 width=32) (actual time=0.029..0.030 rows=1.00 loops=1)
+   Buffers: shared hit=7
+   CTE related
+     ->  Index Scan using source_related on source_events  (cost=0.41..8.44 rows=1 width=41) (actual time=0.014..0.014 rows=1.00 loops=1)
+           Index Cond: ((tenant_id = 'demo-merchant-01'::text) AND (source = 'PROCESSOR'::text) AND (event_type = 'REFUND'::text) AND (related_record_ref = 'bench-52-0-p0-cap'::text))
+           Index Searches: 1
+           Buffers: shared hit=4
+   ->  Nested Loop  (cost=0.28..16.35 rows=1 width=8) (actual time=0.026..0.027 rows=1.00 loops=1)
+         Buffers: shared hit=7
+         ->  CTE Scan on related e  (cost=0.00..0.02 rows=1 width=56) (actual time=0.015..0.015 rows=1.00 loops=1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=4
+         ->  Index Scan using economic_facts_tenant_id_event_id_key on economic_facts f  (cost=0.28..8.30 rows=1 width=48) (actual time=0.011..0.011 rows=1.00 loops=1)
+               Index Cond: ((tenant_id = e.tenant_id) AND (event_id = e.event_id))
+               Filter: ((source = 'PROCESSOR'::text) AND (event_type = 'REFUND'::text))
+               Index Searches: 1
+               Buffers: shared hit=3
+ Planning Time: 0.112 ms
+ Execution Time: 0.042 ms
+(19 rows)
+
+ROLLBACK

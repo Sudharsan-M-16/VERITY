@@ -1,0 +1,13 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Progress(17) at 2026-12-04 10:57:58: 7,392 states generated, 1,741 distinct states found, 0 states left on queue.
+Model checking completed. No error has been found.
+7392 states generated, 1741 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Error: Invariant PostedFromTerminalEvent is violated.
+State 1: <Initial predicate>
+State 2: <Persist("capture-replay") line 22, col 5 to line 24, col 66 of module ReceiptWorker>
+State 3: <Claim("capture-replay","worker-1") line 32, col 5 to line 36, col 68 of module ReceiptWorker>
+State 4: <PartialCommit("worker-1") line 54, col 5 to line 59, col 67 of module ReceiptWorker>
+60 states generated, 45 distinct states found, 32 states left on queue.
+The depth of the complete state graph search is 4.

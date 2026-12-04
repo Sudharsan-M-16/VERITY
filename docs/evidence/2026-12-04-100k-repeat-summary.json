@@ -1,0 +1,154 @@
+[
+  {
+    "configuration": {
+      "project": "verity-check-8e441df076",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 100000,
+        "batch_size": 5,
+        "payout_count": 20000,
+        "source_counts": {
+          "BANK": 20000,
+          "MERCHANT": 100000,
+          "PROCESSOR": 245000
+        },
+        "event_sha256": "ce63e8b7f8a7cc63519f8db8d0072cc37d76d103cb7102953afea09fcc448737",
+        "label_sha256": "74ef7d7d6b1ab13d3fe3627dea01966f014bf81c3596904e398a7e0f79bde46a"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 16,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 20,
+      "completion_timeout_seconds": 3600,
+      "subnet": "10.92.220.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58101,
+      "source_revision": "5c86ffeb5c936c50d051b353e4f42ef2c1de3cb5",
+      "worktree_dirty": true
+    },
+    "canonical_sha256": "112e042b1f98a228d071e673545a7f0589f15a1f47ba7e253d71e3ffc73ad288",
+    "verified": {
+      "payments": 100000,
+      "payouts": 20000,
+      "journals": 245000,
+      "sql_checks": 8
+    },
+    "admission_events_per_second": 2512.573,
+    "receipt_ms": {
+      "p50_ms": 356.772,
+      "p95_ms": 595.269,
+      "p99_ms": 1462.345
+    },
+    "drain": {
+      "last_completed": "2026-12-04T06:12:50.21833+00:00",
+      "first_completed": "2026-12-04T05:46:40.758946+00:00",
+      "completed_events": 365000,
+      "events_per_second": 232.56415790113877,
+      "completion_span_seconds": 1569.459384
+    },
+    "durable_payout_timings": {
+      "fsync": "on",
+      "payout_samples": 20000,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        791417.7905,
+        1363669.7037999998,
+        1412977.06506
+      ],
+      "first_receipt_to_final_decision_ms": [
+        791963.202,
+        1363834.72695,
+        1413141.0712599999
+      ]
+    },
+    "verified_elapsed_seconds": 1580.732,
+    "wal_bytes": 7060743413,
+    "client_wal_io_delta": {
+      "writes": 237241,
+      "write_bytes": 8710668288,
+      "write_time": 4650.925,
+      "fsyncs": 235623,
+      "fsync_time": 252892.538
+    },
+    "database_counter_delta": {
+      "xact_commit": 476615,
+      "xact_rollback": 3,
+      "blks_hit": 332791248,
+      "blks_read": 30978516,
+      "blk_read_time": 6208.728,
+      "blk_write_time": 10186.760999999999
+    },
+    "queue_claim": {
+      "calls": 427840,
+      "milliseconds": 117847.36,
+      "shared_buffer_hits": 142931062
+    },
+    "tenant_advisory_guard": {
+      "calls": 53438,
+      "milliseconds": 257706.328
+    },
+    "case_evidence_inserts": {
+      "calls": 4640532,
+      "rows": 4640532,
+      "milliseconds": 105364.258
+    },
+    "activity_snapshots": 70,
+    "sampled_backlog_intervals": {
+      "samples": 61,
+      "min_events_per_second": 50.935503061685225,
+      "median_events_per_second": 267.70435136144795,
+      "max_events_per_second": 305.1204645934983,
+      "longest_sample_interval_seconds": 105.30965
+    },
+    "sampled_wait_events": {
+      "advisory": 23,
+      "ClientRead": 27,
+      "WalSync": 13,
+      "none": 62,
+      "WALWrite": 14,
+      "AioIoCompletion": 1,
+      "VacuumDelay": 3,
+      "DataFileExtend": 1,
+      "ParallelHashJoin": 1,
+      "DsmAllocate": 1
+    },
+    "sampled_open_transaction_age_p95_ms": 119,
+    "container_resources": {
+      "db-1": {
+        "samples": 53,
+        "peak_cpu_percent": 350.21,
+        "peak_memory_bytes": 2276332667,
+        "last_sample_block_written_bytes": 21600000000
+      },
+      "api-1": {
+        "samples": 53,
+        "peak_cpu_percent": 446.18,
+        "peak_memory_bytes": 454872269,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-1": {
+        "samples": 53,
+        "peak_cpu_percent": 22.23,
+        "peak_memory_bytes": 330301440,
+        "last_sample_block_written_bytes": 0
+      },
+      "worker-2": {
+        "samples": 53,
+        "peak_cpu_percent": 21.51,
+        "peak_memory_bytes": 333237453,
+        "last_sample_block_written_bytes": 0
+      }
+    }
+  }
+]
