@@ -21,6 +21,11 @@ public class PayoutRecommendations {
     private static final int MAX_PER_SCOPE = 128;
     public record Request(UUID recommendationId, UUID anchorId, Integer expectedRuleVersion, Integer candidateLimit,
                           Integer amountToleranceMinor, Integer timeToleranceMinutes) {}
+    public record ApprovalRequest(Integer expectedRuleVersion, String scopeDigest, String note) {}
+    public record Movement(UUID eventId, long amountMinor, String eventType) {}
+    public record Approval(UUID recommendationId, String maker, String reviewer, String note,
+                           OffsetDateTime approvedAt, List<Movement> movements) {}
+    private record ApprovalRow(UUID id, String maker, String reviewer, String note, OffsetDateTime approvedAt) {}
     private record RecordedRequest(Request request, SubsetRecommendation.Settings settings) {}
     private record Stored(UUID id, String payoutRef, int ruleVersion, String scopeDigest, RecordedRequest request,
                           List<SubsetRecommendation.Evidence> evidence, SubsetRecommendation.Outcome outcome,
@@ -96,6 +101,71 @@ public class PayoutRecommendations {
             throw problem(HttpStatus.CONFLICT, "Stored result differs from historical replay");
         }
         return view(tenant, stored, scope(tenant, payout));
+    }
+
+    @Transactional
+    public Approval approve(String tenant, String payout, UUID id, String reviewer, ApprovalRequest request) {
+        if (!EventCodec.validId(payout) || !inRange(request.expectedRuleVersion(), 1, Integer.MAX_VALUE)
+                || request.scopeDigest() == null || !request.scopeDigest().matches("[a-f0-9]{64}")
+                || request.note() == null || request.note().isBlank() || request.note().strip().length() > 500) {
+            throw problem(HttpStatus.BAD_REQUEST, "Invalid approval request");
+        }
+        String note = request.note().strip();
+        jdbc.execute("SET LOCAL lock_timeout = '2s'");
+        ReconciliationLock.forTenant(jdbc, tenant);
+        ReconciliationLock.forPayoutReceipts(jdbc, tenant, payout);
+        var original = select(tenant, id).stream().filter(row -> row.payoutRef().equals(payout)).findFirst()
+                .orElseThrow(() -> problem(HttpStatus.NOT_FOUND, "Recommendation not found"));
+        if (reviewer.equals(original.createdBy())) {
+            throw problem(HttpStatus.FORBIDDEN, "Recommendation maker cannot approve it");
+        }
+        if (original.ruleVersion() != request.expectedRuleVersion() || !original.scopeDigest().equals(request.scopeDigest())) {
+            throw problem(HttpStatus.CONFLICT, "Approval does not identify the stored recommendation evidence");
+        }
+        var existing = approvalRows(tenant, payout);
+        if (!existing.isEmpty()) {
+            var row = existing.getFirst();
+            if (row.id().equals(id) && row.reviewer().equals(reviewer) && row.note().equals(note)) {
+                return approvalView(tenant, payout, row);
+            }
+            throw problem(HttpStatus.CONFLICT, "Payout already has an approved recommendation");
+        }
+        var scope = scope(tenant, payout);
+        if (!scope.digest().equals(original.scopeDigest()) || scope.evidence().size() > SubsetRecommendation.EVIDENCE_LIMIT
+                || !original.outcome().status().equals("UNIQUE")
+                || !original.outcome().equals(SubsetRecommendation.evaluate(original.request().request().anchorId(),
+                        scope.evidence(), original.request().settings()))) {
+            throw problem(HttpStatus.CONFLICT, "Recommendation is stale or does not have a unique reproducible outcome");
+        }
+        jdbc.update("""
+                INSERT INTO payout_recommendation_approvals (tenant_id,payout_ref,recommendation_id,maker,reviewer,note)
+                VALUES (?,?,?,?,?,?)
+                """, tenant, payout, id, original.createdBy(), reviewer, note);
+        return approvalView(tenant, payout, approvalRows(tenant, payout).getFirst());
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Approval approval(String tenant, String payout, UUID id) {
+        var row = approvalRows(tenant, payout).stream().filter(entry -> entry.id().equals(id)).findFirst()
+                .orElseThrow(() -> problem(HttpStatus.NOT_FOUND, "Approval not found"));
+        return approvalView(tenant, payout, row);
+    }
+
+    private List<ApprovalRow> approvalRows(String tenant, String payout) {
+        return jdbc.query("""
+                SELECT recommendation_id,maker,reviewer,note,approved_at FROM payout_recommendation_approvals
+                WHERE tenant_id=? AND payout_ref=?
+                """, (rs, row) -> new ApprovalRow(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3),
+                        rs.getString(4), rs.getObject(5, OffsetDateTime.class)), tenant, payout);
+    }
+
+    private Approval approvalView(String tenant, String payout, ApprovalRow row) {
+        var movements = jdbc.query("""
+                SELECT event_id,amount_minor,event_type FROM payout_movement_ownership
+                WHERE tenant_id=? AND payout_ref=? AND recommendation_id=? ORDER BY event_id
+                """, (rs, index) -> new Movement(rs.getObject(1, UUID.class), rs.getLong(2), rs.getString(3)),
+                tenant, payout, row.id());
+        return new Approval(row.id(), row.maker(), row.reviewer(), row.note(), row.approvedAt(), movements);
     }
 
     private Scope scope(String tenant, String payout) {

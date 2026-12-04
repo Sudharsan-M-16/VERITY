@@ -24,11 +24,36 @@ WITH latest AS (
     SELECT DISTINCT ON (tenant_id,payout_ref) tenant_id,payout_ref,decision_id,details
     FROM payout_decisions ORDER BY tenant_id,payout_ref,decision_id DESC
 )
-SELECT 'allocation_projection_disagreements', count(*) FROM latest d
-WHERE ARRAY(SELECT a.event_id::text FROM payout_allocations a
+SELECT 'allocation_projection_disagreements', count(*) FROM (
+SELECT d.tenant_id,d.payout_ref FROM latest d
+WHERE (ARRAY(SELECT a.event_id::text FROM payout_allocations a
             WHERE (a.tenant_id,a.payout_ref,a.decision_id)=(d.tenant_id,d.payout_ref,d.decision_id) ORDER BY a.event_id)
       IS DISTINCT FROM ARRAY(SELECT j.event_id FROM jsonb_array_elements_text(d.details->'allocatedEventIds') j(event_id)
-                             ORDER BY j.event_id);
+                             ORDER BY j.event_id))
+   OR (ARRAY(SELECT o.event_id::text FROM payout_movement_ownership o
+             WHERE o.tenant_id=d.tenant_id AND o.payout_ref=d.payout_ref AND o.automatic_decision_id=d.decision_id
+             ORDER BY o.event_id)
+       IS DISTINCT FROM ARRAY(SELECT j.event_id FROM jsonb_array_elements_text(d.details->'allocatedEventIds') j(event_id)
+                              ORDER BY j.event_id))
+UNION ALL
+SELECT o.tenant_id,o.payout_ref FROM payout_movement_ownership o
+WHERE o.automatic_decision_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM latest d WHERE (d.tenant_id,d.payout_ref,d.decision_id)=
+                   (o.tenant_id,o.payout_ref,o.automatic_decision_id))
+UNION ALL
+SELECT r.tenant_id,r.payout_ref FROM payout_recommendation_approvals r
+JOIN payout_recommendations s USING (tenant_id,payout_ref,recommendation_id)
+WHERE r.maker<>s.created_by OR r.maker=r.reviewer
+   OR ARRAY(SELECT o.event_id::text FROM payout_movement_ownership o
+            WHERE o.tenant_id=r.tenant_id AND o.payout_ref=r.payout_ref AND o.recommendation_id=r.recommendation_id
+            ORDER BY o.event_id::text) IS DISTINCT FROM
+      ARRAY(SELECT e->>'id' FROM jsonb_array_elements(s.snapshot) e
+            WHERE (e->>'amount')::numeric<>0 AND e->>'type' IN
+                ('PAYOUT_DECLARED','BANK_SETTLEMENT','CAPTURE','REFUND','PROCESSING_FEE','CHARGEBACK_DEBIT','CHARGEBACK_REVERSAL')
+            ORDER BY e->>'id')
+   OR EXISTS (SELECT 1 FROM payout_movement_ownership o WHERE o.tenant_id=r.tenant_id AND o.payout_ref=r.payout_ref
+                                                    AND o.automatic_decision_id IS NOT NULL)
+) failed;
 SELECT 'posted_without_economic_fact',count(*) FROM journals j LEFT JOIN economic_facts f USING (tenant_id,event_id)
 WHERE (j.event_id IS NOT NULL AND f.event_id IS NULL) OR (
     j.adjustment_id IS NOT NULL AND NOT EXISTS (

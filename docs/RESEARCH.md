@@ -74,3 +74,9 @@ python bench/generate.py .local/research-5k --payments 5000 --seed 52
 ```
 
 Choose an unused subnet and API port for each run. The runner prints the evidence directory, verifies input hashes before submission, and stops only the new project's containers. The database volume, raw workload, and unredacted local process logs remain under local infrastructure. Git tracks the commands, compact evidence, and code. Hosted CI requires dispatch after separate authorization and cost confirmation.
+
+## V13 movement ownership
+
+The release adds one PostgreSQL ownership projection for both automatic matching and manual approvals. The migration backfills the latest automatic decisions and retains the complete history. Approval pins evidence and the policy version and records all ownership rows in one transaction. The release verification exercises a populated upgrade, a failed partial write, concurrent reviewers, and late evidence. See the [V13 release evidence](evidence/2026-12-04-v13-release.md) and the [ownership ADR](adr/0010-exclusive-movement-ownership.md).
+
+The V13 workload checks correctness on a small fixed seed. The 100,000-payment results characterize the earlier measured revisions. V13 adds receipt locking and allocation writes whose full-scale cost has not been measured.

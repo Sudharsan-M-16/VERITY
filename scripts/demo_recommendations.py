@@ -1,4 +1,4 @@
-"""Exercise durable split suggestions, overlap, stale replay and abstention on V12."""
+"""Exercise a split settlement, exclusive approval, late evidence and historical replay."""
 
 import argparse
 import json
@@ -31,7 +31,19 @@ def run(url):
     first = suggest()
     require(first["outcome"]["status"] == "UNIQUE"
             and set(first["outcome"]["candidates"]) == set(receipts[2:]), "Split suggestion differs from fixture")
-    require(first["recommendationId"] in suggest()["overlaps"], "Expected overlap between scoped suggestions")
+    competing = suggest()
+    require(first["recommendationId"] in competing["overlaps"], "Expected overlap between scoped suggestions")
+    approval_path = path + "/" + first["recommendationId"] + "/approval"
+    approval_request = {"expectedRuleVersion": first["ruleVersion"], "scopeDigest": first["scopeDigest"],
+                        "note": "Synthetic split agrees with the declaration and capture"}
+    approval = call(url, "reviewer", approval_path, approval_request)
+    require(approval["maker"] == "analyst" and approval["reviewer"] == "reviewer",
+            "Expected two independent actors")
+    require(sorted((m["eventType"], m["amountMinor"]) for m in approval["movements"]) ==
+            [("BANK_SETTLEMENT", 40), ("BANK_SETTLEMENT", 60), ("CAPTURE", 100), ("PAYOUT_DECLARED", 100)],
+            "Approval ownership differs from worked fixture")
+    require(call(url, "reviewer", approval_path, approval_request) == approval, "Retry changed the committed approval")
+    call(url, "reviewer", path + "/" + competing["recommendationId"] + "/approval", approval_request, 409)
     late = event(ref + "-late", "BANK_SETTLEMENT", "BANK", ref, 100)
     late_id = call(url, "ingestor", "events", late, 202)["eventId"]
     replayed = call(url, "auditor", path + "/" + first["recommendationId"] + "/replay")
@@ -40,7 +52,9 @@ def run(url):
     result = suggest()
     require(result["outcome"]["status"] == "AMBIGUOUS" and not result["outcome"]["candidates"],
             "Ambiguous alternatives must abstain")
+    require(call(url, "auditor", approval_path) == approval, "Late evidence changed approved ownership")
     print(json.dumps({"payout": ref, "unique_candidates": 2, "overlap": True,
+                      "approved_movements": len(approval["movements"]), "competing_approval": 409,
                       "historical_replay": "STALE", "late_outcome": "AMBIGUOUS"}, indent=2))
 
 

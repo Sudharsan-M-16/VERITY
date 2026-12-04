@@ -63,6 +63,12 @@ networks:
         if ($LASTEXITCODE) { throw 'Adjustment smoke failed' }
         python scripts/demo_recommendations.py --url $api | Tee-Object "$run/recommendation.json"
         if ($LASTEXITCODE) { throw 'Recommendation smoke failed' }
+        $invariants = Get-Content verify/invariants.sql -Raw |
+            wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $project @files exec -T db psql -X -A -t -q -U verity_bootstrap -d verity
+        if ($LASTEXITCODE -or @($invariants).Count -ne 8 -or @($invariants | Where-Object { $_ -notmatch '\|0$' }).Count) {
+            throw 'SQL invariants failed after the worked demonstrations'
+        }
+        $invariants | Tee-Object "$run/sql-invariants.txt"
         $auditor = Basic 'auditor' $env:VERITY_AUDIT_PASSWORD
         if ((Invoke-WebRequest "$api/actuator/prometheus" -Headers $auditor -SkipHttpErrorCheck).StatusCode -ne 403) {
             throw 'An auditor accessed the monitor endpoint'

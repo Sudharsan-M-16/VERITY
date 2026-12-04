@@ -19,3 +19,7 @@ Run `ShortfallPosting` with the same TLC Java command and `-config PartialShortf
 ## Payout review
 
 Run `PayoutReview` with the same TLC Java command. Use `-config StalePayoutReview.cfg PayoutReview` for the mutation, which must exit `12` under `ReviewWasCurrent`. The model covers one case with two decision versions, two proposals, and two actors. It abstracts a locked database transaction into one transition. It checks current-version review, distinct actors, one approval per version, and append-only history. `VerityPostgresIT.payoutResolutionRequiresDistinctReviewerAndCurrentCaseVersion` checks the concrete HTTP, authorization, and persistence boundaries. The model has no ledger posting actions or liveness requirement.
+
+## Movement ownership (V13)
+
+`MovementOwnership.tla` models one shared movement, automatic allocation, two competing recommendations, and bounded evidence or policy advances. It checks exclusive ownership, approval/ownership atomicity, permanent approved claims, and freshness at approval. Stuttering abstracts retry and transactions that roll back before commit. It omits PostgreSQL implementation, amounts, scheduling, and liveness. Run `MovementOwnership.cfg` and then `DuplicateOwnership.cfg` with TLC. The fault permits approval of an automatically owned movement and violates `Exclusive`.

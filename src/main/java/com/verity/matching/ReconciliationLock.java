@@ -10,4 +10,8 @@ public final class ReconciliationLock {
         jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 923732))",
                 (RowCallbackHandler) result -> {}, tenant);
     }
+
+    static void forPayoutReceipts(JdbcTemplate jdbc, String tenant, String payout) {
+        jdbc.query("SELECT lock_payout_receipts(?,?)", (RowCallbackHandler) result -> {}, tenant, payout);
+    }
 }

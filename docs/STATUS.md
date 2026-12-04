@@ -1,12 +1,27 @@
 # VERITY checkpoint · 2026-12-04
 
+## V13 final local release
+
+- **Implemented** · PostgreSQL-enforced exclusive payout movement ownership, active automatic ownership backfill, immutable maker-checker approval, historical replay, and HTTP read and approval contracts.
+- **Verified locally** · Fresh V13, populated V12 upgrade, atomicity, late and competing recommendations, tenant-scoped reads, a fixed-seed financial oracle, the Compose demonstration, and a bounded TLA+ model with a deliberate failure. [Commands and results](evidence/2026-12-04-v13-release.md)
+- **Deferred** · The 1,000,000-payment run due to Windows host disk capacity. The V11 100,000-payment run remains the latest full-scale financial verification. V13 performance at that scale remains unmeasured. The historical V11 HTTP 503 has no confirmed root cause.
+- **Awaiting authorization** · Remote release and hosted CI. The latter additionally requires confirmation of zero incremental cost.
+- **Outside this release** · Releasing an existing manual allocation or revoking it after late evidence requires a separate controlled workflow.
+
+Next executable action for local reproduction from the V13 commit:
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.2.0/24 -DbPort 55458 -HttpPort 58133 -Durability -SmokePayments 20 -SmokeSeed 81 -SmokeClients 4 -HttpBatch 16 -WorkerBatch 8 -DatabaseVerify
+```
+
 ## V12 flagship checkpoint
 
 V12 durably records read-only payout recommendations with immutable evidence and rule settings, overlap detection, stale evidence and historical replay. The PostgreSQL suite verified fresh schema installation, upgrade from V11, tenant isolation, ledger immutability and the worked split workload. The final test counts are 36 Java and 12 Python. [Verification](evidence/2026-12-04-v12-recommendations.md)
 
 The V11 100k remains the latest full-scale result. Raw NDJSON parsing streams, the financial verifier holds state in memory, and available disk remains below the preliminary 1M database-only estimate. The original V11 HTTP 503 remains unexplained. The successful retry saw zero live HTTP 503 retries. Hosted CI and remote publication remain pending.
 
-Recommendation approval and financial allocation remain open. The next production gate needs an exclusive movement ownership protocol that also accounts for existing automatic allocations. Begin with the reproducible recommendation specification on a fresh disposable database:
+V12 ended before recommendation approval. This command reproduced its baseline before the V13 implementation:
 
 ```powershell
 $env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName

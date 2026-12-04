@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 12;
+    private static final int SCHEMA_VERSION = 13;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -139,7 +139,7 @@ class VerityPostgresIT {
     void durableRecommendationsReplayAndBecomeStaleWithoutFinancialWrites() throws Exception {
         String url = freshDatabase(11);
         assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
-                .isEqualTo(1);
+                .isEqualTo(SCHEMA_VERSION - 11);
         try (var application = api(url)) {
             int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
             var database = application.getBean(JdbcTemplate.class);
@@ -195,6 +195,9 @@ class VerityPostgresIT {
             var replayed = JSON.readTree(replay.body());
             assertThat(replayed.path("current").asBoolean()).isFalse();
             assertThat(replayed.path("outcome")).isEqualTo(stored.path("outcome"));
+            var stale = requestAt(localPort, "POST", path + "/" + firstId + "/approval",
+                    "reviewer:" + REVIEWER_PASSWORD, approvalRequest(stored), null);
+            assertThat(stale.statusCode()).as(stale.body()).isEqualTo(409);
             var pending = requestAt(localPort, "POST", path, analyst,
                     recommendation(UUID.randomUUID().toString(), receipts.get(1)).toString(), null);
             assertThat(JSON.readTree(pending.body()).path("outcome").path("status").asString())
@@ -211,6 +214,225 @@ class VerityPostgresIT {
                 assertThatThrownBy(() -> sql.executeUpdate("UPDATE payout_recommendations SET outcome='{}'"))
                         .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
             }
+        }
+    }
+
+    @Test
+    void competingRecommendationApprovalsAreAtomicAndReplayAfterRestart() throws Exception {
+        String url = freshDatabase(12);
+        assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                .isEqualTo(1);
+        String payout = "ownership-split";
+        String path = "/api/v1/payouts/" + payout + "/recommendations";
+        String reviewer = "reviewer:" + REVIEWER_PASSWORD;
+        String analyst = "analyst:" + ANALYST_PASSWORD;
+        String auditor = "auditor:" + AUDIT;
+        String winner;
+        String winningRequest;
+        String committedApproval;
+        try (var application = api(url)) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var database = application.getBean(JdbcTemplate.class);
+            var receipts = new java.util.ArrayList<String>();
+            for (String body : List.of(
+                    event("own-cap", "own-cap", "CAPTURE", "own-pay", payout, null, 100),
+                    event("own-decl", "own-decl", "PAYOUT_DECLARED", null, payout, null, 100),
+                    event("own-bank-a", "own-bank-a", "BANK_SETTLEMENT", null, payout, null, 40),
+                    event("own-bank-b", "own-bank-b", "BANK_SETTLEMENT", null, payout, null, 60))) {
+                var accepted = requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST, body, null);
+                assertThat(accepted.statusCode()).as(accepted.body()).isEqualTo(202);
+                receipts.add(JSON.readTree(accepted.body()).path("eventId").asString());
+            }
+            drain(application.getBean(LedgerWorker.class));
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isZero();
+            var targets = List.of(UUID.randomUUID().toString(), UUID.randomUUID().toString());
+            var bodies = new java.util.ArrayList<String>();
+            for (String target : targets) {
+                var proposal = requestAt(localPort, "POST", path, analyst,
+                        recommendation(target, receipts.get(1)).toString(), null);
+                assertThat(proposal.statusCode()).as(proposal.body()).isEqualTo(200);
+                var stored = JSON.readTree(proposal.body());
+                assertThat(stored.path("outcome").path("status").asString()).isEqualTo("UNIQUE");
+                bodies.add(approvalRequest(stored));
+            }
+            String first = path + "/" + targets.getFirst() + "/approval";
+            assertThat(requestAt(localPort, "POST", first, analyst, bodies.getFirst(), null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(localPort, "POST", first, auditor, bodies.getFirst(), null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(localPort, "POST", first, reviewer,
+                    JSON.readTree(bodies.getFirst()).asObject().put("expectedRuleVersion", 2).toString(), null)
+                    .statusCode()).isEqualTo(409);
+            assertThat(requestAt(localPort, "POST", first, reviewer,
+                    JSON.readTree(bodies.getFirst()).asObject().put("expectedRuleVersion", 1.0).toString(), null)
+                    .statusCode()).isEqualTo(400);
+            try (var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+                 var sql = owner.createStatement()) {
+                sql.execute("""
+                        CREATE FUNCTION test_fail_second_ownership() RETURNS trigger LANGUAGE plpgsql AS $$
+                        BEGIN
+                            IF (SELECT count(*) FROM payout_movement_ownership)>0 THEN
+                                RAISE EXCEPTION 'synthetic partial allocation failure' USING ERRCODE='23514';
+                            END IF;
+                            RETURN NEW;
+                        END $$;
+                        CREATE TRIGGER test_fail_second_ownership BEFORE INSERT ON payout_movement_ownership
+                        FOR EACH ROW EXECUTE FUNCTION test_fail_second_ownership();
+                        """);
+                var failed = requestAt(localPort, "POST", first, reviewer, bodies.getFirst(), null);
+                assertThat(failed.statusCode()).as(failed.body()).isEqualTo(409);
+                assertThat(database.queryForObject("SELECT count(*) FROM payout_recommendation_approvals", Long.class)).isZero();
+                assertThat(database.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isZero();
+                sql.execute("DROP TRIGGER test_fail_second_ownership ON payout_movement_ownership");
+            }
+            try (var admin = DriverManager.getConnection(url, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
+                 var sql = admin.createStatement();
+                 var pool = Executors.newSingleThreadExecutor()) {
+                sql.execute("""
+                        CREATE FUNCTION test_block_partial_ownership() RETURNS trigger LANGUAGE plpgsql AS $$
+                        BEGIN
+                            IF (SELECT count(*) FROM payout_movement_ownership)>0 THEN
+                                PERFORM pg_advisory_xact_lock(918748);
+                            END IF;
+                            RETURN NEW;
+                        END $$;
+                        CREATE TRIGGER test_block_partial_ownership BEFORE INSERT ON payout_movement_ownership
+                        FOR EACH ROW EXECUTE FUNCTION test_block_partial_ownership();
+                        SELECT pg_advisory_lock(918748);
+                        """);
+                var interrupted = pool.submit(() -> requestAt(localPort, "POST", first, reviewer, bodies.getFirst(), null));
+                await(Duration.ofSeconds(2), () -> database.queryForObject("""
+                        SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=918748 AND NOT granted
+                        """, Long.class) == 1);
+                try (var result = sql.executeQuery("""
+                        SELECT pg_terminate_backend(a.pid)
+                        FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+                        WHERE l.locktype='advisory' AND l.classid=0 AND l.objid=918748 AND NOT l.granted
+                          AND a.datname=current_database() AND a.usename='verity_runtime'
+                        """)) {
+                    assertThat(result.next() && result.getBoolean(1)).isTrue();
+                }
+                var failed = interrupted.get(5, TimeUnit.SECONDS);
+                assertThat(failed.statusCode()).as(failed.body()).isEqualTo(503);
+                assertThat(database.queryForObject("SELECT count(*) FROM payout_recommendation_approvals", Long.class)).isZero();
+                assertThat(database.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isZero();
+                sql.execute("DROP TRIGGER test_block_partial_ownership ON payout_movement_ownership");
+            }
+            try (var pool = Executors.newFixedThreadPool(2)) {
+                var start = new CountDownLatch(1);
+                var a = pool.submit(() -> {
+                    start.await();
+                    return requestAt(localPort, "POST", first, reviewer, bodies.getFirst(), null);
+                });
+                var b = pool.submit(() -> {
+                    start.await();
+                    return requestAt(localPort, "POST", path + "/" + targets.getLast() + "/approval",
+                            reviewer, bodies.getLast(), null);
+                });
+                start.countDown();
+                var responses = List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS));
+                assertThat(responses).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+                int index = responses.getFirst().statusCode() == 200 ? 0 : 1;
+                winner = path + "/" + targets.get(index) + "/approval";
+                winningRequest = bodies.get(index);
+                committedApproval = responses.get(index).body();
+            }
+            var approval = JSON.readTree(committedApproval);
+            assertThat(approval.path("maker").asString()).isEqualTo("analyst");
+            assertThat(approval.path("reviewer").asString()).isEqualTo("reviewer");
+            assertThat(approval.path("movements").values())
+                    .extracting(row -> row.path("eventType").asString() + ":" + row.path("amountMinor").asLong())
+                    .containsExactlyInAnyOrder("CAPTURE:100", "PAYOUT_DECLARED:100", "BANK_SETTLEMENT:40", "BANK_SETTLEMENT:60");
+            assertThat(requestAt(localPort, "GET", winner, "auditor-two:" + SECOND, null, null).statusCode()).isEqualTo(404);
+            assertThat(database.queryForObject("SELECT count(*) FROM journals", Long.class)).isEqualTo(3);
+            assertThat(database.queryForObject("""
+                    SELECT sum(CASE side WHEN 'DEBIT' THEN amount_minor ELSE -amount_minor END)
+                    FROM journal_lines WHERE account_code='PROCESSOR_RECEIVABLE'
+                    """, Long.class)).isZero();
+            assertThat(database.queryForObject("""
+                    SELECT sum(CASE side WHEN 'DEBIT' THEN amount_minor ELSE -amount_minor END)
+                    FROM journal_lines WHERE account_code='BANK_CASH'
+                    """, Long.class)).isEqualTo(100);
+        }
+        try (var restarted = api(url)) {
+            int localPort = ((WebServerApplicationContext) restarted).getWebServer().getPort();
+            assertThat(requestAt(localPort, "POST", winner, reviewer, winningRequest, null).body()).isEqualTo(committedApproval);
+            var late = requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                    event("own-bank-late", "own-bank-late", "BANK_SETTLEMENT", null, payout, null, 1), null);
+            assertThat(late.statusCode()).as(late.body()).isEqualTo(202);
+            drain(restarted.getBean(LedgerWorker.class));
+            assertThat(requestAt(localPort, "GET", winner, auditor, null, null).body()).isEqualTo(committedApproval);
+            assertThat(restarted.getBean(JdbcTemplate.class).queryForObject(
+                    "SELECT count(*) FROM payout_movement_ownership WHERE automatic_decision_id IS NOT NULL", Long.class)).isZero();
+        }
+    }
+
+    private static String approvalRequest(JsonNode stored) {
+        return JSON.createObjectNode().put("expectedRuleVersion", stored.path("ruleVersion").asInt())
+                .put("scopeDigest", stored.path("scopeDigest").asString()).put("note", "Matched synthetic settlement").toString();
+    }
+
+    @Test
+    void populatedV12UpgradePreservesAutomaticOwnershipAndHistory() throws Exception {
+        String url = freshDatabase(12);
+        String payout = "upgrade-owned";
+        try (var application = api(url)) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            for (String body : List.of(
+                    event("up-cap", "up-cap", "CAPTURE", "up-pay", payout, null, 100),
+                    event("up-decl", "up-decl", "PAYOUT_DECLARED", null, payout, null, 100),
+                    event("up-bank", "up-bank", "BANK_SETTLEMENT", null, payout, "up-decl", 100))) {
+                assertThat(requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST, body, null)
+                        .statusCode()).isEqualTo(202);
+            }
+            var database = application.getBean(JdbcTemplate.class);
+            // Seed the historical V12 projection directly using rows admitted through the real API.
+            database.update("""
+                    INSERT INTO economic_facts (tenant_id,source,event_type,source_record_id,event_id)
+                    SELECT tenant_id,source,event_type,source_record_id,event_id FROM source_events
+                    """);
+            try (var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+                 var sql = owner.createStatement()) {
+                sql.execute("UPDATE work_items SET status='DONE', completed_at=clock_timestamp()");
+            }
+            for (int revision = 0; revision < 2; revision++) {
+                long decision = database.queryForObject("""
+                        INSERT INTO payout_decisions (tenant_id,payout_ref,status,details)
+                        SELECT tenant_id,payout_ref,'MATCHED',jsonb_build_object('ruleVersion',1,'allocatedEventIds',
+                            jsonb_agg(event_id ORDER BY event_id) FILTER (WHERE event_type<>'PAYOUT_DECLARED'))
+                        FROM source_events GROUP BY tenant_id,payout_ref RETURNING decision_id
+                        """, Long.class);
+                database.update("""
+                        INSERT INTO payout_evidence (tenant_id,payout_ref,decision_id,event_id)
+                        SELECT tenant_id,payout_ref,?,event_id FROM source_events
+                        """, decision);
+                database.update("""
+                        INSERT INTO payout_allocations (tenant_id,payout_ref,decision_id,event_id,amount_minor,event_type)
+                        SELECT tenant_id,payout_ref,?,event_id,amount_minor,event_type FROM source_events
+                        WHERE event_type<>'PAYOUT_DECLARED'
+                        """, decision);
+            }
+            assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                    .isEqualTo(1);
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_allocations", Long.class)).isEqualTo(4);
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isEqualTo(2);
+            assertThat(database.queryForObject("""
+                    SELECT min(automatic_decision_id)=(SELECT max(decision_id) FROM payout_decisions)
+                    FROM payout_movement_ownership
+                    """, Boolean.class)).isTrue();
+            String path = "/api/v1/payouts/" + payout + "/recommendations";
+            String anchor = database.queryForObject("""
+                    SELECT event_id::text FROM source_events WHERE event_type='PAYOUT_DECLARED'
+                    """, String.class);
+            String id = UUID.randomUUID().toString();
+            var proposal = requestAt(localPort, "POST", path, "analyst:" + ANALYST_PASSWORD,
+                    recommendation(id, anchor).toString(), null);
+            assertThat(proposal.statusCode()).as(proposal.body()).isEqualTo(200);
+            var stored = JSON.readTree(proposal.body());
+            assertThat(stored.path("outcome").path("status").asString()).isEqualTo("UNIQUE");
+            var competing = requestAt(localPort, "POST", path + "/" + id + "/approval",
+                    "reviewer:" + REVIEWER_PASSWORD, approvalRequest(stored), null);
+            assertThat(competing.statusCode()).as(competing.body()).isEqualTo(409);
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_recommendation_approvals", Long.class)).isZero();
+            assertThat(database.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isEqualTo(2);
         }
     }
 

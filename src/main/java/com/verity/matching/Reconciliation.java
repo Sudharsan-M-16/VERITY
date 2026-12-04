@@ -33,6 +33,10 @@ public final class Reconciliation {
     }
 
     static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates) {
+        return payout(ref, input, version, maxBankCandidates, false);
+    }
+
+    static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates, boolean manuallyOwned) {
         List<Input> eligible = input.stream().filter(Input::eligible).toList();
         var declarations = ofType(eligible, Type.PAYOUT_DECLARED);
         var banks = ofType(eligible, Type.BANK_SETTLEMENT);
@@ -86,6 +90,9 @@ public final class Reconciliation {
         } else if (delta.signum() != 0) {
             status = "AMOUNT_MISMATCH";
             reason = "BANK_NET_DIFFERS";
+        } else if (manuallyOwned) {
+            status = "AMBIGUOUS";
+            reason = "MANUAL_ALLOCATION_REQUIRES_REVIEW";
         } else {
             status = "MATCHED";
             reason = "EXPLICIT_PAYOUT_NET_AGREES";

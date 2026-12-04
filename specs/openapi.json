@@ -810,6 +810,54 @@
         }
       }
     },
+    "/api/v1/payouts/{ref}/recommendations/{id}/approval": {
+      "parameters": [
+        {"name": "ref", "in": "path", "required": true, "schema": {"type": "string"}},
+        {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      ],
+      "post": {
+        "summary": "Approve exclusive payout movement ownership",
+        "description": "Reviewer only. Requires a different maker, current policy and evidence, and a complete exact allocation. Identical retries return the original approval.",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["expectedRuleVersion", "scopeDigest", "note"],
+            "properties": {
+              "expectedRuleVersion": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+              "scopeDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "note": {"type": "string", "minLength": 1, "maxLength": 500}
+            }
+          }}}
+        },
+        "responses": {
+          "200": {"description": "Durable approval and owned movements", "content": {"application/json": {
+            "schema": {"$ref": "#/components/schemas/RecommendationApproval"}
+          }}},
+          "400": {"description": "Invalid request"},
+          "401": {"description": "Authentication required"},
+          "403": {"description": "Forbidden or reviewer is the maker"},
+          "404": {"description": "Unknown recommendation in the authenticated payout scope"},
+          "409": {"description": "Stale, incomplete, inexact, or competing allocation"},
+          "413": {"description": "Request exceeds 4096 bytes"},
+          "503": {"description": "Storage temporarily unavailable"}
+        }
+      },
+      "get": {
+        "summary": "Read durable approval and owned movements",
+        "description": "Readable by analyst, auditor, and reviewer in the authenticated tenant.",
+        "responses": {
+          "200": {"description": "Durable approval and owned movements", "content": {"application/json": {
+            "schema": {"$ref": "#/components/schemas/RecommendationApproval"}
+          }}},
+          "401": {"description": "Authentication required"},
+          "403": {"description": "Forbidden"},
+          "404": {"description": "No approval for this recommendation in the authenticated payout scope"},
+          "503": {"description": "Storage temporarily unavailable"}
+        }
+      }
+    },
     "/api/v1/payouts/{ref}": {
       "get": {
         "summary": "Read latest payout decision",
@@ -1263,6 +1311,26 @@
             "type": "string",
             "format": "uuid"
           }
+        }
+      },
+      "RecommendationApproval": {
+        "type": "object",
+        "required": ["recommendationId", "maker", "reviewer", "note", "approvedAt", "movements"],
+        "properties": {
+          "recommendationId": {"type": "string", "format": "uuid"},
+          "maker": {"type": "string"},
+          "reviewer": {"type": "string"},
+          "note": {"type": "string"},
+          "approvedAt": {"type": "string", "format": "date-time"},
+          "movements": {"type": "array", "items": {
+            "type": "object",
+            "required": ["eventId", "amountMinor", "eventType"],
+            "properties": {
+              "eventId": {"type": "string", "format": "uuid"},
+              "amountMinor": {"type": "integer", "format": "int64"},
+              "eventType": {"type": "string"}
+            }
+          }}
         }
       },
       "Problem": {
