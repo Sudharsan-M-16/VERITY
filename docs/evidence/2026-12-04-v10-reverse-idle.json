@@ -1,0 +1,219 @@
+[
+  {
+    "project": "verity-check-00879d3f7e",
+    "poll_ms": 20,
+    "before": {
+      "postgres": {
+        "at": "2026-12-04T16:24:41.675195+05:30",
+        "claims": 22974,
+        "commits": 27006,
+        "wal_bytes": 247588752
+      },
+      "cpu_usec": {
+        "verity-check-00879d3f7e-db-1": 1326783,
+        "verity-check-00879d3f7e-worker-1": 17444756,
+        "verity-check-00879d3f7e-worker-2": 16658172
+      }
+    },
+    "after": {
+      "postgres": {
+        "at": "2026-12-04T16:25:02.948277+05:30",
+        "claims": 24922,
+        "commits": 30905,
+        "wal_bytes": 247588802
+      },
+      "cpu_usec": {
+        "verity-check-00879d3f7e-db-1": 3365704,
+        "verity-check-00879d3f7e-worker-1": 18964318,
+        "verity-check-00879d3f7e-worker-2": 18155261
+      }
+    },
+    "seconds": 21.273082,
+    "claims_per_sec": 91.57112260461366,
+    "commits_delta": 3899,
+    "wal_delta_bytes": 50,
+    "cpu_percent": {
+      "verity-check-00879d3f7e-db-1": 9.584511543743403,
+      "verity-check-00879d3f7e-worker-1": 7.143121057870223,
+      "verity-check-00879d3f7e-worker-2": 7.037480511756595
+    },
+    "queue_age": [
+      {
+        "at": "2026-12-04T10:49:34.331269+00:00",
+        "depth": 18250,
+        "oldest_age_seconds": 8.874956
+      },
+      {
+        "at": "2026-12-04T10:49:36.439659+00:00",
+        "depth": 18250,
+        "oldest_age_seconds": 10.983346
+      },
+      {
+        "at": "2026-12-04T10:49:41.882677+00:00",
+        "depth": 17554,
+        "oldest_age_seconds": 16.385884
+      },
+      {
+        "at": "2026-12-04T10:49:47.30902+00:00",
+        "depth": 15476,
+        "oldest_age_seconds": 20.811028
+      },
+      {
+        "at": "2026-12-04T10:49:52.722882+00:00",
+        "depth": 13523,
+        "oldest_age_seconds": 25.481406
+      },
+      {
+        "at": "2026-12-04T10:49:58.101765+00:00",
+        "depth": 11556,
+        "oldest_age_seconds": 29.989631
+      },
+      {
+        "at": "2026-12-04T10:50:03.558096+00:00",
+        "depth": 9440,
+        "oldest_age_seconds": 34.702514
+      },
+      {
+        "at": "2026-12-04T10:50:08.939759+00:00",
+        "depth": 7381,
+        "oldest_age_seconds": 39.228397
+      },
+      {
+        "at": "2026-12-04T10:50:14.372014+00:00",
+        "depth": 5306,
+        "oldest_age_seconds": 43.848872
+      },
+      {
+        "at": "2026-12-04T10:50:19.732019+00:00",
+        "depth": 3269,
+        "oldest_age_seconds": 48.261556
+      },
+      {
+        "at": "2026-12-04T10:50:25.163461+00:00",
+        "depth": 1418,
+        "oldest_age_seconds": 52.780226
+      },
+      {
+        "at": "2026-12-04T10:50:30.596646+00:00",
+        "depth": 0,
+        "oldest_age_seconds": null
+      }
+    ]
+  },
+  {
+    "project": "verity-check-f21627fb32",
+    "poll_ms": 100,
+    "before": {
+      "postgres": {
+        "at": "2026-12-04T16:25:19.718372+05:30",
+        "claims": 21766,
+        "commits": 24657,
+        "wal_bytes": 247487523
+      },
+      "cpu_usec": {
+        "verity-check-f21627fb32-db-1": 797830,
+        "verity-check-f21627fb32-worker-1": 13518065,
+        "verity-check-f21627fb32-worker-2": 13736877
+      }
+    },
+    "after": {
+      "postgres": {
+        "at": "2026-12-04T16:25:41.069356+05:30",
+        "claims": 22182,
+        "commits": 25519,
+        "wal_bytes": 263511793
+      },
+      "cpu_usec": {
+        "verity-check-f21627fb32-db-1": 2151266,
+        "verity-check-f21627fb32-worker-1": 14139846,
+        "verity-check-f21627fb32-worker-2": 14357470
+      }
+    },
+    "seconds": 21.350984,
+    "claims_per_sec": 19.483879525177855,
+    "commits_delta": 862,
+    "wal_delta_bytes": 16024270,
+    "cpu_percent": {
+      "verity-check-f21627fb32-db-1": 6.3389865310188975,
+      "verity-check-f21627fb32-worker-1": 2.9121889651549546,
+      "verity-check-f21627fb32-worker-2": 2.906624818790553
+    },
+    "queue_age": [
+      {
+        "at": "2026-12-04T10:52:56.820658+00:00",
+        "depth": 18250,
+        "oldest_age_seconds": 9.455334
+      },
+      {
+        "at": "2026-12-04T10:52:59.559792+00:00",
+        "depth": 18250,
+        "oldest_age_seconds": 12.194468
+      },
+      {
+        "at": "2026-12-04T10:53:04.902377+00:00",
+        "depth": 17767,
+        "oldest_age_seconds": 17.537001
+      },
+      {
+        "at": "2026-12-04T10:53:10.224535+00:00",
+        "depth": 16177,
+        "oldest_age_seconds": 21.37131
+      },
+      {
+        "at": "2026-12-04T10:53:15.555796+00:00",
+        "depth": 14512,
+        "oldest_age_seconds": 26.269765
+      },
+      {
+        "at": "2026-12-04T10:53:20.860527+00:00",
+        "depth": 12854,
+        "oldest_age_seconds": 30.877242
+      },
+      {
+        "at": "2026-12-04T10:53:26.222647+00:00",
+        "depth": 11206,
+        "oldest_age_seconds": 35.664486
+      },
+      {
+        "at": "2026-12-04T10:53:31.547349+00:00",
+        "depth": 9690,
+        "oldest_age_seconds": 40.331729
+      },
+      {
+        "at": "2026-12-04T10:53:36.852531+00:00",
+        "depth": 8414,
+        "oldest_age_seconds": 45.227664
+      },
+      {
+        "at": "2026-12-04T10:53:42.188484+00:00",
+        "depth": 7015,
+        "oldest_age_seconds": 49.877297
+      },
+      {
+        "at": "2026-12-04T10:53:47.615961+00:00",
+        "depth": 5642,
+        "oldest_age_seconds": 54.597233
+      },
+      {
+        "at": "2026-12-04T10:53:53.038625+00:00",
+        "depth": 4499,
+        "oldest_age_seconds": 59.495557
+      },
+      {
+        "at": "2026-12-04T10:53:58.422523+00:00",
+        "depth": 3147,
+        "oldest_age_seconds": 64.313606
+      },
+      {
+        "at": "2026-12-04T10:54:03.919249+00:00",
+        "depth": 1889,
+        "oldest_age_seconds": 69.047883
+      },
+      {
+        "at": "2026-12-04T10:54:09.365003+00:00",
+        "depth": 785,
+        "oldest_age_seconds": 73.954976
+      }
+    ]
+  }
+]
