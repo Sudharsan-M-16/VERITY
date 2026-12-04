@@ -30,7 +30,19 @@ WHERE ARRAY(SELECT a.event_id::text FROM payout_allocations a
       IS DISTINCT FROM ARRAY(SELECT j.event_id FROM jsonb_array_elements_text(d.details->'allocatedEventIds') j(event_id)
                              ORDER BY j.event_id);
 SELECT 'posted_without_economic_fact',count(*) FROM journals j LEFT JOIN economic_facts f USING (tenant_id,event_id)
-WHERE f.event_id IS NULL;
+WHERE (j.event_id IS NOT NULL AND f.event_id IS NULL) OR (
+    j.adjustment_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM payout_shortfall_adjustments a
+        JOIN payout_resolution_reviews r USING (tenant_id,proposal_id)
+        JOIN payout_resolution_proposals p USING (tenant_id,proposal_id)
+        JOIN journal_lines debit ON (debit.tenant_id,debit.journal_id,debit.line_no)=(j.tenant_id,j.journal_id,1)
+        JOIN journal_lines credit ON (credit.tenant_id,credit.journal_id,credit.line_no)=(j.tenant_id,j.journal_id,2)
+        WHERE (a.tenant_id,a.proposal_id)=(j.tenant_id,j.adjustment_id)
+          AND r.verdict='APPROVED' AND r.maker<>r.reviewer AND a.payout_ref=r.payout_ref
+          AND a.amount_minor=p.shortfall_minor AND j.economic_effect_key='PAYOUT_SHORTFALL:' || a.payout_ref
+          AND debit.side='DEBIT' AND debit.account_code='SETTLEMENT_SHORTFALL_EXPENSE' AND debit.amount_minor=a.amount_minor
+          AND credit.side='CREDIT' AND credit.account_code='PROCESSOR_RECEIVABLE' AND credit.amount_minor=a.amount_minor
+    ));
 SELECT 'payment_case_evidence_disagreements',count(*) FROM payment_decisions d
 WHERE ARRAY(SELECT e.event_id::text FROM payment_evidence e
             WHERE (e.tenant_id,e.payment_ref,e.decision_id)=(d.tenant_id,d.payment_ref,d.decision_id) ORDER BY e.event_id)

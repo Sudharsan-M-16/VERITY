@@ -14,6 +14,8 @@ try {
 
 The first run must exit `0`. The second must fail with exit `12` and report `PostedFromTerminalEvent`: enabling the mutation lets a worker post without marking its delivery terminal. The model explores a bounded state space. Ledger arithmetic, SQL lock behavior, authorizations, and retry timing are covered separately by the implementation and integration tests.
 
+Run `ShortfallPosting` with the same TLC Java command and `-config PartialShortfall.cfg ShortfallPosting` for the mutation. The model has one payout, two proposal identities and two decision versions. It explores atomic approval and posting, one write-off, and durable effect retention. The mutation bypasses journal insertion. The PostgreSQL test injects a journal-line failure inside the approval transaction and checks that the decision can be approved again without duplication.
+
 ## Payout review
 
 Run `PayoutReview` with the same TLC Java command. Use `-config StalePayoutReview.cfg PayoutReview` for the mutation, which must exit `12` under `ReviewWasCurrent`. The model covers one case with two decision versions, two proposals, and two actors. It abstracts a locked database transaction into one transition. It checks current-version review, distinct actors, one approval per version, and append-only history. `VerityPostgresIT.payoutResolutionRequiresDistinctReviewerAndCurrentCaseVersion` checks the concrete HTTP, authorization, and persistence boundaries. The model has no ledger posting actions or liveness requirement.

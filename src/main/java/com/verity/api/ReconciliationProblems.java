@@ -1,5 +1,6 @@
 package com.verity.api;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.RecoverableDataAccessException;
 import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpStatus;
@@ -29,5 +30,11 @@ class ReconciliationProblems {
     ResponseEntity<ProblemDetail> temporaryStorageFailure() {
         return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                 "Reconciliation storage temporarily unavailable")).build();
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ProblemDetail> conflictingChange() {
+        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Reconciliation evidence or approval conflicts with the current state")).build();
     }
 }

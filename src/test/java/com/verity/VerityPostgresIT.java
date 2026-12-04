@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 10;
+    private static final int SCHEMA_VERSION = 11;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -263,6 +263,124 @@ class VerityPostgresIT {
                 event(ref + "-declared", ref + "-declared", "PAYOUT_DECLARED", null, ref, null, 100),
                 event(ref + "-bank-a", ref + "-bank-a", "BANK_SETTLEMENT", null, ref, ref + "-declared", 40),
                 event(ref + "-bank-b", ref + "-bank-b", "BANK_SETTLEMENT", null, ref, ref + "-declared", 60));
+    }
+
+    @Test
+    void shortfallApprovalIsAtomicProtectedAndReplayable() throws Exception {
+        String url = freshDatabase(10);
+        assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                .isEqualTo(1);
+        try (var adjustmentApi = api(url)) {
+            int apiPort = ((WebServerApplicationContext) adjustmentApi).getWebServer().getPort();
+            var localJdbc = adjustmentApi.getBean(JdbcTemplate.class);
+            var localWorker = adjustmentApi.getBean(LedgerWorker.class);
+            String payout = "adjustment-payout";
+            String journalsPath = "/api/v1/ledger/journals";
+            String path = "/api/v1/payouts/" + payout + "/resolutions";
+            String analyst = "analyst:" + ANALYST_PASSWORD;
+            String reviewer = "reviewer:" + REVIEWER_PASSWORD;
+            String auditor = "auditor:" + AUDIT;
+            String ingestor = "ingestor:" + INGEST;
+            String cap = event("adjust-cap", "adjust-cap", "CAPTURE", "adjust-pay", payout, null, 100);
+            String declared = event("adjust-decl", "adjust-decl", "PAYOUT_DECLARED", null, payout, null, 100);
+            String bank = event("adjust-bank", "adjust-bank", "BANK_SETTLEMENT", null, payout, null, 90);
+            String bankId = null;
+            String capId = null;
+            for (String body : List.of(cap, declared, bank)) {
+                var receipt = requestAt(apiPort, "POST", "/api/v1/events", ingestor, body, null);
+                assertThat(receipt.statusCode()).isEqualTo(202);
+                bankId = JSON.readTree(receipt.body()).path("eventId").asString();
+                if (body.equals(cap)) {
+                    capId = bankId;
+                }
+            }
+            drain(localWorker);
+            long version = localJdbc.queryForObject("""
+                    SELECT max(decision_id) FROM payout_decisions WHERE payout_ref='adjustment-payout'
+                    """, Long.class);
+            UUID id = UUID.randomUUID();
+            var proposal = JSON.createObjectNode().put("proposalId", id.toString()).put("expectedVersion", version)
+                    .put("evidenceEventId", capId).put("reason", "Bank verified final partial settlement")
+                    .put("writeOffShortfall", true);
+            assertThat(requestAt(apiPort, "POST", path, analyst, proposal.toString(), null).statusCode()).isEqualTo(409);
+            proposal.put("evidenceEventId", bankId);
+            assertThat(requestAt(apiPort, "POST", path, reviewer, proposal.toString(), null).statusCode()).isEqualTo(403);
+            var proposed = requestAt(apiPort, "POST", path, analyst, proposal.toString(), null);
+            assertThat(proposed.statusCode()).as(proposed.body()).isEqualTo(200);
+            assertThat(JSON.readTree(proposed.body()).path("shortfallMinor").asInt()).isEqualTo(10);
+            String originalReview = path + "/" + id + "/review";
+            String originalApproval = review(version, "APPROVED");
+            assertThat(requestAt(apiPort, "POST", originalReview, analyst, originalApproval, null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(apiPort, "POST", originalReview, "auditor-two:" + SECOND, originalApproval, null).statusCode()).isEqualTo(403);
+            var closure = requestAt(apiPort, "POST", "/api/v1/events", ingestor,
+                    event("adjust-closure", "adjust-closure", "SOURCE_WINDOW_CLOSED", null, payout, null, 0), null);
+            assertThat(closure.statusCode()).isEqualTo(202);
+            assertThat(requestAt(apiPort, "POST", originalReview, reviewer, originalApproval, null).statusCode())
+                    .isEqualTo(409);
+            drain(localWorker);
+            long renewed = localJdbc.queryForObject("""
+                    SELECT max(decision_id) FROM payout_decisions WHERE payout_ref='adjustment-payout'
+                    """, Long.class);
+            assertThat(renewed).isGreaterThan(version);
+            assertThat(requestAt(apiPort, "POST", originalReview, reviewer, originalApproval, null).statusCode())
+                    .isEqualTo(409);
+            UUID renewedId = UUID.randomUUID();
+            proposal.put("proposalId", renewedId.toString()).put("expectedVersion", renewed);
+            assertThat(requestAt(apiPort, "POST", path, analyst, proposal.toString(), null).statusCode()).isEqualTo(200);
+            String reviewPath = path + "/" + renewedId + "/review";
+            String approval = review(renewed, "APPROVED");
+
+            try (var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+                 var statement = owner.createStatement()) {
+                statement.execute("""
+                        CREATE FUNCTION fail_shortfall_line() RETURNS trigger LANGUAGE plpgsql AS $$
+                        BEGIN
+                            IF NEW.account_code='SETTLEMENT_SHORTFALL_EXPENSE' THEN
+                                RAISE EXCEPTION 'simulated posting failure' USING ERRCODE='23514';
+                            END IF;
+                            RETURN NEW;
+                        END $$;
+                        CREATE TRIGGER fail_shortfall_line BEFORE INSERT ON journal_lines
+                            FOR EACH ROW EXECUTE FUNCTION fail_shortfall_line();
+                        """);
+                assertThat(requestAt(apiPort, "POST", reviewPath, reviewer, approval, null).statusCode()).isEqualTo(409);
+                assertThat(localJdbc.queryForObject("SELECT count(*) FROM payout_resolution_reviews", Long.class)).isZero();
+                assertThat(localJdbc.queryForObject("SELECT count(*) FROM payout_shortfall_adjustments", Long.class)).isZero();
+                assertThat(localJdbc.queryForObject("SELECT count(*) FROM journals", Long.class)).isEqualTo(2);
+                statement.execute("DROP TRIGGER fail_shortfall_line ON journal_lines");
+            }
+
+            try (var racers = Executors.newFixedThreadPool(2)) {
+                var first = racers.submit(() -> requestAt(apiPort, "POST", reviewPath, reviewer, approval, null));
+                var second = racers.submit(() -> requestAt(apiPort, "POST", reviewPath, reviewer, approval, null));
+                var accepted = first.get(10, TimeUnit.SECONDS);
+                var replay = second.get(10, TimeUnit.SECONDS);
+                assertThat(accepted.statusCode()).as(accepted.body()).isEqualTo(200);
+                assertThat(replay.statusCode()).as(replay.body()).isEqualTo(200);
+                assertThat(replay.body()).isEqualTo(accepted.body());
+                assertThat(JSON.readTree(replay.body()).path("adjustmentJournalId").asString()).isNotBlank();
+            }
+            assertThat(localJdbc.queryForList("""
+                    SELECT account_code || ':' || sum(CASE side WHEN 'DEBIT' THEN amount_minor ELSE -amount_minor END)
+                    FROM journal_lines GROUP BY account_code ORDER BY account_code
+                    """, String.class)).containsExactly("BANK_CASH:90", "PROCESSOR_RECEIVABLE:0",
+                            "SALES_REVENUE:-100", "SETTLEMENT_SHORTFALL_EXPENSE:10");
+            assertThat(localJdbc.queryForObject("SELECT count(*) FROM payout_shortfall_adjustments", Long.class)).isEqualTo(1);
+            assertThat(requestAt(apiPort, "GET", journalsPath, "auditor-two:" + SECOND, null, null).body()).isEqualTo("[]");
+            assertThat(requestAt(apiPort, "GET", journalsPath, auditor, null, null).body()).contains("PAYOUT_SHORTFALL:" + payout);
+            try (var restricted = DriverManager.getConnection(url, "verity_runtime", RUNTIME_PASSWORD);
+                 var statement = restricted.createStatement()) {
+                assertThatThrownBy(() -> statement.executeUpdate("DELETE FROM payout_shortfall_adjustments"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+                assertThatThrownBy(() -> statement.executeUpdate("INSERT INTO journals(adjustment_id) VALUES (gen_random_uuid())"))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+            }
+            var newReceipt = requestAt(apiPort, "POST", "/api/v1/events", ingestor,
+                    event("adjust-late", "adjust-late", "BANK_SETTLEMENT", null, payout, null, 10), null);
+            assertThat(newReceipt.statusCode()).isEqualTo(202);
+            drain(localWorker);
+            assertThat(localJdbc.queryForObject("SELECT count(*) FROM payout_shortfall_adjustments", Long.class)).isEqualTo(1);
+        }
     }
 
     @Test

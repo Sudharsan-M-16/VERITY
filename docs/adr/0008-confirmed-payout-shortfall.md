@@ -1,0 +1,7 @@
+# 0008. Recognize an approved INR payout shortfall
+
+The initial adjustment policy writes off a confirmed short settlement. For a declared INR payout of 100 with one recorded, final bank settlement of 90, the original journals leave 10 in processor receivable. The approved journal debits settlement shortfall expense by 10 and credits processor receivable by 10. Bank cash remains 90. The financial discrepancy and original inputs remain visible in reconciliation.
+
+The proposal pins the current payout decision, the exact linked bank evidence, and the draft amount calculated by the database. An authorized analyst proposes and a distinct authorized reviewer approves. The database rechecks the decision, the current policy, and all committed payout receipts under the tenant lock. Review, adjustment identity and journal commit together. Each tenant payout gets at most one write-off. The supported case has a single bank settlement, an agreeing declaration and member total, and a bounded positive shortfall. Subsequent evidence can reopen the case. Recovering a previously written-off amount requires a separately reviewed accounting policy.
+
+The journal references immutable proposal and approval evidence through an adjustment row. The restricted runtime can append normal source journals and use the existing review workflow. The adjustment trigger derives the posted amount and accounts from stored evidence. Approval authority is bound to an authenticated application principal. The runtime database credential belongs to the trusted application boundary.

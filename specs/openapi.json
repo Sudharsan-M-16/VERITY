@@ -548,6 +548,11 @@
                     "type": "string",
                     "format": "uuid"
                   },
+                  "writeOffShortfall": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Request the supported INR shortfall policy. The approval derives and posts the amount from pinned evidence."
+                  },
                   "reason": {
                     "type": "string",
                     "minLength": 1,

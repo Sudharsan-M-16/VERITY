@@ -12,16 +12,18 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class PayoutResolutions {
     public enum Verdict { APPROVED, REJECTED }
-    public record Proposal(UUID proposalId, long expectedVersion, UUID evidenceEventId, String reason) {}
+    public record Proposal(UUID proposalId, long expectedVersion, UUID evidenceEventId, String reason,
+                           Boolean writeOffShortfall) {}
     public record Review(long expectedVersion, Verdict verdict, String reason) {}
     public record Entry(String payoutRef, UUID proposalId, long decisionVersion, String maker, UUID evidenceEventId,
                         String reason, OffsetDateTime proposedAt, String reviewer, Verdict verdict, String reviewReason,
-                        OffsetDateTime reviewedAt) {}
+                        OffsetDateTime reviewedAt, Long shortfallMinor, UUID adjustmentJournalId) {}
 
     private static final String ENTRIES = """
             SELECT p.payout_ref,p.proposal_id,p.decision_id,p.maker,p.evidence_event_id,p.reason,p.proposed_at,
-                   r.reviewer,r.verdict,r.reason,r.reviewed_at
+                   r.reviewer,r.verdict,r.reason,r.reviewed_at,p.shortfall_minor,j.journal_id
             FROM payout_resolution_proposals p LEFT JOIN payout_resolution_reviews r USING (tenant_id,proposal_id)
+            LEFT JOIN journals j ON (j.tenant_id,j.adjustment_id)=(p.tenant_id,p.proposal_id)
             WHERE p.tenant_id=? AND p.payout_ref=?
             """;
 
@@ -47,6 +49,7 @@ public class PayoutResolutions {
     @Transactional
     public Entry propose(String tenant, String payout, String maker, Proposal proposal) {
         String reason = reason(proposal.reason());
+        boolean writeOff = Boolean.TRUE.equals(proposal.writeOffShortfall());
         if (proposal.proposalId() == null || proposal.evidenceEventId() == null || proposal.expectedVersion() <= 0) {
             throw problem(HttpStatus.BAD_REQUEST, "Proposal id, decision version and evidence are required");
         }
@@ -55,19 +58,29 @@ public class PayoutResolutions {
         if (!prior.isEmpty()) {
             Entry entry = prior.getFirst();
             if (entry.maker().equals(maker) && entry.decisionVersion() == proposal.expectedVersion()
-                    && entry.evidenceEventId().equals(proposal.evidenceEventId()) && entry.reason().equals(reason)) {
+                    && entry.evidenceEventId().equals(proposal.evidenceEventId()) && entry.reason().equals(reason)
+                    && (entry.shortfallMinor() != null) == writeOff) {
                 return entry;
             }
             throw problem(HttpStatus.CONFLICT, "Proposal identity already exists with different evidence");
         }
         requireOpen(tenant, payout, proposal.expectedVersion());
+        Long shortfall = null;
+        if (writeOff) {
+            shortfall = jdbc.queryForObject("SELECT confirmed_payout_shortfall(?,?,?,?)", Long.class,
+                    tenant, payout, proposal.expectedVersion(), proposal.evidenceEventId());
+            if (shortfall == null) {
+                throw problem(HttpStatus.CONFLICT, "Payout or selected evidence is ineligible for a shortfall write-off");
+            }
+        }
         int inserted = jdbc.update("""
                 INSERT INTO payout_resolution_proposals
-                    (tenant_id,proposal_id,payout_ref,decision_id,maker,evidence_event_id,reason)
-                SELECT tenant_id,?,payout_ref,decision_id,?,event_id,?
+                    (tenant_id,proposal_id,payout_ref,decision_id,maker,evidence_event_id,reason,shortfall_minor)
+                SELECT tenant_id,?,payout_ref,decision_id,?,event_id,?,?::bigint
                 FROM payout_evidence WHERE tenant_id=? AND payout_ref=? AND decision_id=? AND event_id=?
                 ON CONFLICT (tenant_id,proposal_id) DO NOTHING
-                """, proposal.proposalId(), maker, reason, tenant, payout, proposal.expectedVersion(), proposal.evidenceEventId());
+                """, proposal.proposalId(), maker, reason, shortfall, tenant, payout, proposal.expectedVersion(),
+                proposal.evidenceEventId());
         if (inserted == 0) {
             throw problem(HttpStatus.CONFLICT, "Evidence must be linked to the decision and the proposal id must be unused");
         }
@@ -141,7 +154,7 @@ public class PayoutResolutions {
             return new Entry(rs.getString(1), rs.getObject(2, UUID.class), rs.getLong(3), rs.getString(4),
                     rs.getObject(5, UUID.class), rs.getString(6), rs.getObject(7, OffsetDateTime.class),
                     rs.getString(8), verdict == null ? null : Verdict.valueOf(verdict), rs.getString(10),
-                    rs.getObject(11, OffsetDateTime.class));
+                    rs.getObject(11, OffsetDateTime.class), rs.getObject(12, Long.class), rs.getObject(13, UUID.class));
         }, params);
     }
 

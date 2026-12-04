@@ -50,7 +50,7 @@ class LedgerController {
                                      @RequestParam(defaultValue = "50") int limit, Principal principal) {
         return jdbc.queryForList("""
                 SELECT j.journal_id AS "journalId",j.economic_effect_key AS "economicEffectKey",j.currency,
-                    j.event_id AS "eventId",j.reversal_of AS "reversalOf",j.rule_version AS "ruleVersion",
+                    j.event_id AS "eventId",j.adjustment_id AS "adjustmentId",j.reversal_of AS "reversalOf",j.rule_version AS "ruleVersion",
                     j.effective_at AS "effectiveAt",
                     max(l.account_code) FILTER (WHERE l.side='DEBIT') AS debit,
                     max(l.account_code) FILTER (WHERE l.side='CREDIT') AS credit,
