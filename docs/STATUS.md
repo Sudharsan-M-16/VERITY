@@ -1,5 +1,24 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V16 signed ingestion · 2026-12-07
+
+Parent `f4af48f`. Database schema V20 adds append-only nonce and revocation evidence. The signed route enforces HMAC over tenant, source, timestamp, nonce and exact bytes. Scoped keys can overlap during rotation. Revocation is persistent and ordered against admissions. Signed-only mode disables both Basic-auth write routes. Authenticated unsupported currency returns 422 with no receipt or work item. [Signing protocol and trust model](adr/0013-signed-ingestion.md)
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.28.0/24 -DbPort 55484 -HttpPort 58146 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
+python verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+```
+
+Six Java unit and 43 real PostgreSQL integration tests passed with zero failures or skips. Real API tests covered altered bytes, expiry, wrong tenant and source, two simultaneous same-nonce requests, persistent revocation after restart, rotating to a second key, denied Basic intake, and the INR-only boundary. Raw log: `.local/omega-v16-gate.log`.
+
+The packaged restart and independent financial smoke also passed. The oracle verified 20 payments, 73 events, four payouts, and 49 journals. All eight SQL checks were zero. Twelve Python tests and the independent release/reversal fixtures passed. Packaged evidence is in `.local/verity-check-0af21f299e-durability/`.
+
+The scoped V16 gate covers local single-event signing and existing INR accounting. Non-INR/FX posting is deferred pending an authorized, independently verified accounting policy. Signed bulk ingestion and online key provisioning remain outside this gate. Next executable action: verify the fixed-seed 1,000-payment workload, then take the next capacity-gated scale step.
+
 ## OMEGA V15 closure · 2026-12-07
 
 Parent `da055f1`. A populated database at **schema V17** preserved the original four manual ownership rows on upgrade to **schema V19**. In the test, a late receipt waited on the release's payout lock, then two independent worker JVMs waited on the tenant lock while claiming pending work. Once released, the workers produced one exclusive current automatic allocation. The match feed showed manual, released, and automatic states at the respective cutoffs. The independent checker verified the original journal projection was identical across release and that the returned and replacement bank receipts preserved 100 cash and zero receivable. [ADR](adr/0012-allocation-release-and-shortfall-reversal.md)

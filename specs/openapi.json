@@ -15,6 +15,27 @@
     }
   ],
   "paths": {
+    "/api/v1/signed-events": {
+      "post": {
+        "summary": "Accept a tenant- and source-bound signed event",
+        "security": [],
+        "parameters": [
+          {"name":"X-Verity-Key","in":"header","required":true,"schema":{"type":"string"}},
+          {"name":"X-Verity-Timestamp","in":"header","required":true,"schema":{"type":"string","pattern":"^[0-9]{1,10}$"}},
+          {"name":"X-Verity-Nonce","in":"header","required":true,"schema":{"type":"string","format":"uuid"}},
+          {"name":"X-Verity-Signature","in":"header","required":true,"schema":{"type":"string","pattern":"^[a-f0-9]{64}$"}}
+        ],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"events.schema.json"}}}},
+        "responses":{"200":{"description":"Existing receipt"},"202":{"description":"Accepted event"},
+          "401":{"description":"Invalid or expired signature or revoked key"},"403":{"description":"Source or tenant denied"},
+          "409":{"description":"Nonce replay or event identity conflict"},"422":{"description":"Unsupported or invalid event"}}
+      }
+    },
+    "/api/v1/admin/signing-keys/{key}/revoke": {
+      "parameters":[{"name":"key","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{"summary":"Permanently revoke a tenant signing key",
+        "responses":{"204":{"description":"Key revoked"},"403":{"description":"Administrator required"},"404":{"description":"Unknown key in tenant"}}}
+    },
     "/api/v1/payouts/{ref}/allocation-releases": {
       "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}}],
       "post":{

@@ -1,0 +1,13 @@
+# ADR 0013 · Source-bound signed ingestion
+
+The API can accept a single synthetic event at `POST /api/v1/signed-events`. Each deployment configures globally unique key IDs scoped to one tenant and one source. Configure `VERITY_SIGNING_KEYS` as semicolon-separated `key-id:tenant:SOURCE:base64-32-byte-key` entries in a protected local environment. Never reuse an identifier for a new secret or scope. Set `VERITY_REQUIRE_SIGNED_INGEST=true` to disable both compatibility Basic-auth intake routes. Signed ingestion does not use those credentials.
+
+Calculate HMAC-SHA256 over the UTF-8 encoding of `verity-ingest-v1\nkey-id\ntenant\nSOURCE\nepoch-seconds\nnonce\n` followed by the unchanged request bytes. Send the key ID, canonical Unix timestamp, lowercase canonical UUID and lowercase hex signature in the four `X-Verity-*` headers. Verification allows five minutes of difference from PostgreSQL time and compares MAC bytes in constant time. The body must pass the existing canonical schema and match the key's tenant and source.
+
+PostgreSQL commits the nonce claim and receipt in one transaction. Reuse of the same key and nonce returns conflict. A producer recovering from a lost reply uses a fresh nonce and the same event identity; the receipt deduplication layer returns the original receipt. Nonce history is append-only. Access to accepted event evidence uses existing tenant checks.
+
+Rotate by provisioning a new ID alongside the old key, moving producers to the new key, then revoking the old ID. An administrator can revoke keys within their tenant. Shared advisory locking for ingestion and exclusive locking for revocation makes admission and revocation ordered across API processes. The permanent revocation record prevents reactivation on restart. Secrets and MAC bytes stay out of database history and HTTP errors. Runtime receives read/insert privileges on nonce and revocation evidence and holds no mutation grant for those rows.
+
+The demo keeps the compatibility route enabled unless configured for signed-only mode. Compose passes the key configuration only to the API container. Signed-only mode omits legacy ingestion accounts and disables both legacy POST routes. For a local single-event demo, set `VERITY_EVENT_SIGNING_SECRET` separately in the producer environment and run `python scripts/send_signed_event.py <synthetic-event.json> <key-id>`. The script refuses external destinations and redirects.
+
+Signed batch intake, live key provisioning, denied-request retention policy, non-INR posting, and FX remain outside this slice. An authenticated unsupported-currency request returns 422 and creates no economic evidence. Exact FX policy must precede any future enablement.

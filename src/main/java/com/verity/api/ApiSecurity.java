@@ -18,22 +18,25 @@ import org.springframework.http.HttpMethod;
 @Profile("api")
 class ApiSecurity {
     @Bean
-    InMemoryUserDetailsManager users(@Value("${VERITY_INGEST_PASSWORD}") String ingest,
+    InMemoryUserDetailsManager users(@Value("${VERITY_INGEST_PASSWORD:}") String ingest,
                                      @Value("${VERITY_AUDIT_PASSWORD}") String audit,
                                      @Value("${VERITY_SECOND_AUDIT_PASSWORD:}") String second,
                                      @Value("${VERITY_SECOND_INGEST_PASSWORD:}") String secondIngest,
                                      @Value("${VERITY_ADMIN_PASSWORD:}") String admin,
                                      @Value("${VERITY_ANALYST_PASSWORD:}") String analyst,
                                      @Value("${VERITY_REVIEWER_PASSWORD:}") String reviewer,
-                                     @Value("${VERITY_MONITOR_PASSWORD:}") String monitor) {
+                                     @Value("${VERITY_MONITOR_PASSWORD:}") String monitor,
+                                     @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly) {
         var encoder = new BCryptPasswordEncoder();
         var users = new InMemoryUserDetailsManager(
-                User.withUsername("ingestor").password(hash(encoder, ingest)).roles("INGESTOR").build(),
                 User.withUsername("auditor").password(hash(encoder, audit)).roles("AUDITOR").build());
+        if (!signedOnly) {
+            users.createUser(User.withUsername("ingestor").password(hash(encoder, ingest)).roles("INGESTOR").build());
+        }
         if (!second.isBlank()) {
             users.createUser(User.withUsername("auditor-two").password(hash(encoder, second)).roles("AUDITOR").build());
         }
-        if (!secondIngest.isBlank()) {
+        if (!signedOnly && !secondIngest.isBlank()) {
             users.createUser(User.withUsername("ingestor-two").password(hash(encoder, secondIngest)).roles("INGESTOR").build());
         }
         if (!admin.isBlank()) {
@@ -59,13 +62,18 @@ class ApiSecurity {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http) {
+    SecurityFilterChain security(HttpSecurity http, @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly) {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/events", "/api/v1/events/batch").hasRole("INGESTOR")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/signed-events").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admin/signing-keys/*/revoke").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/events", "/api/v1/events/batch")
+                                .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(
+                                        !signedOnly && authentication.get().getAuthorities().stream()
+                                                .anyMatch(a -> a.getAuthority().equals("ROLE_INGESTOR"))))
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/*").hasAnyRole("INGESTOR", "AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/ledger/**").hasRole("AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/payments/*/investigation/notes",

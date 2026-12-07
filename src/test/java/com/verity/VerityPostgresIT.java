@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 19;
+    private static final int SCHEMA_VERSION = 20;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -88,13 +88,18 @@ class VerityPostgresIT {
     }
 
     private static ConfigurableApplicationContext api(String url, String isolation) {
+        return api(url, isolation, "");
+    }
+
+    private static ConfigurableApplicationContext api(String url, String isolation, String signingKeys) {
         return new SpringApplicationBuilder(VerityApplication.class).profiles("api").run(
                 "--server.port=0", "--spring.datasource.url=" + url, "--spring.datasource.password=" + RUNTIME_PASSWORD,
                 "--VERITY_INGEST_PASSWORD=" + INGEST, "--VERITY_AUDIT_PASSWORD=" + AUDIT,
                 "--VERITY_SECOND_AUDIT_PASSWORD=" + SECOND, "--VERITY_ADMIN_PASSWORD=" + ADMIN_PASSWORD,
                 "--VERITY_SECOND_INGEST_PASSWORD=" + SECOND_INGEST,
                 "--VERITY_ANALYST_PASSWORD=" + ANALYST_PASSWORD, "--VERITY_REVIEWER_PASSWORD=" + REVIEWER_PASSWORD,
-                "--VERITY_WORKER_ISOLATION=" + isolation);
+                "--VERITY_WORKER_ISOLATION=" + isolation, "--VERITY_SIGNING_KEYS=" + signingKeys,
+                "--VERITY_REQUIRE_SIGNED_INGEST=" + !signingKeys.isEmpty());
     }
 
     @AfterAll
@@ -102,6 +107,85 @@ class VerityPostgresIT {
         if (app != null) {
             app.close();
         }
+    }
+
+    @Test
+    void signedSourceIngressRejectsTamperingAndConcurrentReplayAndEnforcesRevocation() throws Exception {
+        String url = freshDatabase();
+        byte[] oldSecret = "x".repeat(32).getBytes(StandardCharsets.UTF_8);
+        byte[] newSecret = "y".repeat(32).getBytes(StandardCharsets.UTF_8);
+        String signingKeys = "processor-prev:" + TENANT + ":PROCESSOR:" + Base64.getEncoder().encodeToString(oldSecret)
+                + ";processor-next:" + TENANT + ":PROCESSOR:" + Base64.getEncoder().encodeToString(newSecret);
+        String payment = event("signed-cap", "signed-cap", "CAPTURE", "signed-pay", null, null, 100);
+        long time;
+        UUID nonce = UUID.randomUUID();
+        try (var application = api(url, "read_committed", signingKeys); var pool = Executors.newFixedThreadPool(2)) {
+            int port = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            time = db.queryForObject("SELECT floor(extract(epoch FROM clock_timestamp()))::bigint", Long.class);
+            assertThat(requestAt(port, "POST", "/api/v1/events", "auditor:" + AUDIT, payment, null).statusCode())
+                    .isEqualTo(403);
+            assertThat(requestAt(port, "POST", "/api/v1/events", "ingestor:" + INGEST, payment, null).statusCode())
+                    .isEqualTo(401);
+            assertThat(HTTP.send(signed(port, "processor-prev", oldSecret, time-301, UUID.randomUUID(), payment, payment),
+                    HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            assertThat(HTTP.send(signed(port, "processor-prev", oldSecret, time, UUID.randomUUID(), payment,
+                    payment.replace("100", "101")), HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            String otherTenant = payment.replace(TENANT, "demo-merchant-02");
+            assertThat(HTTP.send(signed(port, "processor-prev", oldSecret, time, UUID.randomUUID(), otherTenant, otherTenant),
+                    HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+            String bank = event("signed-bank", "signed-bank", "BANK_SETTLEMENT", null, "signed-payout", null, 100);
+            assertThat(HTTP.send(signed(port, "processor-prev", oldSecret, time, UUID.randomUUID(), bank, bank),
+                    HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+            String currency = payment.replace("INR", "USD");
+            var unsupported = HTTP.send(signed(port, "processor-prev", oldSecret, time, UUID.randomUUID(), currency, currency),
+                    HttpResponse.BodyHandlers.ofString());
+            assertThat(unsupported.statusCode()).isEqualTo(422);
+            assertThat(unsupported.body()).contains("UNSUPPORTED_CURRENCY");
+            var same = signed(port, "processor-prev", oldSecret, time, nonce, payment, payment);
+            var gate = new CountDownLatch(1);
+            java.util.concurrent.Callable<Integer> deliver = () -> {
+                gate.await();
+                return HTTP.send(same, HttpResponse.BodyHandlers.ofString()).statusCode();
+            };
+            var a = pool.submit(deliver);
+            var b = pool.submit(deliver);
+            gate.countDown();
+            assertThat(List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS))).containsExactlyInAnyOrder(202, 409);
+            assertThat(db.queryForObject("SELECT count(*) FROM source_events", Long.class)).isEqualTo(1);
+            assertThat(db.queryForObject("SELECT count(*) FROM signed_ingest_nonces", Long.class)).isEqualTo(1);
+            String revoke = "/api/v1/admin/signing-keys/processor-prev/revoke";
+            assertThat(requestAt(port, "POST", revoke, "analyst:" + ANALYST_PASSWORD, null, null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(port, "POST", revoke, "administrator:" + ADMIN_PASSWORD, null, null).statusCode()).isEqualTo(204);
+            assertThat(db.queryForObject("SELECT count(*) FROM signed_ingest_revocations", Long.class)).isEqualTo(1);
+        }
+        try (var restarted = api(url, "read_committed", signingKeys)) {
+            int port = ((WebServerApplicationContext) restarted).getWebServer().getPort();
+            assertThat(HTTP.send(signed(port, "processor-prev", oldSecret, time, UUID.randomUUID(), payment, payment),
+                    HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(401);
+            var rotated = HTTP.send(signed(port, "processor-next", newSecret, time, nonce, payment, payment),
+                    HttpResponse.BodyHandlers.ofString());
+            assertThat(rotated.statusCode()).as(rotated.body()).isEqualTo(200);
+            var db = restarted.getBean(JdbcTemplate.class);
+            assertThat(db.queryForObject("SELECT count(*) FROM source_events", Long.class)).isEqualTo(1);
+            assertThat(db.queryForObject("SELECT count(*) FROM signed_ingest_nonces", Long.class)).isEqualTo(2);
+            assertThatThrownBy(() -> db.update("DELETE FROM signed_ingest_nonces"))
+                    .rootCause().isInstanceOfSatisfying(SQLException.class,
+                            error -> assertThat(error.getSQLState()).isEqualTo("42501"));
+        }
+    }
+
+    private static HttpRequest signed(int port, String key, byte[] secret, long time, UUID nonce, String signed, String sent)
+            throws Exception {
+        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(secret, "HmacSHA256"));
+        byte[] digest = mac.doFinal(("verity-ingest-v1\n" + key + "\n" + TENANT + "\nPROCESSOR\n" + time
+                + "\n" + nonce + "\n" + signed).getBytes(StandardCharsets.UTF_8));
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/signed-events"))
+                .timeout(Duration.ofSeconds(15)).header("Content-Type", "application/json")
+                .header("X-Verity-Key", key).header("X-Verity-Timestamp", Long.toString(time))
+                .header("X-Verity-Nonce", nonce.toString()).header("X-Verity-Signature", java.util.HexFormat.of().formatHex(digest))
+                .POST(HttpRequest.BodyPublishers.ofString(sent)).build();
     }
 
     @Test

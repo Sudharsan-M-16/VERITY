@@ -18,7 +18,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice(assignableTypes = {PayoutPolicyController.class, PayoutResolutionController.class,
         PayoutRecommendationController.class, ScopedRunController.class, IntegrityReportController.class,
-        PaymentInvestigationController.class, PayoutReleaseController.class, ShortfallReversalController.class})
+        PaymentInvestigationController.class, PayoutReleaseController.class, ShortfallReversalController.class,
+        SignedIngestController.class})
 class ReconciliationProblems {
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ProblemDetail> policyOrReview(ResponseStatusException error) {
