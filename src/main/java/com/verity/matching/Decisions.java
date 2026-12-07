@@ -104,6 +104,11 @@ public class Decisions {
                                 SELECT 1 FROM payout_resolution_reviews r WHERE r.tenant_id=combined.tenant_id
                                     AND r.payout_ref=combined.case_id AND r.decision_id=combined.decision_id AND r.verdict='APPROVED'
                             ) THEN 'MANUALLY_RESOLVED'
+                            WHEN scope='PAYMENT' AND EXISTS (
+                                SELECT 1 FROM payment_case_reviews r WHERE r.tenant_id=combined.tenant_id
+                                    AND 'payment:' || r.payment_ref=combined.case_id
+                                    AND r.decision_id=combined.decision_id AND r.verdict='APPROVED'
+                            ) THEN 'MANUALLY_RESOLVED'
                             ELSE 'OPEN' END AS case_status
                     FROM combined
                     WHERE EXISTS (SELECT 1 FROM combined origin WHERE origin.case_id=combined.case_id
@@ -132,6 +137,10 @@ public class Decisions {
                         WHEN '%1$s'='payout' AND EXISTS (
                             SELECT 1 FROM payout_resolution_reviews r WHERE r.tenant_id=d.tenant_id
                                 AND r.payout_ref=d.%1$s_ref AND r.decision_id=d.decision_id AND r.verdict='APPROVED'
+                        ) THEN 'MANUALLY_RESOLVED'
+                        WHEN '%1$s'='payment' AND EXISTS (
+                            SELECT 1 FROM payment_case_reviews r WHERE r.tenant_id=d.tenant_id
+                                AND r.payment_ref=d.%1$s_ref AND r.decision_id=d.decision_id AND r.verdict='APPROVED'
                         ) THEN 'MANUALLY_RESOLVED'
                         ELSE 'OPEN' END,
                     'sourceEvidence', coalesce((

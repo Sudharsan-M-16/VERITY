@@ -2,7 +2,7 @@
 
 | Dimension | Observed baseline | Gap |
 | --- | --- | --- |
-| Backend / API / database | Hosted V13 passed 6 Java unit and 32 PostgreSQL integration tests. OMEGA V14 passed 6 unit and 39 integration tests locally, including bounded retries, cancellation races, report snapshots and a populated V14 migration. | General financial investigation and ownership release. |
+| Backend / API / database | Hosted V13 passed 6 Java unit and 32 PostgreSQL integration tests. The latest local gate passed 6 unit and 41 integration tests including run recovery, historical reports and payment investigation. | Ownership release and compensating reversal. |
 | Accounting / correctness | V13 smoke checked 73 events, four payouts, 49 journals, and eight zero-count SQL checks. | Independent report and ownership-transition comparisons. |
 | Concurrency / reliability | Worker and backend termination, restart, replay and a two-approval race exercised. | New reporting concurrency and governance transitions. |
 | Performance / scalability | V11 independent verification covered 100k payments. V13's smoke timings characterize only its small fixture. | Final revision measurements, resource ceilings and fair scheduling. |

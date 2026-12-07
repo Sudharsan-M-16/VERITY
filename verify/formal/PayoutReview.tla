@@ -63,6 +63,8 @@ OneApprovalPerVersion ==
     \A p,q \in Proposals : p # q /\ decisions[p] = "APPROVED" /\ decisions[q] = "APPROVED"
         => proposedAt[p] # proposedAt[q]
 
+NewEvidenceReopens == [] [head' # head => Open']_vars
+
 HistoryIsAppendOnly ==
     [] [\A p \in Proposals :
         /\ proposedAt[p] # 0 => proposedAt'[p] = proposedAt[p]

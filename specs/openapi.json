@@ -15,6 +15,59 @@
     }
   ],
   "paths": {
+    "/api/v1/payments/{ref}/investigation/proposals": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}}],
+      "get":{
+        "summary":"List versioned payment proposals and verdicts",
+        "parameters":[{"name":"after","in":"query","schema":{"type":"string","format":"uuid"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":200,"default":50}}],
+        "responses":{"200":{"description":"Tenant-scoped proposal history"},"403":{"description":"Forbidden"}}
+      },
+      "post":{
+        "summary":"Propose a classification for the current payment discrepancy",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["proposalId","expectedVersion","evidenceEventId","reason"],"properties":{
+            "proposalId":{"type":"string","format":"uuid"},"expectedVersion":{"type":"integer","minimum":1},
+            "evidenceEventId":{"type":"string","format":"uuid"},"reason":{"type":"string","minLength":1,"maxLength":500}
+          }}}}},
+        "responses":{"200":{"description":"Stored proposal"},"403":{"description":"Forbidden"},"409":{"description":"Stale version, identity conflict, or invalid evidence"}}
+      }
+    },
+    "/api/v1/payments/{ref}/investigation/proposals/{id}/review": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}},
+        {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "post":{
+        "summary":"Record an independent verdict for the proposal",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["expectedVersion","verdict","reason"],"properties":{
+            "expectedVersion":{"type":"integer","minimum":1},"verdict":{"enum":["APPROVED","REJECTED"]},
+            "reason":{"type":"string","minLength":1,"maxLength":500}
+          }}}}},
+        "responses":{"200":{"description":"Stored verdict and proposal"},"403":{"description":"Forbidden or same actor"},"409":{"description":"Stale version or competing verdict"}}
+      }
+    },
+    "/api/v1/payments/{ref}/investigation/notes": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}}],
+      "get":{
+        "summary":"List immutable notes linked to payment decisions and evidence",
+        "parameters":[
+          {"name":"after","in":"query","schema":{"type":"string","format":"uuid"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":200,"default":50}}
+        ],
+        "responses":{"200":{"description":"Tenant-scoped notes in UUID order"},"403":{"description":"Forbidden"}}
+      },
+      "post":{
+        "summary":"Append an evidence-linked payment investigation note",
+        "description":"Analyst or reviewer. Reusing a note ID with identical evidence, actor and normalized text returns the original note.",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["noteId","decisionVersion","eventId","note"],"properties":{
+            "noteId":{"type":"string","format":"uuid"},"decisionVersion":{"type":"integer","minimum":1},
+            "eventId":{"type":"string","format":"uuid"},"note":{"type":"string","minLength":1,"maxLength":500}
+          }
+        }}}},
+        "responses":{"200":{"description":"Stored note"},"400":{"description":"Invalid draft"},"403":{"description":"Forbidden"},"409":{"description":"Identity conflict or evidence is outside the decision"}}
+      }
+    },
     "/api/v1/reconciliation/runs": {
       "post": {
         "summary": "Accept a durable reconciliation dry run",

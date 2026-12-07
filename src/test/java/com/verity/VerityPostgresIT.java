@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 15;
+    private static final int SCHEMA_VERSION = 17;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -343,7 +343,7 @@ class VerityPostgresIT {
                     VALUES ('demo-merchant-01','%s','COMPLETED','{"resultCount":0}');
                     """.formatted(legacy, legacy));
             assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
-                    .isEqualTo(1);
+                    .isEqualTo(SCHEMA_VERSION - 14);
             int port = ((WebServerApplicationContext) application).getWebServer().getPort();
             var db = application.getBean(JdbcTemplate.class);
             var runs = application.getBean(com.verity.api.ScopedRuns.class);
@@ -612,6 +612,105 @@ class VerityPostgresIT {
                 assertThat(db.queryForObject("SELECT count(*) FROM " + table, Long.class)).as(table).isZero();
             }
             assertThat(db.queryForObject("SELECT count(*) FROM reconciliation_run_outcomes", Long.class)).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void paymentInvestigationNotesRemainBoundToHistoricalEvidence() throws Exception {
+        try (var application = api(freshDatabase())) {
+            int port = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            String pay = "investigated";
+            String path = "/api/v1/payments/" + pay + "/investigation/notes";
+            String analyst = "analyst:" + ANALYST_PASSWORD;
+            String auditor = "auditor:" + AUDIT;
+            String ingestor = "ingestor:" + INGEST;
+            var first = requestAt(port, "POST", "/api/v1/events", ingestor,
+                    event("note-cap", "note-cap", "CAPTURE", pay, null, null, 100), null);
+            assertThat(first.statusCode()).isEqualTo(202);
+            drain(application.getBean(LedgerWorker.class));
+            long version = db.queryForObject("SELECT max(decision_id) FROM payment_decisions", Long.class);
+            var note = JSON.createObjectNode().put("noteId", UUID.randomUUID().toString()).put("decisionVersion", version)
+                    .put("eventId", JSON.readTree(first.body()).path("eventId").asString()).put("note", "Check processor evidence");
+            assertThat(requestAt(port, "POST", path, auditor, note.toString(), null).statusCode()).isEqualTo(403);
+            var accepted = requestAt(port, "POST", path, analyst, note.toString(), null);
+            assertThat(accepted.statusCode()).as(accepted.body()).isEqualTo(200);
+            assertThat(requestAt(port, "POST", path, analyst, note.toString(), null).body()).isEqualTo(accepted.body());
+            assertThat(requestAt(port, "POST", path, analyst, note.deepCopy().put("note", "Rewritten").toString(), null)
+                    .statusCode()).isEqualTo(409);
+            assertThat(requestAt(port, "POST", path, analyst, note.deepCopy().put("eventId", UUID.randomUUID().toString()).toString(), null)
+                    .statusCode()).isEqualTo(409);
+            assertThat(requestAt(port, "GET", path, "auditor-two:" + SECOND, null, null).body()).isEqualTo("[]");
+            var second = requestAt(port, "POST", "/api/v1/events", ingestor,
+                    event("note-late", "note-late", "CAPTURE", pay, null, null, 125), null);
+            assertThat(second.statusCode()).isEqualTo(202);
+            drain(application.getBean(LedgerWorker.class));
+            assertThat(db.queryForObject("SELECT max(decision_id) FROM payment_decisions", Long.class)).isGreaterThan(version);
+            var history = requestAt(port, "GET", path, auditor, null, null);
+            assertThat(JSON.readTree(history.body()).get(0)).isEqualTo(JSON.readTree(accepted.body()));
+            assertThatThrownBy(() -> db.update("DELETE FROM payment_investigation_notes"))
+                    .rootCause().isInstanceOfSatisfying(SQLException.class,
+                            error -> assertThat(error.getSQLState()).isEqualTo("42501"));
+        }
+    }
+
+    @Test
+    void independentPaymentReviewIsVersionedAndReopensOnLateEvidence() throws Exception {
+        try (var application = api(freshDatabase()); var pool = Executors.newFixedThreadPool(2)) {
+            int port = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            String pay = "reviewed-payment";
+            String path = "/api/v1/payments/" + pay + "/investigation/proposals";
+            String analyst = "analyst:" + ANALYST_PASSWORD;
+            String reviewer = "reviewer:" + REVIEWER_PASSWORD;
+            String auditor = "auditor:" + AUDIT;
+            String ingestor = "ingestor:" + INGEST;
+            assertThat(requestAt(port, "POST", "/api/v1/events", ingestor,
+                    event("invest-order", "invest-order", "ORDER_CREATED", pay, null, null, 100), null).statusCode()).isEqualTo(202);
+            var capture = requestAt(port, "POST", "/api/v1/events", ingestor,
+                    event("invest-cap", "invest-cap", "CAPTURE", pay, null, null, 90), null);
+            assertThat(capture.statusCode()).isEqualTo(202);
+            drain(application.getBean(LedgerWorker.class));
+            long version = db.queryForObject("SELECT max(decision_id) FROM payment_decisions", Long.class);
+            var ids = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+            for (var id : ids) {
+                var draft = JSON.createObjectNode().put("proposalId", id.toString()).put("expectedVersion", version)
+                        .put("evidenceEventId", JSON.readTree(capture.body()).path("eventId").asString())
+                        .put("reason", "Reviewed processor evidence");
+                var result = requestAt(port, "POST", path, analyst, draft.toString(), null);
+                assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
+            }
+            String verdict = JSON.createObjectNode().put("expectedVersion", version).put("verdict", "APPROVED")
+                    .put("reason", "Confirmed evidence").toString();
+            assertThat(requestAt(port, "POST", path + "/" + ids.getFirst() + "/review", analyst, verdict, null)
+                    .statusCode()).isEqualTo(403);
+            var start = new CountDownLatch(1);
+            var first = pool.submit(() -> {
+                start.await();
+                return requestAt(port, "POST", path + "/" + ids.getFirst() + "/review", reviewer, verdict, null);
+            });
+            var second = pool.submit(() -> {
+                start.await();
+                return requestAt(port, "POST", path + "/" + ids.get(1) + "/review", reviewer, verdict, null);
+            });
+            start.countDown();
+            var accepted = List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+            assertThat(accepted).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+            String winner = JSON.readTree(accepted.stream().filter(a -> a.statusCode() == 200).findFirst().orElseThrow().body())
+                    .path("proposalId").asString();
+            assertThat(db.queryForObject("SELECT count(*) FROM journals", Long.class)).isEqualTo(1);
+            assertThat(requestAt(port, "POST", "/api/v1/events", ingestor,
+                    event("invest-late", "invest-late", "CAPTURE", pay, null, null, 25), null).statusCode()).isEqualTo(202);
+            drain(application.getBean(LedgerWorker.class));
+            var cases = requestAt(port, "GET", "/api/v1/cases/payment:" + pay, auditor, null, null);
+            assertThat(cases.statusCode()).as(cases.body()).isEqualTo(200);
+            var states = JSON.readTree(cases.body()).path("history").values();
+            assertThat(states).extracting(row -> row.path("caseStatus").asString()).contains("MANUALLY_RESOLVED", "OPEN");
+            assertThat(requestAt(port, "POST", path + "/" + ids.getLast() + "/review", reviewer, verdict, null)
+                    .statusCode()).isEqualTo(409);
+            assertThat(requestAt(port, "POST", path + "/" + winner + "/review", reviewer, verdict, null)
+                    .statusCode()).isEqualTo(200);
+            assertThat(db.queryForObject("SELECT count(*) FROM payment_case_reviews", Long.class)).isEqualTo(1);
         }
     }
 

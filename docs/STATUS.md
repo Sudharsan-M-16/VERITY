@@ -1,5 +1,25 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V15 payment investigation checkpoint · 2026-12-07
+
+V14 gate commit `0995d5e`. V15 adds append-only payment notes, versioned proposals, independent verdicts, and automatic reopening when a later decision remains unresolved. The PostgreSQL fixture verified that two competing reviewer requests yielded one approval, stale proposals conflict after a newer decision, old verdicts replay, and the approval left the journal count unchanged. Notes remained attached to historical evidence and the runtime delete was denied with SQLSTATE `42501`. [Investigation contract](design/payment-investigations.md)
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.19.0/24 -DbPort 55475
+python verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+Push-Location verify/formal
+& "$env:JAVA_HOME/bin/java.exe" -XX:+UseParallelGC -cp ../../.local/tla2tools-1.8.0.jar tlc2.TLC -workers 2 -metadir ../../.local/tlc-omega-payment-review PayoutReview
+& "$env:JAVA_HOME/bin/java.exe" -XX:+UseParallelGC -cp ../../.local/tla2tools-1.8.0.jar tlc2.TLC -workers 2 -metadir ../../.local/tlc-omega-payment-stale -config StalePayoutReview PayoutReview
+Pop-Location
+```
+
+Passed 6 unit, 41 PostgreSQL integration and 12 Python tests with zero failures, errors or skips. Independent report and window fixtures passed again. TLC checked 62 distinct states out of 70 generated, at depth 6. The stale-review mutation exited 12 on `ReviewWasCurrent`. TLC checks the bounded review protocol. Raw logs are `.local/omega-v15-payment-review.log`, `.local/tlc-omega-payment-review.log`, and `.local/tlc-omega-payment-stale.log`. The initial notes test failed because it asserted against the outer JDBC wrapper message. The PostgreSQL cause already reported permission denial. The regression now checks the exact SQLSTATE, and the full rerun passed. Initial log: `.local/omega-v15-notes.log`.
+
+Next executable action: add an append-only allocation-release proposal and verdict bound to the original approval, current evidence and policy. Release must atomically clear only active ownership, preserve historical ownership evidence in cutoff reports, and leave all journals unchanged. Then verify races with automatic allocation and introduce a separate economic-reversal workflow with linked compensating postings. V15 remains open. V16–V19 remain gated.
+
 ## OMEGA V14 gate · 2026-12-07
 
 The requested V14 recovery, reporting and recomputation gate passed on Java 21 and PostgreSQL 18.7. Schema V15 adds bounded append-only attempts, backoff, terminal exhaustion, and administrator redrive from the original snapshot. Cancellation, execution and redrive share the request lock where they contend. Raw runs accept a bounded occurrence window. Tests exercised same-key recovery, nonretryable failure, poison-run isolation, both specified cancellation races, a report paused across journal and payout commit, and a populated V14 upgrade. The pre-existing process-death and PostgreSQL restart checks passed again.

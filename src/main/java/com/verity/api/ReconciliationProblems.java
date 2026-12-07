@@ -16,7 +16,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice(assignableTypes = {PayoutPolicyController.class, PayoutResolutionController.class,
-        PayoutRecommendationController.class, ScopedRunController.class, IntegrityReportController.class})
+        PayoutRecommendationController.class, ScopedRunController.class, IntegrityReportController.class,
+        PaymentInvestigationController.class})
 class ReconciliationProblems {
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ProblemDetail> policyOrReview(ResponseStatusException error) {
