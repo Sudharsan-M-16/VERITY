@@ -1,11 +1,25 @@
 # VERITY checkpoint · 2026-12-04
 
-## V13 final local release
+## OMEGA V14 reporting checkpoint · 2026-12-07
+
+Verified the first reporting slice on PostgreSQL 18.7 with Temurin 21.0.13.1. Maven passed 6 unit and 33 integration tests with zero failures, errors or skips. Python passed 12 tests. The worked fixture pins receipt, processing and decision cutoffs, checks cash of 100 and receivable of zero, and verifies stable results after a late receipt. [Report contract](design/integrity-reporting.md) · [Requirements matrix](REQUIREMENTS-MATRIX.md) · [Release gates](RELEASE-GATES.md)
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.6.0/24 -DbPort 55462
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+```
+
+Raw log: `.local/omega-report-verify.log`. MASTER_PRD SHA-256 remains `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Next implementation: add a V14 Flyway migration for durable idempotent dry-run requests with scoped references and pinned payout policy, then exercise claim and recovery against disposable PostgreSQL. Reporting still needs an explicit concurrent-writer regression, independent report verification, and a match listing for manual allocations.
+
+## V13 final release
 
 - **Implemented** · PostgreSQL-enforced exclusive payout movement ownership, active automatic ownership backfill, immutable maker-checker approval, historical replay, and HTTP read and approval contracts.
 - **Verified locally** · Fresh V13, populated V12 upgrade, atomicity, late and competing recommendations, tenant-scoped reads, a fixed-seed financial oracle, the Compose demonstration, and a bounded TLA+ model with a deliberate failure. [Commands and results](evidence/2026-12-04-v13-release.md)
 - **Deferred** · The 1,000,000-payment run due to Windows host disk capacity. The V11 100,000-payment run remains the latest full-scale financial verification. V13 performance at that scale remains unmeasured. The historical V11 HTTP 503 has no confirmed root cause.
-- **Awaiting authorization** · Remote release and hosted CI. The latter additionally requires confirmation of zero incremental cost.
+- **Published** · Private `Sudharsan-M-16/VERITY` advanced by fast-forward from `5b3cdd4` to `f9772f67d469cffbdc1d1156d1245d9c936edd09`. A separate remote ref lookup confirmed the exact release SHA. [Release commit](https://github.com/Sudharsan-M-16/VERITY/commit/f9772f67d469cffbdc1d1156d1245d9c936edd09)
+- **Hosted V13 verified** · The existing manual run completed successfully against the exact release SHA. Logs report 6 Java unit, 32 PostgreSQL integration and 12 Python tests. No new hosted run was dispatched during OMEGA work. [Hosted run](https://github.com/Sudharsan-M-16/VERITY/actions/runs/47375010329)
 - **Outside this release** · Releasing an existing manual allocation or revoking it after late evidence requires a separate controlled workflow.
 
 Next executable action for local reproduction from the V13 commit:

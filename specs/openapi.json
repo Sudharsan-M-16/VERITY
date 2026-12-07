@@ -15,6 +15,33 @@
     }
   ],
   "paths": {
+    "/api/v1/reports/integrity": {
+      "get": {
+        "summary": "Read a tenant-scoped integrity snapshot",
+        "description": "Auditor only. As of the evidence cutoff, returns source processing counts, payout totals grouped by currency and status, posted balances and adjustments.",
+        "parameters": [{"name":"asOf","in":"query","schema":{"type":"string","format":"date-time"}}],
+        "responses": {"200":{"description":"Integrity snapshot"},"400":{"description":"Invalid cutoff"},"403":{"description":"Forbidden"}}
+      }
+    },
+    "/api/v1/reports/integrity.csv": {
+      "get": {
+        "summary": "Export the aggregate integrity snapshot as CSV",
+        "parameters": [{"name":"asOf","in":"query","schema":{"type":"string","format":"date-time"}}],
+        "responses": {"200":{"description":"Aggregate CSV","content":{"text/csv":{"schema":{"type":"string"}}}},"400":{"description":"Invalid cutoff"},"403":{"description":"Forbidden"}}
+      }
+    },
+    "/api/v1/matches": {
+      "get": {
+        "summary": "Page automatic matched payouts with evidence IDs",
+        "description": "Reuse the same asOf across pages. Use the last payoutRef as after.",
+        "parameters": [
+          {"name":"asOf","in":"query","required":true,"schema":{"type":"string","format":"date-time"}},
+          {"name":"after","in":"query","schema":{"type":"string","maxLength":128}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":200,"default":50}}
+        ],
+        "responses":{"200":{"description":"Matched payout page"},"400":{"description":"Invalid cutoff or page"},"403":{"description":"Forbidden"}}
+      }
+    },
     "/actuator/health": {
       "get": {
         "summary": "Read local health",

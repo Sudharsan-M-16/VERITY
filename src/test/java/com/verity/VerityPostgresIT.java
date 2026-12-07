@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
@@ -117,6 +118,62 @@ class VerityPostgresIT {
                 """, Boolean.class)).isFalse();
         assertThat(request("GET", "/api/v1/ledger/accounts", null, null).statusCode()).isEqualTo(401);
         assertThat(request("GET", "/api/v1/ledger/accounts", "ingestor:" + INGEST, null).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void integrityReportSeparatesReceiptProcessingAndDecisionCutoffs() throws Exception {
+        try (var application = api(freshDatabase())) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var database = application.getBean(JdbcTemplate.class);
+            String auditor = "auditor:" + AUDIT;
+            String ingestor = "ingestor:" + INGEST;
+            String report = "/api/v1/reports/integrity";
+            for (String body : List.of(
+                    event("report-cap", "report-cap", "CAPTURE", "report-pay", "report-a", null, 100),
+                    event("report-decl", "report-decl", "PAYOUT_DECLARED", null, "report-a", null, 100),
+                    event("report-bank", "report-bank", "BANK_SETTLEMENT", null, "report-a", "report-decl", 100))) {
+                assertThat(requestAt(localPort, "POST", "/api/v1/events", ingestor, body, null).statusCode()).isEqualTo(202);
+            }
+            String pendingCutoff = reportCutoff(database);
+            drain(application.getBean(LedgerWorker.class));
+            String completeCutoff = reportCutoff(database);
+            var before = requestAt(localPort, "GET", report + "?asOf=" + pendingCutoff, auditor, null, null);
+            assertThat(before.statusCode()).as(before.body()).isEqualTo(200);
+            var pending = JSON.readTree(before.body());
+            assertThat(pending.path("sources").values()).extracting(row -> row.path("pending").asInt())
+                    .containsExactly(1, 2);
+            assertThat(pending.path("balances").size()).isZero();
+            assertThat(pending.path("payouts").size()).isZero();
+            var after = requestAt(localPort, "GET", report + "?asOf=" + completeCutoff, auditor, null, null);
+            assertThat(after.statusCode()).as(after.body()).isEqualTo(200);
+            var completed = JSON.readTree(after.body());
+            assertThat(completed.path("payouts").get(0).path("expectedMinor").asLong()).isEqualTo(100);
+            assertThat(completed.path("payouts").get(0).path("observedMinor").asLong()).isEqualTo(100);
+            assertThat(completed.path("balances").values())
+                    .extracting(row -> row.path("accountCode").asString() + ":" + row.path("balanceMinor").asLong())
+                    .contains("BANK_CASH:100", "PROCESSOR_RECEIVABLE:0");
+            String matches = "/api/v1/matches?asOf=" + completeCutoff;
+            var page = requestAt(localPort, "GET", matches + "&limit=1", auditor, null, null);
+            assertThat(page.statusCode()).as(page.body()).isEqualTo(200);
+            assertThat(JSON.readTree(page.body()).get(0).path("eventIds").size()).isEqualTo(2);
+            assertThat(requestAt(localPort, "GET", matches + "&after=report-a", auditor, null, null).body()).isEqualTo("[]");
+            assertThat(requestAt(localPort, "GET", matches, "auditor-two:" + SECOND, null, null).body()).isEqualTo("[]");
+            assertThat(requestAt(localPort, "GET", report, ingestor, null, null).statusCode()).isEqualTo(403);
+            var csv = requestAt(localPort, "GET", report + ".csv?asOf=" + completeCutoff, auditor, null, null);
+            assertThat(csv.statusCode()).as(csv.body()).isEqualTo(200);
+            assertThat(csv.body()).contains("\"ledger\",\"BANK_CASH\",\"INR\",\"balanceMinor\",\"100\"");
+            assertThat(requestAt(localPort, "POST", "/api/v1/events", ingestor,
+                    event("report-late", "report-late", "BANK_SETTLEMENT", null, "report-a", "report-decl", 1), null)
+                    .statusCode()).isEqualTo(202);
+            drain(application.getBean(LedgerWorker.class));
+            assertThat(requestAt(localPort, "GET", report + "?asOf=" + completeCutoff, auditor, null, null).body())
+                    .isEqualTo(after.body());
+        }
+    }
+
+    private static String reportCutoff(JdbcTemplate database) {
+        return database.queryForObject("SELECT clock_timestamp()", OffsetDateTime.class)
+                .toInstant().toString();
     }
 
     @Test
