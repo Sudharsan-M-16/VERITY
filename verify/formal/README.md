@@ -23,3 +23,6 @@ Run `PayoutReview` with the same TLC Java command. Use `-config StalePayoutRevie
 ## Movement ownership (V13)
 
 `MovementOwnership.tla` models one shared movement, automatic allocation, two competing recommendations, and bounded evidence or policy advances. It checks exclusive ownership, approval/ownership atomicity, permanent approved claims, and freshness at approval. Stuttering abstracts retry and transactions that roll back before commit. It omits PostgreSQL implementation, amounts, scheduling, and liveness. Run `MovementOwnership.cfg` and then `DuplicateOwnership.cfg` with TLC. The fault permits approval of an automatically owned movement and violates `Exclusive`.
+## Allocation release and economic reversal
+
+`AllocationRelease` checks current evidence, permanent historical approval and exclusivity through release and automatic reacquisition. `StaleActiveClaim.cfg` leaves the manual claim active and reaches dual ownership. `CompensatingReversal` models one original and two competing proposals. `MissingReversalCredit.cfg` omits a reversing line. These bounded models abstract transaction commit and rollback.

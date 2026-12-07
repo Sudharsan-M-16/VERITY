@@ -36,7 +36,7 @@ public class Decisions {
             var inputs = inputs(tenant, payout, Scope.PAYOUT);
             var policy = policies.current(tenant);
             boolean manuallyOwned = Boolean.TRUE.equals(jdbc.queryForObject("""
-                    SELECT EXISTS(SELECT 1 FROM payout_recommendation_approvals WHERE tenant_id=? AND payout_ref=?)
+                    SELECT EXISTS(SELECT 1 FROM active_manual_payouts WHERE tenant_id=? AND payout_ref=?)
                     """, Boolean.class, tenant, payout));
             var decision = Reconciliation.payout(payout, inputs, policy.version(), policy.maxBankCandidates(), manuallyOwned);
             var version = append(tenant, payout, Scope.PAYOUT, decision.status(), decision, decision.evidenceEventIds());

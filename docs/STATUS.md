@@ -1,5 +1,26 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V15 allocation release and compensating reversal · 2026-12-07
+
+Parent `ed1da42`. Schema V18 adds immutable release proposals, current-evidence review, archived movement claims, and historical ownership intervals. Schema V19 adds a separate maker-checker workflow for reversing one original payout shortfall write-off. The reversal posts an exact linked inverse while preserving the original journal and approval. [Accounting and ownership decisions](adr/0012-allocation-release-and-shortfall-reversal.md)
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.23.0/24 -DbPort 55479 -HttpPort 58143 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+```
+
+Formal checks use the repository's Java 21 and TLC 1.8.0 instructions. From `verify/formal`, run `AllocationRelease` and `CompensatingReversal` with their default configs, then `-config StaleActiveClaim AllocationRelease` and `-config MissingReversalCredit CompensatingReversal`. TLC visited 11 distinct release states and three reversal states, exiting 0 for both. Both mutants exited 12. They exposed dual ownership and an unbalanced compensating journal. Raw formal logs are `.local/tlc-allocation-release*.log` and `.local/tlc-shortfall-reversal*.log`.
+
+The first packaged V18 run revealed a 403 on a reconciliation read during database reconnection. The underlying exception was `CannotCreateTransactionException`. The API now returns 503 for that condition. The durability harness asserts 503 while PostgreSQL is down and accepts only bounded 503 retries during recovery. Failed logs are `.local/omega-v15-release.log` and `.local/omega-v15-governance.log`, which also preserves the initial test variable compilation failure.
+
+Remaining V15 work: exercise automatic reacquisition of released movements under an actual competing-worker schedule and verify a populated V17 backfill of existing manual approvals. The verified reversal scope covers shortfall write-offs. A general operator reversal for other journal origins remains outside that tested policy. V16 remains gated.
+
+Final run passed six unit and 41 real PostgreSQL integration tests, 12 Python tests and both independent fixture checks. No failures or skips. The release fixture observed one success among competing reviewers, a stale proposal rejected after receipt of late evidence, immutable historical ownership, loss of the database session mid-release with full rollback, successful retry, and unchanged journal counts. The reversal fixture checked rollback after a journal-line failure, one successful competing approval, original journal retention, and the exact compensating 10-minor-unit debit and credit. A deliberate missing-credit fixture failed the independent verifier. Packaged PostgreSQL restart and smoke verification passed on 20 payments, 73 events, four payouts, and 49 journals with all eight SQL checks zero. Evidence: `.local/omega-v15-final.log`, `.local/verity-check-ae883cbec1-durability/`, and `target/shortfall-reversal-fixture.json`.
+
 ## OMEGA V15 payment investigation checkpoint · 2026-12-07
 
 V14 gate commit `0995d5e`. V15 adds append-only payment notes, versioned proposals, independent verdicts, and automatic reopening when a later decision remains unresolved. The PostgreSQL fixture verified that two competing reviewer requests yielded one approval, stale proposals conflict after a newer decision, old verdicts replay, and the approval left the journal count unchanged. Notes remained attached to historical evidence and the runtime delete was denied with SQLSTATE `42501`. [Investigation contract](design/payment-investigations.md)

@@ -76,8 +76,19 @@ try {
     Invoke-DbCompose stop db
     python scripts/check-storage-outage.py "$run/sources" --url $url
     if ($LASTEXITCODE) { throw 'The API did not reject the receipt during the planned outage' }
+    $unavailable = Invoke-WebRequest -Uri "$runUrl/$key" -Headers $headers -SkipHttpErrorCheck -TimeoutSec 15
+    if ($unavailable.StatusCode -ne 503) { throw "Scoped run outage returned HTTP $($unavailable.StatusCode), expected 503" }
     Invoke-DbCompose up -d --wait db
-    $persistent = Invoke-RestMethod -Uri "$runUrl/$key" -Headers $headers -TimeoutSec 15
+    $persistent = $null
+    for ($i=0; $i -lt 12; $i++) {
+        $read = Invoke-WebRequest -Uri "$runUrl/$key" -Headers $headers -SkipHttpErrorCheck -TimeoutSec 15
+        if ($read.StatusCode -eq 200) {
+            $persistent = $read.Content | ConvertFrom-Json
+            break
+        }
+        if ($read.StatusCode -ne 503) { throw "Unexpected scoped run response after restart: $($read.StatusCode)" }
+        Start-Sleep -Milliseconds 500
+    }
     if ($persistent.status -ne 'ACCEPTED' -or $persistent.acceptedAt -ne $accepted.acceptedAt) {
         throw 'Accepted run did not survive database restart'
     }

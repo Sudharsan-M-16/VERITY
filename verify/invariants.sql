@@ -44,15 +44,23 @@ UNION ALL
 SELECT r.tenant_id,r.payout_ref FROM payout_recommendation_approvals r
 JOIN payout_recommendations s USING (tenant_id,payout_ref,recommendation_id)
 WHERE r.maker<>s.created_by OR r.maker=r.reviewer
-   OR ARRAY(SELECT o.event_id::text FROM payout_movement_ownership o
+   OR ARRAY(SELECT o.event_id::text FROM payout_manual_movements o
             WHERE o.tenant_id=r.tenant_id AND o.payout_ref=r.payout_ref AND o.recommendation_id=r.recommendation_id
             ORDER BY o.event_id::text) IS DISTINCT FROM
       ARRAY(SELECT e->>'id' FROM jsonb_array_elements(s.snapshot) e
             WHERE (e->>'amount')::numeric<>0 AND e->>'type' IN
                 ('PAYOUT_DECLARED','BANK_SETTLEMENT','CAPTURE','REFUND','PROCESSING_FEE','CHARGEBACK_DEBIT','CHARGEBACK_REVERSAL')
             ORDER BY e->>'id')
-   OR EXISTS (SELECT 1 FROM payout_movement_ownership o WHERE o.tenant_id=r.tenant_id AND o.payout_ref=r.payout_ref
+   OR EXISTS (SELECT 1 FROM active_manual_payouts a JOIN payout_movement_ownership o USING (tenant_id,payout_ref)
+              WHERE a.tenant_id=r.tenant_id AND a.payout_ref=r.payout_ref
                                                     AND o.automatic_decision_id IS NOT NULL)
+   OR ARRAY(SELECT o.event_id FROM payout_movement_ownership o
+            WHERE (o.tenant_id,o.payout_ref,o.recommendation_id)=(r.tenant_id,r.payout_ref,r.recommendation_id)
+            ORDER BY o.event_id) IS DISTINCT FROM
+      ARRAY(SELECT h.event_id FROM payout_manual_movements h JOIN active_manual_payouts a
+            USING (tenant_id,payout_ref,recommendation_id)
+            WHERE (h.tenant_id,h.payout_ref,h.recommendation_id)=(r.tenant_id,r.payout_ref,r.recommendation_id)
+            ORDER BY h.event_id)
 ) failed;
 SELECT 'posted_without_economic_fact',count(*) FROM journals j LEFT JOIN economic_facts f USING (tenant_id,event_id)
 WHERE (j.event_id IS NOT NULL AND f.event_id IS NULL) OR (
@@ -67,6 +75,16 @@ WHERE (j.event_id IS NOT NULL AND f.event_id IS NULL) OR (
           AND a.amount_minor=p.shortfall_minor AND j.economic_effect_key='PAYOUT_SHORTFALL:' || a.payout_ref
           AND debit.side='DEBIT' AND debit.account_code='SETTLEMENT_SHORTFALL_EXPENSE' AND debit.amount_minor=a.amount_minor
           AND credit.side='CREDIT' AND credit.account_code='PROCESSOR_RECEIVABLE' AND credit.amount_minor=a.amount_minor
+    )) OR (j.shortfall_reversal_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM shortfall_reversal_approvals r
+        JOIN journals o ON (o.tenant_id,o.journal_id)=(r.tenant_id,r.original_journal_id)
+        JOIN payout_shortfall_adjustments a ON (a.tenant_id,a.proposal_id)=(o.tenant_id,o.adjustment_id)
+        JOIN journal_lines d ON (d.tenant_id,d.journal_id,d.line_no)=(j.tenant_id,j.journal_id,1)
+        JOIN journal_lines c ON (c.tenant_id,c.journal_id,c.line_no)=(j.tenant_id,j.journal_id,2)
+        WHERE (r.tenant_id,r.proposal_id,r.original_journal_id)=(j.tenant_id,j.shortfall_reversal_id,j.reversal_of)
+          AND r.maker<>r.reviewer AND d.side='DEBIT' AND d.account_code='PROCESSOR_RECEIVABLE'
+          AND c.side='CREDIT' AND c.account_code='SETTLEMENT_SHORTFALL_EXPENSE'
+          AND d.amount_minor=a.amount_minor AND c.amount_minor=a.amount_minor
     ));
 SELECT 'payment_case_evidence_disagreements',count(*) FROM payment_decisions d
 WHERE ARRAY(SELECT e.event_id::text FROM payment_evidence e

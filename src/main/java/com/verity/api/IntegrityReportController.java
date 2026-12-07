@@ -117,9 +117,11 @@ class IntegrityReportController {
                            min(e.currency) AS currency,array_agg(o.event_id::text ORDER BY o.event_id) AS event_ids,
                            'MANUAL' AS ownership,a.recommendation_id
                     FROM payout_recommendation_approvals a
-                    JOIN payout_movement_ownership o USING (tenant_id,payout_ref,recommendation_id)
+                    JOIN payout_manual_movements o USING (tenant_id,payout_ref,recommendation_id)
                     JOIN source_events e USING (tenant_id,event_id,payout_ref)
                     WHERE a.tenant_id=? AND a.approved_at<=? AND a.payout_ref>?
+                      AND NOT EXISTS (SELECT 1 FROM payout_allocation_releases r
+                          WHERE (r.tenant_id,r.payout_ref)=(a.tenant_id,a.payout_ref) AND r.released_at<=?)
                     GROUP BY a.payout_ref,a.approved_at,a.recommendation_id
                 )
                 SELECT * FROM manual
@@ -139,7 +141,7 @@ class IntegrityReportController {
                     } finally {
                         array.free();
                     }
-                }, tenant, cutoff, tenant, cutoff, after, after, limit);
+                }, tenant, cutoff, tenant, cutoff, after, cutoff, after, limit);
     }
 
     private OffsetDateTime cutoff(OffsetDateTime value) {

@@ -9,6 +9,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.transaction.TransactionSystemException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice(assignableTypes = {PayoutPolicyController.class, PayoutResolutionController.class,
         PayoutRecommendationController.class, ScopedRunController.class, IntegrityReportController.class,
-        PaymentInvestigationController.class})
+        PaymentInvestigationController.class, PayoutReleaseController.class, ShortfallReversalController.class})
 class ReconciliationProblems {
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ProblemDetail> policyOrReview(ResponseStatusException error) {
@@ -31,7 +32,7 @@ class ReconciliationProblems {
     }
 
     @ExceptionHandler({TransientDataAccessException.class, RecoverableDataAccessException.class,
-            DataAccessResourceFailureException.class, TransactionSystemException.class})
+            DataAccessResourceFailureException.class, TransactionSystemException.class, CannotCreateTransactionException.class})
     ResponseEntity<ProblemDetail> temporaryStorageFailure() {
         return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                 "Reconciliation storage temporarily unavailable")).build();

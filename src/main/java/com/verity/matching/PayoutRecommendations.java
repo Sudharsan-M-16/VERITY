@@ -161,7 +161,7 @@ public class PayoutRecommendations {
 
     private Approval approvalView(String tenant, String payout, ApprovalRow row) {
         var movements = jdbc.query("""
-                SELECT event_id,amount_minor,event_type FROM payout_movement_ownership
+                SELECT event_id,amount_minor,event_type FROM payout_manual_movements
                 WHERE tenant_id=? AND payout_ref=? AND recommendation_id=? ORDER BY event_id
                 """, (rs, index) -> new Movement(rs.getObject(1, UUID.class), rs.getLong(2), rs.getString(3)),
                 tenant, payout, row.id());

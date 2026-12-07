@@ -15,6 +15,60 @@
     }
   ],
   "paths": {
+    "/api/v1/payouts/{ref}/allocation-releases": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{
+        "summary":"Propose release of manual payout ownership",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["releaseId","recommendationId","evidenceId","policyVersion","reason"],
+          "properties":{"releaseId":{"type":"string","format":"uuid"},"recommendationId":{"type":"string","format":"uuid"},
+            "evidenceId":{"type":"string","format":"uuid"},"policyVersion":{"type":"integer","minimum":1},
+            "reason":{"type":"string","minLength":1,"maxLength":500}}}}}},
+        "responses":{"200":{"description":"Immutable proposal"},"403":{"description":"Forbidden"},"409":{"description":"Ineligible scope or conflicting proposal"}}
+      }
+    },
+    "/api/v1/payouts/{ref}/allocation-releases/{id}": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}},
+        {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "get":{"summary":"Read proposal and optional approval","responses":{"200":{"description":"Governance evidence"},"404":{"description":"Unknown proposal"}}}
+    },
+    "/api/v1/payouts/{ref}/allocation-releases/{id}/approve": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}},
+        {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "post":{
+        "summary":"Approve release of active ownership",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["reason"],
+          "properties":{"reason":{"type":"string","minLength":1,"maxLength":500}}}}}},
+        "responses":{"200":{"description":"Committed approval or exact replay"},"403":{"description":"Independent reviewer required"},"409":{"description":"Stale or competing proposal"}}
+      }
+    },
+    "/api/v1/payouts/{ref}/shortfall-reversals": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{
+        "summary":"Propose an exact shortfall journal reversal",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["proposalId","originalJournalId","evidenceId","policyVersion","reason"],
+          "properties":{"proposalId":{"type":"string","format":"uuid"},"originalJournalId":{"type":"string","format":"uuid"},
+            "evidenceId":{"type":"string","format":"uuid"},"policyVersion":{"type":"integer","minimum":1},
+            "reason":{"type":"string","minLength":1,"maxLength":500}}}}}},
+        "responses":{"200":{"description":"Immutable proposal"},"403":{"description":"Forbidden"},"409":{"description":"Ineligible scope or conflicting proposal"}}
+      }
+    },
+    "/api/v1/payouts/{ref}/shortfall-reversals/{id}": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}},
+        {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "get":{"summary":"Read proposal and optional approval","responses":{"200":{"description":"Governance evidence"},"404":{"description":"Unknown proposal"}}}
+    },
+    "/api/v1/payouts/{ref}/shortfall-reversals/{id}/approve": {
+      "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}},
+        {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "post":{
+        "summary":"Approve and post a linked compensating entry",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["reason"],
+          "properties":{"reason":{"type":"string","minLength":1,"maxLength":500}}}}}},
+        "responses":{"200":{"description":"Committed approval or exact replay"},"403":{"description":"Independent reviewer required"},"409":{"description":"Stale or competing proposal"}}
+      }
+    },
     "/api/v1/payments/{ref}/investigation/proposals": {
       "parameters":[{"name":"ref","in":"path","required":true,"schema":{"type":"string"}}],
       "get":{

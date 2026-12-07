@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 17;
+    private static final int SCHEMA_VERSION = 19;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -961,14 +961,106 @@ class VerityPostgresIT {
         }
         try (var restarted = api(url)) {
             int localPort = ((WebServerApplicationContext) restarted).getWebServer().getPort();
+            var db = restarted.getBean(JdbcTemplate.class);
+            var releasePath = "/api/v1/payouts/" + payout + "/allocation-releases";
+            var original = JSON.readTree(committedApproval);
+            var draft = JSON.createObjectNode().put("releaseId", UUID.randomUUID().toString())
+                    .put("recommendationId", original.path("recommendationId").asString())
+                    .put("evidenceId", original.path("movements").get(0).path("eventId").asString())
+                    .put("policyVersion", 1).put("reason", "Reopen allocation in response to bank evidence");
+            String note = "{\"reason\":\"Independently verified the release\"}";
+            var stale = requestAt(localPort, "POST", releasePath, analyst, draft.toString(), null);
+            assertThat(stale.statusCode()).as(stale.body()).isEqualTo(200);
+            String old = releasePath + "/" + draft.path("releaseId").asString();
+            assertThat(requestAt(localPort, "GET", old, "auditor-two:" + SECOND, null, null).statusCode()).isEqualTo(404);
             assertThat(requestAt(localPort, "POST", winner, reviewer, winningRequest, null).body()).isEqualTo(committedApproval);
             var late = requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
                     event("own-bank-late", "own-bank-late", "BANK_SETTLEMENT", null, payout, null, 1), null);
             assertThat(late.statusCode()).as(late.body()).isEqualTo(202);
+            assertThat(requestAt(localPort, "POST", old + "/approve", reviewer, note, null).statusCode()).isEqualTo(409);
             drain(restarted.getBean(LedgerWorker.class));
             assertThat(requestAt(localPort, "GET", winner, auditor, null, null).body()).isEqualTo(committedApproval);
             assertThat(restarted.getBean(JdbcTemplate.class).queryForObject(
                     "SELECT count(*) FROM payout_movement_ownership WHERE automatic_decision_id IS NOT NULL", Long.class)).isZero();
+            String cutoff = reportCutoff(db);
+            long journals = db.queryForObject("SELECT count(*) FROM journals", Long.class);
+            var two = List.of(UUID.randomUUID().toString(), UUID.randomUUID().toString());
+            for (String id : two) {
+                var candidate = requestAt(localPort, "POST", releasePath, analyst,
+                        draft.deepCopy().put("releaseId", id).toString(), null);
+                assertThat(candidate.statusCode()).as(candidate.body()).isEqualTo(200);
+            }
+            String first = releasePath + "/" + two.getFirst() + "/approve";
+            assertThat(requestAt(localPort, "POST", first, analyst, note, null).statusCode()).isEqualTo(403);
+            try (var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+                 var sql = owner.createStatement()) {
+                sql.execute("""
+                        CREATE FUNCTION fail_release() RETURNS trigger LANGUAGE plpgsql AS $$
+                        BEGIN RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='injected release failure'; END $$;
+                        CREATE TRIGGER fail_release AFTER INSERT ON payout_allocation_releases
+                        FOR EACH ROW EXECUTE FUNCTION fail_release();
+                        """);
+                assertThat(requestAt(localPort, "POST", first, reviewer, note, null).statusCode()).isEqualTo(409);
+                assertThat(db.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isEqualTo(4);
+                sql.execute("DROP TRIGGER fail_release ON payout_allocation_releases");
+            }
+            try (var admin = DriverManager.getConnection(url, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
+                 var sql = admin.createStatement();
+                 var pending = Executors.newSingleThreadExecutor()) {
+                sql.execute("""
+                        CREATE FUNCTION pause_release() RETURNS trigger LANGUAGE plpgsql AS $$
+                        BEGIN PERFORM pg_advisory_xact_lock(918752); RETURN NEW; END $$;
+                        CREATE TRIGGER pause_release AFTER INSERT ON payout_allocation_releases
+                        FOR EACH ROW EXECUTE FUNCTION pause_release();
+                        SELECT pg_advisory_lock(918752);
+                        """);
+                var interrupted = pending.submit(() -> requestAt(localPort, "POST", first, reviewer, note, null));
+                try {
+                    await(Duration.ofSeconds(2), () -> db.queryForObject("""
+                            SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory'
+                                          AND classid=0 AND objid=918752 AND NOT granted)
+                            """, Boolean.class));
+                    try (var killed = sql.executeQuery("""
+                            SELECT pg_terminate_backend(a.pid,5000) FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+                            WHERE l.locktype='advisory' AND l.classid=0 AND l.objid=918752 AND NOT l.granted
+                              AND a.datname=current_database() AND a.usename='verity_runtime'
+                            """)) {
+                        assertThat(killed.next() && killed.getBoolean(1)).isTrue();
+                    }
+                    assertThat(interrupted.get(10, TimeUnit.SECONDS).statusCode()).isEqualTo(503);
+                    assertThat(db.queryForObject("SELECT count(*) FROM payout_allocation_releases", Long.class)).isZero();
+                    assertThat(db.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isEqualTo(4);
+                } finally {
+                    sql.execute("SELECT pg_advisory_unlock(918752)");
+                    sql.execute("DROP TRIGGER pause_release ON payout_allocation_releases");
+                }
+            }
+            try (var pool = Executors.newFixedThreadPool(2)) {
+                var start = new CountDownLatch(1);
+                var a = pool.submit(() -> {
+                    start.await();
+                    return requestAt(localPort, "POST", first, reviewer, note, null);
+                });
+                String second = releasePath + "/" + two.getLast() + "/approve";
+                var b = pool.submit(() -> {
+                    start.await();
+                    return requestAt(localPort, "POST", second, reviewer, note, null);
+                });
+                start.countDown();
+                var replies = List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS));
+                assertThat(replies).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+                int index = replies.getFirst().statusCode() == 200 ? 0 : 1;
+                assertThat(requestAt(localPort, "POST", index == 0 ? first : second, reviewer, note, null).body())
+                        .isEqualTo(replies.get(index).body());
+            }
+            assertThat(db.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isZero();
+            assertThat(db.queryForObject("SELECT count(*) FROM payout_manual_movements", Long.class)).isEqualTo(4);
+            assertThat(db.queryForObject("SELECT count(*) FROM journals", Long.class)).isEqualTo(journals);
+            var historic = requestAt(localPort, "GET", "/api/v1/matches?asOf=" + cutoff, auditor, null, null);
+            assertThat(JSON.readTree(historic.body()).get(0).path("ownership").asString()).isEqualTo("MANUAL");
+            assertThat(requestAt(localPort, "GET", "/api/v1/matches?asOf=" + reportCutoff(db), auditor, null, null).body())
+                    .isEqualTo("[]");
+            assertThat(requestAt(localPort, "GET", winner, auditor, null, null).body()).isEqualTo(committedApproval);
         }
     }
 
@@ -1311,6 +1403,53 @@ class VerityPostgresIT {
             assertThat(newReceipt.statusCode()).isEqualTo(202);
             drain(localWorker);
             assertThat(localJdbc.queryForObject("SELECT count(*) FROM payout_shortfall_adjustments", Long.class)).isEqualTo(1);
+            String reversalPath = "/api/v1/payouts/" + payout + "/shortfall-reversals";
+            UUID original = localJdbc.queryForObject("SELECT journal_id FROM journals WHERE adjustment_id IS NOT NULL", UUID.class);
+            var reversalDraft = JSON.createObjectNode().put("originalJournalId", original.toString())
+                    .put("evidenceId", JSON.readTree(newReceipt.body()).path("eventId").asString())
+                    .put("policyVersion", 1).put("reason", "Later settlement refunded the shortfall");
+            var reversalIds = List.of(UUID.randomUUID(), UUID.randomUUID());
+            for (var reversalId : reversalIds) {
+                var result = requestAt(apiPort, "POST", reversalPath, analyst,
+                        reversalDraft.deepCopy().put("proposalId", reversalId.toString()).toString(), null);
+                assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
+            }
+            String firstReversal = reversalPath + "/" + reversalIds.getFirst() + "/approve";
+            String otherReversal = reversalPath + "/" + reversalIds.getLast() + "/approve";
+            String reversalReview = "{\"reason\":\"Confirmed late settlement and original write-off\"}";
+            assertThat(requestAt(apiPort, "POST", firstReversal, analyst, reversalReview, null).statusCode()).isEqualTo(403);
+            assertThat(requestAt(apiPort, "GET", reversalPath + "/" + reversalIds.getFirst(),
+                    "auditor-two:" + SECOND, null, null).statusCode()).isEqualTo(404);
+            try (var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+                 var sql = owner.createStatement()) {
+                sql.execute("CREATE TRIGGER fail_reversing_line BEFORE INSERT ON journal_lines FOR EACH ROW EXECUTE FUNCTION fail_shortfall_line()");
+                assertThat(requestAt(apiPort, "POST", firstReversal, reviewer, reversalReview, null).statusCode()).isEqualTo(409);
+                assertThat(localJdbc.queryForObject("SELECT count(*) FROM shortfall_reversal_approvals", Long.class)).isZero();
+                assertThat(localJdbc.queryForObject("SELECT count(*) FROM journals WHERE reversal_of=?", Long.class, original)).isZero();
+                sql.execute("DROP TRIGGER fail_reversing_line ON journal_lines");
+            }
+            try (var racers = Executors.newFixedThreadPool(2)) {
+                var a = racers.submit(() -> requestAt(apiPort, "POST", firstReversal, reviewer, reversalReview, null));
+                var b = racers.submit(() -> requestAt(apiPort, "POST", otherReversal, reviewer, reversalReview, null));
+                var results = List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS));
+                assertThat(results).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+                int winning = results.getFirst().statusCode() == 200 ? 0 : 1;
+                assertThat(requestAt(apiPort, "POST", winning == 0 ? firstReversal : otherReversal,
+                        reviewer, reversalReview, null).body()).isEqualTo(results.get(winning).body());
+            }
+            var reversingLines = localJdbc.queryForList("""
+                    SELECT l.account_code || ':' || l.side || ':' || l.amount_minor FROM journals j
+                    JOIN journal_lines l USING (tenant_id,journal_id) WHERE j.reversal_of=? ORDER BY l.line_no
+                    """, String.class, original);
+            assertThat(reversingLines).containsExactly("PROCESSOR_RECEIVABLE:DEBIT:10", "SETTLEMENT_SHORTFALL_EXPENSE:CREDIT:10");
+            var finalBalances = localJdbc.queryForList("""
+                    SELECT account_code || ':' || sum(CASE side WHEN 'DEBIT' THEN amount_minor ELSE -amount_minor END)
+                    FROM journal_lines GROUP BY account_code ORDER BY account_code
+                    """, String.class);
+            assertThat(finalBalances).containsExactly("BANK_CASH:100", "PROCESSOR_RECEIVABLE:0",
+                            "SALES_REVENUE:-100", "SETTLEMENT_SHORTFALL_EXPENSE:0");
+            java.nio.file.Files.writeString(Path.of("target", "shortfall-reversal-fixture.json"),
+                    JSON.writeValueAsString(java.util.Map.of("reversal", reversingLines, "balances", finalBalances)));
         }
     }
 
