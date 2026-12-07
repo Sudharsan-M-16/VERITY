@@ -8,4 +8,4 @@ The payout absolute delta aggregates known differences for unmatched decisions. 
 
 `/api/v1/matches` returns automatic matched payout decisions with allocated event IDs. Pass an explicit `asOf`, keep it fixed between pages, and use the last payout reference as `after`. Concurrent commits with timestamps before a requested cutoff can become visible after the first request. A database snapshot covers one request. Export writes bounded aggregate rows, quotes fields, and prefixes spreadsheet formula markers on text values.
 
-The service uses the current INR contract. Durable reconciliation runs, manually approved match listing, and strict cross-request snapshot tokens remain open.
+The service uses the current INR contract. The match listing also returns manually owned payouts at or after their approval timestamp, with their recommendation ID and claimed evidence. Manual approval takes precedence for that payout. Strict cross-request snapshot tokens remain open.

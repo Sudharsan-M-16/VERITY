@@ -26,6 +26,8 @@ try {
     $url = "http://127.0.0.1:$HttpPort"
     $run = ".local/$Project-durability"
     New-Item -ItemType Directory -Path "$run/docker" -Force | Out-Null
+    Copy-Item -LiteralPath $jar -Destination "$run/verity.jar"
+    $jar = "$run/verity.jar"
     if ($env:VERITY_JDBC_URL -notmatch '^jdbc:postgresql://127[.]0[.]0[.]1:[0-9]+/verity$') {
         throw 'A loopback VERITY_JDBC_URL pointing to the disposable verity database is required'
     }
@@ -39,10 +41,15 @@ try {
     if ($ports -notcontains "127.0.0.1:$dbPort") { throw 'Unexpected disposable DB mapping' }
     & $java -jar $jar --spring.profiles.active=migrate *> "$run/migrate.log"
     if ($LASTEXITCODE) { throw 'Migration process failed' }
+    $env:VERITY_ANALYST_PASSWORD = [guid]::NewGuid().ToString('N')
     $api = Start-Process $java -ArgumentList '-jar',$jar,"--server.port=$HttpPort" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$run/api.log" -RedirectStandardError "$run/api-error.log"
-    foreach ($index in 1..$WorkerCount) {
-        $workers += Start-Process $java -ArgumentList '-jar',$jar,'--spring.profiles.active=worker',"--VERITY_WORKER_BATCH_SIZE=$WorkerBatch" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$run/worker-$index.log" -RedirectStandardError "$run/worker-$index-error.log"
+    function Start-VerificationWorkers([string]$phase) {
+        foreach ($index in 1..$WorkerCount) {
+            $log = if ($phase) { "$run/worker-$index-$phase" } else { "$run/worker-$index" }
+            Start-Process $java -ArgumentList '-jar',$jar,'--spring.profiles.active=worker',"--VERITY_WORKER_BATCH_SIZE=$WorkerBatch" -WindowStyle Hidden -PassThru -RedirectStandardOutput "$log.log" -RedirectStandardError "$log-error.log"
+        }
     }
+    $workers = @(Start-VerificationWorkers '')
     $healthy = $false
     for ($i=0; $i -lt 45; $i++) {
         try { $healthy = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2).status -eq 'UP' } catch {}
@@ -55,10 +62,40 @@ try {
     if ($LASTEXITCODE) { throw 'Golden source generation failed' }
     python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/before.json"
     if ($LASTEXITCODE) { throw 'Golden result did not match before database restart' }
+    foreach ($process in $workers) {
+        if (!$process.HasExited) { Stop-Process -Id $process.Id }
+        if (!$process.WaitForExit(10000)) { throw 'Worker failed to stop before the restart test' }
+    }
+    $key = [guid]::NewGuid().ToString()
+    $analystAuth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("analyst:$env:VERITY_ANALYST_PASSWORD"))
+    $headers = @{ Authorization = "Basic $analystAuth"; 'Idempotency-Key' = $key }
+    $runUrl = "$url/api/v1/reconciliation/runs"
+    $request = @{kind='payment'; reference='restart-empty'; asOf='2020-01-01T00:00:00Z'} | ConvertTo-Json
+    $accepted = Invoke-RestMethod -Uri $runUrl -Method Post -Headers $headers -Body $request -ContentType 'application/json' -TimeoutSec 15
+    if ($accepted.status -ne 'ACCEPTED' -or $accepted.runId -ne $key) { throw 'Run was not durably accepted before restart' }
     Invoke-DbCompose stop db
     python scripts/check-storage-outage.py "$run/sources" --url $url
     if ($LASTEXITCODE) { throw 'The API did not reject the receipt during the planned outage' }
     Invoke-DbCompose up -d --wait db
+    $persistent = Invoke-RestMethod -Uri "$runUrl/$key" -Headers $headers -TimeoutSec 15
+    if ($persistent.status -ne 'ACCEPTED' -or $persistent.acceptedAt -ne $accepted.acceptedAt) {
+        throw 'Accepted run did not survive database restart'
+    }
+    $workers = @(Start-VerificationWorkers 'restarted')
+    $completed = $null
+    for ($i=0; $i -lt 45; $i++) {
+        $completed = Invoke-RestMethod -Uri "$runUrl/$key" -Headers $headers -TimeoutSec 5
+        if ($completed.status -eq 'COMPLETED') { break }
+        if (@($workers | Where-Object { !$_.HasExited }).Count -eq 0) {
+            throw 'All restarted workers exited before completing the accepted run'
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    if ($completed.status -ne 'COMPLETED' -or $completed.summary.resultCount -ne 0) {
+        throw 'Restarted workers failed to complete the preserved empty run'
+    }
+    $completed | ConvertTo-Json -Depth 8 | Set-Content "$run/restarted-run.json"
+    'PASS: An accepted scoped run survived PostgreSQL restart and completed after workers restarted.'
     python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/after.json"
     if ($LASTEXITCODE) { throw 'Golden result did not match after database restart' }
     if ((Get-FileHash "$run/before.json").Hash -ne (Get-FileHash "$run/after.json").Hash) {

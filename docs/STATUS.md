@@ -1,5 +1,27 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V14 recomputation and recovery · 2026-12-07
+
+Starting commit `5bfe45b`. Added separate, version-pinned raw-evidence recomputation for one payment or payout reference, historical manual ownership in the match feed, and scoped-run fault tests. [Run semantics](adr/0011-scoped-reconciliation-runs.md) · [Historical reporting](design/integrity-reporting.md)
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.14.0/24 -DbPort 55470 -HttpPort 58138 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+```
+
+Next executable work: add a forward-only run-attempt migration and test repeated outcome-write failure under a savepoint. Keep at most a fixed number of attempts per run, make exhaustion terminal, and make administrator recovery a new linked run reusing the immutable snapshot. Add a cancellation-versus-completion race and extend raw mode to bounded windows before claiming V14 complete. V15–V19 remain gated on V14.
+
+Retained failed trial evidence: `.local/omega-v14-final.log` reports a packaged JAR rename blocked by the active durability test. The harness now copies the JAR before starting any JVM. `.local/omega-v14-release.log` captures a Windows versus WSL clock boundary error. Cutoff validation now reads PostgreSQL's clock, which also timestamps receipts and decisions.
+
+The final Maven regression passed 6 Java unit and 37 real PostgreSQL integration tests with zero failures, errors or skips, including fresh V14 and populated V13 upgrade. The independent fixture checker verified two historical snapshots and one raw run, and rejected a one-minor-unit balance mutation. The concurrent report test blocked the payout query, admitted a receipt, and committed a payout decision while the report was in flight. The first report kept its original snapshot. A new request at the same cutoff saw the now-visible backdated decision. Concurrent ledger writes still need a dedicated regression.
+
+Python passed 12 tests. The packaging gate preserved an accepted run across real PostgreSQL shutdown and restart, and replacement workers completed it. The fixed-seed smoke independently verified 20 payments, 73 events, four payouts, 49 journals and eight zero-count SQL checks. Admission was 12.458 events/s, receipt p95 95.414 ms over 73 samples and last-receipt payout p95 57.778 ms over four payouts. These figures apply to the single-client smoke configuration. The canonical SHA-256 was `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108`.
+
+Raw evidence: `.local/omega-v14-verified.log`, `.local/verity-check-39f71cb00a-durability/restarted-run.json` and `.local/verity-check-39f71cb00a-durability/oracle/`. The checkpoint revision is the commit containing this entry, with parent `5bfe45b`.
+
 ## OMEGA V14 scoped runs · 2026-12-07
 
 Scoped runs now pin the recorded decisions visible at acceptance and materialize an immutable paginated result. Supports payment/payout references and bounded occurrence windows, UUID idempotency per tenant, cancellation, and one terminal outcome. This mode summarizes recorded decisions. Raw-evidence recomputation, configurable policy selection, bounded persistent failure history, and run-specific forced worker termination and database restart remain open.

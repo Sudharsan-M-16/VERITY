@@ -147,6 +147,10 @@ class VerityPostgresIT {
             var after = requestAt(localPort, "GET", report + "?asOf=" + completeCutoff, auditor, null, null);
             assertThat(after.statusCode()).as(after.body()).isEqualTo(200);
             var completed = JSON.readTree(after.body());
+            var exported = JSON.createObjectNode();
+            exported.set("before", pending);
+            exported.set("after", completed);
+            java.nio.file.Files.writeString(Path.of("target", "historical-integrity-fixture.json"), exported.toString());
             assertThat(completed.path("payouts").get(0).path("expectedMinor").asLong()).isEqualTo(100);
             assertThat(completed.path("payouts").get(0).path("observedMinor").asLong()).isEqualTo(100);
             assertThat(completed.path("balances").values())
@@ -174,6 +178,48 @@ class VerityPostgresIT {
     private static String reportCutoff(JdbcTemplate database) {
         return database.queryForObject("SELECT clock_timestamp()", OffsetDateTime.class)
                 .toInstant().toString();
+    }
+
+    @Test
+    void reportKeepsItsSnapshotWhenARecordedDecisionCommitsMidRequest() throws Exception {
+        String url = freshDatabase();
+        try (var application = api(url);
+             var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+             var sql = owner.createStatement();
+             var pool = Executors.newSingleThreadExecutor()) {
+            int port = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            String auditor = "auditor:" + AUDIT;
+            owner.setAutoCommit(false);
+            sql.execute("LOCK TABLE payout_decisions IN ACCESS EXCLUSIVE MODE");
+            sql.execute("""
+                    INSERT INTO payout_decisions (tenant_id,payout_ref,status,details)
+                    VALUES ('demo-merchant-01','snapshot-payout','PENDING',
+                        '{"currency":"INR","ruleVersion":1,"expectedNetMinor":100}')
+                    """);
+            String path = "/api/v1/reports/integrity?asOf=" + reportCutoff(db);
+            var inFlight = pool.submit(() -> requestAt(port, "GET", path, auditor, null, null));
+            try {
+                await(Duration.ofSeconds(10), () -> db.queryForObject("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+                            WHERE a.datname=current_database() AND a.usename='verity_runtime'
+                              AND l.relation='payout_decisions'::regclass AND NOT l.granted
+                        )
+                        """, Boolean.class));
+                assertThat(requestAt(port, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                        event("snapshot-cap", "snapshot-cap", "CAPTURE", "snapshot-payment", null, null, 10), null)
+                        .statusCode()).isEqualTo(202);
+            } finally {
+                owner.commit();
+            }
+            var earlier = inFlight.get(10, TimeUnit.SECONDS);
+            assertThat(earlier.statusCode()).as(earlier.body()).isEqualTo(200);
+            assertThat(JSON.readTree(earlier.body()).path("payouts").size()).isZero();
+            var later = requestAt(port, "GET", path, auditor, null, null);
+            assertThat(later.statusCode()).as(later.body()).isEqualTo(200);
+            assertThat(JSON.readTree(later.body()).path("payouts").get(0).path("expectedMinor").asLong()).isEqualTo(100);
+        }
     }
 
     @Test
@@ -248,6 +294,121 @@ class VerityPostgresIT {
     private static HttpResponse<String> runRequest(int port, String path, String auth, String key, String body)
             throws Exception {
         return requestAt(port, "POST", path, auth, body, key);
+    }
+
+    @Test
+    void processDeathDuringScopedOutcomeLeavesRunForAnotherProcess() throws Exception {
+        String url = freshDatabase();
+        UUID id = UUID.randomUUID();
+        try (var application = api(url);
+             var owner = DriverManager.getConnection(url, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
+             var sql = owner.createStatement()) {
+            var runs = application.getBean(com.verity.api.ScopedRuns.class);
+            var db = application.getBean(JdbcTemplate.class);
+            runs.accept(TENANT, "analyst", id, new com.verity.api.ScopedRuns.Scope("payment", "empty-pay",
+                    OffsetDateTime.parse(reportCutoff(db)), null, null, null, null, null));
+            sql.execute("""
+                    CREATE FUNCTION block_run_process() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN PERFORM pg_advisory_xact_lock(918750); RETURN NEW; END $$;
+                    CREATE TRIGGER block_run_process BEFORE INSERT ON reconciliation_run_outcomes
+                    FOR EACH ROW EXECUTE FUNCTION block_run_process();
+                    SELECT pg_advisory_lock(918750);
+                    """);
+            Process first = startWorker("run-crash-first", url);
+            try {
+                await(Duration.ofSeconds(25), () -> db.queryForObject("""
+                        SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=918750 AND NOT granted
+                        """, Long.class) == 1);
+                assertThat(first.destroyForcibly().waitFor(10, TimeUnit.SECONDS)).isTrue();
+                // A socket close may not interrupt an advisory wait until PostgreSQL checks the connection.
+                sql.execute("""
+                        SELECT pg_terminate_backend(a.pid,5000)
+                        FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+                        WHERE l.locktype='advisory' AND l.classid=0 AND l.objid=918750 AND NOT l.granted
+                          AND a.datname=current_database() AND a.usename='verity_runtime';
+                        """);
+                assertThat(runs.get(TENANT, id, 0, 1).status()).isEqualTo("ACCEPTED");
+            } finally {
+                stopWorker(first);
+                sql.execute("SELECT pg_advisory_unlock(918750)");
+                sql.execute("DROP TRIGGER block_run_process ON reconciliation_run_outcomes");
+            }
+            Process second = startWorker("run-crash-second", url);
+            try {
+                await(Duration.ofSeconds(25), () -> runs.get(TENANT, id, 0, 1).status().equals("COMPLETED"));
+                assertThat(db.queryForObject("SELECT count(*) FROM reconciliation_run_outcomes", Long.class)).isEqualTo(1);
+            } finally {
+                stopWorker(second);
+            }
+        }
+    }
+
+    @Test
+    void interruptedRecomputationClaimRecoversWithoutFinancialWrites() throws Exception {
+        String url = freshDatabase();
+        String path = "/api/v1/reconciliation/runs";
+        String key = UUID.randomUUID().toString();
+        String analyst = "analyst:" + ANALYST_PASSWORD;
+        try (var application = api(url);
+             var admin = DriverManager.getConnection(url, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
+             var sql = admin.createStatement();
+             var pool = Executors.newSingleThreadExecutor()) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            var worker = application.getBean(com.verity.api.ScopedRuns.class);
+            assertThat(requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                    event("raw-cap", "raw-cap", "CAPTURE", "raw-pay", "raw-payout", null, 100), null).statusCode())
+                    .isEqualTo(202);
+            String body = JSON.createObjectNode().put("kind", "payout").put("reference", "raw-payout")
+                    .put("mode", "RECOMPUTE").put("ruleVersion", 1).put("policyVersion", 1)
+                    .put("asOf", reportCutoff(db)).toString();
+            assertThat(runRequest(localPort, path, analyst, key, body).statusCode()).isEqualTo(202);
+            assertThat(runRequest(localPort, path, analyst, key, body.replace("\"policyVersion\":1", "\"policyVersion\":2"))
+                    .statusCode()).isEqualTo(409);
+            sql.execute("""
+                    CREATE FUNCTION run_test_pause() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN
+                        PERFORM pg_advisory_xact_lock(918749);
+                        RETURN NEW;
+                    END $$;
+                    CREATE TRIGGER run_test_pause BEFORE INSERT ON reconciliation_run_outcomes
+                    FOR EACH ROW EXECUTE FUNCTION run_test_pause();
+                    SELECT pg_advisory_lock(918749);
+                    """);
+            var interrupted = pool.submit(worker::processOne);
+            await(Duration.ofSeconds(5), () -> db.queryForObject("""
+                    SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=918749 AND NOT granted
+                    """, Long.class) == 1);
+            assertThat(worker.processOne()).isFalse();
+            try (var result = sql.executeQuery("""
+                    SELECT pg_terminate_backend(a.pid)
+                    FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+                    WHERE l.locktype='advisory' AND l.classid=0 AND l.objid=918749 AND NOT l.granted
+                      AND a.datname=current_database() AND a.usename='verity_runtime'
+                    """)) {
+                assertThat(result.next() && result.getBoolean(1)).isTrue();
+            }
+            assertThatThrownBy(() -> interrupted.get(10, TimeUnit.SECONDS))
+                    .isInstanceOf(java.util.concurrent.ExecutionException.class);
+            assertThat(db.queryForObject("SELECT count(*) FROM reconciliation_run_outcomes", Long.class)).isZero();
+            sql.execute("DROP TRIGGER run_test_pause ON reconciliation_run_outcomes");
+        }
+        try (var restarted = api(url)) {
+            var db = restarted.getBean(JdbcTemplate.class);
+            var worker = restarted.getBean(com.verity.api.ScopedRuns.class);
+            assertThat(worker.processOne()).isTrue();
+            assertThat(worker.processOne()).isFalse();
+            var result = worker.get(TENANT, UUID.fromString(key), 0, 10);
+            assertThat(result.status()).isEqualTo("COMPLETED");
+            assertThat(result.results()).hasSize(1);
+            assertThat(result.results().getFirst().path("status").asString()).isEqualTo("PENDING");
+            java.nio.file.Files.writeString(Path.of("target", "historical-run-fixture.json"), JSON.writeValueAsString(result));
+            for (String table : List.of("journals", "payout_decisions", "payment_decisions",
+                    "payout_movement_ownership", "payout_recommendation_approvals")) {
+                assertThat(db.queryForObject("SELECT count(*) FROM " + table, Long.class)).as(table).isZero();
+            }
+            assertThat(db.queryForObject("SELECT count(*) FROM reconciliation_run_outcomes", Long.class)).isEqualTo(1);
+        }
     }
 
     @Test
@@ -361,6 +522,7 @@ class VerityPostgresIT {
         String winner;
         String winningRequest;
         String committedApproval;
+        String beforeApproval;
         try (var application = api(url)) {
             int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
             var database = application.getBean(JdbcTemplate.class);
@@ -467,6 +629,17 @@ class VerityPostgresIT {
                 committedApproval = responses.get(index).body();
             }
             var approval = JSON.readTree(committedApproval);
+            beforeApproval = OffsetDateTime.parse(approval.path("approvedAt").asString()).minusNanos(1000).toInstant().toString();
+            var before = requestAt(localPort, "GET", "/api/v1/matches?asOf=" + beforeApproval, auditor, null, null);
+            assertThat(before.statusCode()).as(before.body()).isEqualTo(200);
+            assertThat(before.body()).isEqualTo("[]");
+            var after = requestAt(localPort, "GET", "/api/v1/matches?asOf=" + reportCutoff(database),
+                    auditor, null, null);
+            assertThat(after.statusCode()).as(after.body()).isEqualTo(200);
+            var match = JSON.readTree(after.body()).get(0);
+            assertThat(match.path("ownership").asString()).isEqualTo("MANUAL");
+            assertThat(match.path("recommendationId").asString()).isEqualTo(approval.path("recommendationId").asString());
+            assertThat(match.path("eventIds").size()).isEqualTo(4);
             assertThat(approval.path("maker").asString()).isEqualTo("analyst");
             assertThat(approval.path("reviewer").asString()).isEqualTo("reviewer");
             assertThat(approval.path("movements").values())
@@ -1664,9 +1837,13 @@ class VerityPostgresIT {
     }
 
     private static Process startWorker(String tag) throws java.io.IOException {
+        return startWorker(tag, dbUrl);
+    }
+
+    private static Process startWorker(String tag, String url) throws java.io.IOException {
         var builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-jar", "target/verity-0.1.0-SNAPSHOT.jar", "--spring.profiles.active=worker",
-                "--spring.datasource.url=" + dbUrl).redirectErrorStream(true)
+                "--spring.datasource.url=" + url).redirectErrorStream(true)
                 .redirectOutput(Path.of("target", "worker-" + tag + ".log").toFile());
         builder.environment().put("VERITY_DB_PASSWORD", RUNTIME_PASSWORD);
         builder.environment().remove("VERITY_MIGRATION_PASSWORD");

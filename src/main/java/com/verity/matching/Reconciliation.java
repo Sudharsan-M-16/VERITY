@@ -32,7 +32,7 @@ public final class Reconciliation {
         return payout(ref, input, 1, null);
     }
 
-    static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates) {
+    public static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates) {
         return payout(ref, input, version, maxBankCandidates, false);
     }
 

@@ -34,7 +34,8 @@ class IntegrityReportController {
     record Report(OffsetDateTime asOf, List<Map<String, Object>> sources,
                   List<Map<String, Object>> payouts, List<Map<String, Object>> balances,
                   List<Map<String, Object>> adjustments) {}
-    record Match(String payoutRef, long decisionId, OffsetDateTime decidedAt, String currency, List<UUID> eventIds) {}
+    record Match(String payoutRef, Long decisionId, OffsetDateTime decidedAt, String currency, List<UUID> eventIds,
+                 String ownership, UUID recommendationId) {}
 
     @GetMapping("/reports/integrity")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 15)
@@ -108,27 +109,41 @@ class IntegrityReportController {
         if (limit < 1 || limit > 200 || after.length() > 128) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid match page");
         }
+        String tenant = ApiSecurity.tenant(principal.getName());
+        var cutoff = cutoff(asOf);
         return jdbc.query("WITH heads AS (" + PAYOUT_HEADS + """
+                ), manual AS (
+                    SELECT a.payout_ref,NULL::bigint AS decision_id,a.approved_at AS decided_at,
+                           min(e.currency) AS currency,array_agg(o.event_id::text ORDER BY o.event_id) AS event_ids,
+                           'MANUAL' AS ownership,a.recommendation_id
+                    FROM payout_recommendation_approvals a
+                    JOIN payout_movement_ownership o USING (tenant_id,payout_ref,recommendation_id)
+                    JOIN source_events e USING (tenant_id,event_id,payout_ref)
+                    WHERE a.tenant_id=? AND a.approved_at<=? AND a.payout_ref>?
+                    GROUP BY a.payout_ref,a.approved_at,a.recommendation_id
                 )
-                SELECT payout_ref AS "payoutRef",decision_id AS "decisionId",decided_at AS "decidedAt",
-                       details->>'currency' AS currency,
-                       ARRAY(SELECT jsonb_array_elements_text(details->'allocatedEventIds')) AS "eventIds"
-                FROM heads WHERE status='MATCHED' AND payout_ref>?
+                SELECT * FROM manual
+                UNION ALL
+                SELECT h.payout_ref,h.decision_id,h.decided_at,h.details->>'currency',
+                       ARRAY(SELECT jsonb_array_elements_text(h.details->'allocatedEventIds')),
+                       'AUTOMATIC',NULL::uuid
+                FROM heads h WHERE h.status='MATCHED' AND h.payout_ref>?
+                    AND NOT EXISTS (SELECT 1 FROM manual m WHERE m.payout_ref=h.payout_ref)
                 ORDER BY payout_ref LIMIT ?
                 """, (rs, row) -> {
                     var array = rs.getArray(5);
                     try {
                         var ids = java.util.Arrays.stream((String[]) array.getArray()).map(UUID::fromString).toList();
-                        return new Match(rs.getString(1), rs.getLong(2), rs.getObject(3, OffsetDateTime.class),
-                                rs.getString(4), ids);
+                        return new Match(rs.getString(1), rs.getObject(2, Long.class), rs.getObject(3, OffsetDateTime.class),
+                                rs.getString(4), ids, rs.getString(6), rs.getObject(7, UUID.class));
                     } finally {
                         array.free();
                     }
-                }, ApiSecurity.tenant(principal.getName()), cutoff(asOf), after, limit);
+                }, tenant, cutoff, tenant, cutoff, after, after, limit);
     }
 
-    private static OffsetDateTime cutoff(OffsetDateTime value) {
-        var now = OffsetDateTime.now(ZoneOffset.UTC);
+    private OffsetDateTime cutoff(OffsetDateTime value) {
+        var now = jdbc.queryForObject("SELECT clock_timestamp()", OffsetDateTime.class);
         if (value != null && value.isAfter(now)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "asOf cannot be in the future");
         }
