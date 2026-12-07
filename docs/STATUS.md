@@ -1,5 +1,24 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V14 scoped runs · 2026-12-07
+
+Scoped runs now pin the recorded decisions visible at acceptance and materialize an immutable paginated result. Supports payment/payout references and bounded occurrence windows, UUID idempotency per tenant, cancellation, and one terminal outcome. This mode summarizes recorded decisions. Raw-evidence recomputation, configurable policy selection, bounded persistent failure history, and run-specific forced worker termination and database restart remain open.
+
+Next: add a deterministic PostgreSQL failure test that holds the run outcome write, terminates the claimed worker, and verifies another worker finishes the accepted run. Then complete historical manual-match evidence, concurrent report verification and the independent report oracle before V15.
+
+[Scoped-run transaction semantics](adr/0011-scoped-reconciliation-runs.md)
+
+Verification on PostgreSQL 18.7 and Java 21 passed 6 unit and 34 integration tests with zero failures, errors or skips. Python passed 12 tests. Fresh install and populated V13 upgrade passed. The scoped-run fixture verifies concurrent HTTP retries, conflicting reuse, competing claims, API restart, tenant isolation, result pagination, late-evidence stability and cancellation. The initial integration run exposed HTTP 403 for a scope conflict. Registering the controller with the reconciliation exception handler restored HTTP 409 and the complete rerun passed.
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.9.0/24 -DbPort 55465
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+```
+
+Raw logs: `.local/omega-runs-verify.log` and `.local/omega-runs-final.log`.
+
 ## OMEGA V14 reporting checkpoint · 2026-12-07
 
 Verified the first reporting slice on PostgreSQL 18.7 with Temurin 21.0.13.1. Maven passed 6 unit and 33 integration tests with zero failures, errors or skips. Python passed 12 tests. The worked fixture pins receipt, processing and decision cutoffs, checks cash of 100 and receivable of zero, and verifies stable results after a late receipt. [Report contract](design/integrity-reporting.md) · [Requirements matrix](REQUIREMENTS-MATRIX.md) · [Release gates](RELEASE-GATES.md)

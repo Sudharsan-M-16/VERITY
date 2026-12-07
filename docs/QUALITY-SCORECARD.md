@@ -2,7 +2,7 @@
 
 | Dimension | Observed baseline | Gap |
 | --- | --- | --- |
-| Backend / API / database | Hosted V13 passed 6 Java unit and 32 PostgreSQL integration tests. V14 reporting checkpoint passed 6 unit and 33 integration tests locally, including a historical cutoff fixture. | Scoped-run endpoint and concurrent report validation. |
+| Backend / API / database | Hosted V13 passed 6 Java unit and 32 PostgreSQL integration tests. V14 scoped runs passed 6 unit and 34 integration tests locally, including fresh and populated V13 migrations. | Concurrent report validation, raw-evidence dry runs and forced run-worker recovery. |
 | Accounting / correctness | V13 smoke checked 73 events, four payouts, 49 journals, and eight zero-count SQL checks. | Independent report and ownership-transition comparisons. |
 | Concurrency / reliability | Worker and backend termination, restart, replay and a two-approval race exercised. | New reporting concurrency and governance transitions. |
 | Performance / scalability | V11 independent verification covered 100k payments. V13's smoke timings characterize only its small fixture. | Final revision measurements, resource ceilings and fair scheduling. |

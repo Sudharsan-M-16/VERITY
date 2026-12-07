@@ -68,6 +68,9 @@ class ApiSecurity {
                         .requestMatchers(HttpMethod.POST, "/api/v1/events", "/api/v1/events/batch").hasRole("INGESTOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/*").hasAnyRole("INGESTOR", "AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/ledger/**").hasRole("AUDITOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reconciliation/runs/*").hasAnyRole("AUDITOR", "ANALYST")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/reconciliation/runs",
+                                "/api/v1/reconciliation/runs/*/cancel").hasRole("ANALYST")
                         .requestMatchers(HttpMethod.GET, "/api/v1/reports/integrity",
                                 "/api/v1/reports/integrity.csv", "/api/v1/matches").hasRole("AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/payments/*", "/api/v1/payouts/*",

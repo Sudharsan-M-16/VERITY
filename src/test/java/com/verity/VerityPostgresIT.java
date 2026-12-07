@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 13;
+    private static final int SCHEMA_VERSION = 14;
     private static final String TENANT = "demo-merchant-01";
     private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -177,6 +177,80 @@ class VerityPostgresIT {
     }
 
     @Test
+    void scopedRunRetainsDecisionAcrossLateEvidenceAndCompetingWorkers() throws Exception {
+        String url = freshDatabase(13);
+        String collection = "/api/v1/reconciliation/runs";
+        String analyst = "analyst:" + ANALYST_PASSWORD;
+        String auditor = "auditor:" + AUDIT;
+        String key = UUID.randomUUID().toString();
+        String body;
+        try (var application = api(url)) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            assertThat(requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                    event("run-cap", "run-cap", "CAPTURE", "run-pay", null, null, 100), null).statusCode()).isEqualTo(202);
+            drain(application.getBean(LedgerWorker.class));
+            assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                    .isEqualTo(1);
+            body = JSON.createObjectNode().put("kind", "payment").put("reference", "run-pay")
+                    .put("asOf", reportCutoff(application.getBean(JdbcTemplate.class))).toString();
+            try (var pool = Executors.newFixedThreadPool(2)) {
+                var gate = new CountDownLatch(1);
+                java.util.concurrent.Callable<HttpResponse<String>> submit = () -> {
+                    gate.await();
+                    return runRequest(localPort, collection, analyst, key, body);
+                };
+                var first = pool.submit(submit);
+                var second = pool.submit(submit);
+                gate.countDown();
+                var a = first.get(10, TimeUnit.SECONDS);
+                var b = second.get(10, TimeUnit.SECONDS);
+                assertThat(a.statusCode()).as(a.body()).isEqualTo(202);
+                assertThat(b.statusCode()).as(b.body()).isEqualTo(202);
+                assertThat(a.body()).isEqualTo(b.body());
+            }
+            assertThat(runRequest(localPort, collection, analyst, key, body.replace("run-pay", "another-pay")).statusCode())
+                    .isEqualTo(409);
+        }
+        try (var restarted = api(url); var pool = Executors.newFixedThreadPool(2)) {
+            int localPort = ((WebServerApplicationContext) restarted).getWebServer().getPort();
+            var worker = restarted.getBean(com.verity.api.ScopedRuns.class);
+            assertThat(requestAt(localPort, "GET", collection + "/" + key, "auditor-two:" + SECOND, null, null)
+                    .statusCode()).isEqualTo(404);
+            var first = pool.submit(worker::processOne);
+            var second = pool.submit(worker::processOne);
+            assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(true, false);
+            var response = requestAt(localPort, "GET", collection + "/" + key, auditor, null, null);
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+            var run = JSON.readTree(response.body());
+            assertThat(run.path("status").asString()).isEqualTo("COMPLETED");
+            assertThat(run.path("results").get(0).path("reference").asString()).isEqualTo("run-pay");
+            assertThat(run.path("results").get(0).path("ruleVersion").asInt()).isEqualTo(1);
+            assertThat(JSON.readTree(requestAt(localPort, "GET", collection + "/" + key + "?after=1",
+                    auditor, null, null).body()).path("results").size()).isZero();
+            assertThat(requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                    event("run-late", "run-late", "CAPTURE", "run-pay", null, null, 200), null).statusCode()).isEqualTo(202);
+            drain(restarted.getBean(LedgerWorker.class));
+            assertThat(requestAt(localPort, "GET", collection + "/" + key, auditor, null, null).body())
+                    .isEqualTo(response.body());
+            assertThat(restarted.getBean(JdbcTemplate.class).queryForObject("SELECT count(*) FROM journals", Long.class))
+                    .isEqualTo(2);
+            String cancel = UUID.randomUUID().toString();
+            assertThat(runRequest(localPort, collection, analyst, cancel, body.replace("run-pay", "empty-pay")).statusCode())
+                    .isEqualTo(202);
+            var cancelled = requestAt(localPort, "POST", collection + "/" + cancel + "/cancel", analyst, null, null);
+            assertThat(cancelled.statusCode()).as(cancelled.body()).isEqualTo(200);
+            assertThat(JSON.readTree(cancelled.body()).path("status").asString()).isEqualTo("CANCELLED");
+            assertThat(worker.processOne()).isFalse();
+        }
+    }
+
+    private static HttpResponse<String> runRequest(int port, String path, String auth, String key, String body)
+            throws Exception {
+        return requestAt(port, "POST", path, auth, body, key);
+    }
+
+    @Test
     void ingestionReplaysConflictAndTenantIsolation() throws Exception {
         String body = event("identity", "cap-id", "CAPTURE", "pay-id", null, null, 1000);
         var first = ingest(body, 202);
@@ -278,7 +352,7 @@ class VerityPostgresIT {
     void competingRecommendationApprovalsAreAtomicAndReplayAfterRestart() throws Exception {
         String url = freshDatabase(12);
         assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
-                .isEqualTo(1);
+                .isEqualTo(SCHEMA_VERSION - 12);
         String payout = "ownership-split";
         String path = "/api/v1/payouts/" + payout + "/recommendations";
         String reviewer = "reviewer:" + REVIEWER_PASSWORD;
@@ -468,7 +542,7 @@ class VerityPostgresIT {
                         """, decision);
             }
             assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
-                    .isEqualTo(1);
+                    .isEqualTo(SCHEMA_VERSION - 12);
             assertThat(database.queryForObject("SELECT count(*) FROM payout_allocations", Long.class)).isEqualTo(4);
             assertThat(database.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isEqualTo(2);
             assertThat(database.queryForObject("""

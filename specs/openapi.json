@@ -15,6 +15,33 @@
     }
   ],
   "paths": {
+    "/api/v1/reconciliation/runs": {
+      "post": {
+        "summary": "Accept a durable reconciliation dry run",
+        "description": "Analyst only. Select payment or payout evidence by reference, a half-open occurrence window of at most 31 days, or both. The run pins recorded decisions visible at acceptance through asOf.",
+        "parameters": [{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["kind","asOf"],"properties":{
+          "kind":{"enum":["payment","payout"]},"reference":{"type":"string"},"asOf":{"type":"string","format":"date-time"},
+          "from":{"type":"string","format":"date-time"},"until":{"type":"string","format":"date-time"}
+        }}}}},
+        "responses":{"202":{"description":"Accepted or replayed run"},"400":{"description":"Invalid scope"},"409":{"description":"Key belongs to a different scope"},"422":{"description":"Snapshot exceeds resource limits"}}
+      }
+    },
+    "/api/v1/reconciliation/runs/{id}": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "get":{
+        "summary":"Read run status and page through persisted results",
+        "parameters":[
+          {"name":"after","in":"query","schema":{"type":"integer","minimum":0,"maximum":200,"default":0}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":50,"default":50}}
+        ],
+        "responses":{"200":{"description":"Run and result page"},"404":{"description":"Unknown run in the authenticated tenant"}}
+      }
+    },
+    "/api/v1/reconciliation/runs/{id}/cancel": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "post":{"summary":"Cancel an accepted run","responses":{"200":{"description":"Cancelled run"},"404":{"description":"Unknown run"},"409":{"description":"Run already completed"}}}
+    },
     "/api/v1/reports/integrity": {
       "get": {
         "summary": "Read a tenant-scoped integrity snapshot",
