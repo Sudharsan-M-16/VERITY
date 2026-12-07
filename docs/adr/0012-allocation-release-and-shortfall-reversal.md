@@ -6,6 +6,8 @@ A release proposal pins the original recommendation approval UUID, the tenant's 
 
 Historical matches show manual ownership from approval up to, and excluding, release. A release does not post a journal. Existing shortfall eligibility rules continue to apply independently.
 
+Automatic reconciliation after a recorded release ignores fully returned bank receipts when deciding which receipts compete for attribution. It keeps the original receipt and its linked reversal in the cash net and allocation evidence. Partially returned receipts still compete. Historical payout policy replay and raw-evidence recomputation retain the existing policy evaluation.
+
 Shortfall reversal supports an original VERITY shortfall write-off. Its proposal pins that journal, current policy, supporting event, and receipt observation. A distinct reviewer approves at most one reversal per original journal. A database trigger posts both lines and links the new journal to the original through `reversal_of`. It debits processor receivable and credits settlement shortfall expense for the original write-off amount. Cash and revenue are unaffected. The original journal remains immutable. The reversing journal's effective date is approval time.
 
 These workflows do not authorize reversing any arbitrary capture, refund, or bank movement. Existing source-linked lifecycle reversals retain their normal controls. Both governance actions assume trusted database runtime credentials and tenant-scoped local API identities.

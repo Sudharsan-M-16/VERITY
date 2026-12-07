@@ -35,10 +35,14 @@ public class Decisions {
         if (payout != null) {
             var inputs = inputs(tenant, payout, Scope.PAYOUT);
             var policy = policies.current(tenant);
-            boolean manuallyOwned = Boolean.TRUE.equals(jdbc.queryForObject("""
-                    SELECT EXISTS(SELECT 1 FROM active_manual_payouts WHERE tenant_id=? AND payout_ref=?)
-                    """, Boolean.class, tenant, payout));
-            var decision = Reconciliation.payout(payout, inputs, policy.version(), policy.maxBankCandidates(), manuallyOwned);
+            record Ownership(boolean manual, boolean released) {}
+            var ownership = jdbc.query("""
+                    SELECT EXISTS(SELECT 1 FROM active_manual_payouts WHERE tenant_id=? AND payout_ref=?),
+                           EXISTS(SELECT 1 FROM payout_allocation_releases WHERE tenant_id=? AND payout_ref=?)
+                    """, (rs, row) -> new Ownership(rs.getBoolean(1), rs.getBoolean(2)),
+                    tenant, payout, tenant, payout).getFirst();
+            var decision = Reconciliation.payout(payout, inputs, policy.version(), policy.maxBankCandidates(),
+                    ownership.manual(), ownership.released());
             var version = append(tenant, payout, Scope.PAYOUT, decision.status(), decision, decision.evidenceEventIds());
             if (version.isPresent() && !decision.allocatedEventIds().isEmpty()) {
                 var allocated = java.util.Set.copyOf(decision.allocatedEventIds());

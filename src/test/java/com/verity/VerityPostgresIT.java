@@ -1070,6 +1070,148 @@ class VerityPostgresIT {
     }
 
     @Test
+    void migratedManualOwnershipIsReleasedAndReacquiredByIndependentWorkers() throws Exception {
+        String url = freshDatabase(17);
+        String payout = "reacquire";
+        String root = "/api/v1/payouts/" + payout;
+        String analyst = "analyst:" + ANALYST_PASSWORD;
+        String reviewer = "reviewer:" + REVIEWER_PASSWORD;
+        String auditor = "auditor:" + AUDIT;
+        String ingestor = "ingestor:" + INGEST;
+        try (var application = api(url);
+             var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+             var sql = owner.createStatement()) {
+            int port = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            // Use the old ownership read shape while the current worker loads a V17 fixture.
+            sql.execute("""
+                    CREATE VIEW active_manual_payouts AS SELECT * FROM payout_recommendation_approvals;
+                    CREATE VIEW payout_allocation_releases AS SELECT tenant_id,payout_ref
+                        FROM payout_recommendation_approvals WHERE false;
+                    GRANT SELECT ON active_manual_payouts TO verity_runtime;
+                    GRANT SELECT ON payout_allocation_releases TO verity_runtime;
+                    """);
+            var receipts = new java.util.ArrayList<String>();
+            for (String event : List.of(
+                    event("reclaim-cap", "reclaim-cap", "CAPTURE", "reclaim-pay", payout, null, 100),
+                    event("reclaim-decl", "reclaim-decl", "PAYOUT_DECLARED", null, payout, null, 100),
+                    event("reclaim-bank-a", "reclaim-bank-a", "BANK_SETTLEMENT", null, payout, "reclaim-decl", 40),
+                    event("reclaim-bank-b", "reclaim-bank-b", "BANK_SETTLEMENT", null, payout, null, 60))) {
+                var receipt = requestAt(port, "POST", "/api/v1/events", ingestor, event, null);
+                assertThat(receipt.statusCode()).as(receipt.body()).isEqualTo(202);
+                receipts.add(JSON.readTree(receipt.body()).path("eventId").asString());
+            }
+            drain(application.getBean(LedgerWorker.class));
+            UUID recommendation = UUID.randomUUID();
+            var suggestion = requestAt(port, "POST", root + "/recommendations", analyst,
+                    recommendation(recommendation.toString(), receipts.get(1)).toString(), null);
+            assertThat(suggestion.statusCode()).as(suggestion.body()).isEqualTo(200);
+            assertThat(JSON.readTree(suggestion.body()).path("outcome").path("status").asString()).isEqualTo("UNIQUE");
+            // Unmodified V17 approval trigger materializes the old ownership rows.
+            db.update("""
+                    INSERT INTO payout_recommendation_approvals (tenant_id,payout_ref,recommendation_id,maker,reviewer,note)
+                    VALUES (?,?,?,'analyst','reviewer','V17 upgrade fixture')
+                    """, TENANT, payout, recommendation);
+            assertThat(db.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isEqualTo(4);
+            String manualTime = reportCutoff(db);
+            sql.execute("DROP VIEW active_manual_payouts,payout_allocation_releases");
+            assertThat(Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load().migrate().migrationsExecuted)
+                    .isEqualTo(SCHEMA_VERSION - 17);
+            assertThat(db.queryForObject("SELECT count(*) FROM payout_manual_movements", Long.class)).isEqualTo(4);
+            for (String event : List.of(
+                    event("reclaim-reverse", "reclaim-reverse", "BANK_REVERSAL", null, payout, "reclaim-bank-b", -60),
+                    event("reclaim-replacement", "reclaim-replacement", "BANK_SETTLEMENT", null, payout, "reclaim-decl", 60))) {
+                var receipt = requestAt(port, "POST", "/api/v1/events", ingestor, event, null);
+                assertThat(receipt.statusCode()).as(receipt.body()).isEqualTo(202);
+            }
+            String proposal = UUID.randomUUID().toString();
+            String releases = root + "/allocation-releases";
+            var draft = JSON.createObjectNode().put("releaseId", proposal).put("recommendationId", recommendation.toString())
+                    .put("evidenceId", receipts.get(2)).put("policyVersion", 1).put("reason", "Replacement receipt received");
+            var proposed = requestAt(port, "POST", releases, analyst, draft.toString(), null);
+            assertThat(proposed.statusCode()).as(proposed.body()).isEqualTo(200);
+            var before = allocationLedger(db);
+            String approval = releases + "/" + proposal + "/approve";
+            String note = "{\"reason\":\"Release old allocation before processing corrections\"}";
+            HttpResponse<String> approved;
+            sql.execute("""
+                    CREATE FUNCTION hold_release_commit() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN PERFORM pg_advisory_xact_lock(918753); RETURN NEW; END $$;
+                    CREATE TRIGGER hold_release_commit AFTER INSERT ON payout_allocation_releases
+                    FOR EACH ROW EXECUTE FUNCTION hold_release_commit();
+                    SELECT pg_advisory_lock(918753);
+                    """);
+            try (var race = Executors.newFixedThreadPool(2)) {
+                var release = race.submit(() -> requestAt(port, "POST", approval, reviewer, note, null));
+                java.util.concurrent.Future<HttpResponse<String>> closure;
+                try {
+                    await(Duration.ofSeconds(3), () -> db.queryForObject("""
+                            SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory'
+                                          AND classid=0 AND objid=918753 AND NOT granted)
+                            """, Boolean.class));
+                    closure = race.submit(() -> requestAt(port, "POST", "/api/v1/events", ingestor,
+                            event("reclaim-close", "reclaim-close", "SOURCE_WINDOW_CLOSED", null, payout, null, 0), null));
+                    await(Duration.ofSeconds(3), () -> db.queryForObject("""
+                            SELECT count(*) FROM pg_stat_activity WHERE datname=current_database()
+                                AND usename='verity_runtime' AND wait_event='advisory'
+                            """, Long.class) == 2);
+                } finally {
+                    sql.execute("SELECT pg_advisory_unlock(918753)");
+                }
+                approved = release.get(10, TimeUnit.SECONDS);
+                var late = closure.get(10, TimeUnit.SECONDS);
+                assertThat(late.statusCode()).as(late.body()).isEqualTo(202);
+            }
+            sql.execute("DROP TRIGGER hold_release_commit ON payout_allocation_releases");
+            assertThat(approved.statusCode()).as(approved.body()).isEqualTo(200);
+            var after = allocationLedger(db);
+            assertThat(after).isEqualTo(before);
+            assertThat(db.queryForObject("SELECT count(*) FROM payout_movement_ownership", Long.class)).isZero();
+            String emptyTime = reportCutoff(db);
+            sql.execute("SELECT pg_advisory_lock(hashtextextended('demo-merchant-01',923732))");
+            Process first = null;
+            Process second = null;
+            try {
+                try {
+                    first = startWorker("reacquire-a", url);
+                    second = startWorker("reacquire-b", url);
+                    await(Duration.ofSeconds(30), () -> db.queryForObject("""
+                            SELECT count(*) FROM pg_stat_activity
+                            WHERE datname=current_database() AND usename='verity_runtime' AND wait_event='advisory'
+                            """, Long.class) == 2);
+                } finally {
+                    sql.execute("SELECT pg_advisory_unlock(hashtextextended('demo-merchant-01',923732))");
+                }
+                await(Duration.ofSeconds(20), () -> db.queryForObject("""
+                        SELECT count(*) FROM payout_movement_ownership WHERE automatic_decision_id IS NOT NULL
+                        """, Long.class) == 5);
+                assertThat(requestAt(port, "POST", approval, reviewer, note, null).body()).isEqualTo(approved.body());
+            } finally {
+                stopWorker(first);
+                stopWorker(second);
+            }
+            var manual = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + manualTime, auditor, null, null).body());
+            var empty = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + emptyTime, auditor, null, null).body());
+            var automatic = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + reportCutoff(db), auditor, null, null).body());
+            assertThat(manual.get(0).path("ownership").asString()).isEqualTo("MANUAL");
+            assertThat(empty.size()).isZero();
+            assertThat(automatic.get(0).path("ownership").asString()).isEqualTo("AUTOMATIC");
+            assertThat(automatic.get(0).path("eventIds").size()).isEqualTo(5);
+            java.nio.file.Files.writeString(Path.of("target", "allocation-reacquisition-fixture.json"), JSON.writeValueAsString(
+                    java.util.Map.of("before", before, "after", after, "final", allocationLedger(db),
+                            "manual", manual, "released", empty, "automatic", automatic)));
+        }
+    }
+
+    private static List<String> allocationLedger(JdbcTemplate db) {
+        return db.queryForList("""
+                SELECT j.economic_effect_key || ':' || l.account_code || ':' || l.side || ':' || l.amount_minor
+                FROM journals j JOIN journal_lines l USING (tenant_id,journal_id,currency)
+                ORDER BY j.economic_effect_key,l.line_no
+                """, String.class);
+    }
+
+    @Test
     void populatedV12UpgradePreservesAutomaticOwnershipAndHistory() throws Exception {
         String url = freshDatabase(12);
         String payout = "upgrade-owned";

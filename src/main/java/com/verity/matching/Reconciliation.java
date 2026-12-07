@@ -5,6 +5,7 @@ import com.verity.domain.Event.Type;
 import java.math.BigInteger;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -33,13 +34,16 @@ public final class Reconciliation {
     }
 
     public static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates) {
-        return payout(ref, input, version, maxBankCandidates, false);
+        return payout(ref, input, version, maxBankCandidates, false, false);
     }
 
-    static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates, boolean manuallyOwned) {
+    static Payout payout(String ref, List<Input> input, int version, Integer maxBankCandidates,
+                         boolean manuallyOwned, boolean released) {
         List<Input> eligible = input.stream().filter(Input::eligible).toList();
         var declarations = ofType(eligible, Type.PAYOUT_DECLARED);
         var banks = ofType(eligible, Type.BANK_SETTLEMENT);
+        var bankReversals = ofType(eligible, Type.BANK_REVERSAL);
+        var candidates = released ? liveBankCandidates(banks, bankReversals) : banks;
         var closures = ofType(eligible, Type.SOURCE_WINDOW_CLOSED);
         var gross = sum(eligible, Type.CAPTURE);
         var fee = sum(eligible, Type.PROCESSING_FEE);
@@ -48,14 +52,14 @@ public final class Reconciliation {
         var chargebackReversals = sum(eligible, Type.CHARGEBACK_REVERSAL);
         var expected = gross.subtract(fee).subtract(refunds).subtract(chargebacks).add(chargebackReversals);
         BigInteger declared = declarations.size() == 1 ? sum(declarations, Type.PAYOUT_DECLARED) : null;
-        boolean exceedsCandidateLimit = maxBankCandidates != null && banks.size() > maxBankCandidates;
-        boolean explicitSplit = !exceedsCandidateLimit && declarations.size() == 1 && banks.size() > 1
-                && banks.stream().allMatch(bank -> declarations.getFirst().record().equals(bank.relatedRef()));
-        boolean wrongDeclaration = declarations.size() == 1 && banks.size() == 1
-                && banks.getFirst().relatedRef() != null
-                && !declarations.getFirst().record().equals(banks.getFirst().relatedRef());
-        BigInteger observed = banks.size() == 1 || explicitSplit
-                ? sum(banks, Type.BANK_SETTLEMENT).add(sum(eligible, Type.BANK_REVERSAL)) : null;
+        boolean exceedsCandidateLimit = maxBankCandidates != null && candidates.size() > maxBankCandidates;
+        boolean explicitSplit = !exceedsCandidateLimit && declarations.size() == 1 && candidates.size() > 1
+                && candidates.stream().allMatch(bank -> declarations.getFirst().record().equals(bank.relatedRef()));
+        boolean wrongDeclaration = declarations.size() == 1 && candidates.size() == 1
+                && candidates.getFirst().relatedRef() != null
+                && !declarations.getFirst().record().equals(candidates.getFirst().relatedRef());
+        BigInteger observed = candidates.size() == 1 || explicitSplit
+                ? sum(banks, Type.BANK_SETTLEMENT).add(sum(bankReversals, Type.BANK_REVERSAL)) : null;
         BigInteger delta = observed == null ? null : observed.subtract(expected);
         var cutoff = closures.stream().map(Input::occurredAt).max(OffsetDateTime::compareTo).orElse(null);
         boolean complete = cutoff != null && declarations.size() == 1
@@ -67,7 +71,7 @@ public final class Reconciliation {
         } else if (exceedsCandidateLimit) {
             status = "AMBIGUOUS";
             reason = "BANK_CANDIDATE_LIMIT_EXCEEDED";
-        } else if (declarations.size() > 1 || banks.size() > 1 && !explicitSplit) {
+        } else if (declarations.size() > 1 || candidates.size() > 1 && !explicitSplit) {
             status = "AMBIGUOUS";
             reason = declarations.size() > 1 ? "MULTIPLE_PAYOUT_DECLARATIONS" : "MULTIPLE_BANK_SETTLEMENTS";
         } else if (hasReason(input, "INVALID_LIFECYCLE") || hasReason(input, "RETRIES_EXHAUSTED")) {
@@ -109,6 +113,16 @@ public final class Reconciliation {
         return new Payout(ref, "INR", version, status, reason, gross, fee, refunds, chargebacks, chargebackReversals,
                 expected, declared, observed, delta, complete, cutoff, input.stream().map(Input::eventId).toList(),
                 List.copyOf(allocated));
+    }
+
+    private static List<Input> liveBankCandidates(List<Input> banks, List<Input> reversals) {
+        var reversedAmounts = new HashMap<String, BigInteger>();
+        reversals.forEach(reversal -> reversedAmounts.merge(reversal.relatedRef(),
+                BigInteger.valueOf(reversal.amount()).abs(), BigInteger::add));
+        // On release, fully returned receipts no longer compete for attribution. Both movements stay in the cash net.
+        var live = banks.stream().filter(bank -> !BigInteger.valueOf(bank.amount()).abs()
+                .equals(reversedAmounts.get(bank.record()))).toList();
+        return live.isEmpty() ? banks : live;
     }
 
     public static Payment payment(String ref, List<Input> input) {

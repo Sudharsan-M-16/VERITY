@@ -1,5 +1,19 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V15 closure · 2026-12-07
+
+Parent `da055f1`. A populated database at **schema V17** preserved the original four manual ownership rows on upgrade to **schema V19**. In the test, a late receipt waited on the release's payout lock, then two independent worker JVMs waited on the tenant lock while claiming pending work. Once released, the workers produced one exclusive current automatic allocation. The match feed showed manual, released, and automatic states at the respective cutoffs. The independent checker verified the original journal projection was identical across release and that the returned and replacement bank receipts preserved 100 cash and zero receivable. [ADR](adr/0012-allocation-release-and-shortfall-reversal.md)
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.26.0/24 -DbPort 55482 -HttpPort 58145 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
+python verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python -m unittest discover -s verify -p 'test_*.py'
+```
+
+Maven passed six unit and 42 PostgreSQL integration tests, with zero failures or skips. Earlier full disposition and reversal model evidence remains linked below. Raw regression: `.local/omega-v15-close.log`. Worker logs: `target/worker-reacquire-a.log` and `target/worker-reacquire-b.log`. Next: verify signed-only intake, nonce races, rotation/revocation and the unsupported-currency boundary.
+
 ## OMEGA V15 allocation release and compensating reversal · 2026-12-07
 
 Parent `ed1da42`. Schema V18 adds immutable release proposals, current-evidence review, archived movement claims, and historical ownership intervals. Schema V19 adds a separate maker-checker workflow for reversing one original payout shortfall write-off. The reversal posts an exact linked inverse while preserving the original journal and approval. [Accounting and ownership decisions](adr/0012-allocation-release-and-shortfall-reversal.md)

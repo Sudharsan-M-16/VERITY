@@ -3,7 +3,7 @@
 | Gate | Evidence required |
 | --- | --- |
 | V14 | Historical reports exclude later receipts, processing and decisions. PostgreSQL tests verify read snapshots, tenant scope, response bounds and exports. Scoped runs require durable identity, pinned policy, bounded execution and recovery. |
-| V15 | Payment review, manual release, and shortfall reversal have scoped PostgreSQL and model evidence. Before closure, verify automatic reacquisition with actual competing workers and backfill from populated V17 manual ownership. [Evidence](STATUS.md) |
+| V15 | PostgreSQL verifies payment review, manual release, shortfall reversal, populated schema V17 backfill and automatic reacquisition by independent workers. Independent fixtures and earlier model mutations cover the scoped accounting and ownership controls. [Evidence](STATUS.md) |
 | V16 | Verify key identity, revocation, byte-level signatures, nonce concurrency and tenant/source bounds. Supported currency accounting requires independent balance and rounding tests. |
 | V17 | Match oracle output across each measured release workload, preserve negative results and report actual resources and variance. Bounded formal checks require a deliberate mutation. |
 | V18 | Verify disposable backup/restore, security role constraints, bounded metrics, Compose and CI-equivalent tests. Hosted execution requires authorization and zero additional cost. |
