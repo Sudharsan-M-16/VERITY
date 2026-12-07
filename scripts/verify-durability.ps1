@@ -8,6 +8,7 @@ param(
     [ValidateRange(0,100000)][int]$SmokePayments = 0,
     [ValidateRange(0,2147483647)][int]$SmokeSeed = 42,
     [ValidateRange(1,16)][int]$SmokeClients = 1,
+    [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
     [ValidateRange(1,8)][int]$WorkerCount = 2,
     [ValidateRange(1,64)][int]$HttpBatch = 1,
     [ValidateRange(1,32)][int]$WorkerBatch = 1,
@@ -150,7 +151,8 @@ try {
                 }
             }
         }
-        python bench/run.py $inputPath "$run/oracle" --url $url --clients $SmokeClients --http-batch $HttpBatch @databaseOptions
+        $timeoutOptions = if ($null -ne $CompletionTimeoutSeconds) { @('--completion-timeout', $CompletionTimeoutSeconds) } else { @() }
+        python bench/run.py $inputPath "$run/oracle" --url $url --clients $SmokeClients --http-batch $HttpBatch @databaseOptions @timeoutOptions
         $benchExit = $LASTEXITCODE
         if ($ProfileRun) {
             Stop-Job $sampler

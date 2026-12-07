@@ -1,5 +1,13 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V17 1,000-payment checkpoint · 2026-12-07
+
+Application baseline `a15250b`. The profiled, checksum-verified seed-52 workload passed on PostgreSQL 18.7. The oracle checked 1,000 payments, 3,650 events, 200 payouts, and 2,450 journals, with eight zero-count SQL checks. Added a disk-backed exact-reference payment projection comparator with lossless integer arithmetic and streaming inputs. The retained 1,000-payment export and 13 Python tests passed. The pure payout/journal oracle still holds aggregate state in memory. [Exact commands and metrics](evidence/2026-12-07-v17-1k.md)
+
+During development, the Windows SQLite spool exposed an open cursor on a mismatched row. Explicitly closing both read cursors before spool cleanup fixed the cause. Regression cases reject missing, duplicate, and altered projection rows and transport/economic identity conflicts.
+
+Next scale step: repeat seed 52 with 10,000 payments and verify its full financial digest before authorizing the 100,000-payment run. No million-payment claim.
+
 ## OMEGA V16 signed ingestion · 2026-12-07
 
 Parent `f4af48f`. Database schema V20 adds append-only nonce and revocation evidence. The signed route enforces HMAC over tenant, source, timestamp, nonce and exact bytes. Scoped keys can overlap during rotation. Revocation is persistent and ordered against admissions. Signed-only mode disables both Basic-auth write routes. Authenticated unsupported currency returns 422 with no receipt or work item. [Signing protocol and trust model](adr/0013-signed-ingestion.md)

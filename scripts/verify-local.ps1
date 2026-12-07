@@ -16,6 +16,7 @@ param(
     [ValidateRange(0,100000)][int]$SmokePayments = 0,
     [ValidateRange(0,2147483647)][int]$SmokeSeed = 42,
     [ValidateRange(1,16)][int]$SmokeClients = 1,
+    [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
     [ValidateRange(1,8)][int]$WorkerCount = 2
 )
 $ErrorActionPreference = 'Stop'
@@ -70,7 +71,9 @@ networks:
             if ($LASTEXITCODE) { throw 'Maven verification failed' }
         }
         if ($Durability -or $SmokePayments -gt 0) {
-            & "$PSScriptRoot/verify-durability.ps1" -Project $project -Distro $Distro -ComposeOverride $override -HttpPort $HttpPort -SmokePayments $SmokePayments -SmokeSeed $SmokeSeed -SmokeClients $SmokeClients -WorkerCount $WorkerCount -ProfileRun:$ProfileRun -HttpBatch $HttpBatch -WorkerBatch $WorkerBatch -DatabaseVerify:$DatabaseVerify -InputDirectory $InputDirectory |
+            $timeoutOption = @{}
+            if ($null -ne $CompletionTimeoutSeconds) { $timeoutOption.CompletionTimeoutSeconds = $CompletionTimeoutSeconds }
+            & "$PSScriptRoot/verify-durability.ps1" -Project $project -Distro $Distro -ComposeOverride $override -HttpPort $HttpPort -SmokePayments $SmokePayments -SmokeSeed $SmokeSeed -SmokeClients $SmokeClients -WorkerCount $WorkerCount -ProfileRun:$ProfileRun -HttpBatch $HttpBatch -WorkerBatch $WorkerBatch -DatabaseVerify:$DatabaseVerify -InputDirectory $InputDirectory @timeoutOption |
                 Tee-Object -FilePath "$run/durability.log"
         }
     } finally {
