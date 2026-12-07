@@ -32,4 +32,10 @@ class ScopedRunController {
     ScopedRuns.Run cancel(@PathVariable UUID id, Principal actor) {
         return runs.cancel(ApiSecurity.tenant(actor.getName()), actor.getName(), id);
     }
+
+    @PostMapping("/{id}/redrive")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    ScopedRuns.Run redrive(@PathVariable UUID id, @RequestHeader("Idempotency-Key") UUID key, Principal actor) {
+        return runs.redrive(ApiSecurity.tenant(actor.getName()), actor.getName(), id, key);
+    }
 }

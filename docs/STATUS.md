@@ -1,5 +1,21 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V14 gate · 2026-12-07
+
+The requested V14 recovery, reporting and recomputation gate passed on Java 21 and PostgreSQL 18.7. Schema V15 adds bounded append-only attempts, backoff, terminal exhaustion, and administrator redrive from the original snapshot. Cancellation, execution and redrive share the request lock where they contend. Raw runs accept a bounded occurrence window. Tests exercised same-key recovery, nonretryable failure, poison-run isolation, both specified cancellation races, a report paused across journal and payout commit, and a populated V14 upgrade. The pre-existing process-death and PostgreSQL restart checks passed again.
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.16.0/24 -DbPort 55472 -HttpPort 58139 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json
+```
+
+Passed 6 unit, 39 PostgreSQL integration, and 12 Python tests with zero failures or skips. The independent historical checker verified the three window payouts and redrive provenance. The smoke verifier checked 20 payments, 73 events, four payouts and 49 journals. Eight SQL checks reported zero. The canonical digest matched the prior seed-81 check. Raw evidence: `.local/omega-v14-gate.log` and `.local/verity-check-51f43f6e36-durability/`. This checkpoint's parent is `53b132c`.
+
+An interrupted transaction cannot leave a committed attempt; recovery retains the accepted snapshot. Each report has its own database snapshot; no cross-request snapshot token is provided. Next executable action: add immutable payment investigation notes bound to a decision and its evidence, followed by versioned proposals and maker-checker controls.
+
 ## OMEGA V14 recomputation and recovery · 2026-12-07
 
 Starting commit `5bfe45b`. Added separate, version-pinned raw-evidence recomputation for one payment or payout reference, historical manual ownership in the match feed, and scoped-run fault tests. [Run semantics](adr/0011-scoped-reconciliation-runs.md) · [Historical reporting](design/integrity-reporting.md)

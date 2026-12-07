@@ -38,10 +38,27 @@ def verify(report, run):
     require(len(row["decision"]["evidenceEventIds"]), 1)
 
 
+def verify_window(run):
+    # Two processed captures of 137 and one admitted capture of 8, with no bank or declaration.
+    expected = [("window-a", 137, "DONE"), ("window-b", 137, "DONE"), ("window-c", 0, "READY")]
+    require(run["status"], "COMPLETED")
+    require(run["summary"], {"resultCount": 3, "statuses": {"PENDING": 3}})
+    if not run["recoveredFrom"]:
+        raise ValueError("Expected provenance linking the recovery to the failed run")
+    require([(r["reference"], r["decision"]["expectedNetMinor"], r["evidence"][0]["state"])
+             for r in run["results"]], expected)
+    require([r["decision"]["allocatedEventIds"] for r in run["results"]], [[], [], []])
+    require([r["ordinal"] for r in run["results"]], [1, 2, 3])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", type=Path)
     parser.add_argument("runs", type=Path)
+    parser.add_argument("--window", type=Path)
     args = parser.parse_args()
     verify(json.loads(args.reports.read_text(encoding="utf-8")), json.loads(args.runs.read_text(encoding="utf-8")))
     print("Verified two historical report snapshots and one raw-evidence run")
+    if args.window:
+        verify_window(json.loads(args.window.read_text(encoding="utf-8")))
+        print("Verified three scoped payout totals and the recovered window provenance")

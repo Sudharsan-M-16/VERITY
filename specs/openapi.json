@@ -18,7 +18,7 @@
     "/api/v1/reconciliation/runs": {
       "post": {
         "summary": "Accept a durable reconciliation dry run",
-        "description": "Analyst only. Select payment or payout evidence by reference, a half-open occurrence window of at most 31 days, or both. The run pins recorded decisions visible at acceptance through asOf.",
+        "description": "Analyst only. Select payment or payout evidence by reference, a half-open occurrence window of at most 31 days, or both. REVIEW pins recorded decisions. RECOMPUTE requires explicit rule and policy versions and pins source evidence and its historical processing state.",
         "parameters": [{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string","format":"uuid"}}],
         "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["kind","asOf"],"properties":{
           "kind":{"enum":["payment","payout"]},"reference":{"type":"string"},"asOf":{"type":"string","format":"date-time"},
@@ -43,6 +43,15 @@
     "/api/v1/reconciliation/runs/{id}/cancel": {
       "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
       "post":{"summary":"Cancel an accepted run","responses":{"200":{"description":"Cancelled run"},"404":{"description":"Unknown run"},"409":{"description":"Run already completed"}}}
+    },
+    "/api/v1/reconciliation/runs/{id}/redrive": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+      "post":{
+        "summary":"Recover a failed run using its immutable snapshot",
+        "description":"Administrator only. Creates a linked replacement. Retrying with the same key returns the same replacement.",
+        "parameters":[{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses":{"202":{"description":"Replacement run"},"403":{"description":"Forbidden"},"404":{"description":"Unknown run in tenant"},"409":{"description":"Key conflict or source run is ineligible"}}
+      }
     },
     "/api/v1/reports/integrity": {
       "get": {
