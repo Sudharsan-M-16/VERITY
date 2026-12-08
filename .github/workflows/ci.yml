@@ -31,7 +31,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
       - name: Configure disposable project
         shell: bash
         run: |
@@ -61,15 +60,6 @@ jobs:
         run: |
           python3 -m json.tool specs/openapi.json >/dev/null
           python3 -m json.tool specs/events.schema.json >/dev/null
-      - name: Retain test reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: verity-test-reports
-          path: |
-            target/surefire-reports/
-            target/failsafe-reports/
-            target/worker-*.log
       - name: Stop disposable database service
         if: always()
         run: docker compose -p "verity-ci-${{ github.run_id }}-${{ github.run_attempt }}" -f compose.yml -f .local/ci.override.yml stop db
