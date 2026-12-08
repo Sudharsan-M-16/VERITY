@@ -12,6 +12,8 @@ Local evidence supports 6 Java unit and 43 PostgreSQL integration passes with ze
 
 The public-release history review covered all 24 commits from the V13 remote tip through `32dc607`. It checked 186 new Git blobs, historical filenames and Git author metadata. No active credential, private key, confidential fixture, generated database, or unintended bulk artifact was found. The historical workspace path was already present in remote V13. The current document now uses a portable path. The master specification is unchanged.
 
+Published OMEGA as `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` by non-forced fast-forward to public `main`. The GitHub ref API confirmed the exact SHA after the push. The diff from the verified candidate is documentation only. This follow-up records the publication and marks the start of maintenance. [Published release commit](https://github.com/Sudharsan-M-16/VERITY/commit/370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a)
+
 Hosted execution remains pending. GitHub lists the standard public `ubuntu-24.04` runner as free. The existing workflow also uses Maven cache and uploads test artifacts. The authenticated billing usage call returned HTTP 404 with the required credential scope unavailable, so storage allowance and spending controls remain unconfirmed. [GitHub billing terms](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 ## OMEGA local release checkpoint · 2026-12-08

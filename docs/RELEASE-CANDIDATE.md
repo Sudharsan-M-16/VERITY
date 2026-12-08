@@ -1,5 +1,7 @@
 # VERITY OMEGA local release candidate
 
+Public release `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` contains the verified candidate and documentation updates. Hosted verification is pending. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)
+
 | Scope | Tested revision | Local result | Evidence and remaining limits |
 | --- | --- | --- | --- |
 | Original financial core, V14 scoped execution and V15 governance | Java application ancestry `a15250b` | 6 Java unit and 43 PostgreSQL integration tests passed on the December 8 rerun. | [Traceability](REQUIREMENTS-MATRIX.md) · [Financial fixtures and exact commands](STATUS.md). Compensating reversal applies to the established shortfall policy. |
