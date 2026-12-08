@@ -21,6 +21,8 @@ The independent V18 logical restore drill passed on retained synthetic smoke sta
 
 A second logical restore preserved a populated manual release and automatic reacquisition history. CI now pins checkout v7.0.1, setup-java v6.3.0 and upload-artifact v7.0.2 using upstream commit IDs and Node 24 action metadata. The workflow remains manual and retains read-only repository permissions. YAML parsing, pin checks, 14 Python tests, independent fixture commands, and API/event schema parsing passed locally. The Java contract was last verified by the V16 packaged gate. No hosted run was dispatched. Dependency vulnerability review, expanded observability, and off-cluster recovery remain open.
 
+A packaged dependency inventory mapped all 66 runtime JARs and found zero OSV advisories on December 8. Container OS packages and non-runtime build dependencies remain open. [Exact command and artifact provenance](evidence/2026-12-08-packaged-advisory-check.md)
+
 ## OMEGA V17 1,000-payment checkpoint · 2026-12-07
 
 Application baseline `a15250b`. The profiled, checksum-verified seed-52 workload passed on PostgreSQL 18.7. The oracle checked 1,000 payments, 3,650 events, 200 payouts, and 2,450 journals, with eight zero-count SQL checks. Added a disk-backed exact-reference payment projection comparator with lossless integer arithmetic and streaming inputs. The retained 1,000-payment export and 13 Python tests passed. The pure payout/journal oracle still holds aggregate state in memory. [Exact commands and metrics](evidence/2026-12-07-v17-1k.md)
