@@ -20,3 +20,20 @@ Baseline is V13 `f9772f6`. IDs refer to MASTER_PRD sections and named requiremen
 | §4 multi-currency/FX and §17 controlled extensions | P2 | NOT IMPLEMENTED | Currency-bearing INR journals and type restrictions | Specify rounding, balancing and independent FX ground truth before enabling conversions. |
 
 Sections 0, 1, 3, 5, 16 and 17 also govern project operation, architecture and evidence. [Release gates](RELEASE-GATES.md) track their procedural requirements. This grouped baseline is not an atomic requirement count.
+
+## OMEGA controls exercised on disposable PostgreSQL
+
+| Control | Test or command | Observed scope and limit |
+| --- | --- | --- |
+| Historical visibility | `reportKeepsItsSnapshotWhenARecordedDecisionCommitsMidRequest` | Concurrent receipt, journal and decision writes preserve the report snapshot. A new request may see commits that became visible later. |
+| Scoped run recovery | `processDeathDuringScopedOutcomeLeavesRunForAnotherProcess`, packaged restart gate | Real worker interruption and database restart preserve accepted work and a single terminal outcome. |
+| Retry, cancellation and redrive | `runBackoffExhaustionAndIdempotentRecoveryPreserveWindowSnapshot`, `cancellationWaitsForInFlightCompletionAndCannotOverwriteIt` | Bounded retries, stale keys, terminal races and immutable redrive provenance. |
+| Case review | `independentPaymentReviewIsVersionedAndReopensOnLateEvidence` | Distinct maker and checker, stale evidence conflict, one durable verdict, old verdict retained on reopening. |
+| Ownership release | `competingRecommendationApprovalsAreAtomicAndReplayAfterRestart` | Rollback on lost session, late receipt conflict, one accepted release, preserved historical claims. |
+| Ownership migration and reacquisition | `migratedManualOwnershipIsReleasedAndReacquiredByIndependentWorkers`, `check_allocation_fixture.py` | Populated schema V17 upgrade, receipt serialized with release, two worker processes, exact balances and three historical ownership cutoffs. |
+| Compensating reversal | `shortfallApprovalIsAtomicProtectedAndReplayable`, `check_reversal_fixture.py` | Exact linked inverse of a shortfall write-off. The original journal and cash balance remain intact. |
+| Ingress security | `signedSourceIngressRejectsTamperingAndConcurrentReplayAndEnforcesRevocation` | Raw-byte authentication, source/tenant isolation, nonce race, persistent revocation and safe unsupported-currency rejection. |
+| Backup and restore | `verify-postgres-restore.ps1` | Same-cluster logical restore preserves automated and manual ownership, journals, evidence and runtime ACLs. Full disaster recovery remains unverified. |
+| Bounded comparison | `test_disk_payment_projection`, `test_disk_workload_oracle` | Signed 64-bit ranges, malformed projections, conflicting deliveries, rehashed false labels and the actual canonical file. The legacy benchmark admission and collector are still memory-resident. |
+
+Java cases are in [VerityPostgresIT](../src/test/java/com/verity/VerityPostgresIT.java). [Execution evidence and commands](STATUS.md).
