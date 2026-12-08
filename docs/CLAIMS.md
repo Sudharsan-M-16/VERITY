@@ -1,5 +1,8 @@
 # Verified portfolio claims
 
+- Built disk-backed receipt and financial state verification. The 10,000-payment run matched 36,500 receipt identities and 24,500 journals, with a sampled Python working set below 59 MB. The two-tenant run matched each tenant independently. [Evidence](evidence/2026-12-08-bounded-collection.md)
+- Restored a governed reconciliation fixture into a separate PostgreSQL cluster. Verified 27 table digests, runtime access controls, eight SQL invariants and a historical API receipt. [Evidence](evidence/2026-12-08-off-cluster-restore.md)
+
 - Built a Java 21 and PostgreSQL reconciliation engine with durable exact-reference investigation history, immutable payout allocations, and balanced double-entry journals. Real PostgreSQL tests exercised identity conflicts, refunds, linked reversals, and tenant boundaries. [Core gates](evidence/core-gates.md)
 - Tested concurrent workers with forced process death, a backend connection terminated during journal processing, lost acknowledgments, whole-batch rollback and restart. Benchmarks preserved the expected ledger and payout projections. [Release regression](evidence/2026-12-04-release-regression.log)
 - Independently reconciled four 100,000-payment synthetic runs with 365,000 durable events, 20,000 payouts and 245,000 journals each. All produced the same canonical financial digest and eight zero-count SQL checks. [Original run](evidence/2026-12-03-100k.md) · [Repeat](evidence/2026-12-04-100k-repeat.md) · [Matched pair](evidence/2026-12-04-matched-100k.md)

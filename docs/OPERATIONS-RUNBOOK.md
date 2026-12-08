@@ -27,7 +27,9 @@ Use signed-only intake when exercising tenant- and source-specific authenticatio
 
 ## Backup and restore
 
-Use the [logical restore drill](evidence/2026-12-08-logical-restore.md) on a retained, quiescent smoke project. The script verifies project labels, retains the source, and restores into a uniquely named database. Check the archive checksum, table row counts and digests, and runtime journal privileges. The drill assumes roles already exist in the cluster. Recovery after whole-cluster loss, role recreation and point-in-time recovery require their own evidence.
+Use the [separate-cluster restore drill](evidence/2026-12-08-off-cluster-restore.md) on a retained, quiescent synthetic fixture. Pass `-OffCluster`, an isolated subnet and a free loopback API port. Compose initializes a fresh cluster with replacement credentials and the checked-in role policy. The script checks the transferred archive, 27 table counts and digests, runtime TCP authorization and eight SQL invariants. It starts the API and worker against the restored database and checks an original completed receipt through the API.
+
+The [same-cluster drill](evidence/2026-12-08-logical-restore.md) remains available for a smaller role-preserving check. Keep the archive and destination disposable and record the target project. The verified exercise uses one host and a quiescent snapshot. Point-in-time recovery, off-host redundancy and production recovery objectives still require separate evidence.
 
 ## Large-workload resource exhaustion
 

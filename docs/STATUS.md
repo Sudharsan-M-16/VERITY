@@ -1,5 +1,24 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA local release checkpoint · 2026-12-08
+
+The local release-equivalent gate reproduced 6 Java unit and 43 PostgreSQL integration passes, with zero failures, errors or skips. Independent tests passed 16 of 16. The packaged smoke verified database interruption, recovery of a scoped run, receipt replay and full projections for 20 synthetic payments, 73 new events, 4 payouts and 49 new journals. Allocation, reversal and historical Python fixtures passed. OpenAPI and event schema parsed.
+
+```powershell
+$env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.41.0/24 -DbPort 55489 -HttpPort 58160 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python -m unittest discover -s verify -p 'test_*.py'
+python verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
+python verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+python -m json.tool specs/openapi.json
+python -m json.tool specs/events.schema.json
+```
+
+Release gate log `.local/omega-finish-release-gate.log` and disposable artifact `.local/verity-check-d174e808d2/`. [Bounded collection and scale preflight](evidence/2026-12-08-bounded-collection.md) · [Separate-cluster restore](evidence/2026-12-08-off-cluster-restore.md) · [Grafana patch and advisory review](evidence/2026-12-08-container-advisories.md)
+
+The documented local candidate is the commit containing [RELEASE-CANDIDATE.md](RELEASE-CANDIDATE.md). The next external action requires publication authorization and zero-cost confirmation before hosted CI. Independent review, full image package advisory correlation and owner learning remain pending. The 1M stretch is deferred.
+
 ## OMEGA V17 scale and V18 operations checkpoint · 2026-12-08
 
 Seed-52 application artifact from `a15250b` passed 10,000-payment verification. The original oracle and the new disk-backed expected-state oracle agree on 36,500 events, 2,000 payouts and 24,500 journals. Eight SQL invariant counts were zero. The new oracle validates source identities and label checksums on disk, then hashes sorted expected results with one payout group of at most 2,048 events in memory. Fourteen Python tests passed, including detection of a rehashed false label. [Measured results and commands](evidence/2026-12-07-v17-10k.md)
