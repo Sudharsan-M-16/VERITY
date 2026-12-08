@@ -1,12 +1,12 @@
 # VERITY checkpoint · 2026-12-04
 
-## OMEGA V17 10,000-payment checkpoint · 2026-12-08
+## OMEGA V17 scale and V18 operations checkpoint · 2026-12-08
 
 Seed-52 application artifact from `a15250b` passed 10,000-payment verification. The original oracle and the new disk-backed expected-state oracle agree on 36,500 events, 2,000 payouts and 24,500 journals. Eight SQL invariant counts were zero. The new oracle validates source identities and label checksums on disk, then hashes sorted expected results with one payout group of at most 2,048 events in memory. Fourteen Python tests passed, including detection of a rehashed false label. [Measured results and commands](evidence/2026-12-07-v17-10k.md)
 
-The legacy intake and observed-state collector still hold aggregate maps in memory. V17 remains open until the 100,000-payment gate and comparative experiments finish.
+The legacy intake and observed-state collector still hold aggregate maps in memory.
 
-### Active 100,000-payment run
+### Verified 100,000-payment run
 
 The measured application source is `346ead5`, recorded by the runner before the evidence-only commits. Verified both seed-52 input hashes against the existing manifest. Preflight observed 201,300,217,856 bytes free on Windows, about 4,174,112 KiB free physical memory on the host, and 13,390 MiB available inside WSL. The previous benchmark crossed 7.681 GB of WAL and 2.442 GB sampled PostgreSQL working memory. This run uses the previously tested V11 configuration for comparison. The current 10k trial used a different configuration, so those timings do not isolate a scale effect.
 
@@ -17,13 +17,19 @@ Get-Content .local/omega-v17-100k.log -Tail 25
 
 Runner project `verity-check-45ac4bb8a6`. The **100,000-payment scale gate passed**, with 365,000 events, 20,000 payouts, 245,000 journals, 100,000 payment projections, and eight zero-count SQL invariants. Both oracle paths reproduced the historical digest. Durable completion throughput was 224.165 events/s and last-receipt payout p95 was 1,349.021 s. [Reproduction commands, profiles and comparison limits](evidence/2026-12-08-v17-100k.md)
 
-Next V17 evidence gate: run counterbalanced repeated comparisons of worker claim configurations, then decide whether measured improvements justify any default change. Separate resource costs of the end-to-end collector from the bounded canonical verifier before considering 1M.
+The four-arm V17 claim comparison passed. Although keyed reduced cumulative claim SQL, joined had higher durable throughput in both 1,000-payment runs. No default was changed. [Commands, variance and negative result](evidence/2026-12-08-v17-claim-control.md)
+
+Balanced and dominant two-tenant runs verified the complete per-tenant results for 1,000 payments per topology. Each checked 3,650 events, 200 payouts, 2,450 journals, and eight zero-count SQL invariants. [Configuration, manifests and results](evidence/2026-12-08-v17-tenant-topology.md)
+
+Next V17 engineering gate: replace whole-workload maps in `bench/run.py` and `bench/database_state.py` with a bounded receipt and actual-state spool before considering 1M. Preserve duplicate detection, exact latency percentiles and replay identities. First reproduce the existing verification baseline with `python -m unittest discover -s verify -p 'test_*.py'` (14 passed at this checkpoint) and the retained 100k replay commands in the scale evidence. Use the seed-52 1k command from the claim comparison for the first end-to-end regression after the collector change.
 
 The independent V18 logical restore drill passed on retained synthetic smoke state. It verified 27 tables, including 78 receipts, 52 journals, 40 active ownership rows and payout evidence, plus preserved journal ACLs. It briefly shared the host with the V17 backlog drain. [Evidence, commands and limitations](evidence/2026-12-08-logical-restore.md)
 
-A second logical restore preserved a populated manual release and automatic reacquisition history. CI now pins checkout v7.0.1, setup-java v6.3.0 and upload-artifact v7.0.2 using upstream commit IDs and Node 24 action metadata. The workflow remains manual and retains read-only repository permissions. YAML parsing, pin checks, 14 Python tests, independent fixture commands, and API/event schema parsing passed locally. The Java contract was last verified by the V16 packaged gate. No hosted run was dispatched. Dependency vulnerability review, expanded observability, and off-cluster recovery remain open.
+A second logical restore preserved a populated manual release and automatic reacquisition history. CI now pins checkout v7.0.1, setup-java v6.3.0 and upload-artifact v7.0.2 using upstream commit IDs and Node 24 action metadata. The workflow remains manual and retains read-only repository permissions. YAML parsing, pin checks, 14 Python tests, independent fixture commands, and API/event schema parsing passed locally. The Java contract was last verified by the V16 packaged gate with 6 unit and 43 PostgreSQL integration tests, zero failures or skips. Hosted verification of the updated workflow is pending. Container advisory review, additional alerting and off-cluster recovery remain open.
 
 A packaged dependency inventory mapped all 66 runtime JARs and found zero OSV advisories on December 8. Container OS packages and non-runtime build dependencies remain open. [Exact command and artifact provenance](evidence/2026-12-08-packaged-advisory-check.md)
+
+The current Compose observability smoke passed on `9fae181` application ancestry. It verified fourteen queue completions, one adjustment, eight provisioned Grafana panels, auditor scrape denial, successful allocation approval and eight zero-count SQL invariants. Reproduce with `.\scripts\verify-observability.ps1 -NetworkSubnet 10.93.32.0/24 -ApiPort 58150 -GrafanaPort 53150`. Logs: `.local/omega-v18-observability.log` and `.local/verity-observe-8a56fd1a49/`.
 
 ## OMEGA V17 1,000-payment checkpoint · 2026-12-07
 

@@ -12,6 +12,12 @@ The independent workload verifier compares stored receipts, every expected payou
 
 The bootstrap and migration roles are trusted to install schema and inspect the disposable benchmark. The API enforces actor and tenant scopes for synthetic clients and the runtime database role has bounded grants. Runtime tests cover duplicate receipts, client disconnect, forced worker death before and after commit, server restart, bounded retry and terminal quarantine. PostgreSQL lock release and transaction rollback are part of the failure model. [Recovery evidence](evidence/core-gates.md)
 
+## OMEGA follow-up on the governance and signing build
+
+The seed-52 100,000-payment run reproduced the historical financial digest across 365,000 source receipts, 20,000 payouts and 245,000 journals. HTTP admission reached 1,769.077 events/s and durable completion reached 224.165 events/s, with payout p95 at 1,349.021 seconds. Durable completion was slower than V11 under the recorded settings. Concurrent restore drills and a historical host power transition limit interpretation. The disk-backed oracle checked the expected state and retained observed exports with a sampled peak working set of 28.5 MB. [Run, resources and replay commands](evidence/2026-12-08-v17-100k.md)
+
+At 1,000 payments the counterbalanced claim comparison put joined at 236.175–236.832 durable events/s and keyed at 198.477–234.355. Keyed cumulative claim SQL fell to 0.234–0.311 seconds from 2.107–2.558. All four runs agreed financially. The default remains unchanged. Balanced and dominant two-tenant cases also passed each tenant oracle and all eight SQL checks. The topology comparison used one run per arm and distinct input hashes. [Claim comparison](evidence/2026-12-08-v17-claim-control.md) · [Tenant experiment](evidence/2026-12-08-v17-tenant-topology.md)
+
 ## Related mechanisms and hypotheses
 
 PostgreSQL presents `SKIP LOCKED` as suitable for multiple consumers of a queue-like table. The advisory lock protects a business boundary across rows. The earlier transaction comparison tested READ COMMITTED with explicit locking and SERIALIZABLE with bounded whole-transaction retries on small workloads. This experiment kept READ COMMITTED constant. [PostgreSQL locking](https://www.postgresql.org/docs/18/explicit-locking.html) · [Isolation semantics](https://www.postgresql.org/docs/18/transaction-iso.html) · [Local comparison](evidence/2026-12-04-transaction-modes.md)
