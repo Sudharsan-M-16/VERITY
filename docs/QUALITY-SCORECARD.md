@@ -6,7 +6,7 @@
 | Accounting / correctness | V13 smoke checked 73 events, four payouts, 49 journals, and eight zero-count SQL checks. | Independent report and ownership-transition comparisons. |
 | Governance and compensation | V15 PostgreSQL tests cover interrupted release, populated V17 backfill, competing worker processes, cutoff ownership and exact shortfall reversal. Independent fixtures verify the financial state. | The approved reversal policy covers shortfall write-offs. |
 | Concurrency / reliability | Worker and backend termination, restart, replay and a two-approval race exercised. | New reporting concurrency and governance transitions. |
-| Performance / scalability | V11 independently verified 100k. Current V17 artifacts passed the 1k and 10k scale gates with SQL, timing, JVM and WAL evidence. | Current 100k, repeatability and controlled contention experiments. |
+| Performance / scalability | Current V17 passed 1k, 10k and 100k with independently verified financial state and recorded SQL, timing, runtime and WAL evidence. | Repeated controlled contention experiments and bounded end-to-end collection before 1M. |
 | Security | PostgreSQL-backed tests verify tenant/source-bound signing, tamper and replay rejection, rotation/revocation and signed-only admission. | Dependency and operational audit review. |
 | Formal methods | Movement-ownership TLC found 98 distinct states and detected a deliberate exclusivity fault. | Ownership-release protocol and broader state-space bounds. |
 | DevOps / observability | V13 hosted job succeeded. Local dashboard provisioned eight panels. | Backup/restore and modernized CI verification. |

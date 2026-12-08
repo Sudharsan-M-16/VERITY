@@ -15,7 +15,9 @@ The measured application source is `346ead5`, recorded by the runner before the 
 Get-Content .local/omega-v17-100k.log -Tail 25
 ```
 
-Runner project `verity-check-45ac4bb8a6`. Evidence and configuration are in `.local/verity-check-45ac4bb8a6-workload/`. The workload is in progress. Use the report, canonical export, SQL invariants and payment projection from this project to close the gate. Run `python verify/disk_workload_oracle.py .local/workload-100k .local/verity-check-45ac4bb8a6-workload/oracle/report.json` using the final report path printed by the runner if its layout differs. This independently hashes the observed canonical file with bounded reads and compares it to the expected digest. The million-payment escalation remains deferred pending measured runtime and memory needs for the verification path.
+Runner project `verity-check-45ac4bb8a6`. The **100,000-payment scale gate passed**, with 365,000 events, 20,000 payouts, 245,000 journals, 100,000 payment projections, and eight zero-count SQL invariants. Both oracle paths reproduced the historical digest. Durable completion throughput was 224.165 events/s and last-receipt payout p95 was 1,349.021 s. [Reproduction commands, profiles and comparison limits](evidence/2026-12-08-v17-100k.md)
+
+Next V17 evidence gate: run counterbalanced repeated comparisons of worker claim configurations, then decide whether measured improvements justify any default change. Separate resource costs of the end-to-end collector from the bounded canonical verifier before considering 1M.
 
 The independent V18 logical restore drill passed on retained synthetic smoke state. It verified 27 tables, including 78 receipts, 52 journals, 40 active ownership rows and payout evidence, plus preserved journal ACLs. It briefly shared the host with the V17 backlog drain. [Evidence, commands and limitations](evidence/2026-12-08-logical-restore.md)
 
