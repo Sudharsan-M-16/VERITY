@@ -1,5 +1,11 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA V17 10,000-payment checkpoint · 2026-12-08
+
+Seed-52 application artifact from `a15250b` passed 10,000-payment verification. The original oracle and the new disk-backed expected-state oracle agree on 36,500 events, 2,000 payouts and 24,500 journals. Eight SQL invariant counts were zero. The new oracle validates source identities and label checksums on disk, then hashes sorted expected results with one payout group of at most 2,048 events in memory. Fourteen Python tests passed, including detection of a rehashed false label. [Measured results and commands](evidence/2026-12-07-v17-10k.md)
+
+The legacy intake and observed-state collector still hold aggregate maps in memory. V17 remains open until the 100,000-payment gate and comparative experiments finish.
+
 ## OMEGA V17 1,000-payment checkpoint · 2026-12-07
 
 Application baseline `a15250b`. The profiled, checksum-verified seed-52 workload passed on PostgreSQL 18.7. The oracle checked 1,000 payments, 3,650 events, 200 payouts, and 2,450 journals, with eight zero-count SQL checks. Added a disk-backed exact-reference payment projection comparator with lossless integer arithmetic and streaming inputs. The retained 1,000-payment export and 13 Python tests passed. The pure payout/journal oracle still holds aggregate state in memory. [Exact commands and metrics](evidence/2026-12-07-v17-1k.md)
