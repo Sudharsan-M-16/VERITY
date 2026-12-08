@@ -25,9 +25,17 @@ class WorkloadProperties(unittest.TestCase):
                        for i, row in enumerate(rows)]
             payouts = {key: {**value, "allocatedEventIds": [f"id:{rid}" for rid in value["allocated"]]}
                        for key, value in truth["payouts"].items()}
+            def observed(_container, _distro, _seed, spool, _deadline, _tenant):
+                for row, reply in zip(rows, replies, strict=True):
+                    spool.observe(dict(kind="receipt", eventId=reply["eventId"], source=row["source"],
+                                       sourceEventId=row["sourceEventId"], status="DONE"))
+                for ref, details in payouts.items():
+                    spool.observe(dict(kind="payout", ref=ref, details=details))
+                for key, journal in truth["journals"].items():
+                    spool.observe(dict(kind="journal", economicEffectKey=key, eventId=replies[0]["eventId"], **journal))
             error = HTTPError("http://127.0.0.1", 503, "storage unavailable", {}, None)
             with patch("bench.run.request", side_effect=[error, (200, replies)]) as submit, \
-                    patch("bench.run.database_state.collect", return_value=(payouts, truth["journals"])), \
+                    patch("bench.run.database_state.collect", side_effect=observed), \
                     patch("bench.run.time.sleep"), patch("builtins.print"):
                 run("http://127.0.0.1", folder, folder, 1, 64, "fixture", resume=True)
                 self.assertEqual(submit.call_args_list[0], submit.call_args_list[1])

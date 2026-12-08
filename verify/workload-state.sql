@@ -4,7 +4,7 @@
 \set tenant demo-merchant-01
 \endif
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
-SELECT jsonb_build_object('kind','receipt','eventId',e.event_id,'sourceEventId',e.source_event_id,'status',w.status)
+SELECT jsonb_build_object('kind','receipt','eventId',e.event_id,'source',e.source,'sourceEventId',e.source_event_id,'status',w.status)
 FROM source_events e LEFT JOIN work_items w USING (tenant_id,event_id)
 WHERE e.tenant_id=:'tenant' AND starts_with(e.source_event_id,:'prefix');
 

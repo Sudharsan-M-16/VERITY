@@ -2,6 +2,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from datetime import datetime
 import hashlib
 import json
@@ -12,7 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import database_state
 from bench.run import run
-from verify.compare_payments import expected_payments
+from verify.compare_payments import compare_disk
 from verify.workload_input import verified_rows
 
 
@@ -21,31 +22,35 @@ def partition(folder, output):
     tenants = {"demo-merchant-01", "demo-merchant-02"}
     if manifest.get("tenant_topology") not in {"balanced", "dominant"} or set(manifest["tenant_event_counts"]) != tenants:
         raise ValueError("Expected a balanced or dominant two-tenant input")
-    groups = {tenant: {name: [] for name in ("events", "labels")} for tenant in sorted(tenants)}
+    groups = {tenant: {**manifest, "source_counts": {}, "payout_count": 0, "tenant": tenant}
+              for tenant in sorted(tenants)}
+    for tenant in groups:
+        (output / tenant / "input").mkdir(parents=True, exist_ok=True)
     for name, digest in [("events", "event_sha256"), ("labels", "label_sha256")]:
-        for row in verified_rows(folder / (name + ".ndjson"), manifest[digest]):
-            groups[row["tenantId"]][name].append(row)
-    if sum(len(group["labels"]) for group in groups.values()) != manifest["payout_count"]:
+        checksums = {tenant: hashlib.sha256() for tenant in groups}
+        with ExitStack() as stack:
+            streams = {tenant: stack.enter_context((output / tenant / "input" / (name + ".ndjson")).open("wb"))
+                       for tenant in groups}
+            for row in verified_rows(folder / (name + ".ndjson"), manifest[digest]):
+                tenant = row["tenantId"]
+                metadata = groups[tenant]
+                if name == "labels":
+                    metadata["payout_count"] += 1
+                else:
+                    counts = metadata["source_counts"]
+                    counts[row["source"]] = counts.get(row["source"], 0) + 1
+                line = (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode()
+                checksums[tenant].update(line)
+                streams[tenant].write(line)
+        for tenant, checksum in checksums.items():
+            groups[tenant][digest] = checksum.hexdigest()
+    if sum(group["payout_count"] for group in groups.values()) != manifest["payout_count"]:
         raise ValueError("Incorrect payout label count")
-    for tenant, group in groups.items():
-        directory = output / tenant / "input"
-        directory.mkdir(parents=True, exist_ok=True)
-        source_counts = {}
-        for row in group["events"]:
-            source_counts[row["source"]] = source_counts.get(row["source"], 0) + 1
-        if len(group["events"]) != manifest["tenant_event_counts"][tenant]:
+    for tenant, metadata in groups.items():
+        if sum(metadata["source_counts"].values()) != manifest["tenant_event_counts"][tenant]:
             raise ValueError("Incorrect event count for " + tenant)
-        metadata = {**manifest, "payout_count": len(group["labels"]), "source_counts": source_counts,
-                    "logical_payments": source_counts["MERCHANT"], "tenant": tenant}
-        for name, digest in [("events", "event_sha256"), ("labels", "label_sha256")]:
-            with (directory / (name + ".ndjson")).open("wb") as stream:
-                checksum = hashlib.sha256()
-                for row in group[name]:
-                    line = (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode()
-                    checksum.update(line)
-                    stream.write(line)
-            metadata[digest] = checksum.hexdigest()
-        (directory / "manifest.json").write_text(json.dumps(metadata) + "\n", encoding="utf-8")
+        metadata["logical_payments"] = metadata["source_counts"]["MERCHANT"]
+        (output / tenant / "input" / "manifest.json").write_text(json.dumps(metadata) + "\n", encoding="utf-8")
     return manifest, groups
 
 
@@ -61,11 +66,12 @@ def execute(args):
         def export(sql):
             return subprocess.run(command, input=sql, text=True, encoding="utf-8", capture_output=True, check=True).stdout
 
-        rows = [json.loads(line) for line in export(
-            (database_state.SQL_ROOT / "workload-payments.sql").read_text(encoding="utf-8")).splitlines() if line]
-        actual = {row["paymentRef"]: row for row in rows}
-        if len(rows) != len(actual) or actual != expected_payments(groups[tenant]["events"]):
-            raise ValueError("Exact payment comparison failed for " + tenant)
+        projection = directory / "oracle/payment-projection.ndjson"
+        with (database_state.SQL_ROOT / "workload-payments.sql").open("rb") as sql, projection.open("wb") as stream:
+            subprocess.run(command, stdin=sql, stdout=stream, check=True)
+        events = verified_rows(directory / "input/events.ndjson", groups[tenant]["event_sha256"])
+        with projection.open(encoding="utf-8") as stream:
+            verified = compare_disk(events, (json.loads(line) for line in stream), projection.parent)
         stats = json.loads(export("""
             WITH f AS (
                 SELECT e.received_at,w.completed_at FROM source_events e JOIN work_items w USING (tenant_id,event_id)
@@ -77,13 +83,11 @@ def execute(args):
                     (ORDER BY extract(epoch FROM completed_at-received_at)))
             FROM f;
             """))
-        if stats["events"] != len(groups[tenant]["events"]):
+        if stats["events"] != manifest["tenant_event_counts"][tenant]:
             raise ValueError("Incomplete queue timing evidence for " + tenant)
         stats["durable_events_per_second"] = stats["events"] / stats["backlog_span_seconds"]
-        stats["verified_payments"] = len(actual)
+        stats["verified_payments"] = verified
         stats.update(json.loads((directory / "oracle/report.json").read_text(encoding="utf-8")))
-        # Raw per-request samples already live in each tenant's oracle report.
-        stats.pop("receipt_latency_ns")
         return stats
 
     with ThreadPoolExecutor(max_workers=2) as pool:

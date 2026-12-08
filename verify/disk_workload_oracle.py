@@ -18,8 +18,7 @@ from verify.reference import evaluate
 from verify.workload_input import verified_rows
 
 
-def populate(db, events):
-    tenant = None
+def populate(db, events, tenant=None):
     counts = Counter()
     for row in events:
         counts[row["source"]] += 1
@@ -46,15 +45,15 @@ def populate(db, events):
     return counts
 
 
-def write_map(digest, name, rows):
-    digest.update(canonical(name).encode() + b":{")
+def write_map(emit, name, rows):
+    emit(canonical(name).encode() + b":{")
     first = True
     for key, body in rows:
         if not first:
-            digest.update(b",")
-        digest.update((canonical(key) + ":" + body).encode())
+            emit(b",")
+        emit((canonical(key) + ":" + body).encode())
         first = False
-    digest.update(b"}")
+    emit(b"}")
 
 
 def actual_digest(path):
@@ -71,7 +70,7 @@ def actual_digest(path):
     return digest.hexdigest()
 
 
-def digest_workload(folder, spool):
+def digest_workload(folder, spool, tenant=None):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="verity-workload-oracle-", dir=spool) as scratch:
@@ -89,7 +88,7 @@ def digest_workload(folder, spool):
                 CREATE TABLE payouts (id TEXT PRIMARY KEY, body TEXT);
                 CREATE TABLE labels (id TEXT PRIMARY KEY, body TEXT);
             """)
-            counts = populate(db, verified_rows(folder / "events.ndjson", manifest["event_sha256"]))
+            counts = populate(db, verified_rows(folder / "events.ndjson", manifest["event_sha256"]), tenant)
             if counts != manifest["source_counts"]:
                 raise ValueError("Source counts differ from manifest")
             try:
@@ -127,7 +126,7 @@ def digest_workload(folder, spool):
                 if index:
                     digest.update(b",")
                 with closing(db.execute(f"SELECT id,body FROM {name} ORDER BY id")) as records:
-                    write_map(digest, name, records)
+                    write_map(digest.update, name, records)
             digest.update(b"}")
             return {"canonical_sha256": digest.hexdigest(), "verified_payouts": payout_count,
                     "verified_journals": db.execute("SELECT count(*) FROM journals").fetchone()[0],

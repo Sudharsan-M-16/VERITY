@@ -206,7 +206,10 @@ services:
         if ($stats.payout_samples -ne $manifest.payout_count -or $stats.negative_last_receipt_samples -ne 0) {
             throw 'Incomplete durable timing samples'
         }
-        Export-WorkloadSql 'verify/workload-payments.sql' | Set-Content -Encoding utf8 "$run/oracle/payment-projection.ndjson"
+        Get-Content -LiteralPath 'verify/workload-payments.sql' -Raw |
+            wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -U verity_bootstrap -d verity -v "prefix=bench-$($manifest.seed)-" |
+            Set-Content -Encoding utf8 "$run/oracle/payment-projection.ndjson"
+        if ($LASTEXITCODE) { throw 'Payment projection export failed' }
         python verify/compare_payments.py $inputPath "$run/oracle/payment-projection.ndjson" |
             Tee-Object "$run/oracle/payment-verification.json"
         if ($LASTEXITCODE) { throw 'Exact payment oracle verification failed' }

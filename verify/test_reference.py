@@ -1,7 +1,10 @@
 
 import unittest
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from bench.run import verify_journals
+from bench.observation_spool import open_spool
 from simulator.adapters import bank, merchant, processor
 from simulator.golden import BANK, MERCHANT, PROCESSOR, TRUTH
 from verify.reference import evaluate
@@ -25,8 +28,13 @@ class ReferenceTest(unittest.TestCase):
         expected = evaluate(self.rows)["journals"]
         omitted = {key: journal for key, journal in expected.items() if journal["debit"] != "PROCESSING_FEE_EXPENSE"}
         self.assertTrue(omitted)
-        with self.assertRaisesRegex(RuntimeError, "missing"):
-            verify_journals(expected, omitted)
+        with TemporaryDirectory() as directory, open_spool(Path(directory)) as spool:
+            for key, journal in reversed(list(expected.items())):
+                spool.insert("journals", key, journal)
+            complete = spool.export(io.BytesIO())["canonical_sha256"]
+            for key in expected.keys() - omitted.keys():
+                spool.db.execute("DELETE FROM journals WHERE id=?", (key,))
+            self.assertNotEqual(complete, spool.export(io.BytesIO())["canonical_sha256"])
         missing_fee = [row for row in self.rows if row["eventType"] != "PROCESSING_FEE"]
         with self.assertRaisesRegex(ValueError, "incomplete payout history"):
             evaluate(missing_fee)

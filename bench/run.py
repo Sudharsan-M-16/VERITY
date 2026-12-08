@@ -3,11 +3,10 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from itertools import batched
-import hashlib
 import json
-import math
 from pathlib import Path
 import platform
+import shutil
 import sys
 import time
 from urllib.error import HTTPError
@@ -15,7 +14,8 @@ from urllib.error import HTTPError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.demo import request
 from bench import database_state
-from verify.reference import evaluate
+from bench.observation_spool import open_spool
+from verify.disk_workload_oracle import digest_workload
 from verify.workload_input import verified_rows
 
 
@@ -23,26 +23,12 @@ def read_verified(path, digest):
     return list(verified_rows(path, digest))
 
 
-def summarize(samples):
-    ordered = sorted(samples)
-    return {f"p{int(fraction * 100)}_ms": round(ordered[math.ceil(len(ordered) * fraction) - 1] / 1e6, 3)
-            for fraction in (0.5, 0.95, 0.99)}
-
-
-def verify_journals(expected, actual):
-    if actual != expected:
-        missing = sorted(expected.keys() - actual.keys())
-        extra = sorted(actual.keys() - expected.keys())
-        changed = sorted(key for key in expected.keys() & actual.keys() if expected[key] != actual[key])
-        raise RuntimeError(f"Journal projections differ from the oracle: missing={missing}, extra={extra}, changed={changed}")
-
-
 def bounded_map(pool, function, values, clients):
     for chunk in batched(values, clients * 16):
         yield from pool.map(function, chunk)
 
 
-def read_http_state(url, receipts, expected, clients, deadline):
+def read_http_state(url, folder, manifest, spool, clients, deadline):
     def status_of(event_id):
         return event_id, request(url, "events/" + event_id, "auditor")[1]
 
@@ -54,74 +40,72 @@ def read_http_state(url, receipts, expected, clients, deadline):
                 raise
             return ref, None
 
-    outstanding = set(receipts)
-    pending = set(expected["payouts"])
-    payouts = {}
     with ThreadPoolExecutor(max_workers=clients) as pool:
-        while outstanding and time.perf_counter_ns() < deadline:
-            for event_id, state in bounded_map(pool, status_of, sorted(outstanding), clients):
+        while time.perf_counter_ns() < deadline:
+            remaining = spool.db.execute("SELECT count(*) FROM receipts WHERE seen=0").fetchone()[0]
+            if not remaining:
+                break
+            ids = (row[0] for row in spool.db.execute("SELECT id FROM receipts WHERE seen=0 ORDER BY id"))
+            for event_id, state in bounded_map(pool, status_of, ids, clients):
                 if state["processingStatus"] == "QUARANTINED":
                     raise RuntimeError(f"Unexpected quarantine: {state}")
                 if state["processingStatus"] == "DONE":
-                    outstanding.remove(event_id)
-            if outstanding:
+                    if state["eventId"] != event_id:
+                        raise RuntimeError("HTTP status returned a different event identity")
+                    spool.db.execute("UPDATE receipts SET seen=1 WHERE id=?", (event_id,))
+            time.sleep(0.1)
+        else:
+            raise RuntimeError("Source processing did not complete before the deadline")
+        refs = (row["payoutRef"] for row in verified_rows(folder / "labels.ndjson", manifest["label_sha256"]))
+        for ref, payout in bounded_map(pool, read_payout, refs, clients):
+            while (payout is None or payout["status"] == "PENDING") and time.perf_counter_ns() < deadline:
                 time.sleep(0.1)
-        if outstanding:
-            raise RuntimeError(f"Source processing did not complete for {len(outstanding)} receipts")
-        while pending and time.perf_counter_ns() < deadline:
-            for ref, payout in bounded_map(pool, read_payout, sorted(pending), clients):
-                if payout is not None and payout["status"] != "PENDING":
-                    payouts[ref] = payout
-                    pending.remove(ref)
-            if pending:
-                time.sleep(0.1)
-    if pending:
-        raise RuntimeError(f"Payouts did not reach a terminal state: {sorted(pending)}")
+                _, payout = read_payout(ref)
+            if payout is None or payout["status"] == "PENDING":
+                raise RuntimeError(f"Payout did not reach a terminal state: {ref}")
+            spool.observe(dict(kind="payout", ref=ref, details=payout))
 
-    journals = {}
     after = ""
     while True:
         _, page = request(url, "ledger/journals?limit=200" + after, "auditor")
         for journal in page:
-            if journal["eventId"] in receipts:
-                key = journal["economicEffectKey"]
-                if key in journals:
-                    raise RuntimeError(f"Duplicate economic effect {key}")
-                journals[key] = {field: journal[field] for field in ("debit", "credit", "amountMinor", "currency")}
+            if spool.db.execute("SELECT 1 FROM receipts WHERE id=?", (journal["eventId"],)).fetchone():
+                spool.observe(dict(kind="journal", **journal))
         if len(page) < 200:
             break
         after = "&after=" + page[-1]["journalId"]
-    return payouts, journals
 
 
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
         admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01"):
+    with open_spool(output) as spool:
+        run_workload(url, folder, output, clients, http_batch, database_container, distro,
+                     admission_marker, completion_timeout, resume, tenant, spool)
+
+
+def run_workload(url, folder, output, clients, http_batch, database_container, distro,
+                 admission_marker, completion_timeout, resume, tenant, spool):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-    rows = read_verified(folder / "events.ndjson", manifest["event_sha256"])
-    labels = read_verified(folder / "labels.ndjson", manifest["label_sha256"])
-    expected = evaluate(rows)
-    if any(row["tenantId"] != tenant for row in rows) or tenant not in {"demo-merchant-01", "demo-merchant-02"}:
+    if tenant not in {"demo-merchant-01", "demo-merchant-02"}:
         raise ValueError("Input tenant must agree with the selected ingestion principal")
     if tenant == "demo-merchant-02" and not database_container:
         raise ValueError("Second-tenant verification requires the disposable PostgreSQL snapshot")
     ingestor = "ingestor-two" if tenant == "demo-merchant-02" else "ingestor"
-    if len(rows) != sum(manifest["source_counts"].values()):
-        raise RuntimeError("Source event count differs from the manifest")
-    keys = [label["payoutRef"] for label in labels]
-    if len(keys) != manifest["payout_count"] or set(keys) != expected["payouts"].keys():
-        raise RuntimeError("Generator labels do not cover the same payouts as the independent oracle")
-    for label in labels:
-        oracle = expected["payouts"][label["payoutRef"]]
-        for key in ("expectedNetMinor", "observedNetMinor", "deltaMinor", "status"):
-            if label[key] != oracle[key]:
-                raise RuntimeError(f"Independent oracle disagrees with generator label {label}")
+    staged = spool.path.parent / "input"
+    staged.mkdir()
+    for name in ("manifest.json", "events.ndjson", "labels.ndjson"):
+        shutil.copyfile(folder / name, staged / name)
+    folder = staged
+    expected = digest_workload(folder, spool.path.parent, tenant)
+    event_count = sum(manifest["source_counts"].values())
+    rows = verified_rows(folder / "events.ndjson", manifest["event_sha256"])
     start = time.perf_counter_ns()
-    receipts = {}
-    latencies = []
     new_receipts = 0
     replayed_receipts = 0
 
     def submit(batch):
+        if any(row["tenantId"] != tenant for row in batch):
+            raise ValueError("Input tenant must agree with the selected ingestion principal")
         payloads = [json.dumps(row).encode() for row in batch]
         offered = time.perf_counter_ns()
         retries = 0
@@ -148,64 +132,53 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
         allowed = {"ACCEPTED", "DUPLICATE"} if resume else {"ACCEPTED"}
         if not valid or any(item["disposition"] not in allowed for item in result):
             raise RuntimeError(f"Unexpected workload disposition. HTTP status {status}")
-        entries = [(item["eventId"], row["sourceEventId"]) for row, item in zip(batch, result, strict=True)]
+        entries = [(item["eventId"], row["source"], row["sourceEventId"])
+                   for row, item in zip(batch, result, strict=True)]
+        if any(not isinstance(entry[0], str) or not entry[0] for entry in entries):
+            raise RuntimeError("Ingestion returned a missing or invalid event ID")
         return entries, latency, sum(item["disposition"] == "ACCEPTED" for item in result), retries
 
     retries_total = 0
     with ThreadPoolExecutor(max_workers=clients) as pool:
         last_progress = 0
         for entries, latency, accepted_rows, retries in bounded_map(pool, submit, batched(rows, http_batch), clients):
-            receipts.update(entries)
-            latencies.append(latency)
+            spool.acknowledge(entries, latency)
             new_receipts += accepted_rows
             replayed_receipts += len(entries) - accepted_rows
             retries_total += retries
-            progress = len(receipts) // 5000
+            progress = spool.receipts // 5000
             if progress > last_progress:
-                print(f"Accepted {len(receipts)} / {len(rows)} source events", file=sys.stderr, flush=True)
+                print(f"Accepted {spool.receipts} / {event_count} source events", file=sys.stderr, flush=True)
                 last_progress = progress
         accepted = time.perf_counter_ns()
-    if len(receipts) != len(rows):
+    if spool.receipts != event_count:
         raise RuntimeError("Ingestion returned duplicate or missing receipt identities")
 
     if admission_marker:
-        admission_marker.write_text(str(len(receipts)), encoding="utf-8")
+        admission_marker.write_text(str(spool.receipts), encoding="utf-8")
     timeout_ns = (completion_timeout * 10**9 if completion_timeout is not None
                   else max((1800 if admission_marker else 180) * 10**9, (accepted - start) * 8))
     deadline = accepted + timeout_ns
     if database_container:
-        observed_payouts, actual_journals = database_state.collect(database_container, distro, manifest["seed"], receipts, deadline, tenant)
+        database_state.collect(database_container, distro, manifest["seed"], spool, deadline, tenant)
     else:
-        observed_payouts, actual_journals = read_http_state(url, receipts, expected, clients, deadline)
-    if observed_payouts.keys() != expected["payouts"].keys():
-        raise RuntimeError("Payout identities differ from the independent oracle")
-    observations = {}
-    for ref, payout in observed_payouts.items():
-        desired = expected["payouts"][ref]
-        observed = {key: payout[key] for key in desired if key != "allocated"}
-        observed["allocated"] = sorted(receipts[event_id] for event_id in payout["allocatedEventIds"])
-        if observed != desired:
-            raise RuntimeError(f"{ref}: expected {desired}, got {observed}")
-        observations[ref] = observed
+        read_http_state(url, folder, manifest, spool, clients, deadline)
     terminal = time.perf_counter_ns()
-    verify_journals(expected["journals"], actual_journals)
-    balances = {}
-    for journal in actual_journals.values():
-        for side, sign in (("debit", 1), ("credit", -1)):
-            account = journal[side]
-            balances[account] = balances.get(account, 0) + sign * journal["amountMinor"]
-    if balances != expected["debit_positive_balances"] or sum(balances.values()) != 0:
-        raise RuntimeError("Balances differ or do not sum to zero in debit-positive units")
-    canonical = {"payouts": observations, "journals": actual_journals, "debit_positive_balances": balances}
-    state = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
+    pending = spool.path.parent / "canonical.json"
+    with pending.open("wb") as stream:
+        actual = spool.export(stream)
+    if any(expected[key] != value for key, value in actual.items()):
+        raise RuntimeError(f"Observed state differs from independent oracle: {actual}, expected {expected}")
+    spool.write_latencies(output / "receipt-latency-ns.txt")
     report = {"manifest": manifest, "python": platform.python_version(), "os": platform.platform(),
-              "accepted": len(receipts), "verified_payouts": len(observations), "verified_journals": len(actual_journals),
-              "canonical_sha256": hashlib.sha256(state).hexdigest(), "receipt_samples": len(latencies),
-              "receipt_latency": summarize(latencies), "receipt_latency_ns": latencies,
+              "accepted": spool.receipts, **actual, "receipt_samples": spool.samples,
+              "receipt_latency": spool.latency_percentiles(), "receipt_latency_file": "receipt-latency-ns.txt",
+              "observed_spool_bytes": spool.path.stat().st_size, "expected_spool_bytes": expected["spool_bytes"],
+              "expected_oracle_seconds": expected["seconds"],
               "ingest_seconds": round((accepted - start) / 1e9, 3),
               "observed_terminal_seconds": round((terminal - start) / 1e9, 3),
               "completion_timeout_seconds": round(timeout_ns / 1e9, 3),
-              "accepted_events_per_second": round(len(receipts) * 1e9 / (accepted - start), 3),
+              "accepted_events_per_second": round(spool.receipts * 1e9 / (accepted - start), 3),
               "total_verified_seconds": round((time.perf_counter_ns() - start) / 1e9, 3),
               "clients": clients, "http_batch_size": http_batch, "verification_transport": "postgres" if database_container else "http",
               "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"}
@@ -213,10 +186,9 @@ def run(url, folder, output, clients, http_batch=1, database_container=None, dis
         report.update(method="Recovery replay of the same checksummed input; sampled HTTP requests can include replays",
                       new_receipts=new_receipts, replayed_receipts=replayed_receipts, http_503_retries=retries_total)
         report["recovery_receipts_per_second"] = report.pop("accepted_events_per_second")
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "canonical.json").write_bytes(state + b"\n")
+    pending.replace(output / "canonical.json")
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({key: value for key, value in report.items() if key != "receipt_latency_ns"}, indent=2))
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
