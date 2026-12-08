@@ -1,5 +1,7 @@
 # Verified portfolio claims
 
+OMEGA candidate `5d0088a86f076b77992667782a0167a3e44c853c` has local verification evidence. Publication and hosted verification are pending. The V13 hosted result below remains historical. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)
+
 - Built disk-backed receipt and financial state verification. The 10,000-payment run matched 36,500 receipt identities and 24,500 journals, with a sampled Python working set below 59 MB. The two-tenant run matched each tenant independently. [Evidence](evidence/2026-12-08-bounded-collection.md)
 - Restored a governed reconciliation fixture into a separate PostgreSQL cluster. Verified 27 table digests, runtime access controls, eight SQL invariants and a historical API receipt. [Evidence](evidence/2026-12-08-off-cluster-restore.md)
 

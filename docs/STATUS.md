@@ -1,5 +1,17 @@
 # VERITY checkpoint · 2026-12-04
 
+## OMEGA publication audit · 2026-12-08
+
+Publication is blocked by the repository visibility. Both `gh repo view Sudharsan-M-16/VERITY --json nameWithOwner,isPrivate,visibility,defaultBranchRef` and `gh api repos/Sudharsan-M-16/VERITY` reported public visibility. Authorization covers publication to a private repository and excludes visibility changes. No push or hosted workflow dispatch occurred.
+
+The audited local candidate is `5d0088a86f076b77992667782a0167a3e44c853c`. The tree was clean before this documentation update. Both `git ls-remote verity refs/heads/main` and the GitHub ref API returned `f9772f67d469cffbdc1d1156d1245d9c936edd09`. Ancestry was fast-forward at the time of the check, with zero remote-only commits and 23 candidate-only commits. The original PRD SHA-256 remains `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+
+The local history audit inspected 542 unique Git blobs and historical filenames for common token, private-key, credential URL, database archive and literal-secret patterns. It found no matching credential or database signatures. The only relevant filename hits were the empty-value environment template and a tracked synthetic-run process-metrics file. The largest blob was 523,216 bytes. This is a pattern and artifact review, with full image package advisory correlation still pending.
+
+Local evidence supports 6 Java unit and 43 PostgreSQL integration passes with zero failures or skips. The 16 Python tests passed again during this audit. The 100k result covers the application and independent export checks. The updated disk-backed admission and observed-state collector passed at 10k. Separate-cluster restoration matched all 27 table digests. [Candidate manifest](RELEASE-CANDIDATE.md)
+
+Hosted execution remains pending. The authenticated billing usage call returned HTTP 404 and the CLI reported that its credential lacks the required `user` scope. Included allowance and spending controls were unconfirmed. Once the owner has restored private visibility, independently recheck visibility and remote ancestry before sending the exact candidate SHA to `main`. Verify the remote ref separately after the push. Confirm zero incremental cost before dispatching the single authorized workflow.
+
 ## OMEGA local release checkpoint · 2026-12-08
 
 The local release-equivalent gate reproduced 6 Java unit and 43 PostgreSQL integration passes, with zero failures, errors or skips. Independent tests passed 16 of 16. The packaged smoke verified database interruption, recovery of a scoped run, receipt replay and full projections for 20 synthetic payments, 73 new events, 4 payouts and 49 new journals. Allocation, reversal and historical Python fixtures passed. OpenAPI and event schema parsed.
