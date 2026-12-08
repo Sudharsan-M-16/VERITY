@@ -57,6 +57,20 @@ def write_map(digest, name, rows):
     digest.update(b"}")
 
 
+def actual_digest(path):
+    """Hash the observed canonical file, excluding the export's final newline."""
+    digest = hashlib.sha256()
+    tail = b""
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(65536), b""):
+            block = tail + chunk
+            digest.update(block[:-1])
+            tail = block[-1:]
+    if tail != b"\n":
+        raise ValueError("Canonical state export is incomplete")
+    return digest.hexdigest()
+
+
 def digest_workload(folder, spool):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     started = time.perf_counter()
@@ -124,12 +138,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workload", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--canonical-state", type=Path, help="Defaults to canonical.json next to the report")
     args = parser.parse_args()
     observed = json.loads(args.report.read_text(encoding="utf-8-sig"))
     try:
         result = digest_workload(args.workload, args.report.parent)
         if any(result[field] != observed[field] for field in ("canonical_sha256", "verified_payouts", "verified_journals")):
             raise ValueError("Observed report differs from bounded workload oracle")
+        if actual_digest(args.canonical_state or args.report.with_name("canonical.json")) != result["canonical_sha256"]:
+            raise ValueError("Observed canonical state file differs from bounded workload oracle")
     except ValueError as error:
         raise SystemExit(str(error)) from None
     print(json.dumps(result))

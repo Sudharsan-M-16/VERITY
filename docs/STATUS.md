@@ -6,6 +6,17 @@ Seed-52 application artifact from `a15250b` passed 10,000-payment verification. 
 
 The legacy intake and observed-state collector still hold aggregate maps in memory. V17 remains open until the 100,000-payment gate and comparative experiments finish.
 
+### Active 100,000-payment run
+
+The measured application source is `346ead5`, recorded by the runner before the evidence-only commits. Verified both seed-52 input hashes against the existing manifest. Preflight observed 201,300,217,856 bytes free on Windows, about 4,174,112 KiB free physical memory on the host, and 13,390 MiB available inside WSL. The previous benchmark crossed 7.681 GB of WAL and 2.442 GB sampled PostgreSQL working memory. This run uses the previously tested V11 configuration for comparison. The current 10k trial used a different configuration, so those timings do not isolate a scale effect.
+
+```powershell
+.\scripts\run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.93.31.0/24 -HttpPort 58149 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600 -RecoveryReplay
+Get-Content .local/omega-v17-100k.log -Tail 25
+```
+
+Runner project `verity-check-45ac4bb8a6`. Evidence and configuration are in `.local/verity-check-45ac4bb8a6-workload/`. The workload is in progress. Use the report, canonical export, SQL invariants and payment projection from this project to close the gate. Run `python verify/disk_workload_oracle.py .local/workload-100k .local/verity-check-45ac4bb8a6-workload/oracle/report.json` using the final report path printed by the runner if its layout differs. This independently hashes the observed canonical file with bounded reads and compares it to the expected digest. The million-payment escalation remains deferred pending measured runtime and memory needs for the verification path.
+
 ## OMEGA V17 1,000-payment checkpoint · 2026-12-07
 
 Application baseline `a15250b`. The profiled, checksum-verified seed-52 workload passed on PostgreSQL 18.7. The oracle checked 1,000 payments, 3,650 events, 200 payouts, and 2,450 journals, with eight zero-count SQL checks. Added a disk-backed exact-reference payment projection comparator with lossless integer arithmetic and streaming inputs. The retained 1,000-payment export and 13 Python tests passed. The pure payout/journal oracle still holds aggregate state in memory. [Exact commands and metrics](evidence/2026-12-07-v17-1k.md)
