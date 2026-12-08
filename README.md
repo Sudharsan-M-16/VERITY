@@ -40,6 +40,6 @@ For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verif
 
 ## Verified workloads
 
-V11 independently verified 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. Its canonical financial digest matched the four historical V8 runs. See the [V11 100k benchmark](docs/evidence/2026-12-04-v11-100k.md) and [current checkpoint](docs/STATUS.md).
+OMEGA independently verified the application at 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. The later disk-backed admission and observed-state collector passed at 10,000 payments and in a separate two-tenant regression. See the [100k application benchmark](docs/evidence/2026-12-08-v17-100k.md), [collector evidence](docs/evidence/2026-12-08-bounded-collection.md), and [release manifest](docs/RELEASE-CANDIDATE.md).
 
 The [research report](docs/RESEARCH.md) documents the backlog experiment, allocation and execution guarantees, and the limits of the measurements. [Portfolio claims](docs/CLAIMS.md) link each claim to its evidence.

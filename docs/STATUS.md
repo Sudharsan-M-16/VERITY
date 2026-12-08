@@ -2,7 +2,7 @@
 
 ## OMEGA publication audit · 2026-12-08
 
-Publication is blocked by the repository visibility. Both `gh repo view Sudharsan-M-16/VERITY --json nameWithOwner,isPrivate,visibility,defaultBranchRef` and `gh api repos/Sudharsan-M-16/VERITY` reported public visibility. Authorization covers publication to a private repository and excludes visibility changes. No push or hosted workflow dispatch occurred.
+The initial private-only publication audit stopped when GitHub reported public visibility. The owner subsequently authorized publication to the existing public repository. GitHub confirmed its identity, public visibility and default branch `main`.
 
 The audited local candidate is `5d0088a86f076b77992667782a0167a3e44c853c`. The tree was clean before this documentation update. Both `git ls-remote verity refs/heads/main` and the GitHub ref API returned `f9772f67d469cffbdc1d1156d1245d9c936edd09`. Ancestry was fast-forward at the time of the check, with zero remote-only commits and 23 candidate-only commits. The original PRD SHA-256 remains `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
 
@@ -10,7 +10,9 @@ The local history audit inspected 542 unique Git blobs and historical filenames 
 
 Local evidence supports 6 Java unit and 43 PostgreSQL integration passes with zero failures or skips. The 16 Python tests passed again during this audit. The 100k result covers the application and independent export checks. The updated disk-backed admission and observed-state collector passed at 10k. Separate-cluster restoration matched all 27 table digests. [Candidate manifest](RELEASE-CANDIDATE.md)
 
-Hosted execution remains pending. The authenticated billing usage call returned HTTP 404 and the CLI reported that its credential lacks the required `user` scope. Included allowance and spending controls were unconfirmed. Once the owner has restored private visibility, independently recheck visibility and remote ancestry before sending the exact candidate SHA to `main`. Verify the remote ref separately after the push. Confirm zero incremental cost before dispatching the single authorized workflow.
+The public-release history review covered all 24 commits from the V13 remote tip through `32dc607`. It checked 186 new Git blobs, historical filenames and Git author metadata. No active credential, private key, confidential fixture, generated database, or unintended bulk artifact was found. The historical workspace path was already present in remote V13. The current document now uses a portable path. The master specification is unchanged.
+
+Hosted execution remains pending. GitHub lists the standard public `ubuntu-24.04` runner as free. The existing workflow also uses Maven cache and uploads test artifacts. The authenticated billing usage call returned HTTP 404 with the required credential scope unavailable, so storage allowance and spending controls remain unconfirmed. [GitHub billing terms](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 ## OMEGA local release checkpoint · 2026-12-08
 
@@ -29,7 +31,7 @@ python -m json.tool specs/events.schema.json
 
 Release gate log `.local/omega-finish-release-gate.log` and disposable artifact `.local/verity-check-d174e808d2/`. [Bounded collection and scale preflight](evidence/2026-12-08-bounded-collection.md) · [Separate-cluster restore](evidence/2026-12-08-off-cluster-restore.md) · [Grafana patch and advisory review](evidence/2026-12-08-container-advisories.md)
 
-The documented local candidate is the commit containing [RELEASE-CANDIDATE.md](RELEASE-CANDIDATE.md). The next external action requires publication authorization and zero-cost confirmation before hosted CI. Independent review, full image package advisory correlation and owner learning remain pending. The 1M stretch is deferred.
+The verified candidate is `5d0088a86f076b77992667782a0167a3e44c853c`. The [release manifest](RELEASE-CANDIDATE.md) traces the evidence to tested revisions. Independent review, full image package advisory correlation and owner learning remain pending. The 1M stretch is deferred.
 
 ## OMEGA V17 scale and V18 operations checkpoint · 2026-12-08
 
@@ -262,7 +264,7 @@ Raw V11 100k evidence is in `.local/verity-check-0a45260e8e-workload`. The initi
 
 ## V10 historical checkpoint
 
-Workspace `C:\Users\sudha\VERITY`, branch `codex/verity-core`, PostgreSQL schema V10. This release descends from private GitHub checkpoint `5c86ffe`. Product code and the matched benchmark are in local revisions `0e3912a` and `72fa564`. The original Recon checkout is preserved. The authoritative `MASTER_PRD.md` has SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+Workspace VERITY, branch `codex/verity-core`, PostgreSQL schema V10. This release descends from GitHub checkpoint `5c86ffe`. Product code and the matched benchmark are in local revisions `0e3912a` and `72fa564`. The original Recon checkout is preserved. The authoritative `MASTER_PRD.md` has SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
 
 | Milestone | Verified scope and gaps |
 | --- | --- |
