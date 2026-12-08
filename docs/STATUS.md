@@ -17,6 +17,8 @@ Get-Content .local/omega-v17-100k.log -Tail 25
 
 Runner project `verity-check-45ac4bb8a6`. Evidence and configuration are in `.local/verity-check-45ac4bb8a6-workload/`. The workload is in progress. Use the report, canonical export, SQL invariants and payment projection from this project to close the gate. Run `python verify/disk_workload_oracle.py .local/workload-100k .local/verity-check-45ac4bb8a6-workload/oracle/report.json` using the final report path printed by the runner if its layout differs. This independently hashes the observed canonical file with bounded reads and compares it to the expected digest. The million-payment escalation remains deferred pending measured runtime and memory needs for the verification path.
 
+The independent V18 logical restore drill passed on retained synthetic smoke state. It verified 27 tables, including 78 receipts, 52 journals, 40 active ownership rows and payout evidence, plus preserved journal ACLs. It briefly shared the host with the V17 backlog drain. [Evidence, commands and limitations](evidence/2026-12-08-logical-restore.md)
+
 ## OMEGA V17 1,000-payment checkpoint · 2026-12-07
 
 Application baseline `a15250b`. The profiled, checksum-verified seed-52 workload passed on PostgreSQL 18.7. The oracle checked 1,000 payments, 3,650 events, 200 payouts, and 2,450 journals, with eight zero-count SQL checks. Added a disk-backed exact-reference payment projection comparator with lossless integer arithmetic and streaming inputs. The retained 1,000-payment export and 13 Python tests passed. The pure payout/journal oracle still holds aggregate state in memory. [Exact commands and metrics](evidence/2026-12-07-v17-1k.md)
