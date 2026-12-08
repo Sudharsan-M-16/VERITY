@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory)]
     [ValidatePattern('^verity-check-[0-9a-f]{10}-db-1$')][string]$Container,
+    [ValidatePattern('^(verity|verity_it_[0-9a-f]{32})$')][string]$Database = 'verity',
     [string]$Distro = 'FedoraLinux-42'
 )
 $ErrorActionPreference = 'Stop'
@@ -15,12 +16,12 @@ $labels = wsl -d $Distro -- docker inspect --format '{{index .Config.Labels "com
 if ($LASTEXITCODE -or $labels.Trim() -ne "$project db") {
     throw 'Expected the database service from a named disposable verification project'
 }
-$events = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity -c 'SELECT count(*) FROM source_events'
+$events = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $Database -c 'SELECT count(*) FROM source_events'
 if ([long]$events -gt 4000) { throw 'Use a disposable smoke database with at most 4,000 source events' }
 $copy = 'verity_restore_' + [guid]::NewGuid().ToString('N').Substring(0, 16)
 $archive = "/tmp/$copy.dump"
 $timer = [Diagnostics.Stopwatch]::StartNew()
-Invoke-Database pg_dump -U verity_bootstrap -d verity --format=custom --file=$archive
+Invoke-Database pg_dump -U verity_bootstrap -d $Database --format=custom --file=$archive
 $dumpSeconds = $timer.Elapsed.TotalSeconds
 Invoke-Database createdb -U verity_bootstrap -O verity_owner $copy
 Invoke-Database pg_restore -U verity_bootstrap --exit-on-error --single-transaction --dbname=$copy $archive
@@ -40,7 +41,7 @@ $checks = foreach ($relation in $relations) {
 SELECT count(*) || ':' || encode(sha256(convert_to(coalesce(string_agg(row, chr(10) ORDER BY row COLLATE "C"),''),'UTF8')),'hex')
 FROM (SELECT to_jsonb(t)::text AS row FROM public.{0} t) rows
 '@ -f $relation
-    $old = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity -c $sql
+    $old = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $Database -c $sql
     $new = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $copy -c $sql
     if ($old -ne $new) { throw "Restored $relation differs from source" }
     $count, $sha = $old -split ':'
@@ -52,6 +53,7 @@ if ((Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $copy 
 }
 [pscustomobject]@{
     source=$Container
+    sourceDatabase=$Database
     restoredDatabase=$copy
     archive=$archive
     archiveSha256=(Invoke-Database sha256sum $archive).Split(' ')[0]
