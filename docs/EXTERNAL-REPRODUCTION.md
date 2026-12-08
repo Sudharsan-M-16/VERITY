@@ -1,0 +1,42 @@
+# External reproduction
+
+Use a clean local copy, Windows PowerShell 7, Java 21, Python 3.12, and Fedora WSL with working Docker Compose. Commands operate on synthetic data and create uniquely named disposable projects. Select unused loopback ports and Docker subnets if the documented defaults are occupied.
+
+## Reproduce the base gate
+
+```powershell
+java -version
+python --version
+wsl -d FedoraLinux-42 -- docker compose version
+git rev-parse HEAD
+Get-FileHash docs/MASTER_PRD.md
+python -m unittest discover -s verify -p 'test_*.py'
+python -m json.tool specs/openapi.json > $null
+.\scripts\verify-local.ps1 -NetworkSubnet 10.93.28.0/24 -DbPort 55484 -HttpPort 58146 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+```
+
+Set `JAVA_HOME` to the Java 21 installation before executing the PowerShell verifier. The signed-ingestion release at `a15250b` passed 49 Java tests, and 14 Python tests were observed after the V17 verifier additions. Maven must execute the PostgreSQL integration tests. Inspect the reported skipped count. The complete smoke should verify 73 source events, four payouts, and 49 journals, with eight zero-count SQL checks.
+
+## Verify the financial controls independently
+
+```powershell
+python verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
+python verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+```
+
+Check that payout release left the original journal export byte-for-byte equivalent at the line level. The reversal fixture should restore zero processor receivable and shortfall expense while retaining 100 minor units of cash and the linked original journal. The historical run fixture should retain the original policy and evidence after late input.
+
+## Reproduce scale evidence
+
+Follow the [1,000-payment](evidence/2026-12-07-v17-1k.md) and [10,000-payment](evidence/2026-12-07-v17-10k.md) commands. Preserve input hashes, exact worker settings, durability settings, and measured revision. Compare canonical digests before interpreting performance. Verify the observed `canonical.json` independently with `verify/disk_workload_oracle.py` and verify all exact-reference rows with `verify/compare_payments.py`. Both disk-backed checks need scratch storage in the evidence directory. Timings vary with hardware and instrumentation.
+
+## Formal negative controls
+
+Follow the [TLC instructions](../verify/formal/README.md). Check the allocation-release, shortfall-reversal, and versioned-review configurations, then run their deliberate mutations. The expected mutation exit is 12, accompanied by the named invariant violation. A successful normal run records the generated and distinct state counts.
+
+## Troubleshooting and reviewer record
+
+Check Docker health and available host storage before large tests. A passing unit-only Maven build does not establish database correctness. If a port or subnet is occupied, select another unused value and record it. Keep any failed test logs and workload reports. Treat partial admission, partial drain, a checksum discrepancy or any nonzero invariant as a failed scale gate.
+
+An external reviewer should record the revision, command, environment, counts, checksums, and any failures. Independent human reproduction and the project owner's interview exercises remain pending.
