@@ -7,7 +7,9 @@ from urllib.error import HTTPError
 from pathlib import Path
 
 from bench.generate import event, generate
+from bench.multitenant import partition
 from bench.run import read_verified, run
+from verify.disk_workload_oracle import digest_workload, label_for_tenant
 from verify.reference import evaluate, evaluate_by_tenant
 from verify.compare_payments import expected_payments
 
@@ -57,6 +59,12 @@ class WorkloadProperties(unittest.TestCase):
                     rows = read_verified(folder / "events.ndjson", manifest["event_sha256"])
                     labels = read_verified(folder / "labels.ndjson", manifest["label_sha256"])
                     observed = evaluate_by_tenant(rows)
+                    _, partitions = partition(folder, folder / "partitioned")
+                    for tenant, metadata in partitions.items():
+                        result = digest_workload(folder / "partitioned" / tenant / "input", folder, tenant)
+                        self.assertEqual(metadata["payout_count"], result["verified_payouts"])
+                    with self.assertRaisesRegex(ValueError, "different tenant"):
+                        label_for_tenant(labels[0], "outside-fixture")
                     self.assertEqual(payout_counts, [len(result["payouts"]) for result in observed.values()])
                     self.assertEqual(len(rows), sum(manifest["tenant_event_counts"].values()))
                     for label in labels:

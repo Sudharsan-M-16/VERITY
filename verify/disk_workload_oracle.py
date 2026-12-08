@@ -70,6 +70,14 @@ def actual_digest(path):
     return digest.hexdigest()
 
 
+def label_for_tenant(label, tenant):
+    if "tenantId" not in label:
+        return label
+    if label["tenantId"] != tenant:
+        raise ValueError("Payout label belongs to a different tenant")
+    return {key: value for key, value in label.items() if key != "tenantId"}
+
+
 def digest_workload(folder, spool, tenant=None):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     started = time.perf_counter()
@@ -93,7 +101,7 @@ def digest_workload(folder, spool, tenant=None):
                 raise ValueError("Source counts differ from manifest")
             try:
                 db.executemany("INSERT INTO labels VALUES (?,?)", (
-                    (label["payoutRef"], canonical(label))
+                    (label["payoutRef"], canonical(label_for_tenant(label, tenant or manifest.get("tenant"))))
                     for label in verified_rows(folder / "labels.ndjson", manifest["label_sha256"])))
             except sqlite3.IntegrityError as error:
                 raise ValueError("Duplicate payout label") from error
