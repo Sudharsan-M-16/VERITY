@@ -3,12 +3,20 @@ param(
     [Parameter(Mandatory)]
     [ValidatePattern('^verity-check-[0-9a-f]{10}-db-1$')][string]$Container,
     [ValidatePattern('^(verity|verity_it_[0-9a-f]{32})$')][string]$Database = 'verity',
-    [string]$Distro = 'FedoraLinux-42'
+    [string]$Distro = 'FedoraLinux-42',
+    [switch]$OffCluster,
+    [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
+    [ValidateRange(1024,65535)][int]$HttpPort = 58159
 )
 $ErrorActionPreference = 'Stop'
+if ($OffCluster -and !$NetworkSubnet) { throw 'Supply an isolated subnet for the new cluster' }
 function Invoke-Database {
     wsl -d $Distro -- docker exec $Container @args
     if ($LASTEXITCODE) { throw "PostgreSQL command failed for $Container" }
+}
+function Invoke-RestoreDatabase {
+    wsl -d $Distro -- docker exec $restoreContainer @args
+    if ($LASTEXITCODE) { throw "PostgreSQL command failed for $restoreContainer" }
 }
 
 $project = $Container.Substring(0, $Container.Length - '-db-1'.Length)
@@ -20,11 +28,56 @@ $events = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $
 if ([long]$events -gt 4000) { throw 'Use a disposable smoke database with at most 4,000 source events' }
 $copy = 'verity_restore_' + [guid]::NewGuid().ToString('N').Substring(0, 16)
 $archive = "/tmp/$copy.dump"
+$restoreContainer = $Container
+$restoreDatabase = $copy
+$restoreProject = 'verity-restore-' + [guid]::NewGuid().ToString('N').Substring(0,10)
+$evidence = ".local/$restoreProject"
+$composeFiles = @('-f','compose.yml','-f',"$evidence/network.yml")
+$names = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_DB_PASSWORD',
+           'VERITY_AUDIT_PASSWORD','VERITY_INGEST_PASSWORD','VERITY_HTTP_PORT','WSLENV')
+$previous = @{}
+foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
+function Invoke-RestoreCompose {
+    wsl -d $Distro -- docker compose @composeFiles -p $restoreProject @args
+    if ($LASTEXITCODE) { throw "Compose failed for $restoreProject" }
+}
+
+Push-Location (Split-Path -Parent $PSScriptRoot)
+try {
+if ($OffCluster) {
+    New-Item -ItemType Directory -Path $evidence | Out-Null
+    foreach ($name in $names[0..4]) {
+        [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process')
+    }
+    $env:VERITY_HTTP_PORT = "$HttpPort"
+    $env:WSLENV = (@($previous.WSLENV) + $names[0..5] | Where-Object { $_ }) -join ':'
+    @"
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: $NetworkSubnet
+"@ | Set-Content -LiteralPath "$evidence/network.yml"
+    Invoke-RestoreCompose up -d --wait db *> "$evidence/compose.log"
+    $restoreContainer = "$restoreProject-db-1"
+    $restoreDatabase = 'verity'
+}
 $timer = [Diagnostics.Stopwatch]::StartNew()
 Invoke-Database pg_dump -U verity_bootstrap -d $Database --format=custom --file=$archive
 $dumpSeconds = $timer.Elapsed.TotalSeconds
-Invoke-Database createdb -U verity_bootstrap -O verity_owner $copy
-Invoke-Database pg_restore -U verity_bootstrap --exit-on-error --single-transaction --dbname=$copy $archive
+$archiveSha = (Invoke-Database sha256sum $archive).Split(' ')[0]
+if ($OffCluster) {
+    wsl -d $Distro -- docker cp "${Container}:$archive" "$evidence/restore.dump"
+    if ($LASTEXITCODE) { throw 'Export from source container failed' }
+    wsl -d $Distro -- docker cp "$evidence/restore.dump" "${restoreContainer}:$archive"
+    if ($LASTEXITCODE) { throw 'Import to isolated container failed' }
+    if ((Invoke-RestoreDatabase sha256sum $archive).Split(' ')[0] -ne $archiveSha) {
+        throw 'Transferred archive checksum differs from the source'
+    }
+} else {
+    Invoke-Database createdb -U verity_bootstrap -O verity_owner $copy
+}
+Invoke-RestoreDatabase pg_restore -U verity_bootstrap --exit-on-error --single-transaction --dbname=$restoreDatabase $archive
 $restoreSeconds = $timer.Elapsed.TotalSeconds - $dumpSeconds
 
 $relations = @(
@@ -42,23 +95,62 @@ SELECT count(*) || ':' || encode(sha256(convert_to(coalesce(string_agg(row, chr(
 FROM (SELECT to_jsonb(t)::text AS row FROM public.{0} t) rows
 '@ -f $relation
     $old = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $Database -c $sql
-    $new = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $copy -c $sql
+    $new = Invoke-RestoreDatabase psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $restoreDatabase -c $sql
     if ($old -ne $new) { throw "Restored $relation differs from source" }
     $count, $sha = $old -split ':'
     [pscustomobject]@{ relation=$relation; rows=[long]$count; sha256=$sha }
 }
 $permissions = "SELECT has_table_privilege('verity_runtime','public.journals','UPDATE') || ':' || has_table_privilege('verity_runtime','public.journals','SELECT')"
-if ((Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $copy -c $permissions) -ne 'false:true') {
+if ((Invoke-RestoreDatabase psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $restoreDatabase -c $permissions) -ne 'false:true') {
     throw 'Restored journal runtime permissions differ from the security policy'
+}
+$health = $null
+if ($OffCluster) {
+    $scope = "SELECT current_user || ':' || has_database_privilege(current_user,current_database(),'TEMP') || ':' || has_schema_privilege(current_user,'public','CREATE') || ':' || has_table_privilege(current_user,'public.source_events','DELETE')"
+    $auth = $scope | wsl -d $Distro -- docker exec -i $restoreContainer sh -c 'export PGPASSWORD=$VERITY_DB_PASSWORD; exec psql -h 127.0.0.1 -XAtq -v ON_ERROR_STOP=1 -U verity_runtime -d verity'
+    if ($LASTEXITCODE -or $auth -ne 'verity_runtime:false:false:false') {
+        throw "Unexpected restored runtime role scope: $auth"
+    }
+    $counts = Get-Content verify/invariants.sql -Raw |
+        wsl -d $Distro -- docker exec -i $restoreContainer psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $restoreDatabase
+    if ($LASTEXITCODE -or @($counts).Count -ne 8 -or @($counts | Where-Object { $_ -match '\|0$' }).Count -ne 8) {
+        throw 'Restored cluster failed SQL invariants'
+    }
+    Invoke-RestoreCompose up -d --build api worker *>> "$evidence/compose.log"
+    $url = "http://127.0.0.1:$HttpPort"
+    for ($i=0; $i -lt 45; $i++) {
+        try { $health = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2).status } catch {}
+        if ($health -eq 'UP') { break }
+        Start-Sleep -Seconds 1
+    }
+    if ($health -ne 'UP') { throw 'Application did not start on the restored cluster' }
+    $known = Invoke-RestoreDatabase psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $restoreDatabase -c "SELECT event_id FROM source_events WHERE tenant_id='demo-merchant-01' ORDER BY event_id LIMIT 1"
+    if (!$known) { throw 'Restore fixture has no receipt for the demo auditor' }
+    $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("auditor:$env:VERITY_AUDIT_PASSWORD"))
+    $receipt = Invoke-RestMethod "$url/api/v1/events/$known" -Headers @{ Authorization = "Basic $basic" } -TimeoutSec 5
+    if ($receipt.eventId -ne $known -or $receipt.processingStatus -ne 'DONE') {
+        throw 'Restored application could not read the known completed receipt'
+    }
 }
 [pscustomobject]@{
     source=$Container
     sourceDatabase=$Database
-    restoredDatabase=$copy
+    restoredContainer=$restoreContainer
+    restoredDatabase=$restoreDatabase
+    offCluster=[bool]$OffCluster
+    applicationHealth=$health
+    sqlInvariants=$counts
     archive=$archive
-    archiveSha256=(Invoke-Database sha256sum $archive).Split(' ')[0]
+    archiveSha256=$archiveSha
     dumpSeconds=[math]::Round($dumpSeconds, 3)
     restoreSeconds=[math]::Round($restoreSeconds, 3)
     verificationSeconds=[math]::Round($timer.Elapsed.TotalSeconds - $dumpSeconds - $restoreSeconds, 3)
     tables=@($checks)
 } | ConvertTo-Json -Depth 6
+} finally {
+    if ($OffCluster -and (Test-Path -LiteralPath "$evidence/network.yml")) {
+        try { Invoke-RestoreCompose stop *> "$evidence/stop.log" } catch { Write-Warning $_ }
+    }
+    foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$previous[$name],'Process') }
+    Pop-Location
+}

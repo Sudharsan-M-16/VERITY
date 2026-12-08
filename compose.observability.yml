@@ -12,7 +12,7 @@ services:
       - ${VERITY_MONITOR_SECRET_FILE:?required}:/etc/prometheus/verity-password:ro
     depends_on: [api]
   grafana:
-    image: grafana/grafana:12.4.0-ubuntu@sha256:9a14379bd5a91671e196f148a6e965b9db78fc70ed4f2f1716d70c240cd9161f
+    image: grafana/grafana:12.4.16-ubuntu@sha256:419850d0a812d18ebfaa7e21ed01ebea852a0aec03b02a9c8784970d3fb20d08
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${VERITY_GRAFANA_PASSWORD:?required}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
