@@ -12,13 +12,13 @@ Required areas are overview, payments, payouts, ledger, investigations, approval
 
 Start with a same-origin console built into the existing Spring Boot artifact. Compare this with a separately built frontend served by a reverse proxy. Static browser modules keep the API and UI on one origin, fit the current Docker path, and avoid a runtime npm server. The attached roadmap proposes React, TypeScript, and Vite. Re-evaluate those tools once the component and state requirements justify a build step. PostgreSQL remains the owner of authorization-relevant financial state and the browser sends only authorized API commands.
 
-V20 uses explicitly enabled local demo credentials. Operator authentication, programmable source provisioning, and tenant user administration require the V21 identity boundary. Keep absent capabilities visible in traceability and obtain scope agreement before accepting the full V20 gate with those dependencies deferred.
+The owner approved moving live user administration, source provisioning, and key rotation to V21 on December 10, 2026. V20 uses opt-in local demo credentials. Its Sources and Administration pages cover tenant-filtered account and key inventory and revocation of configured keys. V21 owns enterprise operator authentication and the three moved capabilities.
 
 ## Milestone gates
 
 | Milestone | Acceptance evidence |
 | --- | --- |
-| V21 Identity | OIDC, privileged MFA, secure sessions, tenant and role enforcement, separate producer credentials, provisioning, rotation, revocation, and adversarial tests. |
+| V21 Identity | OIDC, privileged MFA, secure sessions, tenant and role enforcement, live user administration, separate producer credentials, source provisioning, key rotation and revocation, and adversarial tests. |
 | V22 Deployment | Reproducible staging on isolated infrastructure, hardened containers, protected release workflow, rollback, and documented credentials. |
 | V23 Availability | PostgreSQL replication, multiple worker hosts or labeled local emulation, leader fencing and failover with ledger invariants, measured recovery and replication lag. |
 | V24 Recovery | Physical restore, continuous WAL archive, target-time recovery tests and independent financial comparisons after restoration. |

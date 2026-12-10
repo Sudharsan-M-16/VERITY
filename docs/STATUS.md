@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V20 closed · 2026-12-10
+
+The owner moved live user administration, source provisioning, and key rotation to V21. The V20 browser workflow, Maven regression (49 tests), Python suite (16 tests), and packaged recovery and 20-payment smoke passed. Each PostgreSQL gate reported zero violations across all eight SQL checks. The V20 application remains at the verified `07cfaa1` code and the original PRD is unchanged. [Closure commands and evidence](evidence/2026-12-10-enterprise-v20-closure.md)
+
 ## Enterprise V20 expanded workflow · 2026-12-10
 
 The expanded Edge-to-PostgreSQL gate passed payout approval and posting, recorded review and recomputation, paused-worker cancellation, recovery from a permanent run failure, policy publication, operator audit, tenant queue, scoped principal inventory, key revocation and CSV export. Four journals matched the fixture and all eight SQL checks were zero. The full local regression passed 49 Java and 16 Python tests. Restart and the 20-payment independent smoke passed. [Exact commands and evidence](evidence/2026-12-10-enterprise-v20-expanded.md)
