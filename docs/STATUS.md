@@ -1,5 +1,13 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V20 checkpoint · 2026-12-10
+
+The local branch fast-forwarded to OMEGA `3d6fe5f` before Enterprise work. GitHub confirmed its historical hosted workflow passed. Enterprise changes remain local. The original PRD retains SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+
+The opt-in console passed its Edge-to-PostgreSQL workflow with a 10-paise discrepancy, one 90-paise journal, independent analyst and reviewer identities, and eight zero-count SQL checks. It exercised browser intake, evidence, proposal and approval history, reference-scoped historical review, receipt audit, and CSV export. [Commands, output and prior test failures](evidence/2026-12-10-enterprise-v20.md)
+
+The V20 gate is open. Run `.\scripts\verify-console.ps1 -NetworkSubnet 10.93.55.0/24 -HttpPort 58167` to reproduce the current slice. Extend the fixture with a payout and verify payout review, policy preview and publication, and run cancellation and recovery through the browser. [Enterprise traceability](ENTERPRISE-TRACEABILITY.md) records the remaining console requirements and identity dependencies. V21 and later infrastructure milestones have not started. [Owner exercise](design/enterprise-console.md#owner-exercise)
+
 ## OMEGA publication audit · 2026-12-08
 
 The initial private-only publication audit stopped when GitHub reported public visibility. The owner subsequently authorized publication to the existing public repository. GitHub confirmed its identity, public visibility and default branch `main`.

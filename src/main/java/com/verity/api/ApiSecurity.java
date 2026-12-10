@@ -62,11 +62,21 @@ class ApiSecurity {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly) {
+    SecurityFilterChain security(HttpSecurity http, @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly,
+                                 @Value("${VERITY_CONSOLE_ENABLED:false}") boolean console) {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/console/index.html", "/console/console.css", "/console/console.js")
+                                .access((authentication, context) ->
+                                        new org.springframework.security.authorization.AuthorizationDecision(console))
+                        .requestMatchers(HttpMethod.GET, "/api/v1/console/identity")
+                                .hasAnyRole("AUDITOR", "INGESTOR", "ANALYST", "REVIEWER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/console/payment-approvals").hasRole("REVIEWER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/console/payments", "/api/v1/console/payouts")
+                                .hasAnyRole("AUDITOR", "ANALYST", "REVIEWER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/console/audit").hasRole("AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/signed-events").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/signing-keys/*/revoke").hasRole("ADMIN")

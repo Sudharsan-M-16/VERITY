@@ -15,6 +15,62 @@
     }
   ],
   "paths": {
+    "/api/v1/console/identity": {
+      "get": {
+        "summary": "Read the authenticated console identity and tenant",
+        "description": "Available when VERITY_CONSOLE_ENABLED is true.",
+        "responses": {
+          "200":{"description":"Principal name, tenant ID, and role names"},
+          "401":{"description":"Authentication required"},
+          "404":{"description":"Console disabled"}
+        }
+      }
+    },
+    "/api/v1/console/payment-approvals": {
+      "get": {
+        "summary": "List current pending payment proposals for the reviewer's tenant",
+        "parameters": [
+          {"name":"after","in":"query","schema":{"type":"string","format":"uuid"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Proposals ordered by proposal ID"},"403":{"description":"Reviewer required"}}
+      }
+    },
+    "/api/v1/console/payments": {
+      "get": {
+        "summary": "List current tenant-scoped payment decisions",
+        "parameters": [
+          {"name":"after","in":"query","schema":{"type":"string"}},
+          {"name":"prefix","in":"query","schema":{"type":"string"}},
+          {"name":"status","in":"query","schema":{"type":"string"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Latest decisions sorted by payment reference"},"403":{"description":"Insufficient permission"}}
+      }
+    },
+    "/api/v1/console/payouts": {
+      "get": {
+        "summary": "List current tenant-scoped payout decisions",
+        "parameters": [
+          {"name":"after","in":"query","schema":{"type":"string"}},
+          {"name":"prefix","in":"query","schema":{"type":"string"}},
+          {"name":"status","in":"query","schema":{"type":"string"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Latest decisions sorted by payout reference"},"403":{"description":"Insufficient permission"}}
+      }
+    },
+    "/api/v1/console/audit": {
+      "get": {
+        "summary": "List source receipt audit events for the auditor's tenant",
+        "parameters": [
+          {"name":"after","in":"query","schema":{"type":"integer","format":"int64","default":0}},
+          {"name":"action","in":"query","schema":{"type":"string"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Receipt audit events ordered by audit ID"},"403":{"description":"Auditor required"}}
+      }
+    },
     "/api/v1/signed-events": {
       "post": {
         "summary": "Accept a tenant- and source-bound signed event",

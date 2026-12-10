@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>VERITY Financial Operations</title>
+  <link rel="stylesheet" href="console.css">
+  <script type="module" src="console.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">V</span><span>VERITY<small>Financial operations</small></span></div>
+    <div id="identity"></div>
+    <button type="button" id="sign-out" hidden>Sign out</button>
+  </header>
+  <div class="layout">
+    <nav id="navigation" aria-label="Operations" hidden></nav>
+    <main id="main">
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section id="login">
+        <h1>Sign in</h1>
+        <form id="sign-in">
+          <label>Username<input name="username" required autocomplete="username"></label>
+          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+          <button>Sign in</button>
+        </form>
+      </section>
+      <section id="view" aria-labelledby="heading" hidden>
+        <h1 id="heading" tabindex="-1"></h1>
+        <div id="body"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
