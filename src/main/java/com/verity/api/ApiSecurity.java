@@ -12,6 +12,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.http.HttpMethod;
 
 @Configuration
@@ -66,6 +67,7 @@ class ApiSecurity {
                                  @Value("${VERITY_CONSOLE_ENABLED:false}") boolean console) {
         return http
                 .csrf(csrf -> csrf.disable())
+                .addFilterBefore(new BrowserWriteGuard(), BasicAuthenticationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/console/index.html", "/console/console.css", "/console/console.js")

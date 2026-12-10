@@ -53,6 +53,24 @@ async function main() {
     await page.goto(base + "/console/index.html");
     const unauthenticated = await context.request.get(base + "/api/v1/cases");
     assert.ok([401, 403].includes(unauthenticated.status()));
+    const ingestor = "Basic " + Buffer.from("ingestor:" + process.env.VERITY_INGEST_PASSWORD).toString("base64");
+    const originTest = {schemaVersion: 1, tenantId: "demo-merchant-01", source: "MERCHANT",
+      sourceEventId: "origin-check", sourceRecordId: "origin-check", eventType: "ORDER_CREATED",
+      paymentRef: "origin-check", orderRef: "origin-check", amountMinor: 90,
+      currency: "INR", occurredAt: "2025-01-01T00:00:00Z"};
+    for (const headers of [
+      {"Origin": "http://127.0.0.1:1"},
+      {"Origin": "null"},
+      {"Origin": base + "/"},
+      {"Sec-Fetch-Site": "cross-site"},
+      {"Origin": base, "Sec-Fetch-Site": "same-site"}
+    ]) {
+      const denied = await context.request.post(base + "/api/v1/events", {
+        headers: {...headers, Authorization: ingestor}, data: originTest
+      });
+      assert.equal(denied.status(), 403);
+    }
+    assert.equal(postgres("SELECT count(*) FROM source_events WHERE source_event_id='origin-check'"), "0");
     await label("Username").fill("analyst");
     await label("Password").fill("invalid-fixture-password");
     await button("Sign in").click();
@@ -302,7 +320,7 @@ async function main() {
     assert.deepEqual(errors, []);
     Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 4,
       receivableMinor: 90, bankMinor: 90, writeOffMinor: 10, discrepancyMinor: 10, makerReview: 403,
-      foreignLookup: 404, csvVerified: true, publishedPolicy: 2, recoveredRun: recovered.runId});
+      foreignLookup: 404, browserWriteDenials: 5, csvVerified: true, publishedPolicy: 2, recoveredRun: recovered.runId});
     await fs.writeFile(path.join(evidence, "browser.json"), JSON.stringify(observed, null, 2));
     console.log(JSON.stringify(observed));
   } catch (error) {

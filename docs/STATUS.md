@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V21 started · 2026-12-10
+
+The API checks `Origin` and `Sec-Fetch-Site` on unsafe methods. Five authenticated negative requests returned 403 and produced zero PostgreSQL receipts. The same-origin Edge workflow still passed with four journals and all eight SQL invariant counts at zero. Next, integrate a local OIDC provider and verify issuer, authenticated subject, tenant mapping, and reviewer grants before wiring sessions into the console. [Browser write boundary](design/enterprise-browser-writes.md) · [Verification](evidence/2026-12-10-enterprise-v21-browser-writes.md)
+
 ## Enterprise V20 closed · 2026-12-10
 
 The owner moved live user administration, source provisioning, and key rotation to V21. The V20 browser workflow, Maven regression (49 tests), Python suite (16 tests), and packaged recovery and 20-payment smoke passed. Each PostgreSQL gate reported zero violations across all eight SQL checks. The V20 application remains at the verified `07cfaa1` code and the original PRD is unchanged. [Closure commands and evidence](evidence/2026-12-10-enterprise-v20-closure.md)
