@@ -1,5 +1,6 @@
 package com.verity.api;
 
+import com.verity.ingestion.SignedIngestion;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -7,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -19,9 +21,13 @@ class ConsoleIdentityController {
     record Identity(String username, String tenant, List<String> roles) {}
     private enum Projection { PAYMENT, PAYOUT }
     private final JdbcTemplate jdbc;
+    private final SignedIngestion signedIngestion;
+    private final InMemoryUserDetailsManager principals;
 
-    ConsoleIdentityController(JdbcTemplate jdbc) {
+    ConsoleIdentityController(JdbcTemplate jdbc, SignedIngestion signedIngestion, InMemoryUserDetailsManager principals) {
         this.jdbc = jdbc;
+        this.signedIngestion = signedIngestion;
+        this.principals = principals;
     }
 
     @GetMapping("/api/v1/console/identity")
@@ -48,6 +54,78 @@ class ConsoleIdentityController {
                          OR (r.tenant_id,r.decision_id)=(p.tenant_id,p.decision_id) AND r.verdict='APPROVED')
                 ORDER BY p.proposal_id LIMIT ?
                 """, ApiSecurity.tenant(authentication.getName()), after, after, Math.clamp(limit, 1, 100));
+    }
+
+    @GetMapping("/api/v1/console/payout-approvals")
+    List<Map<String, Object>> payoutApprovals(Authentication authentication,
+            @RequestParam(required = false) UUID after, @RequestParam(defaultValue = "25") int limit) {
+        return jdbc.queryForList("""
+                SELECT p.proposal_id AS "proposalId",p.payout_ref AS "payoutRef",p.maker,p.reason,
+                       p.decision_id AS "decisionVersion",p.shortfall_minor AS "shortfallMinor"
+                FROM payout_resolution_proposals p
+                WHERE p.tenant_id=? AND (?::uuid IS NULL OR p.proposal_id>?)
+                  AND p.decision_id=(SELECT CASE WHEN d.status NOT IN ('PENDING','MATCHED') THEN d.decision_id END
+                      FROM payout_decisions d WHERE (d.tenant_id,d.payout_ref)=(p.tenant_id,p.payout_ref)
+                      ORDER BY d.decision_id DESC LIMIT 1)
+                  AND NOT EXISTS (SELECT 1 FROM payout_resolution_reviews r WHERE r.tenant_id=p.tenant_id
+                      AND (r.proposal_id=p.proposal_id OR
+                           (r.payout_ref,r.decision_id)=(p.payout_ref,p.decision_id) AND r.verdict='APPROVED'))
+                ORDER BY p.proposal_id LIMIT ?
+                """, ApiSecurity.tenant(authentication.getName()), after, after, Math.clamp(limit, 1, 100));
+    }
+
+    @GetMapping("/api/v1/console/admin/signing-keys")
+    List<SignedIngestion.KeyState> keys(Authentication authentication, @RequestParam(defaultValue = "") String after,
+                                        @RequestParam(defaultValue = "25") int limit) {
+        return signedIngestion.inventory(ApiSecurity.tenant(authentication.getName()), after, Math.clamp(limit, 1, 100));
+    }
+
+    @GetMapping("/api/v1/console/admin/principals")
+    List<Identity> localPrincipals(Authentication authentication) {
+        String tenant = ApiSecurity.tenant(authentication.getName());
+        return List.of("administrator", "analyst", "auditor", "auditor-two", "ingestor", "ingestor-two", "reviewer")
+                .stream().filter(name -> ApiSecurity.tenant(name).equals(tenant) && principals.userExists(name))
+                .map(principals::loadUserByUsername)
+                .map(user -> new Identity(user.getUsername(), tenant, user.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority).map(role -> role.substring("ROLE_".length())).toList()))
+                .toList();
+    }
+
+    @GetMapping("/api/v1/console/admin/queue")
+    List<Map<String, Object>> queue(Authentication authentication) {
+        return jdbc.queryForList("""
+                SELECT w.status,count(*) AS count,
+                    min(e.received_at) FILTER (WHERE w.status NOT IN ('DONE','QUARANTINED')) AS "oldestPendingReceivedAt"
+                FROM work_items w JOIN source_events e USING (tenant_id,event_id)
+                WHERE w.tenant_id=? GROUP BY w.status ORDER BY w.status
+                """, ApiSecurity.tenant(authentication.getName()));
+    }
+
+    @GetMapping("/api/v1/console/operator-audit")
+    List<Map<String, Object>> operatorAudit(Authentication authentication,
+            @RequestParam(required = false) java.time.OffsetDateTime before,
+            @RequestParam(defaultValue = "") String cursor, @RequestParam(defaultValue = "") String action,
+            @RequestParam(defaultValue = "25") int limit) {
+        String tenant = ApiSecurity.tenant(authentication.getName());
+        return jdbc.queryForList("""
+                WITH activity AS (
+                    SELECT 'PAYMENT_PROPOSED' AS action,payment_ref AS reference,maker AS actor,
+                        proposed_at AS at,'payment-proposal:' || proposal_id AS id FROM payment_case_proposals WHERE tenant_id=?
+                    UNION ALL SELECT 'PAYMENT_' || verdict,payment_ref,reviewer,reviewed_at,'payment-review:' || proposal_id
+                        FROM payment_case_reviews WHERE tenant_id=?
+                    UNION ALL SELECT 'PAYOUT_PROPOSED',payout_ref,maker,proposed_at,'payout-proposal:' || proposal_id
+                        FROM payout_resolution_proposals WHERE tenant_id=?
+                    UNION ALL SELECT 'PAYOUT_' || verdict,payout_ref,reviewer,reviewed_at,'payout-review:' || proposal_id
+                        FROM payout_resolution_reviews WHERE tenant_id=?
+                    UNION ALL SELECT 'PAYMENT_NOTE',payment_ref,actor,recorded_at,'payment-note:' || note_id
+                        FROM payment_investigation_notes WHERE tenant_id=?
+                    UNION ALL SELECT 'KEY_REVOKED',key_id,revoked_by,revoked_at,'signing-key:' || key_id
+                        FROM signed_ingest_revocations WHERE tenant_id=?
+                )
+                SELECT action,reference,actor,at,id FROM activity
+                WHERE (?::timestamptz IS NULL OR (at,id)<(?,?)) AND starts_with(action,?)
+                ORDER BY at DESC,id DESC LIMIT ?
+                """, tenant, tenant, tenant, tenant, tenant, tenant, before, before, cursor, action, Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/payments")

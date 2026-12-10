@@ -1,22 +1,41 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const {execFileSync} = require("node:child_process");
 const {chromium} = require(path.resolve(".local/v20-browser/node_modules/playwright-core"));
 
 const [base, evidence] = process.argv.slice(2);
 assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
 const reference = "console-payment";
+const payout = "console-payout";
 const observed = {};
 const accounts = {
   ingestor: "INGEST", analyst: "ANALYST", reviewer: "REVIEWER",
   auditor: "AUDIT", "auditor-two": "SECOND_AUDIT", administrator: "ADMIN"
 };
 
+const project = process.env.VERITY_CONSOLE_TEST_PROJECT;
+assert.match(project, /^verity-console-[a-f0-9]{10}$/);
+function docker(...args) {
+  return execFileSync("wsl", ["-d", process.env.VERITY_CONSOLE_TEST_DISTRO, "--", "docker", ...args],
+    {encoding: "utf8", timeout: 30000});
+}
+assert.equal(docker("inspect", "--format", '{{index .Config.Labels "com.docker.compose.project"}}',
+  project + "-db-1").trim(), project);
+assert.equal(docker("inspect", "--format", '{{index .Config.Labels "com.docker.compose.project"}}',
+  project + "-worker-1").trim(), project);
+function postgres(sql) {
+  return execFileSync("wsl", ["-d", process.env.VERITY_CONSOLE_TEST_DISTRO, "--", "docker", "exec", "-i",
+    project + "-db-1", "psql", "-XAtq", "-v", "ON_ERROR_STOP=1", "-U", "verity_bootstrap", "-d", "verity"],
+    {input: sql + "\n", encoding: "utf8", timeout: 30000}).trim();
+}
+
 async function main() {
   const browser = await chromium.launch({channel: "msedge", headless: true});
+  let page;
   try {
     const context = await browser.newContext({acceptDownloads: true});
-    const page = await context.newPage();
+    page = await context.newPage();
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -39,9 +58,9 @@ async function main() {
     await button("Sign in").click();
     await page.getByText("Sign-in failed. Check the credentials.").waitFor();
     await signIn("ingestor");
-    async function ingest(source, eventType, sourceRecordId, amountMinor) {
+    async function ingest(source, eventType, sourceRecordId, amountMinor, refs = {paymentRef: reference, orderRef: "console-order"}) {
       const event = {schemaVersion: 1, tenantId: "demo-merchant-01", source, eventType, sourceRecordId,
-        sourceEventId: sourceRecordId, paymentRef: reference, orderRef: "console-order", amountMinor,
+        sourceEventId: sourceRecordId, ...refs, amountMinor,
         currency: "INR", occurredAt: "2025-01-01T00:00:00Z"};
       await label("Synthetic event JSON").fill(JSON.stringify(event));
       const receipt = page.waitForResponse(response => response.url().endsWith("/api/v1/events") && response.request().method() === "POST");
@@ -54,6 +73,10 @@ async function main() {
     }
     const orderId = await ingest("MERCHANT", "ORDER_CREATED", "console-order", 100);
     const captureId = await ingest("PROCESSOR", "CAPTURE", "console-capture", 90);
+    await ingest("PROCESSOR", "CAPTURE", "payout-capture", 100, {paymentRef: "payout-payment", payoutRef: payout});
+    await ingest("PROCESSOR", "PAYOUT_DECLARED", "payout-declaration", 100, {payoutRef: payout});
+    const bankId = await ingest("BANK", "BANK_SETTLEMENT", "payout-bank", 90, {payoutRef: payout});
+    await ingest("BANK", "SOURCE_WINDOW_CLOSED", "payout-closure", 0, {payoutRef: payout});
     await signOut();
     await signIn("analyst");
     await button("Payments").click();
@@ -99,19 +122,78 @@ async function main() {
       data: {expectedVersion: proposal.decisionVersion, verdict: "APPROVED", reason: "Forbidden maker review"}
     });
     assert.equal(makerReview.status(), 403);
-    await button("Reconciliation runs").click();
-    await label("Scope reference").fill(reference);
-    await label("Historical cutoff (ISO 8601)").fill(new Date(Date.now() - 100).toISOString());
-    await button("Run historical review").click();
-    await button("Refresh run").waitFor();
+    await button("Payouts").click();
+    await label("Reference").fill(payout);
+    await button("Find payout").click();
+    await view("Payout");
+    const payoutResult = JSON.parse(await page.locator("pre").textContent());
+    assert.equal(payoutResult.expectedNetMinor, "100");
+    assert.equal(payoutResult.observedNetMinor, "90");
+    assert.ok(payoutResult.evidenceEventIds.includes(bankId));
+    assert.deepEqual(payoutResult.allocatedEventIds, []);
+    await button("Investigations").click();
+    await button(payout).click();
+    await label("Evidence receipt").selectOption(bankId);
+    await label("Payout resolution").selectOption("write-off");
+    await label("Proposal reason").fill("Bank closed with 10 outstanding");
+    await button("Propose resolution").click();
+    await page.getByRole("cell", {name: "Bank closed with 10 outstanding"}).waitFor();
     const runResult = page.locator("pre");
-    for (let attempts = 0; attempts < 12 && !((await runResult.textContent()).includes('"COMPLETED"')); attempts++) {
-      await button("Refresh run").click();
-      await page.waitForTimeout(250);
+    const readRun = async () => JSON.parse(await runResult.textContent());
+    async function awaitRun(status) {
+      for (let attempts = 0; attempts < 40 && (await readRun()).status !== status; attempts++) {
+        await button("Refresh run").click();
+        await page.waitForTimeout(250);
+      }
+      const run = await readRun();
+      assert.equal(run.status, status);
+      return run;
     }
-    const reconciled = JSON.parse(await runResult.textContent());
-    assert.equal(reconciled.status, "COMPLETED");
+    async function submitRun({window = false} = {}) {
+      await button("Reconciliation runs").click();
+      if (window) {
+        await label("Window start (ISO 8601)").fill("2024-12-31T00:00:00Z");
+        await label("Window end (ISO 8601)").fill("2025-01-02T00:00:00Z");
+        await label("Run mode").selectOption("RECOMPUTE");
+        await label("Policy version for recomputation").fill("1");
+      } else {
+        await label("Scope reference").fill(reference);
+      }
+      await label("Historical cutoff (ISO 8601)").fill(new Date(Date.now() - 100).toISOString());
+      await button("Run historical review").click();
+      await button("Refresh run").waitFor();
+    }
+    await submitRun();
+    const reconciled = await awaitRun("COMPLETED");
     assert.equal(reconciled.summary.resultCount, 1);
+    await submitRun({window: true});
+    const recomputed = await awaitRun("COMPLETED");
+    assert.equal(recomputed.scope.policyVersion, 1);
+    assert.equal(recomputed.scope.mode, "RECOMPUTE");
+    assert.ok(recomputed.results.some(row => row.reference === reference));
+    docker("stop", "-t", "2", project + "-worker-1");
+    try {
+      await submitRun();
+      await button("Cancel run").click();
+      const cancelled = await awaitRun("CANCELLED");
+      assert.equal(cancelled.summary.actor, "analyst");
+      assert.equal(postgres("SELECT count(*) FROM reconciliation_run_outcomes WHERE status='CANCELLED'"), "1");
+    } finally {
+      docker("start", project + "-worker-1");
+    }
+    postgres(`CREATE FUNCTION console_fixture_outcome_failure() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF NEW.status='COMPLETED' THEN RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='synthetic browser test failure';
+      END IF; RETURN NEW; END $$;
+      CREATE TRIGGER console_fixture_outcome_failure BEFORE INSERT ON reconciliation_run_outcomes
+      FOR EACH ROW EXECUTE FUNCTION console_fixture_outcome_failure()`);
+    let failed;
+    try {
+      await submitRun();
+      failed = await awaitRun("FAILED");
+      assert.equal(failed.attempts[0].sqlstate, "23514");
+    } finally {
+      postgres("DROP TRIGGER console_fixture_outcome_failure ON reconciliation_run_outcomes; DROP FUNCTION console_fixture_outcome_failure()");
+    }
     await signOut();
     await signIn("reviewer");
     await button("Approvals").click();
@@ -122,7 +204,14 @@ async function main() {
     await page.getByRole("cell", {name: "APPROVED", exact: true}).waitFor();
     await page.getByRole("cell", {name: "MANUALLY_RESOLVED", exact: true}).waitFor();
     await button("Approvals").click();
-    await page.getByText("No records found.").waitFor();
+    await button("Inspect payout case").click();
+    await button("Review proposal").click();
+    await page.getByText("Approval posts a shortfall journal for 10 INR minor units.").waitFor();
+    await label("Review reason").fill("Confirmed final payout statement");
+    await button("Record review").click();
+    await page.getByRole("cell", {name: "APPROVED", exact: true}).waitFor();
+    assert.equal(postgres("SELECT count(*) FROM payout_resolution_reviews WHERE verdict='APPROVED'"), "1");
+    assert.equal(postgres("SELECT count(*) FROM journals WHERE adjustment_id IS NOT NULL"), "1");
     await signOut();
     await signIn("auditor-two");
     await button("Payments").click();
@@ -136,6 +225,39 @@ async function main() {
     await button("Find policy").click();
     await view("Policy");
     assert.equal(JSON.parse(await page.locator("pre").textContent()).version, 1);
+    await label("Current policy version").fill("1");
+    await label("Candidate limit").fill("10");
+    await label("Preview payout").fill(payout);
+    await label("Preview cutoff (ISO 8601)").fill(new Date(Date.now() - 100).toISOString());
+    await button("Preview policy").click();
+    await view("Policy preview");
+    await button("Publish previewed policy").click();
+    await view("Published policy");
+    assert.equal(postgres("SELECT max(version) FROM payout_policies"), "2");
+    await button("Reconciliation runs").click();
+    await label("Run ID").fill(failed.runId);
+    await button("Find run").click();
+    const recoveryResponse = page.waitForResponse(response =>
+      response.url().endsWith("/" + failed.runId + "/redrive") && response.request().method() === "POST");
+    await button("Recover run").click();
+    const acceptedRecovery = await recoveryResponse;
+    assert.equal(acceptedRecovery.status(), 202, await acceptedRecovery.text());
+    await view("Run " + (await acceptedRecovery.json()).runId);
+    const recovered = await awaitRun("COMPLETED");
+    assert.equal(recovered.recoveredFrom, failed.runId);
+    assert.deepEqual(recovered.scope, failed.scope);
+    await button("Administration").click();
+    const principals = page.getByRole("table", {name: "Configured local principals"});
+    await principals.getByRole("cell", {name: "analyst", exact: true}).waitFor();
+    assert.equal(await principals.getByRole("cell", {name: "auditor-two", exact: true}).count(), 0);
+    await button("Operations").click();
+    await page.getByRole("table", {name: "Tenant worker queue"}).getByRole("cell", {name: "DONE"}).waitFor();
+    await button("Sources").click();
+    await button("Revoke console-bank").click();
+    await button("Confirm revocation").click();
+    await page.getByRole("cell", {name: "Revoked", exact: true}).waitFor();
+    assert.equal(await page.getByText("other-bank", {exact: true}).count(), 0);
+    assert.equal(postgres("SELECT count(*) FROM signed_ingest_revocations WHERE key_id='console-bank'"), "1");
     assert.equal(await button("Ledger").count(), 0);
     await signOut();
     await signIn("auditor");
@@ -145,13 +267,18 @@ async function main() {
     const audit = page.getByRole("table", {name: "Receipt audit events"});
     await audit.getByRole("cell", {name: captureId, exact: true}).waitFor();
     await audit.getByRole("cell", {name: orderId, exact: true}).waitFor();
+    await button("Operator audit").click();
+    await label("Operator action prefix").fill("PAYOUT_");
+    await button("Filter operator audit").click();
+    await page.getByRole("cell", {name: "PAYOUT_APPROVED", exact: true}).waitFor();
+    await page.getByRole("cell", {name: "PAYOUT_PROPOSED", exact: true}).waitFor();
     await button("Ledger").click();
     const journal = page.getByRole("table", {name: "Posted journals"});
     await journal.waitFor();
     const rows = await journal.getByRole("row").allTextContents();
-    assert.equal(rows.length, 2);
-    assert.match(rows[1], /PROCESSOR_RECEIVABLE.*90.*INR/);
-    assert.match(rows[1], new RegExp(captureId));
+    assert.equal(rows.length, 5);
+    assert.match(rows.find(row => row.includes(captureId)), /PROCESSOR_RECEIVABLE.*90.*INR/);
+    assert.match(rows.find(row => row.includes("SETTLEMENT_SHORTFALL_EXPENSE")), /PROCESSOR_RECEIVABLE.*10.*INR/);
     await button("Reports").click();
     await button("Run report").click();
     const download = page.waitForEvent("download");
@@ -161,16 +288,25 @@ async function main() {
     const exported = await fs.readFile(path.join(evidence, "integrity.csv"), "utf8");
     assert.match(exported, /"ledger","PROCESSOR_RECEIVABLE","INR","balanceMinor","90"/);
     assert.match(exported, /"source","MERCHANT","INR","completed","1"/);
-    assert.match(exported, /"source","PROCESSOR","INR","completed","1"/);
+    assert.match(exported, /"source","PROCESSOR","INR","completed","3"/);
+    assert.match(exported, /"ledger","BANK_CASH","INR","balanceMinor","90"/);
+    assert.match(exported, /"ledger","SETTLEMENT_SHORTFALL_EXPENSE","INR","balanceMinor","10"/);
     await page.screenshot({path: path.join(evidence, "report.png"), fullPage: true});
     await page.setViewportSize({width: 390, height: 844});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.screenshot({path: path.join(evidence, "report-mobile.png"), fullPage: true});
     assert.deepEqual(errors, []);
-    Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 1,
-      receivableMinor: 90, discrepancyMinor: 10, makerReview: 403, foreignLookup: 404, csvVerified: true});
+    Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 4,
+      receivableMinor: 90, bankMinor: 90, writeOffMinor: 10, discrepancyMinor: 10, makerReview: 403,
+      foreignLookup: 404, csvVerified: true, publishedPolicy: 2, recoveredRun: recovered.runId});
     await fs.writeFile(path.join(evidence, "browser.json"), JSON.stringify(observed, null, 2));
     console.log(JSON.stringify(observed));
+  } catch (error) {
+    if (page) {
+      console.error("Console status:", await page.locator("#notice").textContent());
+      await page.screenshot({path: path.join(evidence, "browser-failure.png"), fullPage: true});
+    }
+    throw error;
   } finally {
     await browser.close();
   }

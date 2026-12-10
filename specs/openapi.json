@@ -36,6 +36,50 @@
         "responses":{"200":{"description":"Proposals ordered by proposal ID"},"403":{"description":"Reviewer required"}}
       }
     },
+    "/api/v1/console/payout-approvals": {
+      "get": {
+        "summary": "List current pending payout proposals for the reviewer's tenant",
+        "parameters": [
+          {"name":"after","in":"query","schema":{"type":"string","format":"uuid"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Proposals ordered by proposal ID"},"403":{"description":"Reviewer required"}}
+      }
+    },
+    "/api/v1/console/operator-audit": {
+      "get": {
+        "summary": "List tenant-scoped notes, proposals, reviews, and key revocations",
+        "parameters": [
+          {"name":"before","in":"query","schema":{"type":"string","format":"date-time"}},
+          {"name":"cursor","in":"query","schema":{"type":"string"}},
+          {"name":"action","in":"query","schema":{"type":"string"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Reverse-chronological operator records with a compound timestamp and ID cursor"},"403":{"description":"Auditor required"}}
+      }
+    },
+    "/api/v1/console/admin/signing-keys": {
+      "get": {
+        "summary": "List configured signing key metadata without key material",
+        "parameters": [
+          {"name":"after","in":"query","schema":{"type":"string"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Tenant signing key IDs, sources, and revoked status"},"403":{"description":"Administrator required"}}
+      }
+    },
+    "/api/v1/console/admin/principals": {
+      "get": {
+        "summary": "List configured demo principals in the administrator's tenant",
+        "responses":{"200":{"description":"Tenant, username, and role names"},"403":{"description":"Administrator required"}}
+      }
+    },
+    "/api/v1/console/admin/queue": {
+      "get": {
+        "summary": "Read work counts and oldest pending receipt times for the administrator's tenant",
+        "responses":{"200":{"description":"Tenant queue snapshot grouped by work state"},"403":{"description":"Administrator required"}}
+      }
+    },
     "/api/v1/console/payments": {
       "get": {
         "summary": "List current tenant-scoped payment decisions",

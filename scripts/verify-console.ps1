@@ -11,7 +11,8 @@ $run = ".local/$project"
 $passwords = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_DB_PASSWORD',
     'VERITY_INGEST_PASSWORD','VERITY_AUDIT_PASSWORD','VERITY_ANALYST_PASSWORD','VERITY_REVIEWER_PASSWORD',
     'VERITY_SECOND_AUDIT_PASSWORD','VERITY_ADMIN_PASSWORD')
-$options = $passwords + @('VERITY_CONSOLE_ENABLED','VERITY_HTTP_PORT','VERITY_REQUIRE_SIGNED_INGEST')
+$options = $passwords + @('VERITY_CONSOLE_ENABLED','VERITY_HTTP_PORT','VERITY_REQUIRE_SIGNED_INGEST',
+    'VERITY_SIGNING_KEYS','VERITY_CONSOLE_TEST_CONTAINER','VERITY_CONSOLE_TEST_DISTRO','VERITY_CONSOLE_TEST_PROJECT')
 $previous = @{}
 foreach ($name in $options + 'WSLENV') { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 function Invoke-ConsoleCompose {
@@ -24,6 +25,12 @@ try {
     $env:VERITY_CONSOLE_ENABLED = 'true'
     $env:VERITY_REQUIRE_SIGNED_INGEST = 'false'
     $env:VERITY_HTTP_PORT = "$HttpPort"
+    $demoKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $otherKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $env:VERITY_SIGNING_KEYS = "console-bank:demo-merchant-01:BANK:${demoKey};other-bank:demo-merchant-02:BANK:${otherKey}"
+    $env:VERITY_CONSOLE_TEST_CONTAINER = "$project-db-1"
+    $env:VERITY_CONSOLE_TEST_DISTRO = $Distro
+    $env:VERITY_CONSOLE_TEST_PROJECT = $project
     $env:WSLENV = (@($previous.WSLENV) + $options | Where-Object { $_ }) -join ':'
     @"
 networks:

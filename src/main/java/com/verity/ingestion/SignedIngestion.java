@@ -11,6 +11,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -26,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Profile("api")
 public class SignedIngestion {
     private record Key(String tenant, Source source, SecretKeySpec secret) {}
+    public record KeyState(String keyId, Source source, boolean revoked) {}
     private final Map<String, Key> keys;
     private final JdbcTemplate jdbc;
     private final EventCodec codec;
@@ -86,6 +88,20 @@ public class SignedIngestion {
         jdbc.update("""
                 INSERT INTO signed_ingest_revocations (key_id,tenant_id,revoked_by) VALUES (?,?,?) ON CONFLICT DO NOTHING
                 """, keyId, tenant, actor);
+    }
+
+    @Transactional(readOnly = true, timeout = 5)
+    public List<KeyState> inventory(String tenant, String after, int limit) {
+        var page = keys.entrySet().stream().filter(item -> item.getValue().tenant().equals(tenant)
+                        && item.getKey().compareTo(after) > 0)
+                .sorted(Map.Entry.comparingByKey()).limit(limit).toList();
+        if (page.isEmpty()) return List.of();
+        var revoked = jdbc.queryForList("""
+                SELECT key_id FROM signed_ingest_revocations WHERE tenant_id=? AND key_id=ANY(?::text[])
+                """, String.class, tenant, page.stream().map(Map.Entry::getKey).toArray(String[]::new));
+        return page.stream()
+                .map(item -> new KeyState(item.getKey(), item.getValue().source(), revoked.contains(item.getKey())))
+                .toList();
     }
 
     private void lock(String id, boolean exclusive) {

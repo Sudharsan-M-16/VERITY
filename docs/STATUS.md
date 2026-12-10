@@ -1,5 +1,11 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V20 expanded workflow · 2026-12-10
+
+The expanded Edge-to-PostgreSQL gate passed payout approval and posting, recorded review and recomputation, paused-worker cancellation, recovery from a permanent run failure, policy publication, operator audit, tenant queue, scoped principal inventory, key revocation and CSV export. Four journals matched the fixture and all eight SQL checks were zero. The full local regression passed 49 Java and 16 Python tests. Restart and the 20-payment independent smoke passed. [Exact commands and evidence](evidence/2026-12-10-enterprise-v20-expanded.md)
+
+The full V20 gate remains open for a standalone lifecycle timeline and the documented identity-dependent scope. V21 has not started. Reproduce with `.\scripts\verify-console.ps1 -NetworkSubnet 10.93.65.0/24 -HttpPort 58170`. [Enterprise traceability](ENTERPRISE-TRACEABILITY.md)
+
 ## Enterprise V20 checkpoint · 2026-12-10
 
 The local branch fast-forwarded to OMEGA `3d6fe5f` before Enterprise work. GitHub confirmed its historical hosted workflow passed. Enterprise changes remain local. The original PRD retains SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
