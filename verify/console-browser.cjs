@@ -94,6 +94,9 @@ async function main() {
     assert.equal(payment.expectedMinor, "100");
     assert.equal(payment.observedMinor, "90");
     assert.equal(BigInt(payment.expectedMinor) - BigInt(payment.observedMinor), 10n);
+    const lifecycle = page.getByRole("table", {name: "Evidence lifecycle"});
+    await lifecycle.getByRole("cell", {name: "ORDER_CREATED", exact: true}).first().waitFor();
+    await lifecycle.getByRole("cell", {name: captureId, exact: true}).first().waitFor();
     await button("Investigations").click();
     const caseButton = button("payment:" + reference);
     for (let attempts = 0; attempts < 15 && !(await caseButton.count()); attempts++) {
@@ -131,6 +134,7 @@ async function main() {
     assert.equal(payoutResult.observedNetMinor, "90");
     assert.ok(payoutResult.evidenceEventIds.includes(bankId));
     assert.deepEqual(payoutResult.allocatedEventIds, []);
+    await lifecycle.getByRole("cell", {name: bankId, exact: true}).first().waitFor();
     await button("Investigations").click();
     await button(payout).click();
     await label("Evidence receipt").selectOption(bankId);

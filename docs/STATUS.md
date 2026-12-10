@@ -4,7 +4,7 @@
 
 The expanded Edge-to-PostgreSQL gate passed payout approval and posting, recorded review and recomputation, paused-worker cancellation, recovery from a permanent run failure, policy publication, operator audit, tenant queue, scoped principal inventory, key revocation and CSV export. Four journals matched the fixture and all eight SQL checks were zero. The full local regression passed 49 Java and 16 Python tests. Restart and the 20-payment independent smoke passed. [Exact commands and evidence](evidence/2026-12-10-enterprise-v20-expanded.md)
 
-The full V20 gate remains open for a standalone lifecycle timeline and the documented identity-dependent scope. V21 has not started. Reproduce with `.\scripts\verify-console.ps1 -NetworkSubnet 10.93.65.0/24 -HttpPort 58170`. [Enterprise traceability](ENTERPRISE-TRACEABILITY.md)
+Payment and payout detail now show paginated evidence timelines. The expanded browser gate passed again with timeline checks. The full V20 gate remains open for the documented identity-dependent scope of live user administration, source provisioning, and rotation. Scope agreement is required before closing V20 with those capabilities assigned to V21. V21 has not started. Reproduce with `.\scripts\verify-console.ps1 -NetworkSubnet 10.93.66.0/24 -HttpPort 58170`. [Enterprise traceability](ENTERPRISE-TRACEABILITY.md)
 
 ## Enterprise V20 checkpoint · 2026-12-10
 

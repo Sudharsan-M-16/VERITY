@@ -11,6 +11,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -155,6 +156,22 @@ class ConsoleIdentityController {
                 WHERE (?='' OR status=?) ORDER BY reference LIMIT ?
                 """.formatted(entity), ApiSecurity.tenant(authentication.getName()), after, prefix,
                 status, status, Math.clamp(limit, 1, 100));
+    }
+
+    @GetMapping("/api/v1/console/{collection:payments|payouts}/{reference}/lifecycle")
+    List<Map<String, Object>> lifecycle(Authentication authentication, @PathVariable String collection,
+            @PathVariable String reference, @RequestParam(defaultValue = "0") long after,
+            @RequestParam(defaultValue = "25") int limit) {
+        String refColumn = collection.equals("payments") ? "payment_ref" : "payout_ref";
+        return jdbc.queryForList("""
+                SELECT a.audit_id AS "auditId",e.event_id AS "eventId",e.source,
+                    e.source_event_id AS "sourceEventId",e.event_type AS "eventType",a.action,
+                    e.amount_minor AS "amountMinor",e.currency,e.occurred_at AS "occurredAt",a.recorded_at AS "recordedAt"
+                FROM source_events e JOIN audit_events a USING (tenant_id,event_id)
+                WHERE e.tenant_id=? AND e.%s=? AND a.audit_id>?
+                ORDER BY a.audit_id LIMIT ?
+                """.formatted(refColumn), ApiSecurity.tenant(authentication.getName()), reference,
+                Math.max(after, 0), Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/audit")

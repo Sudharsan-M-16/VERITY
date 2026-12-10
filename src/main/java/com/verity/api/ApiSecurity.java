@@ -75,7 +75,8 @@ class ApiSecurity {
                                 .hasAnyRole("AUDITOR", "INGESTOR", "ANALYST", "REVIEWER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/payment-approvals", "/api/v1/console/payout-approvals")
                                 .hasRole("REVIEWER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/console/payments", "/api/v1/console/payouts")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/console/payments", "/api/v1/console/payouts",
+                                "/api/v1/console/payments/*/lifecycle", "/api/v1/console/payouts/*/lifecycle")
                                 .hasAnyRole("AUDITOR", "ANALYST", "REVIEWER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/audit", "/api/v1/console/operator-audit").hasRole("AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/admin/*").hasRole("ADMIN")

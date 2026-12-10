@@ -161,17 +161,24 @@ function pageCollection(parent, title, path, cursorKey, columns, asRow, query = 
   return load({}, controller.signal);
 }
 
-function lookup(label, path) {
+function lookup(label, path, render = async (result, data) => snapshot(result, label, data)) {
   const result = node("div");
   body.append(form([["ref", "Reference", {max: 150}]], "Find " + label.toLowerCase(), async ({ref}, signal) => {
     result.replaceChildren();
     const data = await api(path + encoded(ref.trim()), {signal});
-    if (!signal.aborted) snapshot(result, label, data);
+    if (!signal.aborted) await render(result, data, ref.trim());
   }), result);
 }
 
 function projections(label, route) {
-  lookup(label, route + "/");
+  async function display(target, data, reference) {
+    snapshot(target, label, data);
+    await pageCollection(target, "Evidence lifecycle", "console/" + route + "/" + encoded(reference) + "/lifecycle",
+      "auditId", ["Recorded at", "Occurred at", "Source", "Delivery", "Event", "Action", "Amount (minor)", "Currency", "Receipt"],
+      row => [row.recordedAt, row.occurredAt, row.source, row.sourceEventId, row.eventType, row.action,
+        row.amountMinor, row.currency, row.eventId]);
+  }
+  lookup(label, route + "/", display);
   const results = node("div");
   const evidence = node("div");
   body.append(form([["prefix", "Reference prefix", {required: false, max: 150}],
@@ -187,7 +194,7 @@ function projections(label, route) {
           const result = await api(route + "/" + encoded(entry.reference), {signal});
           if (!signal.aborted) {
             evidence.replaceChildren();
-            snapshot(evidence, label, result);
+            await display(evidence, result, entry.reference);
           }
         }), entry.status, entry.currency], query);
   }

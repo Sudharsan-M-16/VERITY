@@ -4,7 +4,7 @@ Use Windows PowerShell, Fedora WSL with Docker Compose, Node.js, and Microsoft E
 
 ```powershell
 npm install --prefix .local/v20-browser --no-audit --no-fund playwright-core@1.65.2
-.\scripts\verify-console.ps1 -NetworkSubnet 10.93.65.0/24 -HttpPort 58170
+.\scripts\verify-console.ps1 -NetworkSubnet 10.93.66.0/24 -HttpPort 58170
 ```
 
 Choose an unused subnet and loopback port when needed. The script generates credentials and starts a separate Compose project. It tests the console, checks SQL invariants, saves evidence under `.local`, and stops the project.
@@ -16,6 +16,8 @@ The console stores its Basic authorization value in page memory. Signing out cle
 The administrator can inspect configured local accounts, check the tenant's queue, and revoke an existing signing key. Key inventory returns the key ID, source, and revocation status. Configure new key IDs and overlapping rotations through the existing protected startup configuration. [Signed source configuration](../adr/0013-signed-ingestion.md)
 
 In **Reconciliation runs**, choose recorded review or raw-evidence recomputation. Enter a reference, a bounded window, or both. For recomputation, provide the policy version. An analyst can cancel a nonterminal run. An administrator can recover a failed run from its original snapshot. Use **Operator audit** to see tenant-scoped notes, proposals, verdicts, and signing-key revocations.
+
+Look up a payment or payout to open its evidence lifecycle. The timeline orders receipt transitions by durable audit ID. The occurred time comes from the source event, and the recorded time comes from VERITY.
 
 ## Owner exercise
 

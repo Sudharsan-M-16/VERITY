@@ -104,6 +104,18 @@
         "responses":{"200":{"description":"Latest decisions sorted by payout reference"},"403":{"description":"Insufficient permission"}}
       }
     },
+    "/api/v1/console/{collection}/{reference}/lifecycle": {
+      "get": {
+        "summary": "Read receipt evidence and processing transitions for a payment or payout",
+        "parameters": [
+          {"name":"collection","in":"path","required":true,"schema":{"type":"string","enum":["payments","payouts"]}},
+          {"name":"reference","in":"path","required":true,"schema":{"type":"string"}},
+          {"name":"after","in":"query","schema":{"type":"integer","format":"int64","default":0}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Tenant-scoped evidence transitions ordered by durable audit ID"},"403":{"description":"Insufficient permission"}}
+      }
+    },
     "/api/v1/console/audit": {
       "get": {
         "summary": "List source receipt audit events for the auditor's tenant",

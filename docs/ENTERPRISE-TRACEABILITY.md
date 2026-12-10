@@ -6,7 +6,7 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 | --- | --- | --- |
 | V20 Browser sign-in, current identity, scope | Opt-in same-origin console and server-derived demo identity | Playwright gate covers sign-in, rejected credentials, maker authorization and foreign-tenant denial. OIDC is V21. |
 | V20 Intake and reconciliation | Synthetic JSON intake and receipt lookup through OMEGA APIs | Browser gate posts merchant intent and processor capture for the worked INR discrepancy. |
-| V20 Overview, payments and payouts | Live health and auditor report totals, filtered and paginated reference collections | Edge verified payment filtering, payout amounts, and the distinction between linked evidence and allocated movements. A standalone lifecycle timeline is still open. |
+| V20 Overview, payments and payouts | Live health and auditor report totals, filtered reference collections, and paginated evidence lifecycle | Edge verified payment filtering, payout amounts, linked evidence versus allocated movements, and receipt transitions in both timelines. |
 | V20 Ledger | Accounts, balances, paginated journals with source references | Browser gate checks the single expected journal and the exact receivable. |
 | V20 Investigations, approval and audit | Filtered cases, chronological evidence, notes and proposals, payment and payout approval inboxes, receipt and operator audit | Edge verified payment classification, independent payout write-off approval, evidence, and operator trail. |
 | V20 Integrity reporting | Cutoff report, queue counts, pinned CSV export | Browser gate checks the CSV against hand-calculated fixture totals. |
