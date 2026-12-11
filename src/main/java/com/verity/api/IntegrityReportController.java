@@ -41,7 +41,7 @@ class IntegrityReportController {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 15)
     public Report integrity(@RequestParam(required = false) OffsetDateTime asOf, Principal principal) {
         var cutoff = cutoff(asOf);
-        String tenant = ApiSecurity.tenant(principal.getName());
+        String tenant = ApiSecurity.tenant(principal);
         var sources = jdbc.queryForList("""
                 SELECT e.source,e.currency,count(*) AS received,
                     count(*) FILTER (WHERE state='DONE') AS completed,
@@ -109,7 +109,7 @@ class IntegrityReportController {
         if (limit < 1 || limit > 200 || after.length() > 128) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid match page");
         }
-        String tenant = ApiSecurity.tenant(principal.getName());
+        String tenant = ApiSecurity.tenant(principal);
         var cutoff = cutoff(asOf);
         return jdbc.query("WITH heads AS (" + PAYOUT_HEADS + """
                 ), manual AS (

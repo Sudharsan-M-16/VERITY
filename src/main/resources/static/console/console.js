@@ -28,10 +28,12 @@ function exactJson(text) {
 }
 
 async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) {
-  const headers = {"Authorization": session.authorization, "Content-Type": "application/json"};
+  const headers = {"Content-Type": "application/json"};
+  if (session.authorization) headers.Authorization = session.authorization;
+  if (session.csrfToken) headers["X-CSRF-TOKEN"] = session.csrfToken;
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   const response = await fetch("/api/v1/" + path, {
-    credentials: "omit", cache: "no-store", redirect: "error", signal,
+    credentials: session.oidc ? "same-origin" : "omit", cache: "no-store", redirect: "error", signal,
     method: data === undefined && raw === undefined ? "GET" : "POST",
     headers,
     body: raw ?? JSON.stringify(data)
@@ -74,6 +76,10 @@ function form(fields, label, submit) {
     const wrapper = node("label", caption);
     const field = node(options.choices ? "select" : options.multiline ? "textarea" : "input");
     field.name = name;
+    if (options.secret) {
+      field.type = "password";
+      field.autocomplete = "off";
+    }
     field.setAttribute("aria-label", caption);
     field.required = options.required !== false;
     if (options.max) field.maxLength = options.max;
@@ -443,8 +449,18 @@ const pages = {
     }
     return load({});
   }],
-  Sources: [["ADMIN"], () => pageCollection(body, "Configured signing keys", "console/admin/signing-keys", "keyId",
-    ["Key ID", "Source", "Status", "Action"], row => [row.keyId, row.source, row.revoked ? "Revoked" : "Active",
+  Sources: [["ADMIN"], () => {
+    const keyId = ["keyId", "New key ID", {max: 64}];
+    const keySecret = ["secret", "Producer key (base64)", {max: 44, secret: true}];
+    if (session.oidc) body.append(form([keyId, ["source", "Source", {choices:
+      [["MERCHANT", "Merchant"], ["PROCESSOR", "Processor"], ["BANK", "Bank"]]}], keySecret], "Provision source key",
+      async (data, signal, fields) => {
+        await api("admin/source-keys", {data, signal});
+        fields.reset();
+        if (!signal.aborted) await openPage("Sources");
+      }));
+    return pageCollection(body, "Configured signing keys", "console/admin/signing-keys", "keyId",
+    ["Key ID", "Source", "Status", "Revoke", "Rotate"], row => [row.keyId, row.source, row.revoked ? "Revoked" : "Active",
       row.revoked ? "—" : action("Revoke " + row.keyId, async () => {
         const panel = node("section");
         panel.append(node("p", "Revoke " + row.keyId + " permanently?"));
@@ -454,8 +470,35 @@ const pages = {
         }), action("Keep key", async () => panel.remove()));
         body.append(panel);
         panel.querySelector("button").focus();
-      })])],
+      }), !session.oidc || !row.managed || row.revoked ? "—" : action("Rotate " + row.keyId, async () => {
+        body.querySelector("[data-key-rotation]")?.remove();
+        const panel = node("section");
+        panel.dataset.keyRotation = "";
+        panel.append(node("h2", "Rotate " + row.keyId), form([keyId, keySecret], "Create replacement",
+          async (data, signal, fields) => {
+            await api("admin/source-keys/" + encoded(row.keyId) + "/rotate", {data, signal});
+            fields.reset();
+            if (!signal.aborted) await openPage("Sources");
+          }));
+        body.append(panel);
+        panel.querySelector("input").focus();
+      })]);
+  }],
   Administration: [["ADMIN"], async signal => {
+    if (session.oidc) {
+      body.append(form([["subject", "Identity provider subject", {max: 255}], ["role", "Role", {choices:
+        [["ANALYST", "Analyst"], ["REVIEWER", "Reviewer"], ["AUDITOR", "Auditor"]]}]], "Grant operator access",
+        async (data, next) => {
+          await api("admin/operators", {data, signal: next});
+          if (!next.aborted) await openPage("Administration");
+        }));
+      return pageCollection(body, "Operator access", "admin/operators", "id", ["Subject", "Role", "Status", "Action"],
+        row => [row.subject, row.role, row.revoked ? "Revoked" : "Active", row.revoked || row.role === "ADMIN" ? "—"
+          : action("Revoke access to " + row.subject, async next => {
+            await api("admin/operators/" + encoded(row.id) + "/revoke", {data: {}, signal: next});
+            if (!next.aborted) await openPage("Administration");
+          })]);
+    }
     const records = await api("console/admin/principals", {signal});
     if (!signal.aborted) table("Configured local principals", ["Username", "Tenant", "Roles"],
       records.map(row => [row.username, row.tenant, row.roles.join(", ")]));
@@ -527,6 +570,19 @@ function openPage(name) {
   return perform(signal => pages[name][1](signal));
 }
 
+async function showSession(identity) {
+  Object.assign(session, identity);
+  byId("identity").textContent = identity.username + " · " + identity.tenant;
+  byId("login").hidden = true;
+  byId("sign-out").hidden = false;
+  byId("view").hidden = false;
+  navigation.hidden = false;
+  for (const [name, [roles]] of Object.entries(pages)) {
+    if (!roles.length || has(...roles)) navigation.append(action(name, () => openPage(name)));
+  }
+  await openPage(has("INGESTOR") ? "Intake" : "Overview");
+}
+
 byId("sign-in").onsubmit = async event => {
   event.preventDefault();
   const element = event.currentTarget;
@@ -535,23 +591,19 @@ byId("sign-in").onsubmit = async event => {
   const button = element.querySelector("button");
   controller = new AbortController();
   session = {authorization: "Basic " + btoa(String.fromCharCode(...new TextEncoder().encode(username + ":" + password)))};
-  await perform(async signal => {
-    const identity = await api("console/identity", {signal});
-    Object.assign(session, identity);
-    byId("identity").textContent = identity.username + " · " + identity.tenant;
-    byId("login").hidden = true;
-    byId("sign-out").hidden = false;
-    byId("view").hidden = false;
-    navigation.hidden = false;
-    for (const [name, [roles]] of Object.entries(pages)) {
-      if (!roles.length || has(...roles)) navigation.append(action(name, () => openPage(name)));
-    }
-    await openPage(has("INGESTOR") ? "Intake" : "Overview");
-  }, button);
+  await perform(async signal => showSession(await api("console/identity", {signal})), button);
   if (!session?.roles) session = undefined;
 };
 
-byId("sign-out").onclick = () => {
+byId("sign-out").onclick = async () => {
+  if (session.oidc) {
+    try {
+      await api("console/logout", {data: {}});
+    } catch (error) {
+      say(error.message, true);
+      return;
+    }
+  }
   controller.abort();
   session = undefined;
   navigation.replaceChildren();
@@ -561,6 +613,28 @@ byId("sign-out").onclick = () => {
   byId("view").hidden = true;
   byId("sign-out").hidden = true;
   byId("login").hidden = false;
-  byId("sign-in").elements.username.focus();
+  (byId("sign-in").hidden ? byId("oidc-sign-in") : byId("sign-in").elements.username).focus();
   say("Signed out.");
 };
+
+async function restoreOperatorSession() {
+  try {
+    const mode = await fetch("/api/v1/console/login-mode", {credentials: "omit", cache: "no-store"});
+    if (!mode.ok || (await mode.json()).mode !== "oidc") return;
+    byId("sign-in").hidden = true;
+    byId("oidc-sign-in").hidden = false;
+    if (new URLSearchParams(location.search).get("oidc") === "denied") {
+      say("This identity has no active VERITY access.", true);
+      return;
+    }
+    const response = await fetch("/api/v1/console/identity", {credentials: "same-origin", cache: "no-store",
+      redirect: "manual"});
+    if (!response.ok) return;
+    session = {oidc: true};
+    await showSession(exactJson(await response.text()));
+  } catch {
+    say("Unable to load the console sign-in state.", true);
+  }
+}
+
+restoreOperatorSession();

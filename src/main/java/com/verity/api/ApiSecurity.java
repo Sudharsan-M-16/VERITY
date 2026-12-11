@@ -1,6 +1,13 @@
 
 package com.verity.api;
 
+import java.security.Principal;
+import java.util.Optional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +19,6 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.http.HttpMethod;
 
 @Configuration
@@ -27,26 +33,29 @@ class ApiSecurity {
                                      @Value("${VERITY_ANALYST_PASSWORD:}") String analyst,
                                      @Value("${VERITY_REVIEWER_PASSWORD:}") String reviewer,
                                      @Value("${VERITY_MONITOR_PASSWORD:}") String monitor,
-                                     @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly) {
+                                     @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly,
+                                     @Value("${VERITY_OIDC_ENABLED:false}") boolean oidc) {
         var encoder = new BCryptPasswordEncoder();
-        var users = new InMemoryUserDetailsManager(
-                User.withUsername("auditor").password(hash(encoder, audit)).roles("AUDITOR").build());
+        var users = new InMemoryUserDetailsManager();
+        if (!oidc) {
+            users.createUser(User.withUsername("auditor").password(hash(encoder, audit)).roles("AUDITOR").build());
+        }
         if (!signedOnly) {
             users.createUser(User.withUsername("ingestor").password(hash(encoder, ingest)).roles("INGESTOR").build());
         }
-        if (!second.isBlank()) {
+        if (!oidc && !second.isBlank()) {
             users.createUser(User.withUsername("auditor-two").password(hash(encoder, second)).roles("AUDITOR").build());
         }
         if (!signedOnly && !secondIngest.isBlank()) {
             users.createUser(User.withUsername("ingestor-two").password(hash(encoder, secondIngest)).roles("INGESTOR").build());
         }
-        if (!admin.isBlank()) {
+        if (!oidc && !admin.isBlank()) {
             users.createUser(User.withUsername("administrator").password(hash(encoder, admin)).roles("ADMIN").build());
         }
-        if (!analyst.isBlank()) {
+        if (!oidc && !analyst.isBlank()) {
             users.createUser(User.withUsername("analyst").password(hash(encoder, analyst)).roles("ANALYST").build());
         }
-        if (!reviewer.isBlank()) {
+        if (!oidc && !reviewer.isBlank()) {
             users.createUser(User.withUsername("reviewer").password(hash(encoder, reviewer)).roles("REVIEWER").build());
         }
         if (!monitor.isBlank()) {
@@ -64,12 +73,33 @@ class ApiSecurity {
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, @Value("${VERITY_REQUIRE_SIGNED_INGEST:false}") boolean signedOnly,
-                                 @Value("${VERITY_CONSOLE_ENABLED:false}") boolean console) {
+                                 @Value("${VERITY_CONSOLE_ENABLED:false}") boolean console,
+                                 Optional<InMemoryClientRegistrationRepository> oidc,
+                                 OperatorIdentity operators) {
+        if (oidc.isPresent()) {
+            http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                    .requestCache(cache -> cache.disable())
+                    .csrf(csrf -> csrf.requireCsrfProtectionMatcher(request -> {
+                        var current = SecurityContextHolder.getContext().getAuthentication();
+                        return CsrfFilter.DEFAULT_CSRF_MATCHER.matches(request) && current != null
+                                && current.getPrincipal() instanceof OperatorIdentity.Operator;
+                    }))
+                    .oauth2Login(login -> login.clientRegistrationRepository(oidc.orElseThrow())
+                        .userInfoEndpoint(info -> info.oidcUserService(request -> operators.authenticate(request.getIdToken())))
+                        .defaultSuccessUrl("/console/index.html", true)
+                        .failureUrl("/console/index.html?oidc=denied"))
+                    .logout(logout -> logout.logoutUrl("/api/v1/console/logout")
+                        .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
+                    .addFilterBefore(new OperatorSessionGuard(operators), AuthorizationFilter.class);
+        } else {
+            http.csrf(csrf -> csrf.disable())
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        }
         return http
-                .csrf(csrf -> csrf.disable())
-                .addFilterBefore(new BrowserWriteGuard(), BasicAuthenticationFilter.class)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new BrowserWriteGuard(), CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/v1/console/login-mode")
+                                .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(console))
                         .requestMatchers(HttpMethod.GET, "/console/index.html", "/console/console.css", "/console/console.js")
                                 .access((authentication, context) ->
                                         new org.springframework.security.authorization.AuthorizationDecision(console))
@@ -82,6 +112,8 @@ class ApiSecurity {
                                 .hasAnyRole("AUDITOR", "ANALYST", "REVIEWER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/audit", "/api/v1/console/operator-audit").hasRole("AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/admin/*").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/admin/operators", "/api/v1/admin/operators/*/revoke",
+                                "/api/v1/admin/source-keys", "/api/v1/admin/source-keys/*/rotate").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/signed-events").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/signing-keys/*/revoke").hasRole("ADMIN")
@@ -130,6 +162,14 @@ class ApiSecurity {
                         .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasRole("MONITOR")
                         .anyRequest().denyAll())
                 .httpBasic(Customizer.withDefaults()).build();
+    }
+
+    static String tenant(Principal principal) {
+        if (principal instanceof Authentication authentication
+                && authentication.getPrincipal() instanceof OperatorIdentity.Operator operator) {
+            return operator.tenant();
+        }
+        return tenant(principal.getName());
     }
 
     static String tenant(String user) {

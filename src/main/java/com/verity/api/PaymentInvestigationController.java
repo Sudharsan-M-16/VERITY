@@ -23,30 +23,30 @@ class PaymentInvestigationController {
     @GetMapping("/notes")
     List<PaymentInvestigationNotes.Entry> history(@PathVariable String ref, @RequestParam(required = false) UUID after,
             @RequestParam(defaultValue = "50") int limit, Principal principal) {
-        return notes.history(ApiSecurity.tenant(principal.getName()), ref, after, limit);
+        return notes.history(ApiSecurity.tenant(principal), ref, after, limit);
     }
 
     @PostMapping("/notes")
     PaymentInvestigationNotes.Entry append(@PathVariable String ref, @RequestBody PaymentInvestigationNotes.Draft draft,
                                           Principal principal) {
-        return notes.append(ApiSecurity.tenant(principal.getName()), ref, principal.getName(), draft);
+        return notes.append(ApiSecurity.tenant(principal), ref, principal.getName(), draft);
     }
 
     @GetMapping("/proposals")
     List<PaymentCaseReviews.Entry> proposals(@PathVariable String ref, @RequestParam(required = false) UUID after,
             @RequestParam(defaultValue = "50") int limit, Principal principal) {
-        return reviews.history(ApiSecurity.tenant(principal.getName()), ref, after, limit);
+        return reviews.history(ApiSecurity.tenant(principal), ref, after, limit);
     }
 
     @PostMapping("/proposals")
     PaymentCaseReviews.Entry propose(@PathVariable String ref, @RequestBody PaymentCaseReviews.Draft draft,
             Principal principal) {
-        return reviews.propose(ApiSecurity.tenant(principal.getName()), ref, principal.getName(), draft);
+        return reviews.propose(ApiSecurity.tenant(principal), ref, principal.getName(), draft);
     }
 
     @PostMapping("/proposals/{id}/review")
     PaymentCaseReviews.Entry review(@PathVariable String ref, @PathVariable UUID id,
             @RequestBody PaymentCaseReviews.Review review, Principal principal) {
-        return reviews.review(ApiSecurity.tenant(principal.getName()), ref, principal.getName(), id, review);
+        return reviews.review(ApiSecurity.tenant(principal), ref, principal.getName(), id, review);
     }
 }

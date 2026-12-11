@@ -19,23 +19,23 @@ class ScopedRunController {
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     ScopedRuns.Run create(@RequestHeader("Idempotency-Key") UUID key, @RequestBody ScopedRuns.Scope scope, Principal actor) {
-        return runs.accept(ApiSecurity.tenant(actor.getName()), actor.getName(), key, scope);
+        return runs.accept(ApiSecurity.tenant(actor), actor.getName(), key, scope);
     }
 
     @GetMapping("/{id}")
     ScopedRuns.Run get(@PathVariable UUID id, @RequestParam(defaultValue="0") int after,
                        @RequestParam(defaultValue="50") int limit, Principal actor) {
-        return runs.get(ApiSecurity.tenant(actor.getName()), id, after, limit);
+        return runs.get(ApiSecurity.tenant(actor), id, after, limit);
     }
 
     @PostMapping("/{id}/cancel")
     ScopedRuns.Run cancel(@PathVariable UUID id, Principal actor) {
-        return runs.cancel(ApiSecurity.tenant(actor.getName()), actor.getName(), id);
+        return runs.cancel(ApiSecurity.tenant(actor), actor.getName(), id);
     }
 
     @PostMapping("/{id}/redrive")
     @ResponseStatus(HttpStatus.ACCEPTED)
     ScopedRuns.Run redrive(@PathVariable UUID id, @RequestHeader("Idempotency-Key") UUID key, Principal actor) {
-        return runs.redrive(ApiSecurity.tenant(actor.getName()), actor.getName(), id, key);
+        return runs.redrive(ApiSecurity.tenant(actor), actor.getName(), id, key);
     }
 }

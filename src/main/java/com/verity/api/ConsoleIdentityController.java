@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,24 +22,35 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(name = "VERITY_CONSOLE_ENABLED", havingValue = "true")
 class ConsoleIdentityController {
     record Identity(String username, String tenant, List<String> roles) {}
+    record Session(String username, String tenant, List<String> roles, String csrfToken) {}
     private enum Projection { PAYMENT, PAYOUT }
     private final JdbcTemplate jdbc;
     private final SignedIngestion signedIngestion;
     private final InMemoryUserDetailsManager principals;
+    private final boolean oidc;
 
-    ConsoleIdentityController(JdbcTemplate jdbc, SignedIngestion signedIngestion, InMemoryUserDetailsManager principals) {
+    ConsoleIdentityController(JdbcTemplate jdbc, SignedIngestion signedIngestion, InMemoryUserDetailsManager principals,
+                              @Value("${VERITY_OIDC_ENABLED:false}") boolean oidc) {
         this.jdbc = jdbc;
         this.signedIngestion = signedIngestion;
         this.principals = principals;
+        this.oidc = oidc;
+    }
+
+    @GetMapping("/api/v1/console/login-mode")
+    Map<String, String> loginMode() {
+        return Map.of("mode", oidc ? "oidc" : "basic");
     }
 
     @GetMapping("/api/v1/console/identity")
-    Identity identity(Authentication authentication) {
-        return new Identity(authentication.getName(), ApiSecurity.tenant(authentication.getName()),
+    Session identity(Authentication authentication, jakarta.servlet.http.HttpServletRequest request) {
+        CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+        return new Session(authentication.getName(), ApiSecurity.tenant(authentication),
                 authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .map(role -> role.substring("ROLE_".length()))
-                        .toList());
+                        .toList(), authentication.getPrincipal() instanceof OperatorIdentity.Operator && token != null
+                                ? token.getToken() : null);
     }
 
     @GetMapping("/api/v1/console/payment-approvals")
@@ -54,7 +67,7 @@ class ConsoleIdentityController {
                       WHERE (r.tenant_id,r.proposal_id)=(p.tenant_id,p.proposal_id)
                          OR (r.tenant_id,r.decision_id)=(p.tenant_id,p.decision_id) AND r.verdict='APPROVED')
                 ORDER BY p.proposal_id LIMIT ?
-                """, ApiSecurity.tenant(authentication.getName()), after, after, Math.clamp(limit, 1, 100));
+                """, ApiSecurity.tenant(authentication), after, after, Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/payout-approvals")
@@ -72,18 +85,18 @@ class ConsoleIdentityController {
                       AND (r.proposal_id=p.proposal_id OR
                            (r.payout_ref,r.decision_id)=(p.payout_ref,p.decision_id) AND r.verdict='APPROVED'))
                 ORDER BY p.proposal_id LIMIT ?
-                """, ApiSecurity.tenant(authentication.getName()), after, after, Math.clamp(limit, 1, 100));
+                """, ApiSecurity.tenant(authentication), after, after, Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/admin/signing-keys")
     List<SignedIngestion.KeyState> keys(Authentication authentication, @RequestParam(defaultValue = "") String after,
                                         @RequestParam(defaultValue = "25") int limit) {
-        return signedIngestion.inventory(ApiSecurity.tenant(authentication.getName()), after, Math.clamp(limit, 1, 100));
+        return signedIngestion.inventory(ApiSecurity.tenant(authentication), after, Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/admin/principals")
     List<Identity> localPrincipals(Authentication authentication) {
-        String tenant = ApiSecurity.tenant(authentication.getName());
+        String tenant = ApiSecurity.tenant(authentication);
         return List.of("administrator", "analyst", "auditor", "auditor-two", "ingestor", "ingestor-two", "reviewer")
                 .stream().filter(name -> ApiSecurity.tenant(name).equals(tenant) && principals.userExists(name))
                 .map(principals::loadUserByUsername)
@@ -99,7 +112,7 @@ class ConsoleIdentityController {
                     min(e.received_at) FILTER (WHERE w.status NOT IN ('DONE','QUARANTINED')) AS "oldestPendingReceivedAt"
                 FROM work_items w JOIN source_events e USING (tenant_id,event_id)
                 WHERE w.tenant_id=? GROUP BY w.status ORDER BY w.status
-                """, ApiSecurity.tenant(authentication.getName()));
+                """, ApiSecurity.tenant(authentication));
     }
 
     @GetMapping("/api/v1/console/operator-audit")
@@ -107,7 +120,7 @@ class ConsoleIdentityController {
             @RequestParam(required = false) java.time.OffsetDateTime before,
             @RequestParam(defaultValue = "") String cursor, @RequestParam(defaultValue = "") String action,
             @RequestParam(defaultValue = "25") int limit) {
-        String tenant = ApiSecurity.tenant(authentication.getName());
+        String tenant = ApiSecurity.tenant(authentication);
         return jdbc.queryForList("""
                 WITH activity AS (
                     SELECT 'PAYMENT_PROPOSED' AS action,payment_ref AS reference,maker AS actor,
@@ -122,11 +135,19 @@ class ConsoleIdentityController {
                         FROM payment_investigation_notes WHERE tenant_id=?
                     UNION ALL SELECT 'KEY_REVOKED',key_id,revoked_by,revoked_at,'signing-key:' || key_id
                         FROM signed_ingest_revocations WHERE tenant_id=?
+                    UNION ALL SELECT CASE WHEN replaces_key_id IS NULL THEN 'KEY_PROVISIONED' ELSE 'KEY_ROTATED' END,
+                        key_id,created_by,created_at,'managed-key:' || key_id
+                        FROM provisioned_source_keys WHERE tenant_id=?
+                    UNION ALL SELECT 'OPERATOR_GRANTED',operator_id::text,granted_by,granted_at,'operator-grant:' || operator_id
+                        FROM operator_grants WHERE tenant_id=?
+                    UNION ALL SELECT 'OPERATOR_REVOKED',r.operator_id::text,r.revoked_by,r.revoked_at,'operator-revoke:' || r.operator_id
+                        FROM operator_revocations r JOIN operator_grants g USING (operator_id) WHERE g.tenant_id=?
                 )
                 SELECT action,reference,actor,at,id FROM activity
                 WHERE (?::timestamptz IS NULL OR (at,id)<(?,?)) AND starts_with(action,?)
                 ORDER BY at DESC,id DESC LIMIT ?
-                """, tenant, tenant, tenant, tenant, tenant, tenant, before, before, cursor, action, Math.clamp(limit, 1, 100));
+                """, tenant, tenant, tenant, tenant, tenant, tenant, tenant, tenant, tenant,
+                before, before, cursor, action, Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/payments")
@@ -154,7 +175,7 @@ class ConsoleIdentityController {
                     ORDER BY %1$s_ref,decision_id DESC
                 ) heads
                 WHERE (?='' OR status=?) ORDER BY reference LIMIT ?
-                """.formatted(entity), ApiSecurity.tenant(authentication.getName()), after, prefix,
+                """.formatted(entity), ApiSecurity.tenant(authentication), after, prefix,
                 status, status, Math.clamp(limit, 1, 100));
     }
 
@@ -170,7 +191,7 @@ class ConsoleIdentityController {
                 FROM source_events e JOIN audit_events a USING (tenant_id,event_id)
                 WHERE e.tenant_id=? AND e.%s=? AND a.audit_id>?
                 ORDER BY a.audit_id LIMIT ?
-                """.formatted(refColumn), ApiSecurity.tenant(authentication.getName()), reference,
+                """.formatted(refColumn), ApiSecurity.tenant(authentication), reference,
                 Math.max(after, 0), Math.clamp(limit, 1, 100));
     }
 
@@ -184,6 +205,6 @@ class ConsoleIdentityController {
                 FROM audit_events
                 WHERE tenant_id=? AND audit_id>? AND starts_with(action,?)
                 ORDER BY audit_id LIMIT ?
-                """, ApiSecurity.tenant(authentication.getName()), Math.max(after, 0), action, Math.clamp(limit, 1, 100));
+                """, ApiSecurity.tenant(authentication), Math.max(after, 0), action, Math.clamp(limit, 1, 100));
     }
 }

@@ -48,6 +48,24 @@ class SignedIngestController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping("/api/v1/admin/signing-keys/{key}/revoke")
     void revoke(@PathVariable String key, Principal principal) {
-        ingestion.revoke(ApiSecurity.tenant(principal.getName()), key, principal.getName());
+        ingestion.revoke(ApiSecurity.tenant(principal), key, principal.getName());
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/api/v1/admin/source-keys")
+    SignedIngestion.KeyState provision(
+            @org.springframework.security.core.annotation.AuthenticationPrincipal OperatorIdentity.Operator actor,
+            @RequestBody SignedIngestion.Provision draft) {
+        if (actor == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN);
+        return ingestion.provision(actor.tenant(), actor.getName(), draft);
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/api/v1/admin/source-keys/{key}/rotate")
+    SignedIngestion.KeyState rotate(
+            @org.springframework.security.core.annotation.AuthenticationPrincipal OperatorIdentity.Operator actor,
+            @PathVariable String key, @RequestBody SignedIngestion.Rotation draft) {
+        if (actor == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN);
+        return ingestion.rotate(actor.tenant(), actor.getName(), key, draft);
     }
 }

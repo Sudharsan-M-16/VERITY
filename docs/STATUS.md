@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V21 local OIDC · 2026-12-11
+
+Local Keycloak sign-in, PostgreSQL-scoped operator grants, same-tenant reviewer approval, live grant revocation, managed HMAC source provisioning, and overlap rotation passed in Edge. The PostgreSQL fixture passed eight financial and six identity and key checks. Enterprise V21 remains open for privileged MFA and production session and deployment security. Next, add a local MFA fixture with positive and negative privilege checks before retiring the development identity configuration. [Commands and evidence](evidence/2026-12-11-enterprise-v21-oidc.md)
+
 ## Enterprise V21 started · 2026-12-10
 
 The API checks `Origin` and `Sec-Fetch-Site` on unsafe methods. Five authenticated negative requests returned 403 and produced zero PostgreSQL receipts. The same-origin Edge workflow still passed with four journals and all eight SQL invariant counts at zero. Next, integrate a local OIDC provider and verify issuer, authenticated subject, tenant mapping, and reviewer grants before wiring sessions into the console. [Browser write boundary](design/enterprise-browser-writes.md) · [Verification](evidence/2026-12-10-enterprise-v21-browser-writes.md)

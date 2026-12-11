@@ -38,7 +38,7 @@ class EventController {
         try {
             byte[] raw = request.getInputStream().readNBytes(EventCodec.MAX_BYTES + 1);
             var decoded = codec.decode(raw);
-            if (!ApiSecurity.tenant(principal.getName()).equals(decoded.event().tenantId())) {
+            if (!ApiSecurity.tenant(principal).equals(decoded.event().tenantId())) {
                 return ResponseEntity.of(problem(403, "TENANT_DENIED", correlation)).build();
             }
             var receipt = receipts.accept(decoded, raw, principal.getName(), correlation);
@@ -65,7 +65,7 @@ class EventController {
             return ResponseEntity.of(problem(413, "BATCH_TOO_LARGE", correlation)).build();
         }
         List<BatchItem> items = new ArrayList<>();
-        String tenant = ApiSecurity.tenant(principal.getName());
+        String tenant = ApiSecurity.tenant(principal);
         try {
             int start = 0;
             for (int at = 0; at <= body.length; at++) {
@@ -104,7 +104,7 @@ class EventController {
 
     @GetMapping("/{id}")
     ResponseEntity<Receipts.Receipt> find(@PathVariable UUID id, Principal principal) {
-        return ResponseEntity.of(receipts.find(ApiSecurity.tenant(principal.getName()), id, UUID.randomUUID()));
+        return ResponseEntity.of(receipts.find(ApiSecurity.tenant(principal), id, UUID.randomUUID()));
     }
 
     @ExceptionHandler({DataAccessResourceFailureException.class, TransientDataAccessException.class,

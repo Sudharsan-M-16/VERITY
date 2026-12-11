@@ -19,16 +19,16 @@ class ShortfallReversalController {
 
     @PostMapping
     ShortfallReversals.Entry propose(@PathVariable String ref, @RequestBody ShortfallReversals.Draft draft, Principal user) {
-        return reversals.propose(ApiSecurity.tenant(user.getName()), ref, user.getName(), draft);
+        return reversals.propose(ApiSecurity.tenant(user), ref, user.getName(), draft);
     }
 
     @GetMapping("/{id}")
     ShortfallReversals.Entry get(@PathVariable String ref, @PathVariable UUID id, Principal user) {
-        return reversals.get(ApiSecurity.tenant(user.getName()), ref, id);
+        return reversals.get(ApiSecurity.tenant(user), ref, id);
     }
 
     @PostMapping("/{id}/approve")
     ShortfallReversals.Entry approve(@PathVariable String ref, @PathVariable UUID id, @RequestBody Review review, Principal user) {
-        return reversals.approve(ApiSecurity.tenant(user.getName()), ref, id, user.getName(), review.reason());
+        return reversals.approve(ApiSecurity.tenant(user), ref, id, user.getName(), review.reason());
     }
 }

@@ -27,7 +27,7 @@ class LedgerController {
         return jdbc.queryForList("""
                 SELECT account_code AS "accountCode",currency,normal_side AS "normalSide"
                 FROM ledger_accounts WHERE tenant_id=? ORDER BY account_code
-                """, ApiSecurity.tenant(principal.getName()));
+                """, ApiSecurity.tenant(principal));
     }
 
     @GetMapping("/accounts/{id}/balance")
@@ -42,7 +42,7 @@ class LedgerController {
                 FROM ledger_accounts a LEFT JOIN journal_lines l USING (tenant_id,account_code,currency)
                 LEFT JOIN journals j ON j.tenant_id=l.tenant_id AND j.journal_id=l.journal_id AND j.effective_at<=?
                 WHERE a.tenant_id=? AND a.account_code=? GROUP BY a.account_code,a.currency,a.normal_side
-                """, asOf, asOf, ApiSecurity.tenant(principal.getName()), id).stream().findFirst());
+                """, asOf, asOf, ApiSecurity.tenant(principal), id).stream().findFirst());
     }
 
     @GetMapping("/journals")
@@ -58,6 +58,6 @@ class LedgerController {
                 FROM journals j JOIN journal_lines l USING (tenant_id,journal_id,currency)
                 WHERE j.tenant_id=? AND (?::uuid IS NULL OR j.journal_id>?) GROUP BY j.tenant_id,j.journal_id
                 ORDER BY j.journal_id LIMIT ?
-                """, ApiSecurity.tenant(principal.getName()), after, after, Math.clamp(limit, 1, 200));
+                """, ApiSecurity.tenant(principal), after, after, Math.clamp(limit, 1, 200));
     }
 }

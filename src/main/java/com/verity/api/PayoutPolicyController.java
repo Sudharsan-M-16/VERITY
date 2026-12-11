@@ -33,19 +33,19 @@ class PayoutPolicyController {
 
     @GetMapping("/payout-policies/{version}")
     PayoutPolicies.Policy get(Principal principal, @PathVariable int version) {
-        return policies.get(ApiSecurity.tenant(principal.getName()), version);
+        return policies.get(ApiSecurity.tenant(principal), version);
     }
 
     @GetMapping("/payout-replay")
     Reconciliation.Payout replay(Principal principal, @RequestParam String payoutRef,
                                   @RequestParam int version,
                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime asOf) {
-        return policies.replay(ApiSecurity.tenant(principal.getName()), payoutRef, version, asOf);
+        return policies.replay(ApiSecurity.tenant(principal), payoutRef, version, asOf);
     }
 
     @PostMapping("/payout-policies/preview")
     PayoutPolicies.Preview preview(Principal principal, @RequestBody byte[] body) {
-        return policies.preview(ApiSecurity.tenant(principal.getName()), draft(parse(body)));
+        return policies.preview(ApiSecurity.tenant(principal), draft(parse(body)));
     }
 
     @PostMapping("/payout-policies")
@@ -57,7 +57,7 @@ class PayoutPolicyController {
                 || !digest.isString() || !digest.asString().matches("[a-f0-9]{64}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Publication requires a draft and preview digest");
         }
-        return policies.publish(ApiSecurity.tenant(principal.getName()), principal.getName(), draft(request.path("draft")),
+        return policies.publish(ApiSecurity.tenant(principal), principal.getName(), draft(request.path("draft")),
                 digest.asString());
     }
 

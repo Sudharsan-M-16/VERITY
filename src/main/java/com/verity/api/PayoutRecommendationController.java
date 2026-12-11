@@ -46,17 +46,17 @@ class PayoutRecommendationController {
         } catch (JacksonException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Malformed recommendation request");
         }
-        return recommendations.create(ApiSecurity.tenant(principal.getName()), ref, principal.getName(), request);
+        return recommendations.create(ApiSecurity.tenant(principal), ref, principal.getName(), request);
     }
 
     @GetMapping("/{id}")
     PayoutRecommendations.View get(Principal principal, @PathVariable String ref, @PathVariable UUID id) {
-        return recommendations.get(ApiSecurity.tenant(principal.getName()), ref, id, false);
+        return recommendations.get(ApiSecurity.tenant(principal), ref, id, false);
     }
 
     @GetMapping("/{id}/replay")
     PayoutRecommendations.View replay(Principal principal, @PathVariable String ref, @PathVariable UUID id) {
-        return recommendations.get(ApiSecurity.tenant(principal.getName()), ref, id, true);
+        return recommendations.get(ApiSecurity.tenant(principal), ref, id, true);
     }
 
     @PostMapping(path = "/{id}/approval", consumes = "application/json")
@@ -69,7 +69,7 @@ class PayoutRecommendationController {
         }
         var request = new PayoutRecommendations.ApprovalRequest(body.path("expectedRuleVersion").asInt(),
                 body.path("scopeDigest").asString(), body.path("note").asString());
-        return recommendations.approve(ApiSecurity.tenant(principal.getName()), ref, id, principal.getName(), request);
+        return recommendations.approve(ApiSecurity.tenant(principal), ref, id, principal.getName(), request);
     }
 
     private JsonNode readObject(jakarta.servlet.http.HttpServletRequest http, Set<String> fields) throws java.io.IOException {
@@ -90,6 +90,6 @@ class PayoutRecommendationController {
 
     @GetMapping("/{id}/approval")
     PayoutRecommendations.Approval approval(Principal principal, @PathVariable String ref, @PathVariable UUID id) {
-        return recommendations.approval(ApiSecurity.tenant(principal.getName()), ref, id);
+        return recommendations.approval(ApiSecurity.tenant(principal), ref, id);
     }
 }

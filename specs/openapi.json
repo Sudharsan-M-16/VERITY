@@ -15,6 +15,60 @@
     }
   ],
   "paths": {
+    "/api/v1/console/login-mode": {
+      "get": {
+        "summary": "Read the configured console sign-in mode",
+        "security": [],
+        "responses":{"200":{"description":"Console mode is basic or oidc"},"403":{"description":"Console disabled"}}
+      }
+    },
+    "/api/v1/admin/operators": {
+      "get": {
+        "summary": "List operator grants in the administrator's tenant",
+        "parameters":[
+          {"name":"after","in":"query","schema":{"type":"string","format":"uuid"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100}}
+        ],
+        "responses":{"200":{"description":"Operator grants and revocation status"},"403":{"description":"Administrator required"}}
+      },
+      "post": {
+        "summary": "Grant access to an existing identity provider subject",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["subject","role"],"properties":{"subject":{"type":"string","maxLength":255},
+          "role":{"type":"string","enum":["ANALYST","REVIEWER","AUDITOR"]}}}}}},
+        "responses":{"201":{"description":"Granted"},"403":{"description":"Administrator or CSRF check failed"},
+          "409":{"description":"Issuer and subject already assigned"}}
+      }
+    },
+    "/api/v1/admin/operators/{id}/revoke": {
+      "post": {
+        "summary": "Revoke an operator grant in the administrator's tenant",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses":{"204":{"description":"Revoked"},"403":{"description":"Administrator or CSRF check failed"},
+          "404":{"description":"Revocable tenant grant absent"}}
+      }
+    },
+    "/api/v1/admin/source-keys": {
+      "post": {
+        "summary": "Provision a tenant- and source-bound HMAC key",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["keyId","source","secret"],"properties":{"keyId":{"type":"string","maxLength":64},
+          "source":{"type":"string","enum":["MERCHANT","PROCESSOR","BANK"]},"secret":{"type":"string","writeOnly":true}}}}}},
+        "responses":{"201":{"description":"Key metadata without secret"},"403":{"description":"OIDC administrator required"},
+          "409":{"description":"Key ID already reserved"},"503":{"description":"Managed source keys disabled"}}
+      }
+    },
+    "/api/v1/admin/source-keys/{key}/rotate": {
+      "post": {
+        "summary": "Add an overlapping HMAC key for the same tenant and source",
+        "parameters":[{"name":"key","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
+          "required":["keyId","secret"],"properties":{"keyId":{"type":"string","maxLength":64},
+          "secret":{"type":"string","writeOnly":true}}}}}},
+        "responses":{"201":{"description":"Replacement metadata without secret"},"403":{"description":"OIDC administrator required"},
+          "404":{"description":"Current managed key absent"},"409":{"description":"Replacement conflicts or current key revoked"}}
+      }
+    },
     "/api/v1/console/identity": {
       "get": {
         "summary": "Read the authenticated console identity and tenant",

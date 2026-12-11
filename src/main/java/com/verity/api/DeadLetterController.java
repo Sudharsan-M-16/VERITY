@@ -25,7 +25,7 @@ class DeadLetterController {
     @GetMapping
     List<DeadLetters.Entry> list(@RequestParam(defaultValue = "0") long after,
                                  @RequestParam(defaultValue = "50") int limit, Principal principal) {
-        return deadLetters.list(ApiSecurity.tenant(principal.getName()), Math.max(0, after), Math.clamp(limit, 1, 200));
+        return deadLetters.list(ApiSecurity.tenant(principal), Math.max(0, after), Math.clamp(limit, 1, 200));
     }
 
     @PostMapping("/{eventId}/redrive")
@@ -36,7 +36,7 @@ class DeadLetterController {
             problem.setProperty("code", "INVALID_IDEMPOTENCY_KEY");
             return ResponseEntity.of(problem).build();
         }
-        var result = deadLetters.redrive(ApiSecurity.tenant(principal.getName()), eventId, key, principal.getName());
+        var result = deadLetters.redrive(ApiSecurity.tenant(principal), eventId, key, principal.getName());
         return switch (result.disposition()) {
             case REDRIVEN -> ResponseEntity.accepted().body(result);
             case DUPLICATE -> ResponseEntity.ok(result);
