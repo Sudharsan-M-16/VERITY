@@ -18,10 +18,12 @@ $options = $passwords + @('VERITY_CONSOLE_ENABLED','VERITY_HTTP_PORT','VERITY_RE
     'VERITY_SIGNING_KEYS','VERITY_CONSOLE_TEST_CONTAINER','VERITY_CONSOLE_TEST_DISTRO','VERITY_CONSOLE_TEST_PROJECT',
     'VERITY_FIXTURE_OIDC_USERS','VERITY_FIXTURE_TLS_PASS','VERITY_FIXTURE_PEER_URL')
 $previous = @{}
+$secretRoot = $null
 foreach ($name in $options + 'WSLENV') { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 function Invoke-ConsoleCompose {
     $files = @('-f', 'compose.yml', '-f', "$run/network.yml")
     if ($Staging) { $files += @('-f', 'compose.staging.yml') }
+    if ($secretRoot) { $files += @('-f', "$run/file-credentials.yml") }
     wsl -d $Distro -- docker compose -p $project @files @args
     if ($LASTEXITCODE) { throw "Compose failed for $project" }
 }
@@ -114,7 +116,8 @@ networks:
         }
         $realm | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$run/verity-realm.json"
         $idpTarget = if ($PeerPort) { 8443 } else { 8080 }
-        $tlsOption = if ($PeerPort) { ', "--https-key-store-file=/fixture/https.p12", "--https-key-store-password=' + $env:VERITY_FIXTURE_TLS_PASS + '"' } else { '' }
+        $tlsOption = if ($PeerPort) { ', "--https-key-store-file=/fixture/https.p12", "--https-key-store-password=${VERITY_FIXTURE_TLS_PASS}"' } else { '' }
+        $fileCredentials = $Staging -and $PeerPort
         @"
 services:
   idp:
@@ -129,7 +132,7 @@ services:
       - ./${run}:/fixture:ro
   api:
     environment: &fixture_oidc
-      VERITY_SOURCE_KEY_WRAP: "$wrap"
+      VERITY_SOURCE_KEY_WRAP: "$(if (!$fileCredentials) { $wrap })"
       VERITY_OIDC_ENABLED: "true"
       VERITY_OIDC_ISSUER: "$issuer"
       VERITY_OIDC_AUTHORIZATION_URI: "$issuer/protocol/openid-connect/auth"
@@ -139,30 +142,32 @@ services:
       VERITY_OIDC_LOGOUT_URI: "$issuer/protocol/openid-connect/logout"
 "@ | Add-Content -LiteralPath "$run/network.yml"
         if ($PeerPort) {
+            $peerHardening = if ($Staging) { '    extends: {file: compose.staging.yml, service: api}' } else { '' }
             @"
       VERITY_OIDC_PRIVILEGED_ACR: "2"
       VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID: "next"
-      VERITY_SOURCE_KEY_WRAP_PREVIOUS: "$newWrap"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS: "$(if (!$fileCredentials) { $newWrap })"
       VERITY_SESSION_COOKIE_SECURE: "true"
       SERVER_SSL_ENABLED: "true"
       SERVER_SSL_KEY_STORE: "file:/fixture/https.p12"
-      SERVER_SSL_KEY_STORE_PASSWORD: "$env:VERITY_FIXTURE_TLS_PASS"
+      SERVER_SSL_KEY_STORE_PASSWORD: "$(if (!$fileCredentials) { $env:VERITY_FIXTURE_TLS_PASS })"
     volumes:
       - ./$run/https.p12:/fixture/https.p12:ro
   api-peer:
+$peerHardening
     build: .
     environment:
       <<: *fixture_oidc
       VERITY_JDBC_URL: jdbc:postgresql://db:5432/verity
-      VERITY_DB_PASSWORD: "$env:VERITY_DB_PASSWORD"
-      VERITY_INGEST_PASSWORD: "$env:VERITY_INGEST_PASSWORD"
-      VERITY_AUDIT_PASSWORD: "$env:VERITY_AUDIT_PASSWORD"
-      VERITY_SIGNING_KEYS: "$env:VERITY_SIGNING_KEYS"
+      VERITY_DB_PASSWORD: "$(if (!$fileCredentials) { $env:VERITY_DB_PASSWORD })"
+      VERITY_INGEST_PASSWORD: "$(if (!$fileCredentials) { $env:VERITY_INGEST_PASSWORD })"
+      VERITY_AUDIT_PASSWORD: "$(if (!$fileCredentials) { $env:VERITY_AUDIT_PASSWORD })"
+      VERITY_SIGNING_KEYS: "$(if (!$fileCredentials) { $env:VERITY_SIGNING_KEYS })"
       VERITY_CONSOLE_ENABLED: "true"
-      VERITY_SOURCE_KEY_WRAP: "$newWrap"
+      VERITY_SOURCE_KEY_WRAP: "$(if (!$fileCredentials) { $newWrap })"
       VERITY_SOURCE_KEY_WRAP_ID: "next"
       VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID: "legacy"
-      VERITY_SOURCE_KEY_WRAP_PREVIOUS: "$wrap"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS: "$(if (!$fileCredentials) { $wrap })"
       SERVER_ADDRESS: "0.0.0.0"
     volumes:
       - ./$run/https.p12:/fixture/https.p12:ro
@@ -172,17 +177,78 @@ services:
       migrate:
         condition: service_completed_successfully
 "@ | Add-Content -LiteralPath "$run/network.yml"
+            if ($Staging) {
+                $common = @{
+                    VERITY_DB_PASSWORD=$env:VERITY_DB_PASSWORD
+                    VERITY_INGEST_PASSWORD=$env:VERITY_INGEST_PASSWORD
+                    VERITY_AUDIT_PASSWORD=$env:VERITY_AUDIT_PASSWORD
+                    VERITY_SIGNING_KEYS=$env:VERITY_SIGNING_KEYS
+                    SERVER_SSL_KEY_STORE_PASSWORD=$env:VERITY_FIXTURE_TLS_PASS
+                }
+                $first = $common.Clone()
+                $second = $common.Clone()
+                $first.VERITY_SOURCE_KEY_WRAP = $wrap
+                $first.VERITY_SOURCE_KEY_WRAP_PREVIOUS = $newWrap
+                $second.VERITY_SOURCE_KEY_WRAP = $newWrap
+                $second.VERITY_SOURCE_KEY_WRAP_PREVIOUS = $wrap
+                $secretRoot = @{ api=$first; 'api-peer'=$second } | ConvertTo-Json -Compress |
+                    wsl -d $Distro -- python3 -c 'import json, pathlib, sys, tempfile; root=pathlib.Path(tempfile.mkdtemp(prefix="verity-console-secrets-")); data=json.load(sys.stdin); [(p.mkdir(), [(f.write_text(v),f.chmod(0o444)) for k,v in keys.items() if (f:=p/("server.ssl.key-store-password" if k=="SERVER_SSL_KEY_STORE_PASSWORD" else k))]) for service,keys in data.items() if (p:=root/service)]; print(root)'
+                if ($LASTEXITCODE -or $secretRoot -notmatch '^/tmp/verity-console-secrets-[a-z0-9_]+$') {
+                    throw 'Could not prepare private staging credentials'
+                }
+                $lines = @('services:')
+                foreach ($service in 'api', 'api-peer') {
+                    $primary = $service -eq 'api'
+                    $active = if ($primary) { 'legacy' } else { 'next' }
+                    $previousId = if ($primary) { 'next' } else { 'legacy' }
+                    $lines += @"
+  ${service}:
+    environment: !override
+      SPRING_CONFIG_IMPORT: "configtree:/run/verity-secrets/"
+      VERITY_JDBC_URL: "jdbc:postgresql://db:5432/verity"
+      VERITY_CONSOLE_ENABLED: "true"
+      VERITY_OIDC_ENABLED: "true"
+      VERITY_OIDC_ISSUER: "$issuer"
+      VERITY_OIDC_AUTHORIZATION_URI: "$issuer/protocol/openid-connect/auth"
+      VERITY_OIDC_TOKEN_URI: "$backchannel/token"
+      VERITY_OIDC_JWK_URI: "$backchannel/certs"
+      VERITY_OIDC_CLIENT_ID: "verity-console"
+      VERITY_OIDC_LOGOUT_URI: "$issuer/protocol/openid-connect/logout"
+      VERITY_OIDC_PRIVILEGED_ACR: "2"
+      VERITY_SESSION_COOKIE_SECURE: "true"
+      VERITY_SOURCE_KEY_WRAP_ID: "$active"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID: "$previousId"
+      SERVER_ADDRESS: "0.0.0.0"
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_KEY_STORE: "file:/fixture/https.p12"
+"@
+                    $lines += @('    volumes:', "      - ${secretRoot}/${service}:/run/verity-secrets:ro")
+                }
+                $lines | Set-Content -LiteralPath "$run/file-credentials.yml"
+            }
         }
     }
     "Evidence: $run"
     Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
     if ($Staging) {
-        foreach ($service in 'migrate', 'api', 'worker') {
+        $services = @('migrate', 'api', 'worker')
+        if ($PeerPort) { $services += 'api-peer' }
+        foreach ($service in $services) {
             $container = wsl -d $Distro -- docker inspect --format '{{.Config.User}}|{{.HostConfig.ReadonlyRootfs}}|{{json .HostConfig.CapDrop}}|{{json .HostConfig.SecurityOpt}}|{{index .HostConfig.Tmpfs "/tmp"}}' "$project-$service-1"
             if ($LASTEXITCODE -or $container -ne '10001:10001|true|["ALL"]|["no-new-privileges:true"]|rw,noexec,nosuid,nodev,size=64m,mode=1777') {
                 throw "Unexpected staging controls for $service"
             }
             "$service|$container" | Tee-Object -FilePath "$run/container-controls.txt" -Append
+        }
+        if ($secretRoot) {
+            foreach ($service in 'api', 'api-peer') {
+                $container = "$project-$service-1"
+                $mount = wsl -d $Distro -- docker inspect --format '{{range .Mounts}}{{if eq .Destination "/run/verity-secrets"}}{{.RW}}{{end}}{{end}}' $container
+                if ($LASTEXITCODE -or $mount -ne 'false') { throw "Credential mount is not read-only for $service" }
+                $keys = wsl -d $Distro -- docker inspect --format '{{range .Config.Env}}{{println (index (split . "=") 0)}}{{end}}' $container
+                if ($LASTEXITCODE -or @($keys | Where-Object { $_ -in $first.Keys }).Count) { throw "Credential environment leakage for $service" }
+                "$service|file_credentials|0" | Tee-Object -FilePath "$run/credential-controls.txt" -Append
+            }
         }
     }
     $url = if ($PeerPort) { $consoleOrigin } else { "http://127.0.0.1:$HttpPort" }
@@ -238,6 +304,10 @@ SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id='legacy';
 } finally {
     if (Test-Path "$run/network.yml") {
         try { Invoke-ConsoleCompose stop *> "$run/stop.log" } catch { Write-Warning $_ }
+    }
+    if ($secretRoot -match '^/tmp/verity-console-secrets-[a-z0-9_]+$') {
+        wsl -d $Distro -- python3 -c 'from pathlib import Path; import shutil, sys; path=Path(sys.argv[1]); shutil.rmtree(path) if path.exists() else None' $secretRoot
+        Remove-Item -LiteralPath "$run/verity-realm.json","$run/https.p12" -ErrorAction SilentlyContinue
     }
     foreach ($name in $options + 'WSLENV') { [Environment]::SetEnvironmentVariable($name,$previous[$name],'Process') }
     Pop-Location

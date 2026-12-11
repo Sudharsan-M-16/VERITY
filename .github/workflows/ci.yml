@@ -1,6 +1,11 @@
 
 name: Verify VERITY
 on:
+  workflow_call:
+    inputs:
+      claim_layout:
+        type: string
+        default: joined
   workflow_dispatch:
     inputs:
       claim_layout:

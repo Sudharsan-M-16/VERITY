@@ -1,0 +1,47 @@
+name: VERITY release approval
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  protection:
+    if: github.repository == 'Sudharsan-M-16/VERITY' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require configured release protection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/environments/verity-release" |
+            python3 -c '
+          import json, sys
+          environment = json.load(sys.stdin)
+          protected = (environment.get("deployment_branch_policy") or {}).get("protected_branches") is True
+          reviewers = any(
+              rule.get("type") == "required_reviewers"
+              and rule.get("prevent_self_review") is True
+              and rule.get("reviewers")
+              for rule in environment.get("protection_rules", [])
+          )
+          sys.exit(0 if protected and reviewers else "Release protection is missing")
+          '
+
+  verify:
+    needs: protection
+    uses: ./.github/workflows/ci.yml
+    with:
+      claim_layout: joined
+
+  approve:
+    needs: verify
+    environment: verity-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record approved revision
+        run: printf 'Release verification and environment approval completed for %s\n' "$GITHUB_SHA"

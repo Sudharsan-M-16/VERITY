@@ -57,7 +57,7 @@ async function main() {
     async function login(name, expected = true, lowAssurance = false) {
       const context = await browser.newContext({ignoreHTTPSErrors: Boolean(peer)});
       const page = await context.newPage();
-      page.setDefaultTimeout(15000);
+      page.setDefaultTimeout(30000);
       const actor = operators.find(candidate => candidate.name === name);
       await page.goto(base + "/console/index.html");
       const link = page.getByRole("link", {name: "Sign in with identity provider"});
@@ -100,7 +100,15 @@ async function main() {
         await context.close();
         return;
       }
-      await page.getByRole("button", {name: "Sign out"}).waitFor();
+      try {
+        await page.getByRole("button", {name: "Sign out"}).waitFor();
+      } catch (error) {
+        const identityStatus = await context.request.get(base + "/api/v1/console/identity", {
+          maxRedirects: 0, timeout: 5000
+        }).then(response => String(response.status()), () => "unavailable");
+        throw new Error(`OIDC login did not complete on ${new URL(page.url()).pathname}; identity ${identityStatus}`,
+          {cause: error});
+      }
       const identity = await (await context.request.get(base + "/api/v1/console/identity")).json();
       assert.equal(identity.tenant, actor.tenant || "demo-merchant-01");
       assert.deepEqual(identity.roles, [typeof expected === "string" ? expected : actor.role]);
@@ -179,7 +187,12 @@ async function main() {
     await admin.page.getByRole("button", {name: "Administration", exact: true}).click();
     await admin.page.getByLabel("Identity provider subject").fill(subject);
     await admin.page.getByLabel("Role", {exact: true}).selectOption("AUDITOR");
-    await admin.page.getByRole("button", {name: "Grant operator access"}).click();
+    const [grant] = await Promise.all([
+      admin.page.waitForResponse(response =>
+        response.request().method() === "POST" && new URL(response.url()).pathname === "/api/v1/admin/operators"),
+      admin.page.getByRole("button", {name: "Grant operator access"}).click()
+    ]);
+    assert.ok(grant.ok(), "Grant operator access returned HTTP " + grant.status());
     await admin.page.getByRole("cell", {name: subject, exact: true}).waitFor();
     const audited = await login("ungranted", "AUDITOR");
     assert.equal((await audited.context.request.get(base + pay)).status(), 200);

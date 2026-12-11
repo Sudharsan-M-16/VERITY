@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V22 local checkpoint · 2026-12-11
+
+One hardened staging run verified HTTPS, OIDC, shared sessions and file-backed credential delivery across both API instances. The final browser rerun timed out at sign-in with the identity endpoint unavailable. The previous V21 image recovered an isolated restored cluster. The Docker-network regression passed 49 Java tests, and the independent model passed 16 Python tests. The Windows-to-WSL regression path lost database connectivity. GitHub returned 404 for the release environment. Repeatable browser qualification and hosted approval remain open, so V23 has not started. [Staging and rollback evidence](design/enterprise-staging.md)
+
 ## Enterprise V22 started · 2026-12-11
 
 After V21 passed at `3008a335bee6fd3cc02b46390a642c24e44f9446`, isolated staging ran the migrator, API, and worker with nonroot identities, read-only root filesystems, no capabilities, and no privilege elevation. The browser fixture passed with four journals, a 10-paise write-off, and eight SQL checks at zero violations. V22 remains open. Reproduce with `.\scripts\verify-console.ps1 -Staging -NetworkSubnet 10.93.88.0/24 -HttpPort 58196`. Next, run hardened staging with the V21 HTTPS and OIDC topology, extending the same controls check to the peer API. [Staging runbook and evidence](design/enterprise-staging.md)

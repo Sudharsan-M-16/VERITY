@@ -1,15 +1,17 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('^verity-check-[0-9a-f]{10}-db-1$')][string]$Container,
+    [ValidatePattern('^verity-(check|console)-[0-9a-f]{10}-db-1$')][string]$Container,
     [ValidatePattern('^(verity|verity_it_[0-9a-f]{32})$')][string]$Database = 'verity',
     [string]$Distro = 'FedoraLinux-42',
     [switch]$OffCluster,
     [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
-    [ValidateRange(1024,65535)][int]$HttpPort = 58159
+    [ValidateRange(1024,65535)][int]$HttpPort = 58159,
+    [ValidatePattern('^verity-v22-rollback:[0-9a-f]{7,40}$')][string]$RollbackImage
 )
 $ErrorActionPreference = 'Stop'
 if ($OffCluster -and !$NetworkSubnet) { throw 'Supply an isolated subnet for the new cluster' }
+if ($RollbackImage -and !$OffCluster) { throw 'Application rollback requires a separate restore cluster' }
 function Invoke-Database {
     wsl -d $Distro -- docker exec $Container @args
     if ($LASTEXITCODE) { throw "PostgreSQL command failed for $Container" }
@@ -116,7 +118,25 @@ if ($OffCluster) {
     if ($LASTEXITCODE -or @($counts).Count -ne 8 -or @($counts | Where-Object { $_ -match '\|0$' }).Count -ne 8) {
         throw 'Restored cluster failed SQL invariants'
     }
-    Invoke-RestoreCompose up -d --build api worker *>> "$evidence/compose.log"
+    if ($RollbackImage) {
+        $imageId = wsl -d $Distro -- docker image inspect --format '{{.Id}}' $RollbackImage
+        if ($LASTEXITCODE -or $imageId -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Local rollback image is missing' }
+        @"
+services:
+  api:
+    image: "$RollbackImage"
+  worker:
+    image: "$RollbackImage"
+"@ | Set-Content -LiteralPath "$evidence/rollback.yml"
+        $composeFiles += @('-f', "$evidence/rollback.yml")
+        Invoke-RestoreCompose up -d --no-build --no-deps api worker *>> "$evidence/compose.log"
+        foreach ($service in 'api', 'worker') {
+            $actual = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$restoreProject-$service-1"
+            if ($LASTEXITCODE -or $actual -ne $imageId) { throw "Incorrect rollback image for $service" }
+        }
+    } else {
+        Invoke-RestoreCompose up -d --build api worker *>> "$evidence/compose.log"
+    }
     $url = "http://127.0.0.1:$HttpPort"
     for ($i=0; $i -lt 45; $i++) {
         try { $health = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2).status } catch {}
@@ -139,6 +159,7 @@ if ($OffCluster) {
     restoredDatabase=$restoreDatabase
     offCluster=[bool]$OffCluster
     applicationHealth=$health
+    rollbackImage=$RollbackImage
     sqlInvariants=$counts
     archive=$archive
     archiveSha256=$archiveSha
