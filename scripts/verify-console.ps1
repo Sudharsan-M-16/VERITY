@@ -1,3 +1,4 @@
+#Requires -Version 7.2
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
@@ -19,6 +20,7 @@ $options = $passwords + @('VERITY_CONSOLE_ENABLED','VERITY_HTTP_PORT','VERITY_RE
     'VERITY_FIXTURE_OIDC_USERS','VERITY_FIXTURE_TLS_PASS','VERITY_FIXTURE_PEER_URL')
 $previous = @{}
 $secretRoot = $null
+$wslKeepalive = $null
 foreach ($name in $options + 'WSLENV') { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 function Invoke-ConsoleCompose {
     $files = @('-f', 'compose.yml', '-f', "$run/network.yml")
@@ -229,7 +231,17 @@ $peerHardening
         }
     }
     "Evidence: $run"
+    # WSL can stop systemd services while the Windows browser is the only active client.
+    $keepaliveStart = [Diagnostics.ProcessStartInfo]::new('wsl.exe')
+    foreach ($argument in '-d', $Distro, '--', 'cat') { $keepaliveStart.ArgumentList.Add($argument) }
+    $keepaliveStart.UseShellExecute = $false
+    $keepaliveStart.CreateNoWindow = $true
+    $keepaliveStart.RedirectStandardInput = $true
+    $wslKeepalive = [Diagnostics.Process]::Start($keepaliveStart)
+    Invoke-ConsoleCompose config --quiet *> "$run/config.log"
+    'Compose accepted the fixture configuration' | Tee-Object "$run/phases.txt"
     Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
+    'Compose services are ready' | Tee-Object -FilePath "$run/phases.txt" -Append
     if ($Staging) {
         $services = @('migrate', 'api', 'worker')
         if ($PeerPort) { $services += 'api-peer' }
@@ -269,15 +281,20 @@ $peerHardening
             Start-Sleep 1
         }
         if (!$providerReady) { throw 'Local OIDC provider is unavailable' }
+        'API health and OIDC discovery passed' | Tee-Object -FilePath "$run/phases.txt" -Append
         $actors | Where-Object { $_.role -and $_.name -ne 'ungranted' } | ForEach-Object {
             "INSERT INTO operator_grants(issuer,subject,tenant_id,role,granted_by) VALUES ('$issuer','$($_.subject)','$($_.tenant)','$($_.role)','fixture-bootstrap');"
         } | wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity
         if ($LASTEXITCODE) { throw 'OIDC grant fixture failed' }
+        'PostgreSQL operator grants seeded' | Tee-Object -FilePath "$run/phases.txt" -Append
+        if ($wslKeepalive.HasExited) { throw 'WSL lifetime process exited before browser verification' }
         node verify/operator-oidc-browser.cjs $url $run
     } else {
+        if ($wslKeepalive.HasExited) { throw 'WSL lifetime process exited before browser verification' }
         node verify/console-browser.cjs $url $run
     }
     if ($LASTEXITCODE) { throw 'Browser workflow failed' }
+    'Browser workflow passed' | Tee-Object -FilePath "$run/phases.txt" -Append
     $counts = Get-Content verify/invariants.sql -Raw |
         wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity
     if ($LASTEXITCODE -or @($counts).Count -ne 8 -or @($counts | Where-Object { $_ -notmatch '\|0$' }).Count) {
@@ -301,6 +318,12 @@ SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id='legacy';
             'rewrap_audited|0', 'old_ciphertext_remaining|0' | Tee-Object "$run/rewrap-invariants.txt"
         }
     }
+} catch {
+    if (Test-Path -LiteralPath $run) {
+        "Failed at script line $($_.InvocationInfo.ScriptLineNumber) ($($_.Exception.GetType().Name))" |
+            Add-Content -LiteralPath "$run/phases.txt"
+    }
+    throw
 } finally {
     if (Test-Path "$run/network.yml") {
         try { Invoke-ConsoleCompose stop *> "$run/stop.log" } catch { Write-Warning $_ }
@@ -308,6 +331,11 @@ SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id='legacy';
     if ($secretRoot -match '^/tmp/verity-console-secrets-[a-z0-9_]+$') {
         wsl -d $Distro -- python3 -c 'from pathlib import Path; import shutil, sys; path=Path(sys.argv[1]); shutil.rmtree(path) if path.exists() else None' $secretRoot
         Remove-Item -LiteralPath "$run/verity-realm.json","$run/https.p12" -ErrorAction SilentlyContinue
+    }
+    if ($wslKeepalive) {
+        $wslKeepalive.StandardInput.Close()
+        if (!$wslKeepalive.WaitForExit(5000)) { $wslKeepalive.Kill() }
+        $wslKeepalive.Dispose()
     }
     foreach ($name in $options + 'WSLENV') { [Environment]::SetEnvironmentVariable($name,$previous[$name],'Process') }
     Pop-Location

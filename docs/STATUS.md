@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V22 secure staging rerun · 2026-12-12
+
+An isolated repeat reproduced the browser sign-in timeout while the Docker daemon shut down. The staging verifier now keeps a WSL process attached throughout the run. The patched two-instance HTTPS/OIDC gate exited 0 with 16 SQL checks at zero violations. Compose rejected a deliberately missing database password before startup. The independent Python suite passed 16 tests and the local release policy accepted one valid fixture and rejected four invalid fixtures. GitHub still returned 404 for the release environment. V22 remains open and V23 remains gated. The next release check is `gh api repos/Sudharsan-M-16/VERITY/environments/verity-release --jq '.name'` after the owner confirms the environment and its protections. [Exact commands and evidence](design/enterprise-staging.md)
+
 ## Enterprise V22 local checkpoint · 2026-12-11
 
 One hardened staging run verified HTTPS, OIDC, shared sessions and file-backed credential delivery across both API instances. The final browser rerun timed out at sign-in with the identity endpoint unavailable. The previous V21 image recovered an isolated restored cluster. The Docker-network regression passed 49 Java tests, and the independent model passed 16 Python tests. The Windows-to-WSL regression path lost database connectivity. GitHub returned 404 for the release environment. Repeatable browser qualification and hosted approval remain open, so V23 has not started. [Staging and rollback evidence](design/enterprise-staging.md)

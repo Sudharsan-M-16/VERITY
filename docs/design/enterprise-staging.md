@@ -18,6 +18,27 @@ For the owner exercise, find the runtime UID and capabilities in the captured co
 
 Run `verify-console.ps1` with `-Staging`, `-HttpPort`, `-OidcPort` and `-PeerPort`. All four application containers must pass the runtime controls check. Each API receives its database, producer, audit, signing, TLS and wrapping credentials through a private Linux directory mounted read-only. The verifier checks the mount and rejects those names in the container environment. It removes its temporary credential files on exit. The database bootstrap, migrator, worker and synthetic Keycloak setup still follow the existing fixture paths.
 
+Run from PowerShell 7.2 or later. The verifier runs `docker compose config --quiet` while its process-scoped fixture credentials are available and records progress in `phases.txt`. To inspect container status after the verifier exits, use `docker ps -a --filter label=com.docker.compose.project=<fixture-project>` in Fedora WSL. That command works without reinterpreting the Compose configuration or reloading temporary credentials.
+
+The December 11 fixture `verity-console-27ac5dcb54` passed container and mount checks before its PostgreSQL container stopped. PostgreSQL logged a fast shutdown and Docker recorded exit 0 with no out-of-memory kill. The separately launched Compose status command reported a missing password after cleanup restored the process environment. That message does not establish the cause of the fixture shutdown. The earlier subnet-overlap failure is recorded in `.local/verity-console-407817db76/compose.log`.
+
+The first December 12 rerun used PowerShell 7.4.13 and Fedora WSL. It exited 0. Edge verified certificate validation, OIDC with privileged MFA, shared sessions, federated logout, tenant and role enforcement, and rewrapping of two signing keys. All 16 SQL checks returned zero violations. The command was `./scripts/verify-console.ps1 -Staging -NetworkSubnet 10.94.75.0/24 -HttpPort 58240 -OidcPort 58241 -PeerPort 58242`. The log is `.local/v22-staging-phase-native.log` and the fixture directory is `.local/verity-console-1279482e5a`.
+
+The repeat on subnet `10.94.74.0/24` with ports `58230`, `58231`, and `58232` exited 1 after seeding PostgreSQL operator grants. The API was unavailable during sign-in. The Docker daemon journal recorded a termination signal at `19:25:47Z` and PostgreSQL began a fast shutdown at the same second. Logs are in `.local/v22-staging-phase-repeat.log` and `.local/verity-console-b48cf6388a`. The shutdown is consistent with WSL idle shutdown while the Windows browser is the only client. The verifier now holds open a WSL process through browser verification and cleanup. [WSL systemd lifetime](https://learn.microsoft.com/windows/wsl/systemd)
+
+With the lifetime process in place, the hardened browser and SQL rerun exited 0. All four container checks and both credential mount checks passed. Edge verified the full OIDC workflow and two wrapping-key changes, and all 16 SQL checks returned zero violations. The verifier stopped its Compose project successfully. Evidence is in `.local/v22-staging-wsl-lifetime.log` and `.local/verity-console-42a4369701`.
+
+```powershell
+./scripts/verify-console.ps1 -Staging -NetworkSubnet 10.94.76.0/24 -HttpPort 58250 -OidcPort 58251 -PeerPort 58252
+```
+
+The focused negative check below exited 1 with the required database password diagnostic before any service started. The independent Python suite also passed all 16 tests.
+
+```powershell
+wsl -d FedoraLinux-42 -- env -u VERITY_DB_PASSWORD VERITY_BOOTSTRAP_PASSWORD=fixture VERITY_MIGRATION_PASSWORD=fixture VERITY_AUDIT_PASSWORD=fixture docker compose -f compose.yml -f compose.staging.yml config --quiet
+python -m unittest discover -s verify -p 'test_*.py'
+```
+
 The two-instance browser run verified the fixture certificate, authorization code with PKCE, privileged MFA, shared sessions, denied actions, logout, grants, revocation and rewrapping of two keys. All 16 SQL checks passed. Local evidence is in `.local/verity-console-768c012c69`. Later reruns reproduced all four runtime checks and both file-delivery checks. The final browser rerun timed out at sign-in and its identity request was unavailable. Repeatable browser qualification is still open.
 
 ## Rollback and release approval
@@ -32,4 +53,4 @@ wsl -d FedoraLinux-42 -e sh -c 'docker build -q -t verity-v22-rollback:3008a33 -
 
 The rehearsal compared 27 relations and used the previous API and worker on a separate restored cluster. The API reported healthy, read a completed receipt under the restricted auditor account, and passed eight SQL invariants. This rehearses application rollback on compatible schema without a migration downgrade. Local evidence is in `.local/v22-isolated-rollback.log`.
 
-The release workflow checks for a configured environment, protected branches, required reviewers and prevention of self-review before it runs the regression and requests environment approval. Synthetic policy tests accepted one configured case and rejected four misconfigured cases. GitHub returned 404 for `verity-release`. Hosted protection and an independent approval remain unverified. Configure admin bypass and reviewer settings in the repository before a hosted release rehearsal. [GitHub environment settings](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+The release workflow checks for a configured environment, protected branches, required reviewers and prevention of self-review before it runs the regression and requests environment approval. The December 12 local check exercised the policy code with five synthetic responses and accepted one configured case while rejecting four misconfigured cases. On December 12, `gh api repos/Sudharsan-M-16/VERITY/environments/verity-release --jq '.name'` again returned HTTP 404. The owner must confirm the GitHub environment and protection settings before an authorized, zero-cost hosted rehearsal. [GitHub environment settings](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
