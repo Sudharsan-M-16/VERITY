@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @Profile("api")
 class OperatorIdentity {
-    record Grant(UUID operatorId, String tenant, String role) {}
+    record Grant(UUID operatorId, String tenant, String role) implements java.io.Serializable {}
     enum HumanRole { ANALYST, REVIEWER, AUDITOR }
     record Draft(String subject, HumanRole role) {}
     record Access(UUID id, String subject, String role, boolean revoked) {}
@@ -37,8 +37,12 @@ class OperatorIdentity {
 
     private final JdbcTemplate jdbc;
 
-    OperatorIdentity(JdbcTemplate jdbc) {
+    private final String privilegedAcr;
+
+    OperatorIdentity(JdbcTemplate jdbc,
+            @org.springframework.beans.factory.annotation.Value("${VERITY_OIDC_PRIVILEGED_ACR:}") String privilegedAcr) {
         this.jdbc = jdbc;
+        this.privilegedAcr = privilegedAcr;
     }
 
     Operator authenticate(OidcIdToken token) {
@@ -48,12 +52,18 @@ class OperatorIdentity {
                 WHERE g.issuer=? AND g.subject=? AND r.operator_id IS NULL
                 """, (rs, index) -> new Grant(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3)),
                 token.getIssuer().toExternalForm(), token.getSubject()).stream()
-                .findFirst().map(grant -> new Operator(grant, token))
+                .findFirst().filter(grant -> allowedAssurance(grant, token)).map(grant -> new Operator(grant, token))
                 .orElseThrow(() -> new OAuth2AuthenticationException(new OAuth2Error("operator_access_denied")));
     }
 
+    private boolean allowedAssurance(Grant grant, OidcIdToken token) {
+        return privilegedAcr.isBlank() || !List.of("ADMIN", "REVIEWER").contains(grant.role())
+                || privilegedAcr.equals(token.getClaimAsString("acr"));
+    }
+
     boolean active(Operator operator) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("""
+        return operator.getIdToken().getExpiresAt().isAfter(java.time.Instant.now())
+                && Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT NOT EXISTS (SELECT 1 FROM operator_revocations WHERE operator_id=?)
                 """, Boolean.class, operator.operatorId()));
     }

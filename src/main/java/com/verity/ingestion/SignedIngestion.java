@@ -32,6 +32,11 @@ public class SignedIngestion {
     public record KeyState(String keyId, Source source, boolean revoked, boolean managed) {}
     public record Provision(String keyId, Source source, String secret) {}
     public record Rotation(String keyId, String secret) {}
+
+    @Transactional(timeout = 10)
+    public int rewrap(String tenant, String actor, String targetVersion, int limit) {
+        return store.rewrap(tenant, actor, targetVersion, Math.clamp(limit, 1, 100));
+    }
     private final Map<String, Key> keys;
     private final JdbcTemplate jdbc;
     private final EventCodec codec;

@@ -68,4 +68,13 @@ class SignedIngestController {
         if (actor == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN);
         return ingestion.rotate(actor.tenant(), actor.getName(), key, draft);
     }
+
+    @PostMapping("/api/v1/admin/source-keys/rewrap")
+    java.util.Map<String, Integer> rewrap(
+            @org.springframework.security.core.annotation.AuthenticationPrincipal OperatorIdentity.Operator actor,
+            @RequestParam String targetVersion,
+            @RequestParam(defaultValue = "25") int limit) {
+        if (actor == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN);
+        return java.util.Map.of("changed", ingestion.rewrap(actor.tenant(), actor.getName(), targetVersion, limit));
+    }
 }

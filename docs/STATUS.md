@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V21 gate passed locally · 2026-12-11
+
+The two-instance HTTPS browser gate verified Keycloak OTP for privileged roles, rejection at lower assurance, shared PostgreSQL sessions, federated logout, live revocation, and audited wrapping-key rotation. All 16 browser fixture SQL checks returned zero violations. The complete regression passed 49 Java and 16 Python tests. Packaged recovery and independent verification passed for the 20-payment smoke. The original PRD checksum matches the baseline. [Commands, evidence, and limits](evidence/2026-12-11-enterprise-v21-assurance.md)
+
 ## Enterprise V21 local OIDC · 2026-12-11
 
 Local Keycloak sign-in, PostgreSQL-scoped operator grants, same-tenant reviewer approval, live grant revocation, managed HMAC source provisioning, and overlap rotation passed in Edge. The PostgreSQL fixture passed eight financial and six identity and key checks. Enterprise V21 remains open for privileged MFA and production session and deployment security. Next, add a local MFA fixture with positive and negative privilege checks before retiring the development identity configuration. [Commands and evidence](evidence/2026-12-11-enterprise-v21-oidc.md)

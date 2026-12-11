@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$HttpPort = 58167,
     [ValidateRange(1024,65535)][int]$OidcPort,
+    [ValidateRange(1024,65535)][int]$PeerPort,
     [string]$Distro = 'FedoraLinux-42'
 )
 $ErrorActionPreference = 'Stop'
@@ -14,7 +15,7 @@ $passwords = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_D
     'VERITY_SECOND_AUDIT_PASSWORD','VERITY_ADMIN_PASSWORD')
 $options = $passwords + @('VERITY_CONSOLE_ENABLED','VERITY_HTTP_PORT','VERITY_REQUIRE_SIGNED_INGEST',
     'VERITY_SIGNING_KEYS','VERITY_CONSOLE_TEST_CONTAINER','VERITY_CONSOLE_TEST_DISTRO','VERITY_CONSOLE_TEST_PROJECT',
-    'VERITY_FIXTURE_OIDC_USERS')
+    'VERITY_FIXTURE_OIDC_USERS','VERITY_FIXTURE_TLS_PASS','VERITY_FIXTURE_PEER_URL')
 $previous = @{}
 foreach ($name in $options + 'WSLENV') { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 function Invoke-ConsoleCompose {
@@ -42,8 +43,11 @@ networks:
         - subnet: $NetworkSubnet
 "@ | Set-Content -LiteralPath "$run/network.yml"
     if ($OidcPort) {
-        $issuer = "http://127.0.0.1:$OidcPort/realms/verity"
+        $scheme = if ($PeerPort) { 'https' } else { 'http' }
+        $issuer = "${scheme}://127.0.0.1:$OidcPort/realms/verity"
+        $consoleOrigin = "${scheme}://127.0.0.1:$HttpPort"
         $wrap = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        $newWrap = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
         $backchannel = 'http://idp:8080/realms/verity/protocol/openid-connect'
         $actors = @(
             @{name='operator-analyst'; tenant='demo-merchant-01'; role='ANALYST'},
@@ -55,34 +59,73 @@ networks:
         foreach ($actor in $actors) {
             $actor.subject = [guid]::NewGuid().ToString()
             $actor.password = [guid]::NewGuid().ToString('N')
+            $actor.otp = [guid]::NewGuid().ToString('N').Substring(0,20)
         }
         $env:VERITY_FIXTURE_OIDC_USERS = ConvertTo-Json -InputObject $actors -Compress
         $realm = @{
             realm='verity'; enabled=$true; sslRequired='none'
             clients=@(@{clientId='verity-console'; protocol='openid-connect'; enabled=$true; publicClient=$true
                 standardFlowEnabled=$true; directAccessGrantsEnabled=$false
-                redirectUris=@("http://127.0.0.1:$HttpPort/login/oauth2/code/operator")
-                attributes=@{'pkce.code.challenge.method'='S256'}})
+                redirectUris=@("$consoleOrigin/login/oauth2/code/operator")
+                attributes=@{'pkce.code.challenge.method'='S256'; 'post.logout.redirect.uris'="$consoleOrigin/console/index.html";
+                    'default.acr.values'= $(if ($PeerPort) {'2'} else {'1'})}})
             users=@(foreach($actor in $actors) {
+                $credentials = @(@{type='password'; value=$actor.password; temporary=$false})
+                if ($PeerPort) {
+                    $credentials += @{type='otp'; userLabel='Synthetic authenticator';
+                        secretData=(ConvertTo-Json -InputObject @{value=$actor.otp} -Compress);
+                        credentialData='{"subType":"totp","digits":6,"counter":0,"period":30,"algorithm":"HmacSHA1"}'}
+                }
                 @{id=$actor.subject; username=$actor.name; enabled=$true; firstName='Synthetic'; lastName='Operator'
                     email=($actor.name+'@example.test'); emailVerified=$true
-                    credentials=@(@{type='password'; value=$actor.password; temporary=$false})}
+                    credentials=$credentials}
             })
         }
+        if ($PeerPort) {
+            $realm.browserFlow = 'verity assurance'
+            $realm.authenticatorConfig = @(
+                @{alias='password-level';config=@{'loa-condition-level'='1';'loa-max-age'='36000'}},
+                @{alias='otp-level';config=@{'loa-condition-level'='2';'loa-max-age'='0'}}
+            )
+            $realm.authenticationFlows = @(
+                @{alias='verity assurance';providerId='basic-flow';topLevel=$true;builtIn=$false;authenticationExecutions=@(
+                    @{authenticator='auth-cookie';requirement='ALTERNATIVE';priority=10},
+                    @{flowAlias='verity forms';authenticatorFlow=$true;requirement='ALTERNATIVE';priority=20})},
+                @{alias='verity forms';providerId='basic-flow';topLevel=$false;builtIn=$false;authenticationExecutions=@(
+                    @{flowAlias='verity password';authenticatorFlow=$true;requirement='CONDITIONAL';priority=10},
+                    @{flowAlias='verity otp';authenticatorFlow=$true;requirement='CONDITIONAL';priority=20})},
+                @{alias='verity password';providerId='basic-flow';topLevel=$false;builtIn=$false;authenticationExecutions=@(
+                    @{authenticator='conditional-level-of-authentication';authenticatorConfig='password-level';requirement='REQUIRED';priority=10},
+                    @{authenticator='auth-username-password-form';requirement='REQUIRED';priority=20})},
+                @{alias='verity otp';providerId='basic-flow';topLevel=$false;builtIn=$false;authenticationExecutions=@(
+                    @{authenticator='conditional-level-of-authentication';authenticatorConfig='otp-level';requirement='REQUIRED';priority=10},
+                    @{authenticator='auth-otp-form';requirement='REQUIRED';priority=20})}
+            )
+            $env:VERITY_FIXTURE_TLS_PASS = [guid]::NewGuid().ToString('N')
+            $env:VERITY_FIXTURE_PEER_URL = "https://127.0.0.1:$PeerPort"
+            $keytool = if ($env:JAVA_HOME) { "$env:JAVA_HOME/bin/keytool.exe" } else { 'keytool.exe' }
+            & $keytool -genkeypair -alias fixture -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=127.0.0.1' -ext 'SAN=IP:127.0.0.1' -storetype PKCS12 -keystore "$run/https.p12" -storepass:env VERITY_FIXTURE_TLS_PASS *> "$run/tls.log"
+            if ($LASTEXITCODE) { throw 'TLS fixture generation failed' }
+            & $keytool -exportcert -rfc -alias fixture -keystore "$run/https.p12" -storepass:env VERITY_FIXTURE_TLS_PASS -file "$run/https.pem" >> "$run/tls.log" 2>&1
+            if ($LASTEXITCODE) { throw 'TLS fixture certificate export failed' }
+        }
         $realm | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$run/verity-realm.json"
+        $idpTarget = if ($PeerPort) { 8443 } else { 8080 }
+        $tlsOption = if ($PeerPort) { ', "--https-key-store-file=/fixture/https.p12", "--https-key-store-password=' + $env:VERITY_FIXTURE_TLS_PASS + '"' } else { '' }
         @"
 services:
   idp:
     image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
-    command: ["start-dev", "--import-realm", "--hostname=http://127.0.0.1:$OidcPort"]
+    command: ["start-dev", "--import-realm", "--hostname=${scheme}://127.0.0.1:$OidcPort"$tlsOption]
     environment:
       JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx512m"
     ports:
-      - "127.0.0.1:${OidcPort}:8080"
+      - "127.0.0.1:${OidcPort}:$idpTarget"
     volumes:
       - ./$run/verity-realm.json:/opt/keycloak/data/import/verity-realm.json:ro
+      - ./${run}:/fixture:ro
   api:
-    environment:
+    environment: &fixture_oidc
       VERITY_SOURCE_KEY_WRAP: "$wrap"
       VERITY_OIDC_ENABLED: "true"
       VERITY_OIDC_ISSUER: "$issuer"
@@ -90,14 +133,50 @@ services:
       VERITY_OIDC_TOKEN_URI: "$backchannel/token"
       VERITY_OIDC_JWK_URI: "$backchannel/certs"
       VERITY_OIDC_CLIENT_ID: "verity-console"
+      VERITY_OIDC_LOGOUT_URI: "$issuer/protocol/openid-connect/logout"
 "@ | Add-Content -LiteralPath "$run/network.yml"
+        if ($PeerPort) {
+            @"
+      VERITY_OIDC_PRIVILEGED_ACR: "2"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID: "next"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS: "$newWrap"
+      VERITY_SESSION_COOKIE_SECURE: "true"
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_KEY_STORE: "file:/fixture/https.p12"
+      SERVER_SSL_KEY_STORE_PASSWORD: "$env:VERITY_FIXTURE_TLS_PASS"
+    volumes:
+      - ./$run/https.p12:/fixture/https.p12:ro
+  api-peer:
+    build: .
+    environment:
+      <<: *fixture_oidc
+      VERITY_JDBC_URL: jdbc:postgresql://db:5432/verity
+      VERITY_DB_PASSWORD: "$env:VERITY_DB_PASSWORD"
+      VERITY_INGEST_PASSWORD: "$env:VERITY_INGEST_PASSWORD"
+      VERITY_AUDIT_PASSWORD: "$env:VERITY_AUDIT_PASSWORD"
+      VERITY_SIGNING_KEYS: "$env:VERITY_SIGNING_KEYS"
+      VERITY_CONSOLE_ENABLED: "true"
+      VERITY_SOURCE_KEY_WRAP: "$newWrap"
+      VERITY_SOURCE_KEY_WRAP_ID: "next"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID: "legacy"
+      VERITY_SOURCE_KEY_WRAP_PREVIOUS: "$wrap"
+      SERVER_ADDRESS: "0.0.0.0"
+    volumes:
+      - ./$run/https.p12:/fixture/https.p12:ro
+    ports:
+      - "127.0.0.1:${PeerPort}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+"@ | Add-Content -LiteralPath "$run/network.yml"
+        }
     }
     "Evidence: $run"
     Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
-    $url = "http://127.0.0.1:$HttpPort"
+    $url = if ($PeerPort) { $consoleOrigin } else { "http://127.0.0.1:$HttpPort" }
     $ready = $false
     for ($i=0; $i -lt 45; $i++) {
-        try { $ready = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2).status -eq 'UP' } catch {}
+        try { $ready = (Invoke-RestMethod "$url/actuator/health" -TimeoutSec 2 -SkipCertificateCheck:$([bool]$PeerPort)).status -eq 'UP' } catch {}
         if ($ready) { break }
         Start-Sleep -Seconds 1
     }
@@ -106,7 +185,7 @@ services:
         $providerReady = $false
         for ($i=0; $i -lt 45; $i++) {
             try {
-                $providerReady = (Invoke-RestMethod "$issuer/.well-known/openid-configuration" -TimeoutSec 2).issuer -eq $issuer
+                $providerReady = (Invoke-RestMethod "$issuer/.well-known/openid-configuration" -TimeoutSec 2 -SkipCertificateCheck:$([bool]$PeerPort)).issuer -eq $issuer
             } catch {}
             if ($providerReady) { break }
             Start-Sleep 1
@@ -134,6 +213,15 @@ services:
             throw 'PostgreSQL OIDC fixture invariants failed'
         }
         $oidcCounts | Tee-Object "$run/oidc-invariants.txt"
+        if ($PeerPort) {
+            $rotation = @'
+SELECT count(*) FROM source_key_rewraps
+WHERE previous_key_id='legacy' AND wrapping_key_id='next';
+SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id='legacy';
+'@ | wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity
+            if ($LASTEXITCODE -or ($rotation -join ',') -ne '2,0') { throw 'Wrapping-key database evidence differs' }
+            'rewrap_audited|0', 'old_ciphertext_remaining|0' | Tee-Object "$run/rewrap-invariants.txt"
+        }
     }
 } finally {
     if (Test-Path "$run/network.yml") {

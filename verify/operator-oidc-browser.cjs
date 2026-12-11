@@ -1,20 +1,37 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const {randomBytes, randomUUID, createHmac} = require("node:crypto");
+const {randomBytes, randomUUID, createHmac, createHash, X509Certificate} = require("node:crypto");
+const https = require("node:https");
 const {chromium, request} = require(path.resolve(".local/v20-browser/node_modules/playwright-core"));
 
 const [base, evidence] = process.argv.slice(2);
-assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
+assert.match(base, /^https?:\/\/127\.0\.0\.1:\d+$/);
+const peer = process.env.VERITY_FIXTURE_PEER_URL;
 const operators = JSON.parse(process.env.VERITY_FIXTURE_OIDC_USERS);
 const payment = "oidc-payment";
 const pay = "/api/v1/payments/" + payment;
 
 async function main() {
-  const browser = await chromium.launch({channel: "msedge", headless: true});
-  const machine = await request.newContext({baseURL: base, extraHTTPHeaders: {
+  const ca = peer ? await fs.readFile(path.join(evidence, "https.pem")) : undefined;
+  async function verifyTls(url) {
+    return new Promise((resolve, reject) => {
+      https.get(url, {ca, minVersion: "TLSv1.2", timeout: 10000}, response => {
+        assert.equal(response.socket.authorized, true);
+        assert.equal(response.statusCode, 200);
+        response.resume();
+        response.on("end", resolve);
+      }).on("timeout", function () { this.destroy(new Error("TLS fixture timeout")); }).on("error", reject);
+    });
+  }
+  if (peer) await Promise.all([verifyTls(base + "/actuator/health"), verifyTls(peer + "/actuator/health")]);
+  const certPin = ca && createHash("sha256").update(new X509Certificate(ca).publicKey.export({type:"spki",format:"der"})).digest("base64");
+  const browser = await chromium.launch({channel: "msedge", headless: true,
+    args: certPin ? ["--ignore-certificate-errors-spki-list=" + certPin] : []});
+  const machine = await request.newContext({baseURL: base, ignoreHTTPSErrors: Boolean(peer), extraHTTPHeaders: {
     Authorization: "Basic " + Buffer.from("ingestor:" + process.env.VERITY_INGEST_PASSWORD).toString("base64")
   }});
+  const lastOtpWindow = new Map();
   try {
     const fixture = {schemaVersion: 1, tenantId: "demo-merchant-01", paymentRef: payment,
       orderRef: "oidc-order", currency: "INR", occurredAt: "2025-01-01T00:00:00Z"};
@@ -37,8 +54,8 @@ async function main() {
       assert.equal(status, "DONE");
     }
 
-    async function login(name, expected = true) {
-      const context = await browser.newContext();
+    async function login(name, expected = true, lowAssurance = false) {
+      const context = await browser.newContext({ignoreHTTPSErrors: Boolean(peer)});
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
       const actor = operators.find(candidate => candidate.name === name);
@@ -50,14 +67,32 @@ async function main() {
       const redirect = await context.request.get(base + target, {maxRedirects: 0});
       assert.equal(redirect.status(), 302);
       const provider = new URL(redirect.headers().location);
+      if (peer) await verifyTls(provider.origin + "/realms/verity/.well-known/openid-configuration");
       const authorization = provider.searchParams;
       assert.equal(authorization.get("response_type"), "code");
       assert.equal(authorization.get("code_challenge_method"), "S256");
       assert.ok(authorization.get("state") && authorization.get("nonce"));
+      if (lowAssurance) authorization.set("acr_values", "1");
       await page.goto(provider.href);
       await page.locator("#username").fill(name);
       await page.locator("#password").fill(actor.password);
       await page.locator("#kc-login").click();
+      if (peer && !lowAssurance) {
+        const otp = page.locator("#otp");
+        await otp.waitFor();
+        const previousWindow = lastOtpWindow.get(name);
+        if (previousWindow === Math.floor(Date.now() / 30000)) {
+          await new Promise(resolve => setTimeout(resolve, (previousWindow + 1) * 30000 - Date.now() + 500));
+        }
+        const window = Math.floor(Date.now() / 30000);
+        lastOtpWindow.set(name, window);
+        const counter = Buffer.alloc(8);
+        counter.writeBigUInt64BE(BigInt(window));
+        const digest = createHmac("sha1", actor.otp).update(counter).digest();
+        const code = (digest.readUInt32BE(digest.at(-1) & 15) & 0x7fffffff) % 1000000;
+        await otp.fill(String(code).padStart(6, "0"));
+        await page.locator("#kc-login").click();
+      }
       if (!expected) {
         await page.waitForURL(url => url.origin === base && url.pathname === "/console/index.html");
         const deniedIdentity = await context.request.get(base + "/api/v1/console/identity", {maxRedirects: 0});
@@ -74,6 +109,12 @@ async function main() {
       const cookie = (await context.cookies(base)).find(item => item.name === "JSESSIONID");
       assert.ok(cookie.httpOnly);
       assert.equal(cookie.sameSite, "Lax");
+      if (peer) {
+        assert.equal(cookie.secure, true);
+        const peerIdentity = await context.request.get(peer + "/api/v1/console/identity");
+        assert.equal(peerIdentity.status(), 200);
+        assert.equal((await peerIdentity.json()).username, identity.username);
+      }
       return {context, page, identity};
     }
     const analyst = await login("operator-analyst");
@@ -114,9 +155,19 @@ async function main() {
     const [approved] = await (await reviewer.context.request.get(base + pay + "/investigation/proposals")).json();
     assert.equal(approved.reviewer, reviewer.identity.username);
     assert.equal(approved.maker, analyst.identity.username);
+    const providerLogout = reviewer.page.waitForRequest(req => new URL(req.url()).pathname.endsWith("/openid-connect/logout"));
     await reviewer.page.getByRole("button", {name: "Sign out", exact: true}).click();
+    await providerLogout;
     await reviewer.page.getByRole("link", {name: "Sign in with identity provider"}).waitFor();
     assert.notEqual((await reviewer.context.request.get(base + "/api/v1/console/identity", {maxRedirects: 0})).status(), 200);
+    if (peer) {
+      assert.notEqual((await reviewer.context.request.get(peer + "/api/v1/console/identity", {maxRedirects: 0})).status(), 200);
+      const nextLogin = await reviewer.context.request.get(base + "/oauth2/authorization/operator", {maxRedirects: 0});
+      assert.equal(nextLogin.status(), 302);
+      await reviewer.page.goto(nextLogin.headers().location);
+      await reviewer.page.locator("#username").waitFor();
+      await login("operator-admin", false, true);
+    }
     await login("ungranted", false);
 
     const admin = await login("operator-admin");
@@ -135,6 +186,7 @@ async function main() {
     await admin.page.getByRole("button", {name: "Revoke access to " + subject}).click();
     await admin.page.getByRole("row").filter({hasText: subject}).getByRole("cell", {name: "Revoked"}).waitFor();
     assert.equal((await audited.context.request.get(base + pay, {maxRedirects: 0})).status(), 401);
+    if (peer) assert.notEqual((await audited.context.request.get(peer + pay, {maxRedirects: 0})).status(), 200);
 
     const keys = [randomBytes(32), randomBytes(32)];
     await admin.page.getByRole("button", {name: "Sources", exact: true}).click();
@@ -166,6 +218,18 @@ async function main() {
       const accepted = await signed(keyId, keys[index], "overlap-" + index);
       assert.equal(accepted.status(), 202, await accepted.text());
     }
+    if (peer) {
+      const headers = {"X-CSRF-TOKEN": admin.identity.csrfToken};
+      const operation = "/api/v1/admin/source-keys/rewrap?targetVersion=next";
+      assert.equal((await admin.context.request.post(base + operation, {headers})).status(), 409);
+      const rewrap = await admin.context.request.post(peer + operation + "&limit=1", {headers});
+      assert.equal(rewrap.status(), 200);
+      assert.deepEqual(await rewrap.json(), {changed: 1});
+      const remainder = await admin.context.request.post(peer + operation, {headers});
+      assert.deepEqual(await remainder.json(), {changed: 1});
+      const replay = await admin.context.request.post(peer + operation, {headers});
+      assert.deepEqual(await replay.json(), {changed: 0});
+    }
     await admin.page.getByRole("button", {name: "Revoke managed-console-bank", exact: true}).click();
     await admin.page.getByRole("button", {name: "Confirm revocation"}).click();
     await admin.page.getByRole("row").filter({hasText: "managed-console-bank"}).getByRole("cell", {name: "Revoked"}).waitFor();
@@ -183,7 +247,8 @@ async function main() {
     }
     assert.equal(replacementStatus, "DONE");
     const result = {oidcCodePkce: true, approved: true, makerDenied: 403, foreignDenied: 404, missingCsrfDenied: 403,
-      ungrantedDenied: true, logoutVerified: true, grantAndRevocation: true, managedKeyOverlap: true, retiredKeyDenied: 401};
+      ungrantedDenied: true, logoutVerified: true, grantAndRevocation: true, managedKeyOverlap: true, retiredKeyDenied: 401,
+      ...(peer && {mfa: true, certificateVerified: true, sharedSession: true, rewrapped: 2})};
     await fs.writeFile(path.join(evidence, "oidc-browser.json"), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
   } finally {

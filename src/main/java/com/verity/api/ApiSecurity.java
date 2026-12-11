@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.beans.factory.annotation.Value;
@@ -77,6 +78,15 @@ class ApiSecurity {
                                  Optional<InMemoryClientRegistrationRepository> oidc,
                                  OperatorIdentity operators) {
         if (oidc.isPresent()) {
+            var registration = oidc.orElseThrow();
+            var federatedLogout = new OidcClientInitiatedLogoutSuccessHandler(registration);
+            federatedLogout.setPostLogoutRedirectUri("{baseUrl}/console/index.html");
+            federatedLogout.setRedirectStrategy((request, response, destination) -> {
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write(destination);
+            });
+            boolean hasProviderLogout = registration.findByRegistrationId("operator").getProviderDetails()
+                    .getConfigurationMetadata().containsKey("end_session_endpoint");
             http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                     .requestCache(cache -> cache.disable())
                     .csrf(csrf -> csrf.requireCsrfProtectionMatcher(request -> {
@@ -89,7 +99,14 @@ class ApiSecurity {
                         .defaultSuccessUrl("/console/index.html", true)
                         .failureUrl("/console/index.html?oidc=denied"))
                     .logout(logout -> logout.logoutUrl("/api/v1/console/logout")
-                        .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            if (hasProviderLogout && authentication != null
+                                    && authentication.getPrincipal() instanceof OperatorIdentity.Operator) {
+                                federatedLogout.onLogoutSuccess(request, response, authentication);
+                            } else {
+                                response.setStatus(204);
+                            }
+                        }))
                     .addFilterBefore(new OperatorSessionGuard(operators), AuthorizationFilter.class);
         } else {
             http.csrf(csrf -> csrf.disable())
@@ -97,6 +114,8 @@ class ApiSecurity {
         }
         return http
                 .addFilterBefore(new BrowserWriteGuard(), CsrfFilter.class)
+                .exceptionHandling(errors -> errors.accessDeniedHandler(
+                        (request, response, denied) -> response.setStatus(403)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/login-mode")
                                 .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(console))
@@ -113,7 +132,8 @@ class ApiSecurity {
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/audit", "/api/v1/console/operator-audit").hasRole("AUDITOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/admin/*").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/operators", "/api/v1/admin/operators/*/revoke",
-                                "/api/v1/admin/source-keys", "/api/v1/admin/source-keys/*/rotate").hasRole("ADMIN")
+                                "/api/v1/admin/source-keys", "/api/v1/admin/source-keys/*/rotate",
+                                "/api/v1/admin/source-keys/rewrap").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/signed-events").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/signing-keys/*/revoke").hasRole("ADMIN")

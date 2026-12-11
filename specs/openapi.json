@@ -58,6 +58,18 @@
           "409":{"description":"Key ID already reserved"},"503":{"description":"Managed source keys disabled"}}
       }
     },
+    "/api/v1/admin/source-keys/rewrap": {
+      "post": {
+        "summary": "Re-encrypt a bounded batch of tenant source keys with the active wrapping key",
+        "parameters":[
+          {"name":"targetVersion","in":"query","required":true,"schema":{"type":"string"}},
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+        ],
+        "responses":{"200":{"description":"Number of keys re-encrypted"},"403":{"description":"OIDC administrator required"},
+          "409":{"description":"API instance uses a different active wrapping key"},
+          "503":{"description":"A required wrapping key is unavailable"}}
+      }
+    },
     "/api/v1/admin/source-keys/{key}/rotate": {
       "post": {
         "summary": "Add an overlapping HMAC key for the same tenant and source",

@@ -598,7 +598,13 @@ byId("sign-in").onsubmit = async event => {
 byId("sign-out").onclick = async () => {
   if (session.oidc) {
     try {
-      await api("console/logout", {data: {}});
+      const response = await fetch("/api/v1/console/logout", {method: "POST", redirect: "error",
+        headers: {"X-CSRF-TOKEN": session.csrfToken}, credentials: "same-origin", cache: "no-store"});
+      if (!response.ok) throw new Error("Sign-out failed.");
+      if (response.status === 200) {
+        window.location.assign(await response.text());
+        return;
+      }
     } catch (error) {
       say(error.message, true);
       return;
