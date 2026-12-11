@@ -13,6 +13,7 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 | V20 Runs, rules and system operations | Recorded review, raw-evidence window recomputation, cancellation, recovery, policy preview/publication, live tenant queue | Edge and PostgreSQL verified the workflow and the pinned replacement scope. Worker liveness and replica status are outside the queue view. |
 | V20 Sources and administration | Tenant-filtered local principal list, signing key metadata, persistent signing-key revocation | Edge and PostgreSQL verified metadata isolation and revocation. The owner moved live user administration, source provisioning, and key rotation to V21. |
 | V21 Identity and access | Local OIDC with privileged OTP, HTTPS and shared PostgreSQL sessions, federated logout, tenant grants and revocation, encrypted producer provisioning, producer and wrapping-key rotation | Local gate passed on two API instances. Production PKI, external identity provider policy, and multi-host deployment remain outside the fixture. [Assurance evidence](evidence/2026-12-11-enterprise-v21-assurance.md) |
-| V22–V29 | Enterprise gates specified | Pending prerequisite verification. |
+| V22 Staging | Reproducible Compose overlay with nonroot, read-only application containers | Initial local browser smoke and eight SQL checks passed. Secure staging credential delivery, protected release execution, and rollback remain open. [Staging evidence](design/enterprise-staging.md) |
+| V23–V29 | Enterprise gates specified | Pending prerequisite verification. |
 
 V20 passed under the owner-approved scope on December 10, 2026. [Closure evidence](evidence/2026-12-10-enterprise-v20-closure.md) · [Expanded workflow evidence](evidence/2026-12-10-enterprise-v20-expanded.md)

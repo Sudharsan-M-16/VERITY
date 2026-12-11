@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise V22 started · 2026-12-11
+
+After V21 passed at `3008a335bee6fd3cc02b46390a642c24e44f9446`, isolated staging ran the migrator, API, and worker with nonroot identities, read-only root filesystems, no capabilities, and no privilege elevation. The browser fixture passed with four journals, a 10-paise write-off, and eight SQL checks at zero violations. V22 remains open. Reproduce with `.\scripts\verify-console.ps1 -Staging -NetworkSubnet 10.93.88.0/24 -HttpPort 58196`. Next, run hardened staging with the V21 HTTPS and OIDC topology, extending the same controls check to the peer API. [Staging runbook and evidence](design/enterprise-staging.md)
+
 ## Enterprise V21 gate passed locally · 2026-12-11
 
 The two-instance HTTPS browser gate verified Keycloak OTP for privileged roles, rejection at lower assurance, shared PostgreSQL sessions, federated logout, live revocation, and audited wrapping-key rotation. All 16 browser fixture SQL checks returned zero violations. The complete regression passed 49 Java and 16 Python tests. Packaged recovery and independent verification passed for the 20-payment smoke. The original PRD checksum matches the baseline. [Commands, evidence, and limits](evidence/2026-12-11-enterprise-v21-assurance.md)

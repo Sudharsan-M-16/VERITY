@@ -4,6 +4,7 @@ param(
     [ValidateRange(1024,65535)][int]$HttpPort = 58167,
     [ValidateRange(1024,65535)][int]$OidcPort,
     [ValidateRange(1024,65535)][int]$PeerPort,
+    [switch]$Staging,
     [string]$Distro = 'FedoraLinux-42'
 )
 $ErrorActionPreference = 'Stop'
@@ -19,7 +20,9 @@ $options = $passwords + @('VERITY_CONSOLE_ENABLED','VERITY_HTTP_PORT','VERITY_RE
 $previous = @{}
 foreach ($name in $options + 'WSLENV') { $previous[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 function Invoke-ConsoleCompose {
-    wsl -d $Distro -- docker compose -p $project -f compose.yml -f "$run/network.yml" @args
+    $files = @('-f', 'compose.yml', '-f', "$run/network.yml")
+    if ($Staging) { $files += @('-f', 'compose.staging.yml') }
+    wsl -d $Distro -- docker compose -p $project @files @args
     if ($LASTEXITCODE) { throw "Compose failed for $project" }
 }
 try {
@@ -173,6 +176,15 @@ services:
     }
     "Evidence: $run"
     Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
+    if ($Staging) {
+        foreach ($service in 'migrate', 'api', 'worker') {
+            $container = wsl -d $Distro -- docker inspect --format '{{.Config.User}}|{{.HostConfig.ReadonlyRootfs}}|{{json .HostConfig.CapDrop}}|{{json .HostConfig.SecurityOpt}}|{{index .HostConfig.Tmpfs "/tmp"}}' "$project-$service-1"
+            if ($LASTEXITCODE -or $container -ne '10001:10001|true|["ALL"]|["no-new-privileges:true"]|rw,noexec,nosuid,nodev,size=64m,mode=1777') {
+                throw "Unexpected staging controls for $service"
+            }
+            "$service|$container" | Tee-Object -FilePath "$run/container-controls.txt" -Append
+        }
+    }
     $url = if ($PeerPort) { $consoleOrigin } else { "http://127.0.0.1:$HttpPort" }
     $ready = $false
     for ($i=0; $i -lt 45; $i++) {
