@@ -106,7 +106,12 @@ def summarize(run, source):
     with (run / "drain-statements.csv").open(encoding="utf-8-sig", newline="") as stream:
         locks = [{k: row[k] for k in ("calls", "total_ms", "mean_ms")} for row in csv.DictReader(stream)
                  if row["statement"].startswith("SELECT pg_advisory_xact_lock(")]
-    return dict(configuration=config, progress=rows, results=report, invariant_counts=checks,
+    loss = None
+    if config.get("worker_loss"):
+        loss = read(run / "worker-loss.json")
+        require(loss["victim"] == config["project"] + "-worker-2" and loss["state"] == "exited:137:false"
+                and loss["ready"] >= 100 and loss["done"] > 5, "interruption not verified")
+    return dict(configuration=config, progress=rows, results=report, invariant_counts=checks, worker_loss=loss,
                 advisory_sql=locks, wal_bytes=int(after["wal"]["wal_bytes"])-int(before["wal"]["wal_bytes"]))
 
 

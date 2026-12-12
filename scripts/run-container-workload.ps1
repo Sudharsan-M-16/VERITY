@@ -6,6 +6,7 @@ param(
     [ValidateRange(1024,65535)][int]$HttpPort = 58087,
     [switch]$ProfileDrain,
     [switch]$ProfileConcurrent,
+    [switch]$WorkerLoss,
     [switch]$RecoveryReplay,
     [ValidateRange(1,60)][int]$ProfileIntervalSeconds = 5,
     [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
@@ -31,6 +32,9 @@ try {
     $inputPath = (Resolve-Path -LiteralPath $InputDirectory).Path
     $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
     $multiTenant = $null -ne $manifest.tenant_topology
+    if ($WorkerLoss -and (!$multiTenant -or !$ProfileConcurrent -or $Workers -lt 2)) {
+        throw 'Worker loss requires a concurrent two-tenant profile with at least two workers'
+    }
     if ($multiTenant -and ($ProfileDrain -or $RecoveryReplay -or $Clients -lt 2)) {
         throw 'Two-tenant workload requires at least two HTTP clients and concurrent admission'
     }
@@ -87,7 +91,7 @@ services:
     [pscustomobject]@{ project=$project; input=$manifest; http_batch=$HttpBatch; worker_batch=$WorkerBatch
         workers=$Workers; clients=$Clients; worker_isolation=$Isolation; claim_layout=$ClaimLayout; worker_poll_ms=$WorkerPollMs
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
-        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent
+        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
         source_revision=$revision; worktree_dirty=$dirty } |
@@ -127,8 +131,8 @@ services:
                 if ($LASTEXITCODE) { throw 'Could not initialize concurrent profile' }
                 Export-WorkloadSql 'verify/drain-counters.sql' | Set-Content "$run/drain-before.json"
             }
-            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds -ScriptBlock {
-                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval)
+            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds,([bool]$WorkerLoss) -ScriptBlock {
+                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval,$InjectLoss)
                 $ErrorActionPreference='Stop'
                 Set-Location -LiteralPath $Root
                 $files = $FileList -split '\|'
@@ -148,7 +152,29 @@ services:
                     New-Item -ItemType File -Path "$Output/workers-started" | Out-Null
                 }
                 while ($true) {
-                    Get-Content verify/profile-snapshot.sql -Raw | Sql | Add-Content "$Output/drain-samples.ndjson"
+                    $sample = Get-Content verify/profile-snapshot.sql -Raw | Sql
+                    $sample | Add-Content "$Output/drain-samples.ndjson"
+                    if ($InjectLoss) {
+                        $snapshot = $sample | ConvertFrom-Json
+                        if ($snapshot.queue.READY -ge 100 -and $snapshot.queue.DONE -gt 5) {
+                            if ($ProjectName -notmatch '^verity-check-[a-f0-9]{10}$') { throw 'Unknown fixture' }
+                            $victim = "$ProjectName-worker-2"
+                            $info = (wsl -d $Dist -- docker inspect $victim | ConvertFrom-Json)[0]
+                            if ($LASTEXITCODE -or !$info.State.Running -or
+                                $info.Config.Labels.'com.docker.compose.project' -ne $ProjectName -or
+                                $info.Config.Labels.'com.docker.compose.service' -ne 'worker') {
+                                throw 'Refusing to interrupt an unverified container'
+                            }
+                            wsl -d $Dist -- docker kill --signal=KILL $info.Id | Out-Null
+                            if ($LASTEXITCODE) { throw 'Could not interrupt fixture worker' }
+                            $state = wsl -d $Dist -- docker inspect -f '{{.State.Status}}:{{.State.ExitCode}}:{{.State.OOMKilled}}' $info.Id
+                            if ($LASTEXITCODE -or $state -ne 'exited:137:false') { throw 'Worker loss unconfirmed' }
+                            [pscustomobject]@{sample_at=$snapshot.at; ready=$snapshot.queue.READY; done=$snapshot.queue.DONE
+                                victim=$victim; state=$state; confirmed_at=[DateTimeOffset]::UtcNow.ToString('o')} |
+                                ConvertTo-Json | Set-Content "$Output/worker-loss.json"
+                            $InjectLoss = $false
+                        }
+                    }
                     Start-Sleep -Seconds $Interval
                 }
             }
@@ -179,6 +205,7 @@ services:
         if ($collectProfile) {
             if ($gate.State -eq 'Failed') { Receive-Job $gate -Keep -ErrorAction Stop }
             Stop-Job $gate
+            if ($WorkerLoss -and !(Test-Path "$run/worker-loss.json")) { throw 'Required interruption did not occur' }
             if (!(Test-Path "$run/drain-before.json") -or !(Test-Path "$run/drain-samples.ndjson")) {
                 throw 'Drain profile did not produce the initial counters and samples'
             }

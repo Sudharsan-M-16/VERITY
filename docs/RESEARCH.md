@@ -2,6 +2,15 @@
 
 ## Concurrent tenant progress · 2026-12-12
 
+Worker controls at 3ab1153 used the same inputs and settings with one worker. Application changes since 927090a were confined to the static console. Replay the dominant command below with Workers 1, subnet 10.96.56.0/24, port 58356 and then balanced with 10.96.57.0/24, port 58357. Recheck verity-check-2ade0a0f36 and verity-check-e8bae05e87 respectively. All four canonical digests matched the two-worker controls. The order was balanced 2, dominant 2, dominant 1, balanced 1 with intervening regression checks. One trial per cell is insufficient for statistical conclusions.
+
+| Workers 1 | Aggregate events/s | Tenant 01 / 02 events/s | Tenant 01 / 02 p95 s | Advisory SQL total ms |
+| --- | ---: | ---: | ---: | ---: |
+| [Dominant](evidence/2026-12-12-tenant-56.json) | 135.27 | 122.47 / 52.89 | 23.006 / 5.645 | 1.980 |
+| [Balanced](evidence/2026-12-12-tenant-57.json) | 141.31 | 71.64 / 70.62 | 23.109 / 22.456 | 1.883 |
+
+With one worker the minority finished at 6.81 s, the majority at 26.98 s. Both two-worker observations had higher aggregate rates despite more advisory SQL time. Do not conflate a shorter minority backlog with preferential scheduling. Admission timing, work mix, caches, CPU scheduling and lock waits are not isolated here.
+
 Two clean runs at 927090a, one per distribution. Seed 52, groups of five, four HTTP clients per tenant, two shared workers, 64 events per HTTP batch, worker batches of eight, 100 ms poll, keyed claims, JDBC rewrite, READ COMMITTED, fsync and synchronous commit on. Windows had 7,719,464 KiB available RAM and 200,178,745,344 bytes free before the first trial. WSL reported 14,985 MiB available. The same-host Docker fixture used PostgreSQL 18.7 and the five-event warm-up. Progress below excludes the warm-up. In each run every tenant matched its independently reconstructed canonical state, payout and journal counts and every payment projection. Eight SQL counts were zero per run. Rechecking from the original inputs with stricter monetary validation preserved all four tenant digests.
 
 | Split and tenant | Payments | Events | Journals | Admission events/s | Durable events/s | Event p95 s | Done by 5 / 10 s |
