@@ -1,5 +1,52 @@
 # Evaluating correctness, fault tolerance and performance in VERITY
 
+## Enterprise concurrent admission · December 12, 2026
+
+Clean source `8a5ab3f8051c5ee436c048f6adf38bad1def8851`, Windows 11, i7-13620H, FedoraLinux-42 WSL, Docker, Java 21 application, Python 3.12.4, PostgreSQL 18.7. One single-tenant trial per size, in ascending order. No competing Docker workload at preflight. Windows CPU 2% before both runs, available physical memory 6,099,700 and 4,795,964 KiB respectively. WSL reported 14,918 and 14,880 MiB available. C had over 199 GB free. Power transitions were not instrumented. Admission and workers ran concurrently, READ COMMITTED, fsync and synchronous commit on. [Configurations, checksums, latency distributions and sampled resources](evidence/2026-12-12-enterprise-profiles.json).
+
+| Observation | 1,000 payments | 10,000 payments |
+| --- | ---: | ---: |
+| Accepted and completed source events | 3,650 | 36,500 |
+| Verified journals / payouts | 2,450 / 200 | 24,500 / 2,000 |
+| HTTP admission events/s | 1,562.328 | 2,190.349 |
+| Completed events/s across database completion span | 191.770 | 254.763 |
+| Completion span (s) | 19.033 | 143.271 |
+| Observed terminal / oracle verification elapsed (s) | 22.021 / 22.200 | 146.606 / 146.935 |
+| HTTP batch receipt p50 / p95 / p99 (ms) | 255.708 / 613.127 / 621.885 | 216.675 / 264.296 / 339.420 |
+| Last receipt to final payout p50 / p95 / p99 (s) | 10.437 / 16.857 / 17.152 | 68.743 / 121.602 / 126.368 |
+| Profile WAL delta (bytes) | 47,833,217 | 478,781,091 |
+| Stopped database volume (du -sk, KiB) | 131,508 | 840,000 |
+| Advisory lock calls / cumulative SQL seconds | 535 / 9.166 | 5,346 / 16.849 |
+
+Each independent comparison covered all payment projections, journal outcomes and payout results. All eight SQL counts were zero per run. The five-event demo precedes each workload and appears in queue gauges. Database completion rates use only workload events. HTTP latency describes 58 and 571 requests. Oracle elapsed excludes deployment, subsequent payment projection comparison and shutdown. Docker samples were sparse (one and six per container), so maxima are lower bounds on peaks. No variance estimate from single trials. This is a local compatibility-ingestion workload, without an OIDC browser, standby or external sources.
+
+The 10k run admitted all events in 16.664 s. Five sampled backend waits were advisory locks. The normalized advisory query led cumulative SQL time, followed by payout-decision inserts (32,762 calls, 6.370 s). ReconciliationLock.forTenant uses this query shape. Statement totals can overlap and do not establish a causal speedup from narrower locks. Compare one and two workers with identical inputs before changing ownership serialization.
+
+Linear extrapolation of 10k to 100k suggests roughly 24.5 minutes, 4.79 GB WAL and 8.60 GB total database volume. WAL can be recycled. These are planning estimates with no allowance for nonlinear backlog or host contention. The current 600-second fixture timeout is inappropriate at that scale. Neither 100k nor 1M was run for this revision.
+
+### Reproduce in PowerShell 7
+
+Use a clean checkout of the tested revision with Docker ready in WSL. Generate to fresh directories or use existing checksum-matched inputs. Reserve unused subnets and ports. Run sequentially.
+
+```powershell
+python bench/generate.py .local/omega-v17-1k --payments 1000 --seed 52 --batch-size 5
+python bench/generate.py .local/omega-v17-10k --payments 10000 --seed 52 --batch-size 5
+$settings = @{HttpBatch=64; WorkerBatch=8; Clients=8; Workers=2; ClaimLayout='keyed'; RewriteBatchedInserts=$true; WorkerPollMs=100; ProfileConcurrent=$true; ProfileIntervalSeconds=5; CompletionTimeoutSeconds=600}
+./scripts/run-container-workload.ps1 -InputDirectory .local/omega-v17-1k -NetworkSubnet 10.96.43.0/24 -HttpPort 58343 @settings
+./scripts/run-container-workload.ps1 -InputDirectory .local/omega-v17-10k -NetworkSubnet 10.96.44.0/24 -HttpPort 58344 @settings
+```
+
+The original invocations used existing SHA-256 verified inputs and `.local/v22-pwsh-native/pwsh.exe -NoProfile -File` with the settings expanded. Using the subsequent evidence tools from the repository root, replace the generated run paths as needed.
+
+```powershell
+python bench/enterprise_evidence.py .local/verity-check-99d3ac54a5-workload .local/omega-v17-1k
+python bench/enterprise_evidence.py .local/verity-check-6e67fe9532-workload .local/omega-v17-10k
+python -m verify.check_enterprise_evidence .local/verity-check-99d3ac54a5-workload .local/omega-v17-1k
+python -m verify.check_enterprise_evidence .local/verity-check-6e67fe9532-workload .local/omega-v17-10k
+```
+
+Both challenge runs rejected all five altered evidence copies. They exercise summary consistency and cannot authenticate the original measurements. Local directories retain the raw samples and counters. For size, mount the stopped project's named verity-db volume read-only at /data in the pinned PostgreSQL image with network disabled and run `du -sk /data`.
+
 ## Abstract
 
 VERITY reconciles synthetic merchant, processor and bank evidence while atomically committing financial effects, audit evidence and work completion. We verified recoverability against process termination and an interrupted database connection, checked the resulting financial state independently at 100,000 payments, and isolated queue drain at 5,000 payments. A narrower queue claim with a full-key prerequisite lookup improved measured two-worker drain throughput by 12.7–18.7% across observed run ranges. Four workers raised throughput and substantially increased tenant-lock waiting. The experiment uses one hot tenant and a bounded, synthetic INR workload.
