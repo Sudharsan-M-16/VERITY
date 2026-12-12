@@ -1,5 +1,20 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise checkpoint · 2026-12-12 · started at 927090a31456dcc53a487d02f0701acaa40c7d65
+
+Branch `codex/verity-core`. Clean start. Master SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` unchanged. Local only. Resolve this record's ending revision with `git log -1 --format=%H -- docs/STATUS.md`.
+
+- c67b072 recorded [balanced and dominant 1k trials](RESEARCH.md) on 927090a. Four tenant histories passed the independent disk oracle, projection comparison and progress recheck from isolated volume copies. Monetary validation now precedes deduplication in both benchmark oracles.
+- 3ab1153 fixed stale console policy publication, held WSL alive through verification and checked six TLC models plus six specific mutation failures. [Commands and results](RELEASE-GATES.md) include 49 Java tests, packaged database interruption and 20-payment oracle, Edge console and hardened two-instance identity checks. Run 54 failed after losing PostgreSQL. Fresh run 55 passed. No migrations or Java application code changed.
+- 2bf2f8b recorded both one-worker controls, added the controlled worker-loss option and tested [proposed FX arithmetic](adr/0014-cross-currency-review.md) in PostgreSQL and Python. 26 Python tests passed, no failures or skips. INR only for live intake.
+- 1d6311b retained the [worker interruption](RESEARCH.md#worker-interruption-under-backlog) and release scorecard. Five tenant runs passed all 40 SQL checks and each compared the full scoped financial state. The finite tests do not establish a starvation bound.
+
+Enterprise 100k passed on clean 1d6311b, `.local/verity-check-511e665054-workload`, log `.local/enterprise-100k-59.log`. [Measurements, digest, repeat verification and plans](RESEARCH.md#enterprise-100k-qualification--2026-12-12). 365,000 completed, 245,000 journals, 20,000 payouts, 100,000 payment projections, eight SQL checks with zero violations. PowerShell invocation with temporary process execution request:
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.96.59.0/24 -HttpPort 58359 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600
+```
+
 ## Enterprise verification · 2026-12-12 · from 2f2951a
 
 Branch `codex/verity-core`, clean at start. Master SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` unchanged. Local only. Use `git log -1 --format=%H -- docs/STATUS.md` to resolve this evidence checkpoint. No Java application or database migrations changed. Java, browser and TLC suites were not rerun here.

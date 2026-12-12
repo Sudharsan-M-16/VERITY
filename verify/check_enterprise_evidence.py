@@ -5,10 +5,32 @@ import sys
 import tempfile
 
 from bench.enterprise_evidence import summarize
+from bench.enterprise_evidence import validate_timings
 
 
 def check(run, source):
     result = summarize(run, source)
+    samples = (run / "oracle/receipt-latency-ns.txt").read_text(encoding="ascii").splitlines()
+    report = result["oracle"]
+    completed = result["durable_completion"]
+    timing = result["timing"]
+    for candidate, durations, payouts, lines, reason in [
+        (dict(report, accepted_events_per_second=1), completed, timing, samples, "admission rate mismatch"),
+        (report, dict(completed, events_per_second=0), timing, samples, "durable rate mismatch"),
+        (report, dict(completed, completion_span_seconds=-1), timing, samples, "invalid completion interval"),
+        (report, completed, dict(timing, last_receipt_to_final_decision_ms=[2, 1, 3]), samples,
+         "invalid payout latency"),
+        (report, completed, timing, samples[:-1], "incomplete request samples"),
+        (dict(report, receipt_latency={"p50_ms": -1}), completed, timing, samples, "receipt percentile mismatch"),
+    ]:
+        try:
+            validate_timings(candidate, durations, payouts, lines)
+        except ValueError as exc:
+            if str(exc) != reason:
+                raise
+            print("PASS rejected", reason)
+        else:
+            raise AssertionError(f"accepted {reason}")
     mutations = [
         ("configuration.json", "worktree_dirty", True, "need clean concurrent profile"),
         ("drain-completions.json", "completed_events", result["oracle"]["accepted"] - 1,

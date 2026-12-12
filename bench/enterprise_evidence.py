@@ -2,8 +2,10 @@
 import argparse
 from collections import Counter
 import csv
+from datetime import datetime
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 
@@ -20,6 +22,41 @@ def digest(path):
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def validate_timings(report, completed, timing, latencies):
+    """Cross-check database timestamps, measured request samples and published statistics."""
+    start, end = (datetime.fromisoformat(completed[k]) for k in ("first_completed", "last_completed"))
+    span = (end - start).total_seconds()
+    require(start.tzinfo and end.tzinfo and span > 0 and span == completed["completion_span_seconds"],
+            "invalid completion interval")
+    require(math.isclose(completed["events_per_second"], completed["completed_events"] / span,
+                         rel_tol=1e-9), "durable rate mismatch")
+    require(0 < report["ingest_seconds"] <= report["observed_terminal_seconds"] <= report["total_verified_seconds"],
+            "invalid phase ordering")
+    # Both the rate and elapsed time are independently rounded to three decimal places.
+    seconds, rate = report["ingest_seconds"], report["accepted_events_per_second"]
+    require(rate > 0 and (seconds - .0005) * (rate - .0005) <= report["accepted"]
+            <= (seconds + .0005) * (rate + .0005), "admission rate mismatch")
+    for key in ("first_receipt_to_final_decision_ms", "last_receipt_to_final_decision_ms"):
+        values = timing[key]
+        require(len(values) == 3 and all(math.isfinite(v) and v >= 0 for v in values)
+                and values == sorted(values), "invalid payout latency")
+    require(all(x >= y for x, y in zip(timing["first_receipt_to_final_decision_ms"],
+                                       timing["last_receipt_to_final_decision_ms"])), "inverted payout timing")
+    # One line per HTTP request. Bound allocation to the 100k qualification envelope.
+    count = report["receipt_samples"]
+    require(type(count) is int and 0 < count <= min(report["accepted"], 365000), "invalid request count")
+    ns = []
+    for line in latencies:
+        require(len(ns) < count and re.fullmatch(r"[1-9][0-9]{0,18}", line.strip()), "invalid request sample")
+        ns.append(int(line))
+    require(len(ns) == count, "incomplete request samples")
+    ns.sort()
+    for p in (50, 95, 99):
+        measured = ns[(p * count - 1) // 100]
+        require(round(measured / 1_000_000, 3) == report["receipt_latency"][f"p{p}_ms"],
+                "receipt percentile mismatch")
 
 
 def summarize(run, source):
@@ -48,6 +85,14 @@ def summarize(run, source):
     before, after = (read(run / f"drain-{stage}.json") for stage in ("before", "after"))
     wal = int(after["wal"]["wal_bytes"]) - int(before["wal"]["wal_bytes"])
     require(wal > 0, "invalid WAL sample")
+    # The worker can override the database default per transaction.
+    require(config["clients"] == report["clients"] and config["http_batch"] == report["http_batch_size"],
+            "profile settings mismatch")
+    with (oracle / "receipt-latency-ns.txt").open(encoding="ascii") as stream:
+        validate_timings(report, completed, timing, stream)
+    db_delta = {key: after["database"][key] - before["database"][key]
+                for key in ("deadlocks", "temp_bytes", "xact_rollback", "xact_commit", "blks_read", "blks_hit")}
+    require(all(v >= 0 for v in db_delta.values()), "database counters reset")
     with (run / "drain-statements.csv").open(encoding="utf-8-sig", newline="") as stream:
         locks = [{k: row[k] for k in ("calls", "total_ms", "mean_ms")} for row in csv.DictReader(stream)
                  if row["statement"].startswith("SELECT pg_advisory_xact_lock(")]
@@ -78,7 +123,8 @@ def summarize(run, source):
     return dict(config=config, oracle=report, verified_payments=payments, sql_passed=len(checks),
                 timing=timing, durable_completion=completed, wal_bytes_delta=wal,
                 lock_query_stats=locks, sampled_lock_waits=waits, sampled_peak_queue=peaks,
-                database_samples=samples, container_observations=observed)
+                database_samples=samples, container_observations=observed, database_delta=db_delta,
+                receipt_samples_sha256=digest(oracle / "receipt-latency-ns.txt"))
 
 
 if __name__ == "__main__":

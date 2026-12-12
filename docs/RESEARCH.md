@@ -1,5 +1,45 @@
 # Evaluating correctness, fault tolerance and performance in VERITY
 
+## Enterprise 100k qualification · 2026-12-12
+
+**Single local capacity observation on clean 1d6311b7588ad33aa2fe129d1e6f4bc40dd57a18.** The [profile](evidence/2026-12-12-enterprise-100k.json) records the hashes, runtime, complete settings, samples and results. Seed 52, single tenant, two workers and eight clients, concurrent admission with five-event warm-up. Same Windows i7-13620H and Fedora WSL setup as the 1k and 10k profiles. PostgreSQL 18.7 READ COMMITTED, synchronous commit and fsync on. A temporary Windows execution-state request held the machine awake during the script. CPU load at final preflight was 6%, Windows memory available 4,898,964 KiB and C free 196,964,716,544 bytes. No other running Docker workloads were observed. WSL reported 14,958 MiB available. Input event and label hashes independently matched the OMEGA manifest.
+
+| Population or measurement | Observed |
+| --- | ---: |
+| Payment projections / durable source events / payouts / journals | 100,000 / 365,000 / 20,000 / 245,000 |
+| Admission / database completion events per second | 1,455.985 / 228.961 |
+| HTTP batch p50 / p95 / p99 ms across 5,704 requests | 279.356 / 567.827 / 1,490.431 |
+| Last receipt to final payout p50 / p95 / p99 s | 723.771 / 1,285.192 / 1,333.953 |
+| Admission / first-to-last completion span s | 250.689 / 1,594.158 |
+| Admission start through terminal observation / canonical verification s | 1,617.470 / 1,619.834 |
+| WAL delta / PostgreSQL temporary bytes | 8,171,498,434 / 15,107,362,685 |
+| Sampled peak READY / deadlocks / rollback counter delta | 325,671 / 0 / 0 |
+| Observed / expected SQLite spool bytes | 126,963,712 / 281,944,064 |
+
+All eight SQL violation counts were zero. Post-run independent disk recomputation took 10.426 s and reproduced the [historical digest](evidence/2026-12-08-v17-100k.md) `112e042b1f98a228d071e673545a7f0589f15a1f47ba7e253d71e3ffc73ad288`. A separate streaming comparison reverified all 100,000 payment projections. Both checks exclude the warm-up. The report clock excludes build, startup, subsequent projection comparison and cleanup. Admission is measured per event while HTTP latency is per request. The trial used compatibility authentication and no standby. No per-request retry count was exported for this non-resume trial.
+
+The database, API and two workers respectively reached sampled highs of 2483.2, 376.2, 291.3 and 303.1 MiB over 62 Docker observations each. The host monitor recorded 83 samples with a minimum 503,128 KiB physical memory available. An additional interactive check saw 491,180 KiB. The stopped volume occupied 4,204,800 KiB using du -sk. The clone database measured 3,188,381,375 bytes including warm-up. Observed storage and memory differ substantially from simple linear estimates. A 1M extrapolation implies roughly 4.5 hours and around 82 GB of WAL generation plus transient I/O. It has no demonstrated memory margin and remains deferred.
+
+### Reproduce and investigate
+
+From a clean copy of the tested revision in PowerShell 7 use a fresh directory or the checksum-verified input. The original run used the latter. Use the later offline evidence helpers after the run. Replace the generated project identifier.
+
+```powershell
+python bench/generate.py .local/workload-100k --payments 100000 --seed 52 --batch-size 5
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.96.59.0/24 -HttpPort 58359 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600
+$p='.local/verity-check-511e665054-workload'
+python verify/disk_workload_oracle.py .local/workload-100k "$p/oracle/report.json"
+python verify/compare_payments.py .local/workload-100k "$p/oracle/payment-projection.ndjson"
+python bench/enterprise_evidence.py $p .local/workload-100k
+python -m verify.check_enterprise_evidence $p .local/workload-100k
+```
+
+Raw files remain under the run directory, .local/enterprise-100k-59.log and .local/independent-59.log. Host sampling used Get-CimInstance Win32_OperatingSystem and Get-PSDrive C approximately every 20 seconds. The evidence helper rejected eleven altered cases on both the archived 1k and this 100k run, including inconsistent rates and request percentiles. It checks agreement of exported values, without authenticating the trial.
+
+At 53,433 calls advisory lock SQL accumulated 433.883 s, versus 74.159 s for 374,021 claims and 51.071 s for 406 progress queries. Cumulative SQL time can overlap. The long payout delay coexisted with admission far outpacing drain. Neither the aggregate timings nor a single trial isolate a causal effect of lock scope.
+
+In Fedora run `python3 -m bench.replay_profile .local/verity-check-511e665054-workload`. The helper copies the stopped volume read-only into an isolated disposable container and queries the retained pg_stat_statements before a repeated plan comparison. The initial parser failed because PostgreSQL JSON aggregation inserted line breaks. JSONB aggregation fixed framing. [Replay evidence](evidence/2026-12-12-plans.json) attributes 14,667,907,072 temporary block-write bytes to progress SQL. The separate database temp counter has a different observation window. On a fully drained clone four aggregate probes took 112.66–128.96 ms versus 30.97–33.00 ms for unfinished-work existence checks. An existence check alone cannot prove a complete, non-quarantined population. No application throughput improvement follows from this comparison.
+
 ## Concurrent tenant progress · 2026-12-12
 
 ### Worker interruption under backlog
