@@ -1,6 +1,10 @@
 
 # Learning checkpoint
 
+## Owner exercise · tenant scheduling and draft freshness
+
+Compare the 5 s and 10 s counts in [the tenant trials](RESEARCH.md). Derive aggregate throughput from the earliest receipt and latest completion, then explain why summing per-tenant rates differs. Trace the advisory lock in ReconciliationLock and identify one correctness failure that a narrower lock must rule out. In console.js explain how a generation check prevents an old response from restoring a publish action. Explain what the server must still check if a client never executes this JavaScript. Finally derive the half-even examples in [ADR 0014](adr/0014-cross-currency-review.md) by hand and defend why a balanced journal can still be wrong. Independent answers remain pending.
+
 ## Owner lab · recovery and settlement
 
 Trace `promote`, `failover` and `restore` in [the drill](../verify/recovery_drill.py). Draw the timeline 1 fork, timeline 2 and both independent restore branches. Mark what the client knows when a commit waits on SyncRep. Explain why an acknowledged WAL flush and replay visibility differ. Defend the stop-and-detach requirement if the controller can reach only the standby. Identify what an administrator could still override.

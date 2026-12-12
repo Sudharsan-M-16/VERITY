@@ -1,5 +1,11 @@
 # Local operations runbook
 
+## Worker loss and WSL lifetime
+
+Use the [controlled tenant drill](RESEARCH.md#worker-interruption-under-backlog) only with a generated disposable profile. Inspect worker-loss.json for a confirmed non-OOM process exit. Verify individual tenant progress, unchanged economic digests, completed projections and every SQL check. A successful drain with a missing worker is degraded service. Restore the intended worker count before accepting normal capacity. If progress stalls, check locks, SyncRep and database availability before redrive. Preserve failed profiles separately.
+
+For storage 503s during local verification, first distinguish planned outage injection from unplanned container exit. Inspect the generated database container's exit time, status and OOM flag without dumping configuration or secrets. scripts/wsl-lifetime.ps1 keeps one WSL command alive while the Windows gate runs. If that process exits unexpectedly, retain the failure and start a fresh unique run. Do not interpret a manually restarted partial suite as a release pass.
+
 ## Prometheus triage
 
 December 12, 2026 local drill from 878e0e4 with the monitoring overlay changes. Run `sh scripts/check-alerts.sh --outage` under Fedora WSL. The pinned Prometheus 3.16.0 config validated four rules and three synthetic test groups passed nine alert assertions including suppression and resolution. A real server reported `VerityScrapeUnavailable` firing for api:8080 at poll 15 (five-second sleep per poll). Local log `.local/alert-outage-3.log`. Initial promtool storage failed under a read-only root. A 64 MiB noexec tmpfs fixed test storage. The first live mount failed because Docker could not create the password mount under a read-only directory. An intermediate mount change omitted the test fixture. The final script mounts the whole directory only during rule tests and individual files for the server.

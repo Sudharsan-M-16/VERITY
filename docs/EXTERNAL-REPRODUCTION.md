@@ -1,5 +1,11 @@
 # External reproduction
 
+### Reviewer tasks for tenant scheduling and policy usability
+
+Follow [the tenant experiment](RESEARCH.md) using clean inputs. Record the raw workload checksums, number of worker processes, completion gaps, workload order, per-tenant digests and all deviations. Compare one worker, two workers and the worker-loss case without assuming a particular ordering. Explain how changes in receipt arrival times affect fairness conclusions.
+
+Using synthetic data, ask an administrator to preview limit 9, edit to 10 and explain which version could be published. Ask a separate reviewer to locate the evidence supporting a decision, inspect the audit trail and export the report. Record task completion time, assistance needed, mistakes, inaccessible controls and proposed corrections. Preserve disagreement and consented notes without recording credentials. No participant results have been recorded.
+
 ## Enterprise recovery and bank evidence worksheet
 
 Record reviewer identity, review date, source SHA, image IDs, available storage and independent expected results before running. Keep credentials, raw backups and signer private keys out of reports. Leave review pending until a second person records their own findings.

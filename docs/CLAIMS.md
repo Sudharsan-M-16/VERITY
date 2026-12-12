@@ -1,5 +1,7 @@
 # Verified portfolio claims
 
+On local PostgreSQL 18.7, five Enterprise 1k trials checked balanced and 90/10 tenant workloads with one or two workers, including forced loss of a worker in a backlog. [Run 58](RESEARCH.md#worker-interruption-under-backlog) completed all 3,650 events, with 1,000 independently compared payments, 200 payouts, 2,450 journals and eight zero-count SQL checks. These observations do not establish a fairness bound. [Release verification](RELEASE-GATES.md) includes 49 Java tests, two browser fixtures and six bounded TLC models with mutation detection. FX remains offline review arithmetic only.
+
 Local Enterprise harness `4f1ee04` restored a timeline 1 PostgreSQL backup through promotion to timeline 2, detected three invalid recovery inputs and checked 96 SQL outcomes across 12 synthetic financial states. The original application image was `10ee703`. [Measured scope](evidence/2026-12-12-recovery-drill.md). At `878e0e4`, a [signed INR statement drill](design/contracts.md#synthetic-bank-credit-csv-v1) preserved receipt identity on replay and verified exact postings for two synthetic credits. Neither exercise used a real bank or an independent host.
 
 Enterprise local experiment at `10ee703` recovered a pending capture across a manually fenced primary failure and verified exact INR journals after promotion. A separate physical restore excluded a later capture and accepted a new posting through the rollback image. [Evidence and scope](evidence/2026-12-12-recovery-drill.md)

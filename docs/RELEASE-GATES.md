@@ -30,7 +30,7 @@ python -m unittest discover -s verify -p 'test_*.py'
 | V19 | Audit every mandatory requirement against reproducible evidence and publish only with authorization. Retain original PRD bytes and explicitly track deferred optional work. |
 | Enterprise V22–V24 | [Local release and recovery evidence](evidence/2026-12-12-recovery-drill.md) covers compatible rollback, manual promotion and physical restore. Hosted approval, broader failover scenarios and backup custody remain open. |
 | Enterprise V25 | [Signed statement](design/contracts.md#synthetic-bank-credit-csv-v1) passed for INR. Require independent currency, FX, rounding and compensation fixtures before expanding financial policy. |
-| Enterprise V26 | [1k and 10k profiles](RESEARCH.md) passed. Controlled repetitions, skewed tenants, overload, failure under load and final 100k remain open. |
+| Enterprise V26 | [1k and 10k profiles, skewed tenants and worker loss](RESEARCH.md) passed. Repetitions under sustained skew, overload, backpressure and final 100k remain open. |
 | Enterprise V27 | [Local rules and scrape failure](OPERATIONS-RUNBOOK.md#prometheus-triage) passed. Alert delivery, backup freshness, replication telemetry, security review and service objectives remain open. |
 | Enterprise V28–V29 | [Independent review](EXTERNAL-REPRODUCTION.md) pending. No final Enterprise release while mandatory gates remain open. |
 

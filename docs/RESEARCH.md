@@ -2,6 +2,18 @@
 
 ## Concurrent tenant progress · 2026-12-12
 
+### Worker interruption under backlog
+
+At 2bf2f8b, repeat dominant 1k with two workers, subnet 10.96.58.0/24, port 58358 and `-WorkerLoss`. See [the configuration, observed exit and financial totals](evidence/2026-12-12-tenant-58.json). The runner rejects one-worker fault injection before creating the fixture. The profile job verified the generated Compose project and service labels before sending SIGKILL to worker 2 by immutable container ID. The preceding queue snapshot had 3,215 READY, 429 DONE and 11 WAITING including the five completed warm-up events. It confirmed exit 137 without OOM. The surviving worker completed the workload. The final recorded database completion followed the host's exit confirmation by about 26.50 s, subject to Windows and guest clock skew. This measures backlog clearance, not time to re-establish redundancy.
+
+Aggregate rate was 114.57 events/s across the common 31.86 s interval. Tenant 01 completed 3,290 events at 103.86 events/s with 27.226 s p95. Tenant 02 completed 360 at 68.59 events/s with 4.686 s p95. Both digests matched run 49, including 2,450 journals and 200 payouts. All 1,000 projections agreed and eight SQL counts were zero. A single termination during backlog does not establish which transaction the victim was executing. Independent reconstruction command in Fedora:
+
+```sh
+python3 -m bench.tenant_evidence .local/verity-check-12c6f65a5f-workload .local/enterprise-dominant-1k
+```
+
+### Matched worker controls
+
 Worker controls at 3ab1153 used the same inputs and settings with one worker. Application changes since 927090a were confined to the static console. Replay the dominant command below with Workers 1, subnet 10.96.56.0/24, port 58356 and then balanced with 10.96.57.0/24, port 58357. Recheck verity-check-2ade0a0f36 and verity-check-e8bae05e87 respectively. All four canonical digests matched the two-worker controls. The order was balanced 2, dominant 2, dominant 1, balanced 1 with intervening regression checks. One trial per cell is insufficient for statistical conclusions.
 
 | Workers 1 | Aggregate events/s | Tenant 01 / 02 events/s | Tenant 01 / 02 p95 s | Advisory SQL total ms |
