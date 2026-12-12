@@ -55,3 +55,7 @@ The [same-cluster drill](evidence/2026-12-08-logical-restore.md) remains availab
 ## Large-workload resource exhaustion
 
 Record Windows free disk, WSL free memory, workload checksum and observed queue state. Preserve failed work and logs. Stop adding new input if the host approaches capacity. A run qualifies only when every expected event reaches terminal status, the independent canonical digest agrees and all SQL checks are zero. Do not alter fsync or synchronous commit to obtain a passing timing.
+
+### Collector pressure during backlog
+
+Check PostgreSQL temporary block writes by statement and poll count before changing worker settings. [Replay procedure](RESEARCH.md#reverse-order-and-spill-diagnosis) is for a stopped synthetic volume only. Compare the root plan counter once, as nested node counters overlap. Record effective memory, hash batches, actual block size, database delta and available host memory. When memory is constrained, stop new synthetic admission and preserve the existing queue. Keep durability enabled. Drain and verify every receipt, digest, projection and invariant. Escalate incomplete or quarantined work instead of counting a negative probe as success. The optional probe still performs a final full count. No global work_mem change is authorized by this experiment.

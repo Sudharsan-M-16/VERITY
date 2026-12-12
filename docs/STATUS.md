@@ -1,8 +1,16 @@
+# Enterprise candidate checkpoint - 2026-12-12
+
+Local codex/verity-core from clean 4903fae4f96bd15ace99fabf4b647bd80dbd249f. Application 0ac8f83bcad33696c72f3026d118906ef7be1c21. Resolve the evidence revision with `git log -1 --format=%H -- docs/STATUS.md`. Master b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378 unchanged. No remote action. Disposable stacks stopped, no running Docker containers seen after checks. Retained .local evidence, images and volumes consume storage. Recheck capacity before new runs. No million-payment attempt.
+
+[Commands, results and open gates](RELEASE-CANDIDATE.md). Local logs reversal-65.log, enterprise-gate-66.log, rc-stage-67.log, rc-tlc-0ac8f83.log and rc-0ac8f83.log. Inventory .local/provenance-TNyhgrWW. 49 Java, 30 Python passed with no failures or skips. Six models and six mutation checks passed. Run 65 Edge, 66 packaged restart and 67 identity passed 8+8+16 SQL checks. Scanner fixture init failure corrected, 398 candidate entries checked. Hosted release protection, trusted signer, security review, human reproduction and off-host restore remain external. No score or production claim.
+
+Next inspect `git grep -n -E 'Mapping|record' -- src/main/java/com/verity/api/PayoutRecommendationController.java src/main/java/com/verity/api/PayoutReleaseController.java`. Extend verify/console-browser.cjs with a uniquely eligible synthetic recommendation and an ambiguous abstention before wiring analyst and reviewer controls in console.js. Preserve the five-journal reversal fixture. Recheck resource availability then run PowerShell 7 `./scripts/verify-console.ps1 -NetworkSubnet 10.96.68.0/24 -HttpPort 58370` if free. The 100k run remains scoped to 1d6311b.
+
 # VERITY checkpoint · 2026-12-04
 
 ## Continuation from 4903fae ? 2026-12-12
 
-1aab103 recovered trial 62 and verified 63. [Spill and comparison](RESEARCH.md#reverse-order-and-spill-diagnosis). Offline [settlement review](adr/0014-cross-currency-review.md) tested via `python -m unittest discover -s verify -p 'test_*.py'` (29 passed, zero failures/skips). No live exchange accounting. 5fedd4d recorded the offline settlement checks. [Console reversal and keyboard workflow](RELEASE-GATES.md#shortfall-reversal-browser-gate) passed in runs 64 and 65. Next qualify the revision-bound package.
+1aab103 recovered trial 62 and verified 63. [Spill and comparison](RESEARCH.md#reverse-order-and-spill-diagnosis). Offline [settlement review](adr/0014-cross-currency-review.md) tested via `python -m unittest discover -s verify -p 'test_*.py'` (29 passed, zero failures/skips). No live exchange accounting. 5fedd4d recorded the offline settlement checks. [Console reversal and keyboard workflow](RELEASE-GATES.md#shortfall-reversal-browser-gate) passed in runs 64 and 65. Packaged checks are recorded above.
 
 ## Enterprise checkpoint · 2026-12-12 · started at 927090a31456dcc53a487d02f0701acaa40c7d65
 

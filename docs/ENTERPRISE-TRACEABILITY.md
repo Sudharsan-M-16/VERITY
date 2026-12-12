@@ -26,3 +26,7 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 V20 passed under the owner-approved scope on December 10, 2026. [Closure evidence](evidence/2026-12-10-enterprise-v20-closure.md) · [Expanded workflow evidence](evidence/2026-12-10-enterprise-v20-expanded.md)
 
 V20 extension on 5fedd4d plus [shortfall console changes](RELEASE-GATES.md#shortfall-reversal-browser-gate) verified in Edge. Manual proposal ID handoff. Recommendation approval and ownership release still need console workflows.
+
+### Enterprise local candidate 0ac8f83
+
+[Reproduction and gate results](RELEASE-CANDIDATE.md) cover V20 reversal, V21 two-instance identity, V22 local artifact and policy checks, V27 inventory and V29 local regression. [V25 fixture limits](adr/0014-cross-currency-review.md), [V26 reverse-order results](RESEARCH.md#reverse-order-and-spill-diagnosis) and [external gates](EXTERNAL-REPRODUCTION.md#candidate-evaluation-handoff) remain separately qualified. No hosted or off-host release claim.

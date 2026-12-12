@@ -37,3 +37,7 @@ Sections 0, 1, 3, 5, 16 and 17 also govern project operation, architecture and e
 | Bounded comparison | `test_disk_payment_projection`, `test_disk_workload_oracle`, `test_observation_spool`, `23766e0` | Captured missing, repeated, changed, out-of-order and cross-tenant inputs with deterministic outputs at tested workloads. |
 
 Java cases are in [VerityPostgresIT](../src/test/java/com/verity/VerityPostgresIT.java). [Execution evidence and commands](STATUS.md).
+
+### Enterprise local candidate 0ac8f83
+
+[Reproduction and gate results](RELEASE-CANDIDATE.md) cover V20 reversal, V21 two-instance identity, V22 local artifact and policy checks, V27 inventory and V29 local regression. [V25 fixture limits](adr/0014-cross-currency-review.md), [V26 reverse-order results](RESEARCH.md#reverse-order-and-spill-diagnosis) and [external gates](EXTERNAL-REPRODUCTION.md#candidate-evaluation-handoff) remain separately qualified. No hosted or off-host release claim.

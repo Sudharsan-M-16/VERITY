@@ -1,3 +1,32 @@
+# Enterprise local candidate ? 2026-12-12
+
+Application source `0ac8f83bcad33696c72f3026d118906ef7be1c21` on codex/verity-core. [Filtered gate output](evidence/2026-12-12-rc.json) and [CycloneDX inventory](evidence/2026-12-12-rc-bom.json). Release qualification remains open. No Enterprise hosted run, production deployment or independent approval. The archive digest identifies build inputs. Byte-identical independent rebuilds have not been demonstrated.
+
+From the repository root in PowerShell 7 with the existing local toolchain and cached images, confirm the listed loopback ports and Docker subnets are free. Use new disposable ranges if replaying. Run serially.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+./scripts/verify-console.ps1 -NetworkSubnet 10.96.65.0/24 -HttpPort 58365
+$env:JAVA_TOOL_OPTIONS='-Xmx384m -XX:ActiveProcessorCount=2'
+./scripts/verify-local.ps1 -NetworkSubnet 10.96.66.0/24 -DbPort 55566 -HttpPort 58366 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+Remove-Item Env:JAVA_TOOL_OPTIONS
+wsl -d FedoraLinux-42 -- bash -lc "set -e; python3 verify/check_release_policy.py; sh scripts/build-local-release.sh 0ac8f83; sh scripts/check-local-provenance.sh 0ac8f83"
+./scripts/verify-console.ps1 -NetworkSubnet 10.96.67.0/24 -HttpPort 58367 -OidcPort 58368 -PeerPort 58369 -Staging
+./scripts/check-models.ps1
+python -m unittest discover -s verify -p 'test_*.py'
+python verify/release_tree.py 0ac8f83
+```
+
+Use a disposable shell for the temporary Java settings. The final two commands use the verification tooling in the follow-up evidence commit. The [Edge reversal test](RELEASE-GATES.md#shortfall-reversal-browser-gate) ran before committing the same console files. The Java and identity gates exercised the source checkout. The inventory and ephemeral signature refer to the separately built local image. They do not prove protected deployment of that image.
+
+- 6 unit and 43 PostgreSQL tests passed with zero failures, errors or skips. The packaged interruption returned 503 during outage and recovered the accepted run. Independent smoke verified 73 events, 20 payments, four payouts, 49 journals and eight zero SQL counts.
+- Staged identity passed HTTPS, MFA, PKCE, shared sessions, revocation, logout and two key rewraps. All 16 SQL results zero. The shortfall UI was tested separately under local role credentials.
+- 30 Python tests passed including one added scanner test. Six bounded models passed and six designated mutations failed as expected. Eight local workflow fixtures passed. BOM extraction was repeatable on the same image. Fixture signature accepted, stranger and altered inventory rejected.
+- [Capacity](RESEARCH.md) refers to 1d6311b and [counterbalanced trials](RESEARCH.md#reverse-order-and-spill-diagnosis) to 4958a36 and 4903fae. No new Java financial code, schema or live non-INR behavior. The million-payment experiment remains deferred.
+
+Open work includes recommendation and allocation-release UI, sustained overload and fairness, independent accessibility and security review, trusted artifact signing, protected deployment and off-host restore. See [external procedures](EXTERNAL-REPRODUCTION.md) and the [quality scorecard](QUALITY-SCORECARD.md).
+
 # VERITY OMEGA local release candidate
 
 Public release `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` contains the verified candidate and documentation updates. Hosted verification is pending. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)

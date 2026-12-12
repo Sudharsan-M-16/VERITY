@@ -44,3 +44,7 @@ OMEGA is published on GitHub at `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a`. It c
 - Independently verified 10,000 payments on the current governance and signing build, covering 36,500 receipts, 2,000 payouts and 24,500 journals. A disk-backed expected-state oracle reproduced the canonical digest. [Evidence](evidence/2026-12-07-v17-10k.md)
 - Independently verified 100,000 payments, 365,000 new source receipts and 245,000 journals on the governance and signing build. The bounded verifier matched the historical canonical digest using a sampled 28.5 MB peak working set. [V17 100k evidence](evidence/2026-12-08-v17-100k.md)
 - Verified balanced and dominant two-tenant workloads on the current build using independent tenant results and eight PostgreSQL checks. A counterbalanced claim test measured lower claim SQL time for keyed and higher durable event throughput for joined at the tested scale. [Tenant trial](evidence/2026-12-08-v17-tenant-topology.md) · [Claim comparison](evidence/2026-12-08-v17-claim-control.md)
+
+### Enterprise application 0ac8f83
+
+[Local release evidence](RELEASE-CANDIDATE.md) verifies a browser-driven analyst and reviewer reversal, original-journal linkage, exact financial CSV changes and replay safety. Local inventory covers 79 nested Java libraries and 140 installed Debian packages. This is an inventory, with no independent vulnerability clearance. [Both 10k pairs](RESEARCH.md#reverse-order-and-spill-diagnosis) reduced collector SQL time but disagree on throughput direction. No application acceleration claim.
