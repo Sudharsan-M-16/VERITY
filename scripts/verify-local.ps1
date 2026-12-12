@@ -20,8 +20,11 @@ param(
     [ValidateRange(1,8)][int]$WorkerCount = 2
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/wsl-lifetime.ps1"
+$lifetime = $null
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    $lifetime = Start-VerityWslLifetime $Distro
     $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
     $run = ".local/$project"
     New-Item -ItemType Directory -Path "$run/docker" | Out-Null
@@ -71,6 +74,7 @@ networks:
             if ($LASTEXITCODE) { throw 'Maven verification failed' }
         }
         if ($Durability -or $SmokePayments -gt 0) {
+            if ($lifetime.HasExited) { throw 'WSL lifetime ended before durability verification' }
             $timeoutOption = @{}
             if ($null -ne $CompletionTimeoutSeconds) { $timeoutOption.CompletionTimeoutSeconds = $CompletionTimeoutSeconds }
             & "$PSScriptRoot/verify-durability.ps1" -Project $project -Distro $Distro -ComposeOverride $override -HttpPort $HttpPort -SmokePayments $SmokePayments -SmokeSeed $SmokeSeed -SmokeClients $SmokeClients -WorkerCount $WorkerCount -ProfileRun:$ProfileRun -HttpBatch $HttpBatch -WorkerBatch $WorkerBatch -DatabaseVerify:$DatabaseVerify -InputDirectory $InputDirectory @timeoutOption |
@@ -83,4 +87,5 @@ networks:
     }
 } finally {
     Pop-Location
+    Stop-VerityWslLifetime $lifetime
 }

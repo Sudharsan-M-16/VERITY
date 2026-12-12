@@ -248,14 +248,49 @@ async function main() {
     await view("Policy");
     assert.equal(JSON.parse(await page.locator("pre").textContent()).version, 1);
     await label("Current policy version").fill("1");
-    await label("Candidate limit").fill("10");
+    const limit = label("Candidate limit");
+    const previewPolicy = button("Preview policy");
+    const publishPolicy = button("Publish previewed policy");
+    const previewUrl = base + "/api/v1/reconciliation/payout-policies/preview";
+    await limit.fill("8");
     await label("Preview payout").fill(payout);
     await label("Preview cutoff (ISO 8601)").fill(new Date(Date.now() - 100).toISOString());
-    await button("Preview policy").click();
+    await previewPolicy.click();
     await view("Policy preview");
-    await button("Publish previewed policy").click();
+    await limit.fill("101");
+    assert.equal(await publishPolicy.count(), 0);
+    await previewPolicy.click();
+    await page.getByText("Check the submitted values.", {exact: true}).waitFor();
+    assert.equal(await publishPolicy.count(), 0);
+
+    // Deliver the real response only after the administrator has edited the draft.
+    await limit.fill("9");
+    await page.route(previewUrl, async route => {
+      const response = await route.fetch();
+      await limit.fill("10");
+      await route.fulfill({response});
+    }, {times: 1});
+    const delayed = page.waitForResponse(previewUrl);
+    await previewPolicy.click();
+    assert.equal((await delayed).status(), 200);
+    await page.locator("button:enabled", {hasText: "Preview policy"}).waitFor();
+    assert.equal(await limit.inputValue(), "10");
+    assert.equal(await publishPolicy.count(), 0);
+    assert.equal(postgres("SELECT max(version) FROM payout_policies"), "1");
+
+    await previewPolicy.click();
+    await view("Policy preview");
+    // A failed refresh must also discard the previous preview of the same draft.
+    await page.route(previewUrl, route => route.fulfill({status: 503}), {times: 1});
+    await previewPolicy.click();
+    await page.getByText("The service is unavailable. Try again after recovery.", {exact: true}).waitFor();
+    assert.equal(await publishPolicy.count(), 0);
+    await previewPolicy.click();
+    await view("Policy preview");
+    await publishPolicy.click();
     await view("Published policy");
     assert.equal(postgres("SELECT max(version) FROM payout_policies"), "2");
+    assert.equal(postgres("SELECT max_bank_candidates FROM payout_policies WHERE version=2"), "10");
     await button("Reconciliation runs").click();
     await label("Run ID").fill(failed.runId);
     await button("Find run").click();

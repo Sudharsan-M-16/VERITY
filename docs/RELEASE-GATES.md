@@ -1,5 +1,25 @@
 # Release gates
 
+## December 12 Enterprise requalification
+
+From 927090a with policy preview and harness changes, using PowerShell 7 and the local Windows Java 21 toolchain. [Tenant results](RESEARCH.md) and stricter oracle checks were committed in c67b072. Windows logs under .local stay untracked.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+./scripts/verify-console.ps1 -NetworkSubnet 10.96.50.0/24 -HttpPort 58350
+./scripts/verify-console.ps1 -NetworkSubnet 10.96.51.0/24 -HttpPort 58351 -OidcPort 58352 -PeerPort 58353 -Staging
+./scripts/check-models.ps1
+$env:JAVA_TOOL_OPTIONS='-Xmx384m -XX:ActiveProcessorCount=2'
+./scripts/verify-local.ps1 -NetworkSubnet 10.96.55.0/24 -DbPort 55555 -HttpPort 58355 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+python -m unittest discover -s verify -p 'test_*.py'
+```
+
+* Edge passed the policy regression in verity-console-02d83d94ab. Edits, invalid limit 101, an earlier response delivered across an edit and a simulated HTTP 503 all invalidated the publish action. PostgreSQL retained version 1 until a fresh preview published version 2 with limit 10. Maker 403, foreign lookup 404, five denied writes, CSV and eight SQL checks passed. Log brow-50.log.
+* Run 54 used the same local command with subnet 10.96.54.0/24 and ports 55554 and 58354. Six unit tests passed. The disposable database exited cleanly during Maven, without an OOM kill. After manual restart, integration ended with 9 failures and 12 errors among 43 tests. Retain reg-54.log. The runner had no WSL lifetime guard. Run 55 held a dedicated process through all Windows stages without external keepalive. All 6 unit and 43 PostgreSQL tests passed with no failures, errors or skips. The packaged gate observed outage 503 and stable receipts after restart. It verified 73 events, 20 payments, 4 payouts, 49 journals and eight zero-count SQL checks. Logs reg-55.log and verity-check-516f4a15fc. Python passed 23 tests before the FX fixture extension.
+* TLC 1.8.0 matched the pinned jar hash. ReceiptWorker, ShortfallPosting, PayoutReview, MovementOwnership, AllocationRelease and CompensatingReversal passed with 1741, 29, 62, 98, 11 and 3 distinct states respectively. Six corresponding mutations each returned 12 with their designated invariant violation. Logs models-a1f95e7690. These bounded results apply to the existing abstractions in verify/formal, without claims about browser state or FX.
+* Hardened Edge fixture verity-console-dcedc7925b passed. Both APIs verified read-only mounts and absent credential environment variables. The four app containers passed runtime checks. The browser verified privileged MFA, certificate, cross-instance sessions and logout, maker and CSRF denial (403), tenant denial (404), grant revocation, retired key denial (401) and two key rewraps. All 16 SQL counts were zero. Log brow-51.log. Local fixture PKI and identity provider only.
+
 | Gate | Evidence required |
 | --- | --- |
 | V14 | Historical reports exclude later receipts, processing and decisions. PostgreSQL tests verify read snapshots, tenant scope, response bounds and exports. Scoped runs require durable identity, pinned policy, bounded execution and recovery. |

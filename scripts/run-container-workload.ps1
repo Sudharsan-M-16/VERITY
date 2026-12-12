@@ -19,10 +19,13 @@ param(
     [ValidateSet("read_committed","serializable")][string]$Isolation = "read_committed"
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/wsl-lifetime.ps1"
+$lifetime = $null
 Push-Location (Split-Path -Parent $PSScriptRoot)
 $sampler = $null
 $gate = $null
 try {
+    $lifetime = Start-VerityWslLifetime $Distro
     if ($ProfileDrain -and $ProfileConcurrent) { throw 'Choose one profiling mode' }
     $collectProfile = $ProfileDrain -or $ProfileConcurrent
     $inputPath = (Resolve-Path -LiteralPath $InputDirectory).Path
@@ -188,6 +191,7 @@ services:
         $images = (wsl -d $Distro -- docker inspect --format '{{.Name}} {{.Image}}' "$project-db-1" "$project-api-1" "$project-worker-1")
         if ($LASTEXITCODE) { throw 'Container image metadata export failed' }
         $images | Set-Content "$run/images.txt"
+        if ($lifetime.HasExited) { throw 'WSL lifetime ended during workload' }
         if (!$multiTenant) {
             Export-WorkloadSql 'verify/drain-completions.sql' | Tee-Object "$run/drain-completions.json"
         }
@@ -227,4 +231,5 @@ services:
     }
 } finally {
     Pop-Location
+    Stop-VerityWslLifetime $lifetime
 }

@@ -380,25 +380,39 @@ const pages = {
     lookup("Policy", "reconciliation/payout-policies/");
     if (!has("ADMIN")) return;
     const target = node("div");
-    body.append(form([["expectedVersion", "Current policy version"], ["maxBankCandidates", "Candidate limit"],
+    let generation = 0;
+    function invalidatePreview() {
+      generation++;
+      target.replaceChildren();
+    }
+    const policyForm = form([["expectedVersion", "Current policy version"], ["maxBankCandidates", "Candidate limit"],
       ["payoutRef", "Preview payout"], ["asOf", "Preview cutoff (ISO 8601)"]], "Preview policy", async (values, signal) => {
+      invalidatePreview();
+      const requested = generation;
       const draft = {...values, expectedVersion: Number(values.expectedVersion), maxBankCandidates: Number(values.maxBankCandidates)};
       if (!Number.isSafeInteger(draft.expectedVersion) || !Number.isSafeInteger(draft.maxBankCandidates)) {
         throw new Error("Provide exact integer values for policy version and candidate limit.");
       }
       const preview = await api("reconciliation/payout-policies/preview", {data: draft, signal});
-      if (signal.aborted) return;
-      target.replaceChildren();
+      if (signal.aborted || generation !== requested) return;
       snapshot(target, "Policy preview", preview);
       target.append(action("Publish previewed policy", async next => {
-        const published = await api("reconciliation/payout-policies", {signal: next,
-          data: {draft: preview.draft, previewDigest: preview.digest}});
-        if (!next.aborted) {
-          target.replaceChildren();
-          snapshot(target, "Published policy", published);
+        if (generation !== requested) return;
+        policyForm.inert = true;
+        try {
+          const published = await api("reconciliation/payout-policies", {signal: next,
+            data: {draft: preview.draft, previewDigest: preview.digest}});
+          if (!next.aborted) {
+            invalidatePreview();
+            snapshot(target, "Published policy", published);
+          }
+        } finally {
+          policyForm.inert = false;
         }
       }));
-    }), target);
+    });
+    policyForm.addEventListener("input", invalidatePreview);
+    body.append(policyForm, target);
   }],
   Ledger: [["AUDITOR"], async signal => {
     const accounts = await api("ledger/accounts", {signal});
