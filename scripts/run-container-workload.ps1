@@ -7,6 +7,7 @@ param(
     [switch]$ProfileDrain,
     [switch]$ProfileConcurrent,
     [switch]$WorkerLoss,
+    [switch]$ProgressProbe,
     [switch]$RecoveryReplay,
     [ValidateRange(1,60)][int]$ProfileIntervalSeconds = 5,
     [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
@@ -32,6 +33,7 @@ try {
     $inputPath = (Resolve-Path -LiteralPath $InputDirectory).Path
     $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
     $multiTenant = $null -ne $manifest.tenant_topology
+    if ($ProgressProbe -and $multiTenant) { throw 'Probe experiment requires single-tenant workload' }
     if ($WorkerLoss -and (!$multiTenant -or !$ProfileConcurrent -or $Workers -lt 2)) {
         throw 'Worker loss requires a concurrent two-tenant profile with at least two workers'
     }
@@ -93,6 +95,7 @@ services:
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
         profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
+        progress_probe=[bool]$ProgressProbe
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
         source_revision=$revision; worktree_dirty=$dirty } |
         ConvertTo-Json -Depth 8 | Set-Content "$run/configuration.json"
@@ -113,6 +116,7 @@ services:
         }
         if (!$ready) { throw "Workload API is unavailable. See $run/compose.log" }
         $admissionArgs = @()
+        if ($ProgressProbe) { $admissionArgs += '--progress-probe' }
         if ($RecoveryReplay) { $admissionArgs += '--resume' }
         if ($CompletionTimeoutSeconds) { $admissionArgs += @('--completion-timeout',"$CompletionTimeoutSeconds") }
         if (!$ProfileDrain) {

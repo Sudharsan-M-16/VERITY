@@ -1,5 +1,11 @@
 # Evaluating correctness, fault tolerance and performance in VERITY
 
+### Optional collector probe
+
+`-ProgressProbe` is a single-tenant measurement option. It prioritizes scoped quarantine detection and defers counting every DONE receipt while unfinished work exists. Both hints only prevent success. Once the hints are negative the collector still requires the original full count, exact receipt identities, payment projections, oracle and SQL checks. Diagnostics during backlog show a pending sentinel rather than the full status histogram. The default remains full counting.
+
+Run `python3 -m verify.check_progress_probe` in Fedora. The pinned PostgreSQL 18.7 fixture passed eight results covering empty input, a missing work row, READY, WAITING, RETRY, quarantine alongside unfinished work, and both final counts under unrelated prefixes and tenants. The Python suite initially exposed an outdated six-argument test callback. It now asserts that the seventh argument is false on default replay. All 26 tests passed after correction.
+
 ## Enterprise 100k qualification · 2026-12-12
 
 **Single local capacity observation on clean 1d6311b7588ad33aa2fe129d1e6f4bc40dd57a18.** The [profile](evidence/2026-12-12-enterprise-100k.json) records the hashes, runtime, complete settings, samples and results. Seed 52, single tenant, two workers and eight clients, concurrent admission with five-event warm-up. Same Windows i7-13620H and Fedora WSL setup as the 1k and 10k profiles. PostgreSQL 18.7 READ COMMITTED, synchronous commit and fsync on. A temporary Windows execution-state request held the machine awake during the script. CPU load at final preflight was 6%, Windows memory available 4,898,964 KiB and C free 196,964,716,544 bytes. No other running Docker workloads were observed. WSL reported 14,958 MiB available. Input event and label hashes independently matched the OMEGA manifest.

@@ -16,13 +16,23 @@ def command(container, distro, seed, tenant="demo-merchant-01"):
             "-v", f"prefix=bench-{int(seed)}-", "-v", f"tenant={tenant}"]
 
 
-def collect(container, distro, seed, spool, deadline, tenant="demo-merchant-01"):
+def progress_query(probe=False):
+    full = (SQL_ROOT / "workload-progress.sql").read_text(encoding="utf-8")
+    if not probe:
+        return full
+    hint = (SQL_ROOT / "workload-probe.sql").read_text(encoding="utf-8")
+    return f"{hint}\n{full}\n\\endif\n"
+
+
+def collect(container, distro, seed, spool, deadline, tenant="demo-merchant-01", probe=False):
     args = command(container, distro, seed, tenant)
-    progress_sql = (SQL_ROOT / "workload-progress.sql").read_text(encoding="utf-8")
+    progress_sql = progress_query(probe)
     counts = {}
     while time.perf_counter_ns() < deadline:
         answer = subprocess.run(args, input=progress_sql, text=True, encoding="utf-8",
                                 capture_output=True, check=True)
+        if probe and answer.stdout.strip() == "QUARANTINED,1":
+            raise RuntimeError("Workload contains at least one quarantined record")
         counts = {state: int(count) for state, count in
                   (line.split(",") for line in answer.stdout.splitlines() if line)}
         if counts.get("QUARANTINED", 0):

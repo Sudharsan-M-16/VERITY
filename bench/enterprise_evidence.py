@@ -88,6 +88,8 @@ def summarize(run, source):
     # The worker can override the database default per transaction.
     require(config["clients"] == report["clients"] and config["http_batch"] == report["http_batch_size"],
             "profile settings mismatch")
+    require(config.get("progress_probe", False) == report.get("progress_probe", False),
+            "progress probe setting mismatch")
     with (oracle / "receipt-latency-ns.txt").open(encoding="ascii") as stream:
         validate_timings(report, completed, timing, stream)
     db_delta = {key: after["database"][key] - before["database"][key]

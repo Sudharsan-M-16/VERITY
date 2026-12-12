@@ -77,14 +77,16 @@ def read_http_state(url, folder, manifest, spool, clients, deadline):
 
 
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
-        admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01"):
+        admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01", probe=False):
+    if probe and not database_container:
+        raise ValueError("The progress probe requires database verification")
     with open_spool(output) as spool:
         run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                     admission_marker, completion_timeout, resume, tenant, spool)
+                     admission_marker, completion_timeout, resume, tenant, spool, probe)
 
 
 def run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                 admission_marker, completion_timeout, resume, tenant, spool):
+                 admission_marker, completion_timeout, resume, tenant, spool, probe=False):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     if tenant not in {"demo-merchant-01", "demo-merchant-02"}:
         raise ValueError("Input tenant must agree with the selected ingestion principal")
@@ -160,7 +162,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                   else max((1800 if admission_marker else 180) * 10**9, (accepted - start) * 8))
     deadline = accepted + timeout_ns
     if database_container:
-        database_state.collect(database_container, distro, manifest["seed"], spool, deadline, tenant)
+        database_state.collect(database_container, distro, manifest["seed"], spool, deadline, tenant, probe)
     else:
         read_http_state(url, folder, manifest, spool, clients, deadline)
     terminal = time.perf_counter_ns()
@@ -172,6 +174,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     spool.write_latencies(output / "receipt-latency-ns.txt")
     report = {"manifest": manifest, "python": platform.python_version(), "os": platform.platform(),
               "accepted": spool.receipts, **actual, "receipt_samples": spool.samples,
+              "progress_probe": probe,
               "receipt_latency": spool.latency_percentiles(), "receipt_latency_file": "receipt-latency-ns.txt",
               "observed_spool_bytes": spool.path.stat().st_size, "expected_spool_bytes": expected["spool_bytes"],
               "expected_oracle_seconds": expected["seconds"],
@@ -199,6 +202,7 @@ if __name__ == "__main__":
     parser.add_argument("--clients", type=int, choices=range(1, 17), default=1)
     parser.add_argument("--http-batch", type=int, choices=range(1, 65), default=1)
     parser.add_argument("--database-container")
+    parser.add_argument("--progress-probe", action="store_true")
     parser.add_argument("--distro", default="FedoraLinux-42")
     parser.add_argument("--admission-marker", type=Path)
     parser.add_argument("--completion-timeout", type=int, help="Seconds to wait for terminal state after intake")
@@ -207,4 +211,5 @@ if __name__ == "__main__":
     if options.completion_timeout is not None and options.completion_timeout < 1:
         parser.error("--completion-timeout must be positive")
     run(options.url, options.workload, options.output, options.clients, options.http_batch,
-        options.database_container, options.distro, options.admission_marker, options.completion_timeout, options.resume)
+        options.database_container, options.distro, options.admission_marker, options.completion_timeout, options.resume,
+        probe=options.progress_probe)

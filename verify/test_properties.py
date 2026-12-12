@@ -27,7 +27,8 @@ class WorkloadProperties(unittest.TestCase):
                        for i, row in enumerate(rows)]
             payouts = {key: {**value, "allocatedEventIds": [f"id:{rid}" for rid in value["allocated"]]}
                        for key, value in truth["payouts"].items()}
-            def observed(_container, _distro, _seed, spool, _deadline, _tenant):
+            def observed(_container, _distro, _seed, spool, _deadline, _tenant, probe):
+                self.assertIs(probe, False)
                 for row, reply in zip(rows, replies, strict=True):
                     spool.observe(dict(kind="receipt", eventId=reply["eventId"], source=row["source"],
                                        sourceEventId=row["sourceEventId"], status="DONE"))
