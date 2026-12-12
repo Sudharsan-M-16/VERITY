@@ -14,22 +14,19 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from verify.compare_payments import canonical
-from verify.reference import evaluate
+from verify.reference import evaluate, validate_workload_event
 from verify.workload_input import verified_rows
 
 
 def populate(db, events, tenant=None):
     counts = Counter()
     for row in events:
+        validate_workload_event(row)
         counts[row["source"]] += 1
         tenant = row["tenantId"] if tenant is None else tenant
         if row["tenantId"] != tenant:
             raise ValueError("Oracle export keys require a single tenant")
         kind, body = row["eventType"], canonical(row)
-        if row["currency"] != "INR" or type(row["amountMinor"]) is not int:
-            raise ValueError("Oracle supports canonical INR minor units")
-        if kind != "ORDER_CREATED" and not row.get("payoutRef"):
-            raise ValueError("Financial event is missing its payout reference")
         prior = db.execute("SELECT body FROM intake WHERE source=? AND delivery=?",
                            (row["source"], row["sourceEventId"])).fetchone()
         if prior:

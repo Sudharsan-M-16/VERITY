@@ -18,7 +18,7 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 | V23 availability | SyncRep stall, network isolation, controller exit, stale copy exclusion, worker replacement | [4f1ee04 same-host drill](evidence/2026-12-12-timeline.log) passed. Operator fencing required. Multi-host failover and automated routing remain open. |
 | V24 recovery | Child WAL archive, named and timestamp recovery from parent backup, missing and damaged inputs | [4f1ee04 local PITR](evidence/2026-12-12-recovery-drill.md) passed. Automatic retention and independent off-host recovery remain open. |
 | V25 integration | Bounded signed INR credit import, checksummed preflight, replay | [878e0e4 bank contract](design/contracts.md#synthetic-bank-credit-csv-v1) verified locally. General FX, new currency policies and external integrations remain open. |
-| V26 capacity | [Concurrent Enterprise trials](RESEARCH.md) at 8a5ab3f | 1k and 10k passed. Single-tenant observations only. Enterprise 100k, fairness and overload remain open. |
+| V26 capacity | [Concurrent Enterprise trials](RESEARCH.md) at 8a5ab3f and 927090a | 1k and 10k single tenant plus 1k balanced and dominant verified. Enterprise 100k, sustained fairness and overload remain open. |
 | V27 operations | [Queue and scrape triage](OPERATIONS-RUNBOOK.md) | Local rule evaluation only. Production paging and objectives pending. |
 | V28 review | [Recovery worksheet](EXTERNAL-REPRODUCTION.md) | Independent human execution pending. |
 | V29 qualification | [Evidence scorecard](QUALITY-SCORECARD.md) | Blocked on earlier gates and external review. |

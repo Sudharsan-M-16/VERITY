@@ -1,5 +1,34 @@
 # Evaluating correctness, fault tolerance and performance in VERITY
 
+## Concurrent tenant progress · 2026-12-12
+
+Two clean runs at 927090a, one per distribution. Seed 52, groups of five, four HTTP clients per tenant, two shared workers, 64 events per HTTP batch, worker batches of eight, 100 ms poll, keyed claims, JDBC rewrite, READ COMMITTED, fsync and synchronous commit on. Windows had 7,719,464 KiB available RAM and 200,178,745,344 bytes free before the first trial. WSL reported 14,985 MiB available. The same-host Docker fixture used PostgreSQL 18.7 and the five-event warm-up. Progress below excludes the warm-up. In each run every tenant matched its independently reconstructed canonical state, payout and journal counts and every payment projection. Eight SQL counts were zero per run. Rechecking from the original inputs with stricter monetary validation preserved all four tenant digests.
+
+| Split and tenant | Payments | Events | Journals | Admission events/s | Durable events/s | Event p95 s | Done by 5 / 10 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced 01 | 500 | 1850 | 1250 | 652.0 | 117.0 | 12.812 | 340 / 996 |
+| Balanced 02 | 500 | 1800 | 1200 | 592.6 | 115.0 | 12.595 | 338 / 998 |
+| Dominant 01 | 900 | 3290 | 2210 | 935.9 | 172.9 | 14.982 | 299 / 1317 |
+| Dominant 02 | 100 | 360 | 240 | 354.2 | 61.3 | 4.929 | 311 / 360 |
+
+Durable rates divide each tenant's events by its own first-receipt to last-completion interval. Percentiles use individual receipt-to-DONE durations. Progress windows begin at the earliest workload receipt across both tenants. Aggregate rates use the common window, so never add the two tenant rates. [Balanced](evidence/2026-12-12-tenant-48.json) reached 230.76 events/s and [dominant](evidence/2026-12-12-tenant-49.json) reached 190.78. Normalized advisory SQL took 2.323 s over 534 calls versus 7.059 s over 536 calls. These are cumulative statement times and cannot attribute waiting to a tenant. The minority finished by 5.873 s, with a maximum inter-completion gap near one second. Both tenants progressed in this finite burst. No sustained fairness guarantee follows from two runs.
+
+Reproduce from the repository root using PowerShell 7 with fresh directories and free subnets. Retain the stopped volumes. In Fedora run the evidence commands using each generated project name. The checker reads the original volume read-only into a 512 MiB isolated temporary copy and rejects mismatched populations, checksums or durability settings.
+
+```powershell
+foreach ($n in 48,49) {
+    $split = if ($n -eq 48) { 'balanced' } else { 'dominant' }
+    $dir = ".local/enterprise-$split-1k"
+    python bench/generate.py $dir --payments 1000 --seed 52 --batch-size 5 --tenant-topology $split
+    ./scripts/run-container-workload.ps1 -InputDirectory $dir -NetworkSubnet "10.96.$n.0/24" -HttpPort (58300+$n) -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 600
+}
+```
+
+```sh
+python3 -m bench.tenant_evidence .local/verity-check-1783624fb6-workload .local/enterprise-balanced-1k
+python3 -m bench.tenant_evidence .local/verity-check-2f87893be4-workload .local/enterprise-dominant-1k
+```
+
 ## Enterprise concurrent admission · December 12, 2026
 
 Clean source `8a5ab3f8051c5ee436c048f6adf38bad1def8851`, Windows 11, i7-13620H, FedoraLinux-42 WSL, Docker, Java 21 application, Python 3.12.4, PostgreSQL 18.7. One single-tenant trial per size, in ascending order. No competing Docker workload at preflight. Windows CPU 2% before both runs, available physical memory 6,099,700 and 4,795,964 KiB respectively. WSL reported 14,918 and 14,880 MiB available. C had over 199 GB free. Power transitions were not instrumented. Admission and workers ran concurrently, READ COMMITTED, fsync and synchronous commit on. [Configurations, checksums, latency distributions and sampled resources](evidence/2026-12-12-enterprise-profiles.json).

@@ -3,6 +3,29 @@
 from collections import defaultdict
 
 
+WORKLOAD_SOURCES = {
+    "ORDER_CREATED": "MERCHANT", "CAPTURE": "PROCESSOR", "PROCESSING_FEE": "PROCESSOR",
+    "REFUND": "PROCESSOR", "PAYOUT_DECLARED": "PROCESSOR", "BANK_SETTLEMENT": "BANK",
+}
+
+
+def validate_workload_event(row):
+    kind = row.get("eventType")
+    if not isinstance(kind, str) or kind not in WORKLOAD_SOURCES or row.get("source") != WORKLOAD_SOURCES[kind]:
+        raise ValueError("Unsupported workload source or event type")
+    amount = row.get("amountMinor")
+    if row.get("currency") != "INR" or type(amount) is not int:
+        raise ValueError("Oracle supports canonical INR minor units")
+    # In this benchmark, fees and refunds use positive magnitudes. Their
+    # accounting direction is determined by the posting, never the input sign.
+    minimum = 0 if kind == "PAYOUT_DECLARED" else 1
+    if not minimum <= amount <= 2**63 - 1:
+        raise ValueError("Workload amount outside supported signed 64-bit range or sign")
+    if kind != "ORDER_CREATED" and not row.get("payoutRef"):
+        raise ValueError("Financial event is missing its payout reference")
+    return row
+
+
 def identities(events):
     transport = {}
     economics = {}
@@ -34,7 +57,8 @@ def evaluate_by_tenant(events):
 
 
 def evaluate(events):
-    economic = identities(events)
+    # Validate every delivery before deduplication: True == 1 in Python.
+    economic = identities(map(validate_workload_event, events))
     expected_journals = {}
     expected_payouts = defaultdict(lambda: {"member_total": 0, "processor": None, "bank": None, "members": []})
     accounts = {
@@ -44,8 +68,6 @@ def evaluate(events):
         "BANK_SETTLEMENT": ("BANK_CASH", "PROCESSOR_RECEIVABLE"),
     }
     for (tenant, source, kind, record), row in economic.items():
-        if row["currency"] != "INR" or type(row["amountMinor"]) is not int:
-            raise ValueError("Oracle supports canonical INR minor units")
         amount = row["amountMinor"]
         if kind == "ORDER_CREATED":
             continue
