@@ -1,5 +1,11 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise recovery drills · 2026-12-12
+
+Started clean at `10ee703ccc9f69dfe5d3585052eb41d255f17327`. Master PRD SHA-256 `B3519CC7BB9BB69EB42DBFE6A3CE625CABE6865EEA39EC69E177C73038E94378`. The archive build, physical recovery, compatible rollback, interrupted worker failover and damaged backup check passed locally. Run 33 exposed image tag movement and run 34 verified the fix. Run 35 passed 48 SQL checks across six states. The drill containers stopped. Local release policy passed eight cases. GitHub lists zero environments and unprotected main. V22 remains open. V23 and V24 have isolated experimental evidence. V25–V29 remain pending. [Commands, measurements, limitations and owner actions](evidence/2026-12-12-recovery-drill.md)
+
+Run 36 exposed a directory ownership defect. Run 37 verified promotion, synchronous standby rebuild and all eight SQL checks at seven checkpoints. Both nodes held five expected journals. Python regression passed 16 tests. Next, enable a separate WAL archive after promotion and prove a second recovery through the new timeline. Run `python3 -u verify/recovery_drill.py 10ee703ccc9f69dfe5d3585052eb41d255f17327 verity-v22-rollback:3008a33 10.96.38.0/24` in Fedora WSL.
+
 ## Enterprise V22 secure staging rerun · 2026-12-12
 
 An isolated repeat reproduced the browser sign-in timeout while the Docker daemon shut down. The staging verifier now keeps a WSL process attached throughout the run. The patched two-instance HTTPS/OIDC gate exited 0 with 16 SQL checks at zero violations. Compose rejected a deliberately missing database password before startup. The independent Python suite passed 16 tests and the local release policy accepted one valid fixture and rejected four invalid fixtures. GitHub still returned 404 for the release environment. V22 remains open and V23 remains gated. The next release check is `gh api repos/Sudharsan-M-16/VERITY/environments/verity-release --jq '.name'` after the owner confirms the environment and its protections. [Exact commands and evidence](design/enterprise-staging.md)

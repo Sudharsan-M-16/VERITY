@@ -1,6 +1,10 @@
 
 # Learning checkpoint
 
+## Enterprise recovery exercise
+
+Read [the drill](../verify/recovery_drill.py) and predict the balances at the backup, named restore point and promotion. Explain why a receipt can survive a failed worker transaction, why replay must return the original ID, and why synchronous replication still needs fencing. Compare the cost of blocking writes during standby loss with the risk of asynchronous replication. Independently reproduce the drill and record any disagreements with the [observed results](evidence/2026-12-12-recovery-drill.md).
+
 - Trace canonical receipt bytes through durable acceptance. Explain why a fresh transport ID for an existing capture does not produce another journal.
 - Calculate the shortfall from 10,000,000 paise gross, 250,000 fees, 500,000 refunds, 200,000 chargebacks, and 8,900,000 observed bank cash. Compare the signed delta and receivable balance with the integration fixture.
 - Trace the process-kill test. Identify which transaction holds the source receipt and which transaction holds the provisional journal. Explain why another process can recover the queue item.

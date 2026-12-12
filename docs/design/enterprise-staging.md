@@ -43,6 +43,12 @@ The two-instance browser run verified the fixture certificate, authorization cod
 
 ## Rollback and release approval
 
+The [release and recovery drill](../evidence/2026-12-12-recovery-drill.md) records the tested application archive, image identity, authorization checks, physical restore and current GitHub blockers.
+
+### Certificate rotation procedure
+
+For a deployed endpoint, provision the DNS identity and complete chain through the operator's CA. Verify hostname, expiry, private-key match and trust from the intended client network before activation. Supply the PKCS12 store and its password as separate read-only mounts, using the existing Spring SSL configuration and config tree. Restrict the private key to the API service identity. Distribute any new trust root before switching leaves. Drain and replace one API instance at a time. Check the served certificate, issuer discovery, health, shared session, privileged sign-in and logout before returning each node to traffic. Roll back to the previous valid pair on failure. Retire superseded credentials after both nodes pass and revoke compromised certificates immediately. The loopback fixture covers disposable certificates only. Production CA enrollment, internal TLS and live rotation still need verification.
+
 Build the previous image from `3008a33` and restore from a running disposable staging database. Replace the source container, subnet and port for a new run.
 
 ```powershell

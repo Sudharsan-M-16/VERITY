@@ -8,5 +8,6 @@
 | V17 | Match oracle output across each measured release workload, preserve negative results and report actual resources and variance. Bounded formal checks require a deliberate mutation. |
 | V18 | Verify disposable backup/restore, security role constraints, bounded metrics, Compose and CI-equivalent tests. Hosted execution requires authorization and zero additional cost. |
 | V19 | Audit every mandatory requirement against reproducible evidence and publish only with authorization. Retain original PRD bytes and explicitly track deferred optional work. |
+| Enterprise V22–V24 | [Local release and recovery evidence](evidence/2026-12-12-recovery-drill.md) covers compatible rollback, manual promotion and physical restore. Hosted approval, broader failover scenarios and backup custody remain open. |
 
 At every checkpoint reconcile the matrix, scorecard, status and claims with actual test counts and exact commands. Commit locally with the PRD byte hash unchanged. Record the tested revision and state any execution gaps.

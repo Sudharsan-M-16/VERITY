@@ -2,6 +2,7 @@
 
 | Dimension | Observed baseline | Gap |
 | --- | --- | --- |
+| Enterprise recovery | [Local physical recovery and manually fenced promotion](evidence/2026-12-12-recovery-drill.md) passed on synthetic captures. | Off-host recovery, repeated failures, independent review and hosted release protection remain open. |
 | Backend / API / database | Hosted V13 passed 6 Java unit and 32 PostgreSQL integration tests. The V16 local gate passed 6 unit and 43 integration tests with zero failures or skips. | Hosted verification of the updated workflow remains pending. |
 | Accounting / correctness | V13 smoke checked 73 events, four payouts, 49 journals, and eight zero-count SQL checks. | Independent report and ownership-transition comparisons. |
 | Governance and compensation | V15 PostgreSQL tests cover interrupted release, populated V17 backfill, competing worker processes, cutoff ownership and exact shortfall reversal. Independent fixtures verify the financial state. | The approved reversal policy covers shortfall write-offs. |

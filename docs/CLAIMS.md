@@ -1,5 +1,7 @@
 # Verified portfolio claims
 
+Enterprise local experiment at `10ee703` recovered a pending capture across a manually fenced primary failure and verified exact INR journals after promotion. A separate physical restore excluded a later capture and accepted a new posting through the rollback image. [Evidence and scope](evidence/2026-12-12-recovery-drill.md)
+
 OMEGA is published on GitHub at `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a`. It carries the locally verified candidate with documentation updates. Hosted OMEGA verification is pending. The V13 hosted result below remains historical. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)
 
 - Built disk-backed receipt and financial state verification. The 10,000-payment run matched 36,500 receipt identities and 24,500 journals, with a sampled Python working set below 59 MB. The two-tenant run matched each tenant independently. [Evidence](evidence/2026-12-08-bounded-collection.md)

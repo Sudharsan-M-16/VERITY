@@ -8,7 +8,7 @@ jobs:
   protection:
     if: github.repository == 'Sudharsan-M-16/VERITY' && github.ref == 'refs/heads/main'
     permissions:
-      actions: read
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -17,6 +17,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.protected')" = true
           gh api "repos/$GITHUB_REPOSITORY/environments/verity-release" |
             python3 -c '
           import json, sys
@@ -43,5 +44,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
+      - name: Confirm approved revision still heads protected main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq 'select(.protected == true) | .commit.sha')" = "$GITHUB_SHA"
       - name: Record approved revision
         run: printf 'Release verification and environment approval completed for %s\n' "$GITHUB_SHA"
