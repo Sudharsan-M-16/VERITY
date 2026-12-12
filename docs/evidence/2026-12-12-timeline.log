@@ -1,0 +1,36 @@
+{"project": "verity-drill-a0097fd207", "revision": "10ee703ccc9f69dfe5d3585052eb41d255f17327", "image": "sha256:91c75d8f98466dd4c740145b8cc57a26bf9cc6d2c3ce18f4b991e6473f578056", "rollback": "sha256:9ddd2171b670bf3ef94077fe0da68d4dcdf4f395a8bdc87d9dd4ecba6263a24a", "postgres": "postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"}
+primary verified receipts and journals 1 minor 901 SQL 8/8
+verified backup seconds 0.627 50448	/var/lib/postgresql/backup
+synchronous standby streaming
+primary verified receipts and journals 2 minor 1000 SQL 8/8
+restore point 0/4006A58
+primary verified receipts and journals 3 minor 1001 SQL 8/8
+PITR 1 verified_target seconds 1.257
+restored verified receipts and journals 2 minor 1000 SQL 8/8
+restored verified receipts and journals 3 minor 1007 SQL 8/8
+PASS rollback authorization, receipt history and new posting
+runtime worker blocked at journal write
+pre-fault replay gap bytes 0
+PASS partition alone insufficient for promotion
+PASS resumed after promotion controller exit
+fence and promote seconds 5.351
+synchronous standby streaming
+redundancy restored seconds 7.635
+replica verified receipts and journals 5 minor 1041 SQL 8/8
+failover through new posting seconds 13.706
+rebuilt verified receipts and journals 5 minor 1041 SQL 8/8
+child restore point 0/8000090
+PASS synchronous commit waited for replacement standby restart
+replica verified receipts and journals 6 minor 1072 SQL 8/8
+rebuilt verified receipts and journals 6 minor 1072 SQL 8/8
+child archive 000000020000000000000008 history 1	0/5000CC0	no recovery target specified
+PASS stale timeline 1 copy refused writer eligibility
+PASS rejected missing 00000002.history
+PASS rejected missing 000000020000000000000008
+PASS rejected truncated 000000020000000000000008
+PITR 2 2026-12-12 09:44:34.571033+00 seconds 1.354
+clock verified receipts and journals 5 minor 1041 SQL 8/8
+PITR 2 after_failover seconds 1.424
+child verified receipts and journals 5 minor 1041 SQL 8/8
+child verified receipts and journals 6 minor 1052 SQL 8/8
+PASS damaged physical backup rejected

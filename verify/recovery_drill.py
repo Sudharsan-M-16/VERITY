@@ -1,5 +1,6 @@
 """Run from the repository root in Fedora WSL with local Docker images."""
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -122,23 +123,30 @@ def verify(db, expected):
     lines = [f"{event}|{account}|{side}|{amount}|INR" for event, amount in expected.items()
              for account, side in (("PROCESSOR_RECEIVABLE", "DEBIT"), ("SALES_REVENUE", "CREDIT"))]
     assert sorted(actual.splitlines()) == sorted(lines), actual
-    assert sql(db, "select count(*) from source_events") == str(len(expected))
+    assert sorted(sql(db, "select event_id from source_events").splitlines()) == sorted(expected)
     assert sql(db, "select count(*) from journals") == str(len(expected))
     checks = sql(db, Path("verify/invariants.sql").read_text()).splitlines()
     assert len(checks) == 8 and all(row.endswith("|0") for row in checks), checks
     print(db, "verified receipts and journals", len(expected), "minor", sum(expected.values()), "SQL 8/8")
 
 
-def clone_backup(source, suffix, setup, data=None):
+def clone_backup(source, suffix, setup, data=None, mounts=()):
     volume = project + "-" + suffix
     docker("volume", "create", volume)
     docker("run", "--rm", "-i", "--network=none", "-v", source + ":/src:ro", "-v", volume + ":/dst",
-           postgres, "sh", "-ec", """mkdir -p /dst/18
+           *mounts, postgres, "sh", "-ec", """mkdir -p /dst/18
 cp -a /src/backup /dst/18/docker
 cd /dst/18/docker
 pg_verifybackup .
 """ + setup, data=data)
     return volume
+
+
+archive_settings = ["-c", "archive_mode=on", "-c",
+    "archive_command=cd /var/lib/postgresql/18/docker && "
+    "dest=/var/lib/postgresql/archive/%f && "
+    "if test -e $dest; then cmp %p $dest; else cp %p $dest.tmp && sync $dest.tmp && "
+    "mv $dest.tmp $dest && sync /var/lib/postgresql/archive; fi"]
 
 
 def standby(source, primary="primary", follower="replica"):
@@ -148,14 +156,14 @@ def standby(source, primary="primary", follower="replica"):
             f"""echo 'host replication drill_{follower} all scram-sha-256' >> "$PGDATA/pg_hba.conf" """)
     sql(primary, "select pg_reload_conf()")
     volume = clone_backup(source, follower, f"""umask 077
+install -d -m 700 -o postgres /dst/archive
 cat >standby.pass
 cat >>postgresql.auto.conf <<'EOF'
-archive_mode = off
 primary_conninfo = 'host={primary} user=drill_{follower} application_name=drill passfile=/var/lib/postgresql/18/docker/standby.pass'
 EOF
 touch standby.signal
 chown postgres postgresql.auto.conf standby.pass standby.signal""", f"{primary}:5432:replication:drill_{follower}:" + password + "\n")
-    start(follower, postgres, ["-v", volume + ":/var/lib/postgresql"])
+    start(follower, postgres, ["-v", volume + ":/var/lib/postgresql"], archive_settings)
     ready(follower)
     sql(primary, "ALTER SYSTEM SET synchronous_standby_names = 'FIRST 1 (drill)'")
     sql(primary, "select pg_reload_conf()")
@@ -166,7 +174,46 @@ chown postgres postgresql.auto.conf standby.pass standby.signal""", f"{primary}:
     print("synchronous standby streaming")
 
 
+def promote(interrupt=False):
+    primary = project + "-primary"
+    if (docker("inspect", "-f", "{{.State.Running}}", primary) != "false" or
+            project in json.loads(docker("inspect", "-f", "{{json .NetworkSettings.Networks}}", primary))):
+        raise RuntimeError("former primary not fenced")
+    # A controller that lost the acknowledgement must inspect the node before retrying.
+    if sql("replica", "select pg_is_in_recovery()") == "t":
+        assert sql("replica", "select pg_promote(false)") == "t"
+        if interrupt:
+            os._exit(75)  # Lose the controller before checking the result.
+    wait_for(lambda: sql("replica", "select pg_is_in_recovery()") == "f", "promotion")
+    wait_for(lambda: sql("replica", "select timeline_id from pg_control_checkpoint()") == "2",
+             "post-promotion checkpoint on timeline 2")
+
+
+def eligible_writer(node, system_id):
+    return sql(node, """select s.system_identifier,c.timeline_id,pg_is_in_recovery()
+        from pg_control_system() s cross join pg_control_checkpoint() c""") == f"{system_id}|2|f"
+
+
+def stale_copy(source, system_id):
+    # Never restart the original. Crash-recover only an offline copy with no NIC.
+    volume = project + "-stale"
+    docker("volume", "create", volume)
+    docker("run", "--rm", "--network=none", "-v", source + ":/src:ro", "-v", volume + ":/dst",
+           postgres, "cp", "-a", "/src/18", "/dst/18")
+    name = project + "-stale"
+    docker("run", "-d", "--network=none", "--name", name, "-v", volume + ":/var/lib/postgresql",
+           postgres, "-c", "archive_mode=off", "-c", "default_transaction_read_only=on")
+    containers.append(name)
+    ready("stale")
+    assert sql("stale", "select system_identifier from pg_control_system()") == system_id
+    assert sql("stale", "select timeline_id from pg_control_checkpoint()") == "1"
+    assert not eligible_writer("stale", system_id)
+    docker("stop", name)
+    print("PASS stale timeline 1 copy refused writer eligibility")
+
+
 def failover(image, expected, pending, pending_id):
+    system_id = sql("primary", "select system_identifier from pg_control_system()")
     # Hold the first journal insert inside the worker transaction until primary loss.
     execute_lock = """BEGIN;
         LOCK TABLE journals IN SHARE MODE;
@@ -186,11 +233,27 @@ def failover(image, expected, pending, pending_id):
     begin = time.monotonic()
     primary = project + "-primary"
     docker("network", "disconnect", project, primary)
+    try:
+        promote()
+    except RuntimeError as exc:
+        assert str(exc) == "former primary not fenced"
+        print("PASS partition alone insufficient for promotion")
+    else:
+        raise AssertionError("promoted without fence")
     docker("kill", primary)
     assert docker("inspect", "-f", "{{.State.Running}}", primary) == "false"
     assert project not in json.loads(docker("inspect", "-f", "{{json .NetworkSettings.Networks}}", primary))
     docker("kill", project + "-interrupted")
-    assert sql("replica", "select pg_promote(true,30)") == "t"
+    controller = os.fork()
+    if controller == 0:
+        try:
+            promote(interrupt=True)
+        finally:
+            os._exit(76)
+    assert os.waitstatus_to_exitcode(os.waitpid(controller, 0)[1]) == 75
+    promote()
+    assert eligible_writer("replica", system_id)
+    print("PASS resumed after promotion controller exit")
     print("fence and promote seconds", round(time.monotonic() - begin, 3))
     execute("replica", "install", "-d", "-m", "700", "-o", "postgres", "/var/lib/postgresql/backup")
     execute("replica", "gosu", "postgres", "pg_basebackup", "-U", "verity_bootstrap",
@@ -205,8 +268,69 @@ def failover(image, expected, pending, pending_id):
     new_id = receipt(api, "ingestor", 202, capture("after-promotion", 23))["eventId"]
     verify("replica", {**expected, pending_id: 17, new_id: 23})
     print("failover through new posting seconds", round(time.monotonic() - begin, 3))
-    verify("rebuilt", {**expected, pending_id: 17, new_id: 23})
+    committed = {**expected, pending_id: 17, new_id: 23}
+    verify("rebuilt", committed)
+    assert sql("replica", "show archive_mode") == "on"
+    sql("replica", "select pg_switch_wal()")
+    print("child restore point", sql("replica", "select pg_create_restore_point('after_failover')"))
+    cutoff = sql("replica", "select clock_timestamp()")
+    # A synchronous acknowledgement must stall while the only standby is unavailable.
+    docker("stop", project + "-rebuilt")
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(receipt, api, "ingestor", 202, capture("beyond-promotion", 31))
+        wait_for(lambda: int(sql("replica", """select count(*) from pg_stat_activity
+            where usename='verity_runtime' and wait_event='SyncRep'""")) > 0, "sync wait")
+        assert not future.done()
+        docker("start", project + "-rebuilt")
+        beyond = future.result()["eventId"]
+    print("PASS synchronous commit waited for replacement standby restart")
+    verify("replica", {**committed, beyond: 31})
+    verify("rebuilt", {**committed, beyond: 31})
+    segment = sql("replica", "select pg_walfile_name(pg_switch_wal())")
+    assert segment.startswith("00000002")
+    wait_for(lambda: sql("replica", "select last_archived_wal from pg_stat_archiver") == segment, "child WAL")
+    history = execute("replica", "cat", "/var/lib/postgresql/archive/00000002.history")
+    assert history.split()[0] == "1"
+    print("child archive", segment, "history", history)
     docker("stop", *[project + "-" + name for name in ("replacement", "worker-a", "worker-b")])
+    return committed, beyond, segment, cutoff, system_id
+
+
+def restore(source, service, timeline, target, fault="", segment="", by_time=False):
+    begin = time.monotonic()
+    mounts = ()
+    setup = "cp -a /src/archive /dst/archive\n"
+    if timeline == 2:
+        mounts = ("-v", project + "-replica:/child:ro")
+        setup += "cp -a /child/archive/00000002* /dst/archive/\n"
+    if fault == "missing":
+        setup += f"mv /dst/archive/{segment} /dst/withheld\n"
+    elif fault == "truncated":
+        setup += f"test -s /dst/archive/{segment} && truncate -s 64 /dst/archive/{segment}\n"
+    volume = clone_backup(source, service, setup + f"""cat >>postgresql.auto.conf <<'EOF'
+archive_mode = off
+restore_command = 'cp /var/lib/postgresql/archive/%f %p'
+recovery_target_{'time' if by_time else 'name'} = '{target}'
+recovery_target_timeline = '{timeline}'
+recovery_target_action = 'promote'
+EOF
+touch recovery.signal
+chown postgres postgresql.auto.conf recovery.signal""", mounts=mounts)
+    start(service, postgres, ["-v", volume + ":/var/lib/postgresql"])
+    if fault:
+        name = project + "-" + service
+        wait_for(lambda: docker("inspect", "-f", "{{.State.Running}}", name) == "false", fault)
+        assert docker("wait", name) != "0"
+        logs = subprocess.run(["docker", "logs", name], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, check=True).stdout
+        assert segment in logs and ("recovery ended before configured recovery target was reached" in logs
+                                    or "has wrong size" in logs
+                                    or "recovery target timeline 2 does not exist" in logs), logs[-1400:]
+        print("PASS rejected", fault, segment)
+        return
+    ready(service)
+    wait_for(lambda: sql(service, "select pg_is_in_recovery()") == "f", "promotion")
+    print("PITR", timeline, target, "seconds", round(time.monotonic() - begin, 3))
 
 
 def drill(revision, previous):
@@ -220,7 +344,7 @@ def drill(revision, previous):
     docker("network", "create", "--subnet", sys.argv[3], project)
     start("primary", postgres, ["-e", "POSTGRES_USER=verity_bootstrap", "-e", "POSTGRES_DB=verity",
           "-v", str(Path("infra/init-db.sh").resolve()) + ":/docker-entrypoint-initdb.d/10-runtime.sh:ro"],
-          ["-c", "archive_mode=on", "-c", "archive_command=cp %p /var/lib/postgresql/archive/%f"],
+          archive_settings,
           ["POSTGRES_PASSWORD", "VERITY_DB_PASSWORD", "VERITY_MIGRATION_PASSWORD"])
     execute("primary", "install", "-d", "-o", "postgres", "-m", "700", "/var/lib/postgresql/archive")
     ready("primary")
@@ -254,20 +378,7 @@ def drill(revision, previous):
     pending_id = receipt(api, "ingestor", 202, pending)["eventId"]
     assert sql("primary", "select count(*) from work_items where status <> 'DONE'") == "1"
     docker("stop", project + "-api")
-    begin = time.monotonic()
-    volume = clone_backup(source, "restore", """cp -a /src/archive /dst/archive
-cat >>postgresql.auto.conf <<'EOF'
-archive_mode = off
-restore_command = 'cp /var/lib/postgresql/archive/%f %p'
-recovery_target_name = 'verified_target'
-recovery_target_action = 'promote'
-EOF
-touch recovery.signal
-chown postgres postgresql.auto.conf recovery.signal""")
-    start("restored", postgres, ["-v", volume + ":/var/lib/postgresql"])
-    ready("restored")
-    wait_for(lambda: sql("restored", "select pg_is_in_recovery()") == "f", "promotion")
-    print("PITR seconds", round(time.monotonic() - begin, 3))
+    restore(source, "restored", 1, "verified_target")
     verify("restored", expected)
     rollback = application("rollback", old, "restored", "api")
     assert receipt(rollback, "auditor", 200, event_id=second_id)["processingStatus"] == "DONE"
@@ -279,7 +390,21 @@ chown postgres postgresql.auto.conf recovery.signal""")
     verify("restored", {**expected, third_id: 7})
     print("PASS rollback authorization, receipt history and new posting")
     docker("stop", project + "-rollback", project + "-old-worker")
-    failover(image, {**expected, late_id: 1}, pending, pending_id)
+    committed, beyond, segment, cutoff, system_id = failover(image, {**expected, late_id: 1}, pending, pending_id)
+    stale_copy(source, system_id)
+    restore(source, "nohistory", 2, "after_failover", "missing", "00000002.history")
+    restore(source, "missing", 2, "after_failover", "missing", segment)
+    restore(source, "truncated", 2, "after_failover", "truncated", segment)
+    restore(source, "clock", 2, cutoff, by_time=True)
+    verify("clock", committed)
+    restore(source, "child", 2, "after_failover")
+    verify("child", committed)
+    recovered = application("recovered", image, "child", "api")
+    receipt(recovered, "auditor", 404, event_id=beyond)
+    assert receipt(recovered, "ingestor", 200, pending)["eventId"] == pending_id
+    application("recovered-worker", image, "child", "worker")
+    fresh = receipt(recovered, "ingestor", 202, capture("post-restore", 11))["eventId"]
+    verify("child", {**committed, fresh: 11})
     # Corrupt only an ephemeral copy. The verified base backup stays mounted read-only.
     docker("run", "--rm", "--network=none", "-v", source + ":/src:ro", postgres,
            "sh", "-ec", """cp -a /src/backup /tmp/damaged

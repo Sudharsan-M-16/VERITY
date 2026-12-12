@@ -1,5 +1,36 @@
 # Enterprise release and recovery drill
 
+## Cross-timeline extension from 2f2951a
+
+[Run 40 output](2026-12-12-timeline.log). Same application and rollback images as below. No differences in Dockerfile, .mvn, mvnw, pom.xml or src between 10ee703 and 2f2951a. Windows reported 192,804,233,216 bytes free, 1,785,732 KiB available memory and 2% CPU load. Fedora WSL reported 14,990 MiB available memory and 844 GiB free inside the guest. No other running Docker workload was listed at preflight.
+
+```sh
+python3 -u verify/recovery_drill.py 10ee703ccc9f69dfe5d3585052eb41d255f17327 verity-v22-rollback:3008a33 10.96.40.0/24
+python3 -m unittest discover -s verify -p 'test_*.py'
+python3 verify/check_release_policy.py
+sh scripts/check-local-provenance.sh 10ee703
+```
+
+Run 38 failed because the first control checkpoint still showed timeline 1 after promotion. The server log showed timeline 2 selected at 09:41:57.995 UTC and the forced checkpoint completed at 09:41:58.168. The verifier now waits for both conditions. Run 39 passed both named recoveries and three damaged-input tests. Its fence, redundancy and verified posting times were 5.756, 8.149 and 14.294 seconds. Run 40 added controller interruption, stale copy rejection and timestamp selection. These are small functional trials with different checks.
+
+Run 40 used the original 50,448 KiB physical backup for every restore. Backup including verification took 0.627 s. Each writer archives locally to its own directory. The standby starts archiving on promotion. The recovery helper combines parent WAL with child history and child WAL from read-only mounts. The fork was at 0/5000CC0. A forced switch put the new restore point in segment 000000020000000000000008. Missing history, missing segment and 64-byte truncation each caused PostgreSQL to exit with a recovery error. A modified base failed pg_verifybackup. No arbitrary corruption coverage is implied.
+
+| Test | Observed result |
+| --- | --- |
+| Timeline 1 named target, then old API and worker | 1.257 s to writable, 901 + 99 = 1,000 minor units. Later receipt invisible. Authorized posting added 7. |
+| Network disconnect while original primary running | Controller rejected promotion. Stopped and detached original before requesting promotion. |
+| Controller exited immediately after asynchronous request | Resumed on timeline 2. Fence to promotion 5.351 s, replacement synchronous standby 7.635 s, verified new posting 13.706 s from fault injection. |
+| Interrupted 17-unit posting and lost response replay | All four acknowledged IDs preserved, zero lost. Two workers produced one effect each for the pending and new 23-unit receipts. Both nodes matched 1,041. |
+| Only synchronous standby stopped | Runtime backend observed waiting on SyncRep, client response outstanding. Standby restart released commit. Both nodes reached 1,072. |
+| Former primary copy | Same system ID on timeline 1 rejected by writer selection. Copy was read-only by default and lacked network access. |
+| Timeline 2 timestamp and named target | 1.354 and 1.424 s to writable respectively. Both held exactly five journals totaling 1,041. The later 31 was deliberately excluded. Replaying the pending ID and posting 11 produced six journals totaling 1,052. |
+
+All 12 states matched expected receipt IDs, journal counts and both lines per event against a hand-calculated capture fixture. Eight SQL invariants per state returned zero violations (96 checks). Times include clone and verification for PITR, exclude application startup for PITR, and include application replacement for failover through posting. The local failover observation met the proposed 60 s target. No automatic election, forced loss of the PostgreSQL promotion process itself, hostile administrator, multi-host or off-host test. Controller exit is distinct from database termination. Synchronous flush can stall admission and does not imply replay visibility.
+
+## Local inventory and signature
+
+16 Python tests passed, zero failures or skips. Offline workflow checks accepted two and rejected six scenarios. OpenSSH verified an ephemeral Ed25519 fixture signature over a CycloneDX JSON inventory. An unauthorized identity and modified payload were rejected. Two inventories of the same immutable image compared byte-for-byte equal. BOM SHA-256 `470adce9aafbdbaab3a1ab86b1460dc5dd0b50a6079b47a876c991faf4eb3532`, app.jar SHA-256 `1047188f8ea9dd82b145a3325945f0e31aae62bc98df0b4d5226af1f4957998b`. Run directory `.local/provenance-YjfFwRDy`. Counts cover 79 nested jars and 140 installed dpkg packages. This excludes unmanaged binaries and dependency relationships. No schema validation, CVE clearance, trusted builder attestation, independent signer or hosted release approval. Never trust the fixture signer for deployment.
+
 Tested application revision `10ee703ccc9f69dfe5d3585052eb41d255f17327` on Windows and FedoraLinux-42 WSL using Docker, PostgreSQL 18.7 and synthetic INR captures. Windows reported 3,015,704 KiB free RAM, 23% CPU load and 202,777,264,128 free bytes on C. WSL reported 14,989 MiB available and 847 GiB guest filesystem space. The host disk limits actual growth. The fixture uses a small database, loopback ports assigned by Docker, and one network per run. The existing port 5432 listener stays outside the drill.
 
 ## Reproduce from the repository root
