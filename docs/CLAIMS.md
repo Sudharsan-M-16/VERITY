@@ -1,5 +1,7 @@
 # Verified portfolio claims
 
+Local Enterprise harness `4f1ee04` restored a timeline 1 PostgreSQL backup through promotion to timeline 2, detected three invalid recovery inputs and checked 96 SQL outcomes across 12 synthetic financial states. The original application image was `10ee703`. [Measured scope](evidence/2026-12-12-recovery-drill.md). At `878e0e4`, a [signed INR statement drill](design/contracts.md#synthetic-bank-credit-csv-v1) preserved receipt identity on replay and verified exact postings for two synthetic credits. Neither exercise used a real bank or an independent host.
+
 Enterprise local experiment at `10ee703` recovered a pending capture across a manually fenced primary failure and verified exact INR journals after promotion. A separate physical restore excluded a later capture and accepted a new posting through the rollback image. [Evidence and scope](evidence/2026-12-12-recovery-drill.md)
 
 OMEGA is published on GitHub at `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a`. It carries the locally verified candidate with documentation updates. Hosted OMEGA verification is pending. The V13 hosted result below remains historical. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)

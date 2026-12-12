@@ -9,6 +9,7 @@ services:
     command: ["--config.file=/etc/prometheus/verity.yml", "--storage.tsdb.retention.time=2d"]
     volumes:
       - ./infra/monitoring/prometheus.yml:/etc/prometheus/verity.yml:ro
+      - ./infra/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
       - ${VERITY_MONITOR_SECRET_FILE:?required}:/etc/prometheus/verity-password:ro
     depends_on: [api]
   grafana:

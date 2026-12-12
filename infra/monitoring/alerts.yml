@@ -1,0 +1,29 @@
+groups:
+  - name: verity
+    rules:
+      - alert: VerityScrapeUnavailable
+        expr: up{job="verity"} == 0 or absent(up{job="verity"})
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Check API readiness and the monitor credential"}
+      - alert: VerityQueueSnapshotUnavailable
+        expr: up{job="verity"} == 1 unless on(job, instance) verity_queue_snapshot_up{job="verity"} == 1
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Queue state unknown, check database connectivity and metrics refresh"}
+      - alert: VerityQueueDelayed
+        expr: |
+          max by (job) (verity_queue_oldest_ready_seconds{job="verity"}
+            and on(job, instance) (verity_queue_snapshot_up{job="verity"} == 1)
+            and on(job, instance) (up{job="verity"} == 1)) > 120
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Inspect ready work age, worker progress and database waits"}
+      - alert: VerityQuarantinedWork
+        expr: |
+          max by (job) (verity_queue_items{job="verity",state="QUARANTINED"}
+            and on(job, instance) (verity_queue_snapshot_up{job="verity"} == 1)
+            and on(job, instance) (up{job="verity"} == 1)) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Investigate isolated work before any authorized redrive"}

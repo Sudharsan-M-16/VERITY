@@ -1,5 +1,16 @@
 # External reproduction
 
+## Enterprise recovery and bank evidence worksheet
+
+Record reviewer identity, review date, source SHA, image IDs, available storage and independent expected results before running. Keep credentials, raw backups and signer private keys out of reports. Leave review pending until a second person records their own findings.
+
+1. Rebuild the two pinned revisions using the [recovery commands](evidence/2026-12-12-recovery-drill.md). Compare archive hashes before interpreting image differences. Repeat the release policy and provenance checks. Explain why accepting a disposable signer cannot authorize a release.
+2. Predict journal totals from the capture inputs before running the recovery harness. Record fork LSN, history, chosen timestamp, excluded receipt, duplicate count, failover and restore times. Confirm negative restores exited with the expected class of error. Compare raw output against the [reference run](evidence/2026-12-12-timeline.log).
+3. For a genuine off-host trial, use two separately authorized physical hosts. On the first host preserve a verified base, both WAL directories with history, the selected cutoff, independent expected IDs and amounts, checksums, role inventory and required historical keys. Encrypt backups, transfer over an approved private channel and keep decryption credentials separate. Verify the manifest and pg_verifybackup on the second host while isolated from the first. Start timing at declared service loss. Reuse the restore settings from verify/recovery_drill.py with a fresh destination, writing only to copies. Fence the original before enabling any new writer. Confirm target, privileges, authorized reads, exact journal lines, all SQL invariants, replay and a new synthetic posting. Stop timing at verified service recovery. Report every missing acknowledged ID separately from deliberate exclusions. Do not connect divergent branches.
+4. Run the [bank fixture](design/contracts.md#synthetic-bank-credit-csv-v1). Independently derive both journal lines per record. Record disagreements, unexpected permissions, setup obstacles and any corrections needed. Record a separate verdict per test with artifacts, assumptions and residual risks.
+
+Off-host execution, independent engineering review and accounting sign-off remain pending.
+
 Use a clean local copy, Windows PowerShell 7, Java 21, Python 3.12, and Fedora WSL with working Docker Compose. Commands operate on synthetic data and create uniquely named disposable projects. Select unused loopback ports and Docker subnets if the documented defaults are occupied.
 
 ## Reproduce the base gate

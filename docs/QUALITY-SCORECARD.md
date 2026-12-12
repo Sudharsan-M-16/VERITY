@@ -1,5 +1,19 @@
 # Evidence scorecard
 
+### Enterprise qualification
+
+Status applies only to the acceptance check in each row. Historical baselines below retain their original scope. No numerical rating is inferred.
+
+| Dimension and criterion | Implementation and revision | Method, result and evidence | Status and remaining limit |
+| --- | --- | --- | --- |
+| Distributed execution and concurrency, preserve acknowledged IDs | verify/recovery_drill.py 4f1ee04 | [Run 40](evidence/2026-12-12-timeline.log) interrupted a worker and promotion controller. Four pre-fault IDs survived including one unfinished posting. | VERIFIED_LOCALLY with operator fence, no automatic election |
+| Database and disaster recovery, target selection across timelines | verify/recovery_drill.py 4f1ee04 | [Timestamp and named recovery](evidence/2026-12-12-recovery-drill.md) both yielded five exact journals. Missing history and damaged WAL failed closed. | VERIFIED_LOCALLY on one host. Off-host BLOCKED on hardware |
+| Release inventory, identity and mutation detection | verify/release_inventory.py 4f1ee04 | [OpenSSH verification](evidence/2026-12-12-recovery-drill.md) accepted fixture and rejected two negatives | VERIFIED_LOCALLY. Protected release BLOCKED on independent approval and remote configuration |
+| Integration, provenance and financial correctness, stable signed credits | scripts/import_bank.py 878e0e4 | [Real PostgreSQL fixture](design/contracts.md#synthetic-bank-credit-csv-v1) checked two events, exact accounts, 409 and replay | VERIFIED_LOCALLY for synthetic INR credits only. FX DEFERRED pending policy |
+| Enterprise capacity and cost, sustained tenant fairness | bench/ and scripts/run-container-workload.ps1 | No current capacity measurement. Historic 100k figures belong to OMEGA. | NOT_STARTED for final Enterprise build |
+| Operational detection | infra/monitoring/alerts.yml | [Four rule tests and isolated scrape outage](OPERATIONS-RUNBOOK.md#prometheus-triage) | VERIFIED_LOCALLY for evaluation. No external notification or availability guarantee |
+| Independent validation and ownership | [Worksheet](EXTERNAL-REPRODUCTION.md) and [owner lab](LEARNING.md) | No external participant or owner results recorded | BLOCKED on human execution |
+
 | Dimension | Observed baseline | Gap |
 | --- | --- | --- |
 | Enterprise recovery | [Local physical recovery and manually fenced promotion](evidence/2026-12-12-recovery-drill.md) passed on synthetic captures. | Off-host recovery, repeated failures, independent review and hosted release protection remain open. |

@@ -15,8 +15,12 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 | V21 Identity and access | Local OIDC with privileged OTP, HTTPS and shared PostgreSQL sessions, federated logout, tenant grants and revocation, encrypted producer provisioning, producer and wrapping-key rotation | Local gate passed on two API instances. Production PKI, external identity provider policy, and multi-host deployment remain outside the fixture. [Assurance evidence](evidence/2026-12-11-enterprise-v21-assurance.md) |
 | V22 Staging | Hardened two-API HTTPS/OIDC staging, read-only API credential mounts, release approval workflow and previous-version restore | Secure browser and SQL rerun, missing-credential check, local release policy, and earlier rollback rehearsal passed. GitHub returned HTTP 404 on December 12, so protected hosted execution remains open. [Staging evidence](design/enterprise-staging.md) |
 | V22 release | Committed archive, image manifests and protected main checks | [Compatible rollback and policy checks](evidence/2026-12-12-recovery-drill.md) passed locally. Hosted approval remains blocked. |
-| V23 availability | Synchronous standby, manual fence, interrupted worker, two replacement workers | [Same-host promotion and rebuild](evidence/2026-12-12-recovery-drill.md) passed. Stale-node controls and wider failure matrix remain open. |
-| V24 recovery | Physical backup, continuous WAL archive, named restore point and corrupt-copy check | [Local PITR](evidence/2026-12-12-recovery-drill.md) passed. Retention enforcement and off-host recovery remain open. |
-| V25–V29 | Enterprise gates specified | Pending prerequisite verification. |
+| V23 availability | SyncRep stall, network isolation, controller exit, stale copy exclusion, worker replacement | [4f1ee04 same-host drill](evidence/2026-12-12-timeline.log) passed. Operator fencing required. Multi-host failover and automated routing remain open. |
+| V24 recovery | Child WAL archive, named and timestamp recovery from parent backup, missing and damaged inputs | [4f1ee04 local PITR](evidence/2026-12-12-recovery-drill.md) passed. Automatic retention and independent off-host recovery remain open. |
+| V25 integration | Bounded signed INR credit import, checksummed preflight, replay | [878e0e4 bank contract](design/contracts.md#synthetic-bank-credit-csv-v1) verified locally. General FX, new currency policies and external integrations remain open. |
+| V26 capacity | Existing OMEGA baselines | New Enterprise workload ladder pending. |
+| V27 operations | [Queue and scrape triage](OPERATIONS-RUNBOOK.md) | Local rule evaluation only. Production paging and objectives pending. |
+| V28 review | [Recovery worksheet](EXTERNAL-REPRODUCTION.md) | Independent human execution pending. |
+| V29 qualification | [Evidence scorecard](QUALITY-SCORECARD.md) | Blocked on earlier gates and external review. |
 
 V20 passed under the owner-approved scope on December 10, 2026. [Closure evidence](evidence/2026-12-10-enterprise-v20-closure.md) · [Expanded workflow evidence](evidence/2026-12-10-enterprise-v20-expanded.md)

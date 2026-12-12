@@ -1,5 +1,20 @@
 # Local operations runbook
 
+## Prometheus triage
+
+December 12, 2026 local drill from 878e0e4 with the monitoring overlay changes. Run `sh scripts/check-alerts.sh --outage` under Fedora WSL. The pinned Prometheus 3.16.0 config validated four rules and three synthetic test groups passed nine alert assertions including suppression and resolution. A real server reported `VerityScrapeUnavailable` firing for api:8080 at poll 15 (five-second sleep per poll). Local log `.local/alert-outage-3.log`. Initial promtool storage failed under a read-only root. A 64 MiB noexec tmpfs fixed test storage. The first live mount failed because Docker could not create the password mount under a read-only directory. An intermediate mount change omitted the test fixture. The final script mounts the whole directory only during rule tests and individual files for the server.
+
+Use `sh scripts/check-alerts.sh` from the repository root in Fedora WSL. Add `--outage` for a real isolated Prometheus without an API, no published ports and a bounded temporary data directory. This intentionally produces a firing scrape alert. No pager is configured. The thresholds below are proposed local detection policies. They do not establish a production availability or latency objective.
+
+| Signal | Trigger | Action and recovery evidence |
+| --- | --- | --- |
+| VerityScrapeUnavailable | Target down or job absent for 1 minute | Check API health and target discovery. Verify the monitor role, password mount and scrape path without printing credentials. Expect up=1 and resumed samples. |
+| VerityQueueSnapshotUnavailable | Healthy scrape without successful queue snapshot for 1 minute | Inspect datasource availability, grants, refresh task and pool waits. Treat queue counts as unknown. Confirm snapshot_up=1 before relying on age. |
+| VerityQueueDelayed | Oldest READY or due RETRY receipt over 120 seconds for 2 minutes | Compare worker progress, database locks and SyncRep waits. Check replication before increasing worker count. Never weaken synchronous commit to drain faster. Confirm falling age, receipt completion and SQL invariants. |
+| VerityQuarantinedWork | At least one quarantined item for 1 minute | Preserve failure evidence and isolate the cause. Require an authorized recovery path. Do not edit ledger rows or invent replacement identities. Verify journal counts after replay. |
+
+If correctness is uncertain, pause new admission, preserve receipts and escalate to the database and financial owners. Reconcile before resumption. Snapshot gauges cover shared state. Alert once per job using the maximum across healthy observers. Scrape failures remain per target. A stuck refresh that keeps exposing its last successful value requires separate freshness monitoring.
+
 Use this runbook for disposable VERITY deployments with synthetic data. Identify the project and database before restarting services or applying repair commands. Record the revision, project name, timestamps, redacted logs, observed status and evidence paths before changing state.
 
 ## Storage interruption and resume

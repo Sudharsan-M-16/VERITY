@@ -1,0 +1,52 @@
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - {series: 'up{job="verity",instance="api"}', values: '1x16'}
+      - {series: 'up{job="verity",instance="peer"}', values: '1x16'}
+      - {series: 'verity_queue_snapshot_up{job="verity",instance="api"}', values: '1x16'}
+      - {series: 'verity_queue_snapshot_up{job="verity",instance="peer"}', values: '1x16'}
+      - {series: 'verity_queue_oldest_ready_seconds{job="verity",instance="api"}', values: '120 121x8 0x6'}
+      - {series: 'verity_queue_oldest_ready_seconds{job="verity",instance="peer"}', values: '120 121x8 0x6'}
+      - {series: 'verity_queue_items{job="verity",instance="api",state="QUARANTINED"}', values: '1x5 0x10'}
+    alert_rule_test:
+      - {eval_time: 2m, alertname: VerityQueueDelayed, exp_alerts: []}
+      - eval_time: 2m15s
+        alertname: VerityQueueDelayed
+        exp_alerts:
+          - exp_labels: {job: verity, severity: warning}
+            exp_annotations: {summary: "Inspect ready work age, worker progress and database waits"}
+      - {eval_time: 2m30s, alertname: VerityQueueDelayed, exp_alerts: []}
+      - eval_time: 1m
+        alertname: VerityQuarantinedWork
+        exp_alerts:
+          - exp_labels: {job: verity, severity: warning}
+            exp_annotations: {summary: "Investigate isolated work before any authorized redrive"}
+      - {eval_time: 2m, alertname: VerityQuarantinedWork, exp_alerts: []}
+  - interval: 15s
+    input_series:
+      - {series: 'up{job="verity",instance="api"}', values: '1x12'}
+      - {series: 'up{job="verity",instance="peer"}', values: '0x12'}
+      - {series: 'verity_queue_snapshot_up{job="verity",instance="api"}', values: '0x12'}
+      - {series: 'verity_queue_oldest_ready_seconds{job="verity",instance="api"}', values: '999x12'}
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: VerityScrapeUnavailable
+        exp_alerts:
+          - exp_labels: {job: verity, instance: peer, severity: critical}
+            exp_annotations: {summary: "Check API readiness and the monitor credential"}
+      - eval_time: 1m
+        alertname: VerityQueueSnapshotUnavailable
+        exp_alerts:
+          - exp_labels: {job: verity, instance: api, severity: critical}
+            exp_annotations: {summary: "Queue state unknown, check database connectivity and metrics refresh"}
+      - {eval_time: 3m, alertname: VerityQueueDelayed, exp_alerts: []}
+  - interval: 15s
+    input_series: []
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: VerityScrapeUnavailable
+        exp_alerts:
+          - exp_labels: {job: verity, severity: critical}
+            exp_annotations: {summary: "Check API readiness and the monitor credential"}

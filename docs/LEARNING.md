@@ -1,6 +1,12 @@
 
 # Learning checkpoint
 
+## Owner lab · recovery and settlement
+
+Trace `promote`, `failover` and `restore` in [the drill](../verify/recovery_drill.py). Draw the timeline 1 fork, timeline 2 and both independent restore branches. Mark what the client knows when a commit waits on SyncRep. Explain why an acknowledged WAL flush and replay visibility differ. Defend the stop-and-detach requirement if the controller can reach only the standby. Identify what an administrator could still override.
+
+Before reading [run 40](evidence/2026-12-12-timeline.log), predict the ledger at both restore points and after replay. Explain how the missing-history test could fail even with every child segment present. Then trace [bank import](../scripts/import_bank.py) through SignedIngestion, Receipts and PostingPolicy. Change one cent in a synthetic copy. Predict the separate outcomes of a stale file checksum, a fresh signature on a conflicting identity and a retry with an identical event. Explain why the two bank credits do not prove a payout matched. Record your own answers and observations. This exercise remains pending.
+
 ## Enterprise recovery exercise
 
 Read [the drill](../verify/recovery_drill.py) and predict the balances at the backup, named restore point and promotion. Explain why a receipt can survive a failed worker transaction, why replay must return the original ID, and why synchronous replication still needs fencing. Compare the cost of blocking writes during standby loss with the risk of asynchronous replication. Independently reproduce the drill and record any disagreements with the [observed results](evidence/2026-12-12-recovery-drill.md).
