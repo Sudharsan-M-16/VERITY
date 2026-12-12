@@ -40,3 +40,7 @@ Status applies only to the acceptance check in each row. Historical baselines be
 ### Candidate delta ? 0ac8f83
 
 VERIFIED_LOCALLY for [reversal and traceability](evidence/2026-12-12-reversal.json), [runtime, formal checks and package verification](evidence/2026-12-12-rc.json), and [counterbalanced collector analysis](RESEARCH.md#reverse-order-and-spill-diagnosis). [Security scope and residuals](design/security-and-boundaries.md#enterprise-candidate-0ac8f83). The earlier row limitations still apply. Full console coverage, independent review, external deployment and production validation remain open.
+
+### Allocation and pacing update
+
+[Browser allocation and release](RELEASE-GATES.md#allocation-browser-verification) at 018b591 and [four paced workloads](RESEARCH.md#paced-tenant-trials) at 3d58718 are VERIFIED_LOCALLY. Manual review requires ID handoff. The finite trials establish progress and drain under the tested conditions. Long-duration overload, admission controls, independent review and off-host resilience remain open.

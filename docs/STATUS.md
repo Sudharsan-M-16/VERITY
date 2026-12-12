@@ -1,3 +1,7 @@
+# Enterprise allocation and workload checkpoint
+
+Start 1c4b144. Application 018b591. Paced harness 3d58718. Branch codex/verity-core. [Browser evidence](RELEASE-GATES.md#allocation-browser-verification) and [four clean paced trials](RESEARCH.md#paced-tenant-trials) passed. [Release record](RELEASE-CANDIDATE.md). Java financial logic and schema unchanged. No Enterprise hosted workflow requested. Previous candidate entries below are historical.
+
 # Enterprise candidate checkpoint - 2026-12-12
 
 Local codex/verity-core from clean 4903fae4f96bd15ace99fabf4b647bd80dbd249f. Application 0ac8f83bcad33696c72f3026d118906ef7be1c21. Resolve the evidence revision with `git log -1 --format=%H -- docs/STATUS.md`. Master b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378 unchanged. No remote action. Disposable stacks stopped, no running Docker containers seen after checks. Retained .local evidence, images and volumes consume storage. Recheck capacity before new runs. No million-payment attempt.

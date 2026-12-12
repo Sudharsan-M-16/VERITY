@@ -32,3 +32,7 @@ V20 extension on 5fedd4d plus [shortfall console changes](RELEASE-GATES.md#short
 [Reproduction and gate results](RELEASE-CANDIDATE.md) cover V20 reversal, V21 two-instance identity, V22 local artifact and policy checks, V27 inventory and V29 local regression. [V25 fixture limits](adr/0014-cross-currency-review.md), [V26 reverse-order results](RESEARCH.md#reverse-order-and-spill-diagnosis) and [external gates](EXTERNAL-REPRODUCTION.md#candidate-evaluation-handoff) remain separately qualified. No hosted or off-host release claim.
 
 V20 [allocation workflow](RELEASE-GATES.md#allocation-browser-verification) verified with local roles. Manual ID handoff and representative accessibility and usability review remain open.
+
+### Allocation and pacing update
+
+[Browser allocation and release](RELEASE-GATES.md#allocation-browser-verification) at 018b591 and [four paced workloads](RESEARCH.md#paced-tenant-trials) at 3d58718 are VERIFIED_LOCALLY. Manual review requires ID handoff. The finite trials establish progress and drain under the tested conditions. Long-duration overload, admission controls, independent review and off-host resilience remain open.

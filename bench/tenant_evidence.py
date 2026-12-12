@@ -61,6 +61,8 @@ def progress(project, seed):
         'progress_5s',(SELECT samples FROM history h WHERE h.tenant_id=ranked.tenant_id),
         'last_receipt_s',extract(epoch FROM max(received_at)-min(t0)),
         'tail_drain_s',extract(epoch FROM max(completed_at)-max(received_at)),
+        'receipt_to_done_ms',percentile_cont(ARRAY[0.5,0.95,0.99]) WITHIN GROUP
+            (ORDER BY extract(epoch FROM completed_at-received_at)*1000),
         'done',count(*) FILTER(WHERE status='DONE' AND completed_at>=received_at),
         'first_done_s',extract(epoch FROM min(completed_at)-min(t0)),
         'last_done_s',extract(epoch FROM max(completed_at)-min(t0)),

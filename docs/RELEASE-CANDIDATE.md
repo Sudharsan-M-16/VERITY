@@ -1,3 +1,7 @@
+# Enterprise allocation qualification
+
+Console source 018b591, workload source 3d58718. The [allocation extension](RELEASE-GATES.md#allocation-browser-verification) supersedes the previous UI gap below. [Paced admission and recovery](RESEARCH.md#paced-tenant-trials) cover finite bursts. The previous inventory remains specific to 0ac8f83. Hosted Enterprise verification and independent review remain open.
+
 # Enterprise local candidate ? 2026-12-12
 
 Application source `0ac8f83bcad33696c72f3026d118906ef7be1c21` on codex/verity-core. [Filtered gate output](evidence/2026-12-12-rc.json) and [CycloneDX inventory](evidence/2026-12-12-rc-bom.json). Release qualification remains open. No Enterprise hosted run, production deployment or independent approval. The archive digest identifies build inputs. Byte-identical independent rebuilds have not been demonstrated.
@@ -29,7 +33,7 @@ Open work includes recommendation and allocation-release UI, sustained overload 
 
 # VERITY OMEGA local release candidate
 
-Public release `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` contains the verified candidate and documentation updates. Hosted verification is pending. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)
+Public release `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` contains the verified candidate and documentation updates. Historical hosted verification passed on the later OMEGA revision 3d6fe5f. [Publication audit](STATUS.md#omega-publication-audit--2026-12-08)
 
 | Scope | Tested revision | Local result | Evidence and remaining limits |
 | --- | --- | --- | --- |

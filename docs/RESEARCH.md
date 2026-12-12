@@ -1,5 +1,30 @@
 # Evaluating correctness, fault tolerance and performance in VERITY
 
+### Paced tenant trials
+
+Clean 3d58718091df47b655f5f5eafb79da2f6c9d3c81, Windows with Fedora WSL, synthetic seed 52, PostgreSQL durability on. Windows reported 7,537,404 KiB free and 181,794,533,376 bytes available on C before the series. Two workers, eight HTTP clients, keyed claims, batches of eight. Two synchronized tenant senders divide the offered event budget proportionally to event count. This is closed-loop pacing with an initial batch per tenant. Client waits reduce realized admission. Each row is one trial, first tenant then second. Completion rate covers first scoped receipt through last durable completion. Tail is time from that tenant's final receipt to its final completion. Percentiles use database receipt and completion timestamps.
+
+| Run | Distribution and target events/s | Admission events/s | Aggregate durable events/s | Receipt to done p95 ms | Tail seconds |
+|---|---|---:|---:|---:|---:|
+| [71](evidence/2026-12-12-paced-71.json) | Balanced 150 | 72.6 / 72.4 | 145.78 | 251 / 237 | 0.10 / 0.06 |
+| [72](evidence/2026-12-12-paced-72.json) | Dominant 150 | 126.5 / 14.9 | 141.12 | 141 / 636 | 0.07 / 0.13 |
+| [73](evidence/2026-12-12-paced-73.json) | Dominant 350 | 244.2 / 34.6 | 210.05 | 4044 / 3857 | 4.20 / 3.87 |
+| [74](evidence/2026-12-12-paced-74.json) | Dominant 350, one worker killed | 244.2 / 34.6 | 135.32 | 13299 / 11024 | 13.78 / 11.63 |
+
+The smaller tenant completed 94 of 360 events by five seconds in 73 and 78 in 74. At ten seconds it had completed 233 and 162 respectively. Its largest gap between completions was 0.98 s in 74 even though oldest pending age reached 10.59 s. At the observed kill threshold 737 were ready and 575 done including warm-up. Exit 137 was non-OOM. The surviving worker drained both tenants. Monitoring recorded 44.7 to 47.3 MB WAL and only one or two Docker resource samples per trial. Those samples cannot bound peak CPU or memory. The tests show transient saturation and progress for these finite bursts. They establish neither a starvation bound nor a server admission-control guarantee. No long soak, sustained retry storm or performance attribution from single trials.
+
+Recreate inputs once using the generation loop below. From PowerShell 7 run serially with unused subnets. Use each printed evidence directory in the last command. The follow-up collector adds SQL p50/p95/p99 to the read-only progress replay. The retained JSON also includes per-container observed maxima from container-samples.log.
+
+```powershell
+./scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-balanced-1k -NetworkSubnet 10.96.71.0/24 -HttpPort 58371 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 150
+./scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.72.0/24 -HttpPort 58372 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 150
+./scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.73.0/24 -HttpPort 58373 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 350
+./scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.74.0/24 -HttpPort 58374 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 350 -WorkerLoss
+wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-622cf7392a-workload .local/enterprise-dominant-1k
+```
+
+All eight independent tenant checks used disk-backed state, verified every projection and compared receipt counts and digests. Each trial covered 1,000 payments, 3,650 receipts and 200 payouts. All 32 SQL counts were zero. Both tenant digests repeated across 72?74. Five-second progress is reconstructed from the stopped database, excluding warm-up. Raw trial IDs are in each record.
+
 ### Matched collector trials
 
 [Retained measurements](evidence/2026-12-12-probe-pair.json) on clean 4958a36, seed 52, 10,000 payments each. The trial order was probe then control. Both independently matched the same digest across 36,500 events, 2,000 payouts and 24,500 journals, with all eight SQL checks zero per trial.

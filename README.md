@@ -1,7 +1,23 @@
+# VERITY | Financial integrity and reconciliation
 
-# VERITY
+Follow a synthetic payment from a merchant order to its processor capture, bank settlement and double-entry journal. VERITY records disagreements, shows the evidence behind each decision and separates the person proposing a correction from the reviewer authorizing it.
 
-VERITY reconciles synthetic merchant, processor, and bank evidence. It preserves original event bytes and canonical identity, posts immutable double-entry journals, and explains differences using tenant-scoped source references.
+[Five-minute demo](docs/DEMO.md) ? [Run the console](docs/design/enterprise-console.md) ? [API](specs/openapi.json) ? [Release evidence](docs/RELEASE-CANDIDATE.md) ? [Reproduce the experiments](docs/RESEARCH.md)
+
+## What to try
+
+| Workflow | What to check |
+|---|---|
+| [Investigate a discrepancy](docs/design/enterprise-console.md) | Trace receipts, compare source and recorded times, add evidence and request independent review. |
+| [Allocate a split payout](docs/DEMO.md#allocate-a-split-payment-and-release-ownership) | Match 40 + 60 against 100, inspect ambiguity, approve a unique allocation and release it without moving money. |
+| [Correct a shortfall](docs/DEMO.md#reverse-a-synthetic-shortfall) | Compare ledger exports before and after a linked compensating journal. |
+| [Recover from a failure](docs/OPERATIONS-RUNBOOK.md) | Check accepted receipts and postings after worker loss, database restart or same-host recovery. |
+
+## How it works
+
+Java 21 and Spring Boot serve the console and API. PostgreSQL stores source evidence, worker claims, decisions, governance history and journals. Workers reconcile asynchronously. A Python reference implementation checks the financial outcome independently of the Java processor. [Security boundaries](docs/design/security-and-boundaries.md) ? [Engineering decisions](docs/adr/) ? [Quality scorecard](docs/QUALITY-SCORECARD.md)
+
+**Scope** ? Synthetic data only. Authoritative posting is INR-only. [FX valuation exercises](docs/adr/0014-cross-currency-review.md) are offline. Local verification covers specific failure models. Independent security assessment, off-host recovery, hosted Enterprise approval and production operation remain unverified.
 
 ## Local verification on Windows
 
@@ -26,7 +42,7 @@ docker compose -p verity-demo stop
 
 ## Enterprise operations console
 
-The opt-in V20 console uses the existing local API. Start a disposable browser-to-PostgreSQL verification with the [console runbook](docs/design/enterprise-console.md). [Enterprise requirements](docs/ENTERPRISE_PRD.md) and [traceability](docs/ENTERPRISE-TRACEABILITY.md) show the current scope.
+The opt-in Enterprise console uses the existing API for investigations, manual allocation and release, independently approved shortfall reversals, reporting and administration. Start a disposable browser-to-PostgreSQL verification with the [console runbook](docs/design/enterprise-console.md). [Enterprise requirements](docs/ENTERPRISE_PRD.md) and [traceability](docs/ENTERPRISE-TRACEABILITY.md) show the current scope.
 
 The demo verifies a 100,000 paise capture, a 2,000 paise fee, a 98,000 paise settlement, and a replay that returns the original receipt. See [STATUS](docs/STATUS.md) for the verified scope. The [master specification](docs/MASTER_PRD.md) governs VERITY. The historical ReconCore design remains in [docs/architecture](docs/architecture).
 
@@ -43,6 +59,8 @@ V13 adds [maker-checker approval and exclusive payout movement ownership](docs/d
 For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verification uses manual dispatch. Run the local command above for CI-equivalent checks without dispatching a hosted run.
 
 ## Verified workloads
+
+On Enterprise revision `1d6311b`, the [100,000-payment trial](docs/RESEARCH.md#enterprise-100k-qualification--2026-12-12) verified 365,000 completed receipts, 20,000 payouts and 245,000 journals. Admission averaged 1,455.985 events/s, while durable completion averaged 228.961 events/s. The p95 time from last payout receipt to final decision was 1,285.192 seconds. This was one synthetic workload with substantial backlog. [Paced tenant experiments](docs/RESEARCH.md#paced-tenant-trials) measure how that distinction affects smaller tenants and recovery after worker loss.
 
 OMEGA independently verified the application at 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. The later disk-backed admission and observed-state collector passed at 10,000 payments and in a separate two-tenant regression. See the [100k application benchmark](docs/evidence/2026-12-08-v17-100k.md), [collector evidence](docs/evidence/2026-12-08-bounded-collection.md), and [release manifest](docs/RELEASE-CANDIDATE.md).
 

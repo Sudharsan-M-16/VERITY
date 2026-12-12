@@ -48,3 +48,7 @@ OMEGA is published on GitHub at `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a`. It c
 ### Enterprise application 0ac8f83
 
 [Local release evidence](RELEASE-CANDIDATE.md) verifies a browser-driven analyst and reviewer reversal, original-journal linkage, exact financial CSV changes and replay safety. Local inventory covers 79 nested Java libraries and 140 installed Debian packages. This is an inventory, with no independent vulnerability clearance. [Both 10k pairs](RESEARCH.md#reverse-order-and-spill-diagnosis) reduced collector SQL time but disagree on throughput direction. No application acceleration claim.
+
+### Allocation and pacing update
+
+[Browser allocation and release](RELEASE-GATES.md#allocation-browser-verification) at 018b591 and [four paced workloads](RESEARCH.md#paced-tenant-trials) at 3d58718 are VERIFIED_LOCALLY. Manual review requires ID handoff. The finite trials establish progress and drain under the tested conditions. Long-duration overload, admission controls, independent review and off-host resilience remain open.
