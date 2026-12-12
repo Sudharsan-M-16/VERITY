@@ -1,5 +1,9 @@
 # VERITY checkpoint · 2026-12-04
 
+## Continuation from 4903fae ? 2026-12-12
+
+1aab103 recovered trial 62 and verified 63. [Spill and comparison](RESEARCH.md#reverse-order-and-spill-diagnosis). Offline [settlement review](adr/0014-cross-currency-review.md) tested via `python -m unittest discover -s verify -p 'test_*.py'` (29 passed, zero failures/skips). No live exchange accounting. Next verify console keyboard focus, reversal linkage and role separation.
+
 ## Enterprise checkpoint · 2026-12-12 · started at 927090a31456dcc53a487d02f0701acaa40c7d65
 
 Branch `codex/verity-core`. Clean start. Master SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` unchanged. Local only. Resolve this record's ending revision with `git log -1 --format=%H -- docs/STATUS.md`.
