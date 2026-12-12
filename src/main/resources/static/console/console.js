@@ -337,6 +337,110 @@ function reviewProposal(proposals, caseId, entry) {
   panel.querySelector("select").focus();
 }
 
+function allocations() {
+  const payout = ["payout", "Payout reference", {max: 120}];
+  const policy = ["version", "Payout policy version", {max: 10}];
+  const panel = node("div");
+  body.append(node("p", "Review bank movements against a payout. Allocation and release do not post journals."), panel);
+  function display(title, ...items) {
+    const heading = node("h2", title);
+    heading.tabIndex = -1;
+    panel.replaceChildren(heading, ...items);
+    heading.focus();
+  }
+  function version(value) {
+    if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) throw new Error("Invalid policy version.");
+    return Number(value);
+  }
+  function uuid(value) {
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) throw new Error("Enter a complete receipt or proposal UUID.");
+    return value;
+  }
+  function root(ref) {
+    if (!ref.trim() || ref === "." || ref === "..") throw new Error("Enter a payout reference.");
+    return "payouts/" + encoded(ref) + "/";
+  }
+  function draft(fields, label, submit) {
+    let key, id;
+    return form(fields, label, (values, signal) => {
+      const next = JSON.stringify(values);
+      if (key !== next) id = crypto.randomUUID();
+      key = next;
+      return submit(values, id, signal);
+    });
+  }
+  function evidence(data) {
+    return node("pre", JSON.stringify(data, null, 2));
+  }
+  function release(ref, entry) {
+    display(entry.releasedAt ? "Allocation released" : "Release proposal", node("p", ref), evidence(entry));
+    if (!entry.releasedAt && has("REVIEWER") && session.username !== entry.maker) {
+      panel.append(node("p", "Releases manual ownership. Automatic matching may reclaim eligible movements."),
+        form([["reason", "Release review reason", {max: 500}]], "Approve release", async (data, signal) => {
+          const posted = await api(root(ref) + "allocation-releases/" + entry.releaseId + "/approve", {signal, data});
+          if (!signal.aborted) release(ref, posted);
+        }));
+    }
+  }
+  function approval(ref, approved) {
+    display("Approval history", node("p", ref + " · Original approval. Current ownership may have changed."),
+      evidence(approved));
+    if (has("ANALYST")) panel.append(draft([
+      ["evidenceId", "Supporting receipt ID", {max: 36}], policy, ["reason", "Release reason", {max: 500}]
+    ], "Propose release", async (values, releaseId, signal) => {
+      const entry = await api(root(ref) + "allocation-releases", {signal, data: {
+        releaseId, recommendationId: approved.recommendationId, evidenceId: uuid(values.evidenceId),
+        policyVersion: version(values.version), reason: values.reason}});
+      if (!signal.aborted) release(ref, entry);
+    }));
+  }
+  function recommendation(view) {
+    const ref = view.payoutRef;
+    const path = root(ref) + "recommendations/" + view.recommendationId;
+    const status = view.outcome.status;
+    display("Recommendation · " + status, node("p", ref + " · " + view.createdBy + " · policy " + view.ruleVersion),
+      node("p", view.current ? "Current evidence" : "Stale evidence. Approval unavailable."),
+      node("p", "Recommendation ID " + view.recommendationId));
+    table("Movement evidence", ["Record", "Type", "Amount (minor)", "Currency", "Receipt", "Selection"],
+      view.evidence.map(row => [row.record, row.type, row.amount, row.currency, row.id,
+        row.id === view.request.anchorId ? "Anchor" : view.outcome.candidates.includes(row.id) ? "Candidate" : "—"]), panel);
+    if (view.overlaps.length) panel.append(node("p", "Overlapping recommendations require review: " + view.overlaps.join(", ")));
+    if (status !== "UNIQUE") panel.append(node("p", "No unique allocation. No approval is available."));
+    const details = node("details");
+    details.append(node("summary", "Pinned evidence and search settings"), evidence(view));
+    panel.append(details);
+    if (view.current && status === "UNIQUE" && has("REVIEWER") && view.createdBy !== session.username) {
+      panel.append(form([["note", "Allocation review note", {max: 500}]], "Approve allocation", async ({note}, signal) => {
+        const entry = await api(path + "/approval", {signal, data: {note, expectedRuleVersion: view.ruleVersion,
+          scopeDigest: view.scopeDigest}});
+        if (!signal.aborted) approval(ref, entry);
+      }));
+    }
+  }
+  function start() {
+    display("Review an allocation");
+    if (has("ANALYST")) panel.append(node("p", "Use the declaration or bank receipt ID from Payouts. Exact amount and time, up to six candidates."),
+      draft([payout, ["anchor", "Anchor receipt ID", {max: 36}], policy], "Generate recommendation",
+        async (values, recommendationId, signal) => {
+          const view = await api(root(values.payout) + "recommendations", {signal, data: {
+            recommendationId, anchorId: uuid(values.anchor), expectedRuleVersion: version(values.version),
+            candidateLimit: 6, amountToleranceMinor: 0, timeToleranceMinutes: 0}});
+          if (!signal.aborted) recommendation(view);
+        }));
+    panel.append(form([["ref", "Lookup payout", {max: 120}], ["id", "Record ID", {max: 36}],
+      ["kind", "Record type", {choices: [["recommendation", "Replay recommendation"],
+        ["approval", "Approval history"], ["release", "Release proposal"]]}]], "Inspect allocation",
+      async ({ref, id, kind}, signal) => {
+        const path = kind === "release" ? "allocation-releases/" + uuid(id) :
+          "recommendations/" + uuid(id) + (kind === "approval" ? "/approval" : "/replay");
+        const entry = await api(root(ref) + path, {signal});
+        if (!signal.aborted) ({recommendation: () => recommendation(entry), approval: () => approval(ref, entry),
+          release: () => release(ref, entry)})[kind]();
+      }));
+  }
+  start();
+}
+
 const pages = {
   Overview: [[], async signal => {
     const health = await fetch("/actuator/health", {credentials: "omit", signal}).then(response => response.json());
@@ -345,6 +449,7 @@ const pages = {
   }],
   Payments: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payment", "payments")],
   Payouts: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payout", "payouts")],
+  Allocations: [["AUDITOR", "ANALYST", "REVIEWER"], allocations],
   Investigations: [["AUDITOR", "ANALYST", "REVIEWER"], () => {
     const result = node("div");
     const filter = form([

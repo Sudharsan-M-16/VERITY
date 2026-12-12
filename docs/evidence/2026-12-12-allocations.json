@@ -1,0 +1,49 @@
+{
+  "allocation": {
+    "unique": "217dedfc-7ab5-4c7b-8338-52043b0d4771",
+    "releaseId": "dd2f50c7-6eff-4d9f-bc20-2d79e25aa3ea",
+    "stale": 409,
+    "ambiguous": 409,
+    "competing": 409,
+    "history": [
+      "MANUAL",
+      "RELEASED",
+      "AUTOMATIC"
+    ],
+    "ownershipOnlyDigest": "1548f214aceaab77645ca1dcdc152f8a"
+  },
+  "orderId": "198ef190-dc0a-4eee-9b66-b23869e183e7",
+  "captureId": "ed35a3db-7e52-463f-8ed5-ce070821d1ad",
+  "proposalId": "557188ca-223c-431d-9d34-004c2ca6121f",
+  "reversalOf": "788d4662-e28b-4253-9935-2b8795ab0c43",
+  "reportBeforeReversal": true,
+  "reversalMakerDenied": 403,
+  "reversalForeignLookup": 404,
+  "approvalRetry": 200,
+  "afterReversal": {
+    "receivableMinor": 100,
+    "bankMinor": 90,
+    "writeOffMinor": 0
+  },
+  "receivableMinor": 90,
+  "bankMinor": 90,
+  "writeOffMinor": 10,
+  "discrepancyMinor": 10,
+  "makerReview": 403,
+  "foreignLookup": 404,
+  "browserWriteDenials": 5,
+  "csvVerified": true,
+  "publishedPolicy": 2,
+  "recoveredRun": "68570f0e-053a-4535-b0d8-44063f031ad7",
+  "journalCountBeforeAllocationFixture": 5,
+  "invariants": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ]
+}

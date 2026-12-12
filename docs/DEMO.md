@@ -9,3 +9,9 @@
 ### Reverse a synthetic shortfall
 
 After a shortfall write-off, record the current policy version and original journal. In Investigations select Manually resolved, filter and open the payout. As analyst select Shortfall reversal, choose the statement receipt, enter the current policy version and a reason, then propose. Copy the returned proposal ID to the independent reviewer. The reviewer opens the same payout and adjustment, inspects the ID and checks the maker, journal, evidence, amount, policy and reason. Only after review enter a reason and approve. On response loss inspect the same ID before retrying. As auditor find the original in Reverses journal and compare historical exports. A reversal offsets the expense and restores receivables. It does not change the bank amount, release movements or erase the decision. The console currently requires manual ID handoff.
+
+### Allocate a split payment and release ownership
+
+In Payouts find the declaration receipt. In Allocations the analyst enters its UUID, payout reference and current policy version. The bounded search uses exact time and amount with up to six candidates. Check the anchor, candidates and overlapping recommendations. Give the recommendation ID and payout reference to a different reviewer. In Allocations choose Replay recommendation. Check the pinned digest and evidence before approving. Stale and ambiguous records cannot be approved.
+
+As analyst open Approval history using the same IDs. Provide a supporting receipt, current policy and reason to propose release. The reviewer looks up Release proposal using its new ID and payout reference, inspects the evidence and records the release reason. Look up the same ID after an interrupted response. Historical approval remains visible after release. Fresh eligible evidence can trigger automatic matching. The operator must transfer IDs between roles. No financial reversal is implied.

@@ -43,3 +43,7 @@ On 5fedd4d plus the console changes run PowerShell 7 `./scripts/verify-console.p
 ### Enterprise local candidate 0ac8f83
 
 [Reproduction and gate results](RELEASE-CANDIDATE.md) cover V20 reversal, V21 two-instance identity, V22 local artifact and policy checks, V27 inventory and V29 local regression. [V25 fixture limits](adr/0014-cross-currency-review.md), [V26 reverse-order results](RESEARCH.md#reverse-order-and-spill-diagnosis) and [external gates](EXTERNAL-REPRODUCTION.md#candidate-evaluation-handoff) remain separately qualified. No hosted or off-host release claim.
+
+### Allocation browser verification
+
+PowerShell 7 `./scripts/verify-console.ps1 -NetworkSubnet 10.96.68.0/24 -HttpPort 58370` on 1c4b144 plus console changes, fixture verity-console-8b8d359d9b. [Real Edge and PostgreSQL results](evidence/2026-12-12-allocations.json). A 40+60 split matched 100. A second eligible solution forced ambiguity. Stale, ambiguous and competing approvals each returned 409. Both ownership actions rejected maker-role writes and foreign reads and accepted reviewer replay. The entire journal and line digest stayed unchanged before and after each ownership action. After reversal of one bank receipt, replacement and closure, historical reads returned MANUAL, no ownership and AUTOMATIC. The five journals refer to the separate shortfall test before additional ingestion. Eight zero SQL counts. These browser checks exercise serialized conflicts. The Java suite separately covers races.

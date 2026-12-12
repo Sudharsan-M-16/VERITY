@@ -415,6 +415,125 @@ async function main() {
     assert.match(after, /"ledger","PROCESSOR_RECEIVABLE","INR","balanceMinor","100"/);
     assert.match(after, /"ledger","BANK_CASH","INR","balanceMinor","90"/);
     assert.match(after, /"ledger","SETTLEMENT_SHORTFALL_EXPENSE","INR","balanceMinor","0"/);
+    // A separate payout fixture starts after the original five-journal checks.
+    const alloc = "manual-console";
+    const ambiguous = "ambiguous-console";
+    const root = base + "/api/v1/payouts/" + alloc;
+    const login = async user => { await signOut(); await signIn(user); };
+    const ledgerDigest = () => postgres(`SELECT md5(string_agg(row_to_json(x)::text,',' ORDER BY row_to_json(x)::text))
+      FROM (SELECT j.*,to_jsonb(l) AS detail FROM journals j JOIN journal_lines l USING (tenant_id,journal_id,currency)) x`);
+    const cutoff = () => postgres("SELECT clock_timestamp()::text");
+    async function drain() {
+      for (let n = 0; n < 30; n++) {
+        if (postgres("SELECT count(*) FROM work_items WHERE status <> 'DONE'") === "0") return;
+        await page.waitForTimeout(200);
+      }
+      throw new Error("Allocation evidence did not drain");
+    }
+    await login("ingestor");
+    async function seed(ref, amounts) {
+      await ingest("PROCESSOR", "CAPTURE", ref + "-cap", 100, {paymentRef: ref + "-pay", payoutRef: ref});
+      const id = await ingest("PROCESSOR", "PAYOUT_DECLARED", ref + "-decl", 100, {payoutRef: ref});
+      for (const [i, amount] of amounts.entries()) {
+        await ingest("BANK", "BANK_SETTLEMENT", ref + "-bank" + i, amount,
+          {payoutRef: ref, ...(i === 0 && {relatedRecordRef: ref + "-decl"})});
+      }
+      return id;
+    }
+    const anchor = await seed(alloc, [40, 60]);
+    const other = await seed(ambiguous, [40, 60]);
+    await drain();
+    async function create(ref, id, status) {
+      await button("Allocations").click();
+      await label("Payout reference").fill(ref);
+      await label("Anchor receipt ID").fill(id);
+      await label("Payout policy version").fill("2");
+      await button("Generate recommendation").press("Enter");
+      await view("Recommendation · " + status);
+      assert.ok(await page.getByRole("heading", {name: "Recommendation · " + status}).evaluate(h => h === document.activeElement));
+      await page.getByRole("cell", {name: id, exact: true}).waitFor();
+      await page.getByText("Pinned evidence and search settings").click();
+      return JSON.parse(await page.locator("details pre").textContent());
+    }
+    async function inspect(ref, id, kind) {
+      await button("Allocations").click();
+      await label("Lookup payout").fill(ref);
+      await label("Record ID").fill(id);
+      await label("Record type").selectOption(kind);
+      await button("Inspect allocation").click();
+    }
+    await login("analyst");
+    const stale = await create(ambiguous, other, "UNIQUE");
+    await login("ingestor");
+    await ingest("BANK", "BANK_SETTLEMENT", "ambiguous-extra", 100, {payoutRef: ambiguous});
+    await drain();
+    await login("analyst");
+    const abstain = await create(ambiguous, other, "AMBIGUOUS");
+    const beforeOwnership = ledgerDigest();
+    const unique = await create(alloc, anchor, "UNIQUE");
+    assert.equal(unique.outcome.candidates.length, 2);
+    const competitor = await create(alloc, anchor, "UNIQUE");
+    assert.ok(competitor.overlaps.includes(unique.recommendationId));
+    assert.equal(await button("Approve allocation").count(), 0);
+    const approve = (item, user = "reviewer") => context.request.post(
+      base + "/api/v1/payouts/" + item.payoutRef + "/recommendations/" + item.recommendationId + "/approval",
+      {headers: auth(user), data: {expectedRuleVersion: item.ruleVersion, scopeDigest: item.scopeDigest, note: "Reviewed split"}});
+    assert.equal((await approve(unique, "analyst")).status(), 403);
+    assert.equal((await context.request.get(root + "/recommendations/" + unique.recommendationId,
+      {headers: auth("auditor-two")})).status(), 404);
+    await login("reviewer");
+    for (const rejected of [stale, abstain]) {
+      await inspect(ambiguous, rejected.recommendationId, "recommendation");
+      await view("Recommendation · " + rejected.outcome.status);
+      if (rejected === stale) await page.getByText("Stale evidence. Approval unavailable.").waitFor();
+      assert.equal(await button("Approve allocation").count(), 0);
+      assert.equal((await approve(rejected)).status(), 409);
+    }
+    await inspect(alloc, unique.recommendationId, "recommendation");
+    await label("Allocation review note").fill("Reviewed split");
+    await button("Approve allocation").click();
+    await view("Approval history");
+    const manualTime = cutoff();
+    assert.equal((await approve(unique)).status(), 200);
+    assert.equal((await approve(competitor)).status(), 409);
+    assert.equal(ledgerDigest(), beforeOwnership);
+    await login("analyst");
+    await inspect(alloc, unique.recommendationId, "approval");
+    await label("Supporting receipt ID").fill(anchor);
+    await label("Payout policy version").fill("2");
+    await label("Release reason").fill("Release for automatic matching");
+    await button("Propose release").click();
+    await view("Release proposal");
+    const {releaseId} = JSON.parse(await page.locator("pre").textContent());
+    assert.equal(await button("Approve release").count(), 0);
+    const url = root + "/allocation-releases/" + releaseId;
+    assert.equal((await context.request.get(url, {headers: auth("auditor-two")})).status(), 404);
+    const releaseReview = {reason: "Checked movement ownership"};
+    assert.equal((await context.request.post(url + "/approve", {headers: auth("analyst"), data: releaseReview})).status(), 403);
+    await login("reviewer");
+    await inspect(alloc, releaseId, "release");
+    await label("Release review reason").fill(releaseReview.reason);
+    await button("Approve release").click();
+    await view("Allocation released");
+    const releasedTime = cutoff();
+    assert.equal((await context.request.post(url + "/approve", {headers: auth("reviewer"), data: releaseReview})).status(), 200);
+    assert.equal(ledgerDigest(), beforeOwnership);
+    await login("ingestor");
+    await ingest("BANK", "BANK_REVERSAL", "manual-reverse", -60, {payoutRef: alloc, relatedRecordRef: alloc + "-bank1"});
+    await ingest("BANK", "BANK_SETTLEMENT", "manual-replacement", 60, {payoutRef: alloc, relatedRecordRef: alloc + "-decl"});
+    await ingest("BANK", "SOURCE_WINDOW_CLOSED", "manual-close", 0, {payoutRef: alloc});
+    await drain();
+    async function owners(at) {
+      const res = await context.request.get(base + "/api/v1/matches?asOf=" + encodeURIComponent(new Date(at).toISOString()),
+        {headers: auth("auditor")});
+      assert.equal(res.status(), 200);
+      return (await res.json()).filter(m => m.payoutRef === alloc).map(m => m.ownership);
+    }
+    assert.deepEqual(await owners(manualTime), ["MANUAL"]);
+    assert.deepEqual(await owners(releasedTime), []);
+    assert.deepEqual(await owners(cutoff()), ["AUTOMATIC"]);
+    observed.allocation = {unique: unique.recommendationId, releaseId, stale: 409, ambiguous: 409,
+      competing: 409, history: ["MANUAL", "RELEASED", "AUTOMATIC"], ownershipOnlyDigest: beforeOwnership};
     assert.deepEqual(errors, []);
     Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 5,
       reversalOf: original, reportBeforeReversal: true, reversalMakerDenied: 403, reversalForeignLookup: 404,
