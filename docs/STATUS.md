@@ -1,5 +1,23 @@
 # VERITY checkpoint · 2026-12-04
 
+## Enterprise verification · 2026-12-12 · from 2f2951a
+
+Branch `codex/verity-core`, clean at start. Master SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` unchanged. Local only. Use `git log -1 --format=%H -- docs/STATUS.md` to resolve this evidence checkpoint. No Java application or database migrations changed. Java, browser and TLC suites were not rerun here.
+
+- `4f1ee04` [V22–24](evidence/2026-12-12-recovery-drill.md) passed the same-host child archive, promotion controller loss, stale copy, degraded synchronous replication, timestamp and named PITR, missing history, missing/truncated WAL and compatible rollback drill. 96 SQL checks passed. 13.706 s through new posting. Ephemeral inventory signing verified. Hosted protection, actual off-host restore, retention automation and general fencing remain open.
+- `878e0e4` [V25](design/contracts.md#synthetic-bank-credit-csv-v1) real signed statement, 401/409, replay and exact two-journal outcomes verified. Eight SQL checks passed. 20 Python tests passed with no failures or skips. Eight local release policy cases passed. No FX policy or live feeds.
+- `8a5ab3f` [V27](OPERATIONS-RUNBOOK.md#prometheus-triage) four rules and nine assertions passed. Isolated scrape failure fired on poll 15. External paging and independently measured objectives pending. [V28 worksheet](EXTERNAL-REPRODUCTION.md) ready, human review pending. V29 open.
+- `8299d08` and `2492125` record [V26 profile evidence and qualification limits](RESEARCH.md). All five workload runs verified. 100k needs a longer execution window, and 1M lacks a successful preflight. Original OMEGA benchmarks remain historical. No default configuration changes.
+
+The new drill and workload containers stopped. Retain isolated local volumes, logs and generated inputs under restricted access. No hosted action, deployment or portal change. Previously observed GitHub environment and main protection gaps remain external.
+
+Next execute the balanced 1k two-tenant check in PowerShell 7 after checking host memory, Docker and port availability. Use an unused subnet and a fresh directory. Repeat with dominant topology and distinct resources after inspecting the first tenant projections. The single-tenant evidence tool deliberately rejects mixed-tenant manifests.
+
+```powershell
+python bench/generate.py .local/enterprise-balanced-1k --payments 1000 --seed 52 --batch-size 5 --tenant-topology balanced
+./scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-balanced-1k -NetworkSubnet 10.96.48.0/24 -HttpPort 58348 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 600
+```
+
 ## Enterprise recovery drills · 2026-12-12
 
 Started clean at `10ee703ccc9f69dfe5d3585052eb41d255f17327`. Master PRD SHA-256 `B3519CC7BB9BB69EB42DBFE6A3CE625CABE6865EEA39EC69E177C73038E94378`. The archive build, physical recovery, compatible rollback, interrupted worker failover and damaged backup check passed locally. Run 33 exposed image tag movement and run 34 verified the fix. Run 35 passed 48 SQL checks across six states. The drill containers stopped. Local release policy passed eight cases. GitHub lists zero environments and unprotected main. V22 remains open. V23 and V24 have isolated experimental evidence. V25–V29 remain pending. [Commands, measurements, limitations and owner actions](evidence/2026-12-12-recovery-drill.md)

@@ -47,6 +47,19 @@ python -m verify.check_enterprise_evidence .local/verity-check-6e67fe9532-worklo
 
 Both challenge runs rejected all five altered evidence copies. They exercise summary consistency and cannot authenticate the original measurements. Local directories retain the raw samples and counters. For size, mount the stopped project's named verity-db volume read-only at /data in the pinned PostgreSQL image with network disabled and run `du -sk /data`.
 
+### Worker sensitivity at 1,000 payments
+
+Repeat the 1k command above, replacing Workers, subnet third octet and port as listed. [Trial 43](evidence/2026-12-12-enterprise-profiles.json) ran first. The 10k run intervened before [trials 45–47](evidence/2026-12-12-worker-comparison.json). Original sequence and raw run IDs are retained. The tested revisions differ only in documentation and offline reporting tools. All four 1k runs matched canonical SHA-256 `a188245b40f66aa7d0414734da806cd29997848dc78100d87448aeac15817380`. The generator reproduced the original 1k and 10k event and label hashes in fresh directories.
+
+| Subnet / port | Revision | Workers | Durable events/s | Payout p95 s | Advisory SQL ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 43 / 58343 | 8a5ab3f | 2 | 191.770 | 16.857 | 9165.787 |
+| 45 / 58345 | 8299d08 | 1 | 137.331 | 24.123 | 1.877 |
+| 46 / 58346 | 2492125 | 1 | 135.341 | 24.657 | 1.908 |
+| 47 / 58347 | 2492125 | 2 | 233.772 | 13.453 | 3411.417 |
+
+Two observations per configuration yielded mean ± sample standard deviation 136.34 ± 1.41 events/s with one worker and 212.77 ± 29.70 with two. Both two-worker trials completed faster despite higher advisory query times. Do not infer a saturation point, long-run SLO or a benefit from removing locks. Cache state, host load, small sample count and polling phase limit inference. Preflight before trials 45–47 showed 4,367,256 / 3,922,720 / 3,423,912 KiB Windows memory free and CPU load 7 / 2 / 5 percent, at least 200 GB disk available. No tuning defaults changed.
+
 ## Abstract
 
 VERITY reconciles synthetic merchant, processor and bank evidence while atomically committing financial effects, audit evidence and work completion. We verified recoverability against process termination and an interrupted database connection, checked the resulting financial state independently at 100,000 payments, and isolated queue drain at 5,000 payments. A narrower queue claim with a full-key prerequisite lookup improved measured two-worker drain throughput by 12.7–18.7% across observed run ranges. Four workers raised throughput and substantially increased tenant-lock waiting. The experiment uses one hot tenant and a bounded, synthetic INR workload.

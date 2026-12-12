@@ -1,0 +1,426 @@
+[
+  {
+    "config": {
+      "project": "verity-check-1c2537cfdb",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 1000,
+        "batch_size": 5,
+        "payout_count": 200,
+        "source_counts": {
+          "BANK": 200,
+          "MERCHANT": 1000,
+          "PROCESSOR": 2450
+        },
+        "event_sha256": "5c83ea028a2a2b90752c688295a5fcfb0f6790d09c32f7df231cf058eb4e9fd1",
+        "label_sha256": "e6bddbe19502dedcd8283a1a650e2d8e6eb648d4f9b77e0ff2a51bcd36ee910f"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 1,
+      "clients": 8,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": 600,
+      "subnet": "10.96.45.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58345,
+      "source_revision": "8299d08da8384c47ff34de4b7bad272920bfe7dc",
+      "worktree_dirty": false
+    },
+    "oracle": {
+      "manifest": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 1000,
+        "batch_size": 5,
+        "payout_count": 200,
+        "source_counts": {
+          "BANK": 200,
+          "MERCHANT": 1000,
+          "PROCESSOR": 2450
+        },
+        "event_sha256": "5c83ea028a2a2b90752c688295a5fcfb0f6790d09c32f7df231cf058eb4e9fd1",
+        "label_sha256": "e6bddbe19502dedcd8283a1a650e2d8e6eb648d4f9b77e0ff2a51bcd36ee910f"
+      },
+      "python": "3.12.4",
+      "os": "Windows-11-10.0.26300-SP0",
+      "accepted": 3650,
+      "verified_journals": 2450,
+      "verified_payouts": 200,
+      "canonical_sha256": "a188245b40f66aa7d0414734da806cd29997848dc78100d87448aeac15817380",
+      "receipt_samples": 58,
+      "receipt_latency": {
+        "p50_ms": 248.804,
+        "p95_ms": 716.958,
+        "p99_ms": 723.418
+      },
+      "receipt_latency_file": "receipt-latency-ns.txt",
+      "observed_spool_bytes": 1228800,
+      "expected_spool_bytes": 2744320,
+      "expected_oracle_seconds": 0.091,
+      "ingest_seconds": 2.355,
+      "observed_terminal_seconds": 28.299,
+      "completion_timeout_seconds": 600.0,
+      "accepted_events_per_second": 1549.788,
+      "total_verified_seconds": 28.577,
+      "clients": 8,
+      "http_batch_size": 64,
+      "verification_transport": "postgres",
+      "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+    },
+    "verified_payments": 1000,
+    "sql_passed": 8,
+    "timing": {
+      "fsync": "on",
+      "payout_samples": 200,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        14539.8115,
+        24123.16865,
+        24591.1988
+      ],
+      "first_receipt_to_final_decision_ms": [
+        14588.240000000002,
+        24276.844100000002,
+        24630.734409999997
+      ]
+    },
+    "durable_completion": {
+      "last_completed": "2026-12-12T10:03:31.881971+00:00",
+      "first_completed": "2026-12-12T10:03:05.303923+00:00",
+      "completed_events": 3650,
+      "events_per_second": 137.33137964082238,
+      "completion_span_seconds": 26.578048
+    },
+    "wal_bytes_delta": 48176071,
+    "lock_query_stats": [
+      {
+        "calls": "534",
+        "total_ms": "1.877",
+        "mean_ms": "0.0035"
+      }
+    ],
+    "sampled_lock_waits": {},
+    "sampled_peak_queue": {
+      "DONE": 3436,
+      "READY": 3275,
+      "WAITING": 19
+    },
+    "database_samples": 6,
+    "container_observations": {
+      "db-1": {
+        "samples": 2,
+        "max_cpu_percent": 58.15,
+        "max_mib": 109.8
+      },
+      "api-1": {
+        "samples": 2,
+        "max_cpu_percent": 548.31,
+        "max_mib": 369.5
+      },
+      "worker-1": {
+        "samples": 2,
+        "max_cpu_percent": 26.53,
+        "max_mib": 289.1
+      }
+    }
+  },
+  {
+    "config": {
+      "project": "verity-check-6ff402e1b2",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 1000,
+        "batch_size": 5,
+        "payout_count": 200,
+        "source_counts": {
+          "BANK": 200,
+          "MERCHANT": 1000,
+          "PROCESSOR": 2450
+        },
+        "event_sha256": "5c83ea028a2a2b90752c688295a5fcfb0f6790d09c32f7df231cf058eb4e9fd1",
+        "label_sha256": "e6bddbe19502dedcd8283a1a650e2d8e6eb648d4f9b77e0ff2a51bcd36ee910f"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 1,
+      "clients": 8,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": 600,
+      "subnet": "10.96.46.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58346,
+      "source_revision": "249212589d0427bd34a129478dcc43021ad192b6",
+      "worktree_dirty": false
+    },
+    "oracle": {
+      "manifest": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 1000,
+        "batch_size": 5,
+        "payout_count": 200,
+        "source_counts": {
+          "BANK": 200,
+          "MERCHANT": 1000,
+          "PROCESSOR": 2450
+        },
+        "event_sha256": "5c83ea028a2a2b90752c688295a5fcfb0f6790d09c32f7df231cf058eb4e9fd1",
+        "label_sha256": "e6bddbe19502dedcd8283a1a650e2d8e6eb648d4f9b77e0ff2a51bcd36ee910f"
+      },
+      "python": "3.12.4",
+      "os": "Windows-11-10.0.26300-SP0",
+      "accepted": 3650,
+      "verified_journals": 2450,
+      "verified_payouts": 200,
+      "canonical_sha256": "a188245b40f66aa7d0414734da806cd29997848dc78100d87448aeac15817380",
+      "receipt_samples": 58,
+      "receipt_latency": {
+        "p50_ms": 242.085,
+        "p95_ms": 555.454,
+        "p99_ms": 558.43
+      },
+      "receipt_latency_file": "receipt-latency-ns.txt",
+      "observed_spool_bytes": 1241088,
+      "expected_spool_bytes": 2744320,
+      "expected_oracle_seconds": 0.086,
+      "ingest_seconds": 2.167,
+      "observed_terminal_seconds": 28.135,
+      "completion_timeout_seconds": 600.0,
+      "accepted_events_per_second": 1684.599,
+      "total_verified_seconds": 28.302,
+      "clients": 8,
+      "http_batch_size": 64,
+      "verification_transport": "postgres",
+      "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+    },
+    "verified_payments": 1000,
+    "sql_passed": 8,
+    "timing": {
+      "fsync": "on",
+      "payout_samples": 200,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        15003.019499999999,
+        24657.3337,
+        25074.44748
+      ],
+      "first_receipt_to_final_decision_ms": [
+        15050.466499999999,
+        24776.169749999997,
+        25100.026149999998
+      ]
+    },
+    "durable_completion": {
+      "last_completed": "2026-12-12T10:05:04.761804+00:00",
+      "first_completed": "2026-12-12T10:04:37.792835+00:00",
+      "completed_events": 3650,
+      "events_per_second": 135.340731786966,
+      "completion_span_seconds": 26.968969
+    },
+    "wal_bytes_delta": 48205997,
+    "lock_query_stats": [
+      {
+        "calls": "534",
+        "total_ms": "1.908",
+        "mean_ms": "0.0036"
+      }
+    ],
+    "sampled_lock_waits": {},
+    "sampled_peak_queue": {
+      "DONE": 3408,
+      "READY": 3237,
+      "WAITING": 20
+    },
+    "database_samples": 6,
+    "container_observations": {
+      "db-1": {
+        "samples": 2,
+        "max_cpu_percent": 222.95,
+        "max_mib": 110.0
+      },
+      "api-1": {
+        "samples": 2,
+        "max_cpu_percent": 513.28,
+        "max_mib": 345.1
+      },
+      "worker-1": {
+        "samples": 2,
+        "max_cpu_percent": 35.9,
+        "max_mib": 292.4
+      }
+    }
+  },
+  {
+    "config": {
+      "project": "verity-check-117cba4476",
+      "input": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 1000,
+        "batch_size": 5,
+        "payout_count": 200,
+        "source_counts": {
+          "BANK": 200,
+          "MERCHANT": 1000,
+          "PROCESSOR": 2450
+        },
+        "event_sha256": "5c83ea028a2a2b90752c688295a5fcfb0f6790d09c32f7df231cf058eb4e9fd1",
+        "label_sha256": "e6bddbe19502dedcd8283a1a650e2d8e6eb648d4f9b77e0ff2a51bcd36ee910f"
+      },
+      "http_batch": 64,
+      "worker_batch": 8,
+      "workers": 2,
+      "clients": 8,
+      "worker_isolation": "read_committed",
+      "claim_layout": "keyed",
+      "worker_poll_ms": 100,
+      "rewrite_batched_inserts": true,
+      "recovery_replay": false,
+      "profile_drain": false,
+      "profile_concurrent": true,
+      "profile_interval_seconds": 5,
+      "completion_timeout_seconds": 600,
+      "subnet": "10.96.47.0/24",
+      "distro": "FedoraLinux-42",
+      "api_port": 58347,
+      "source_revision": "249212589d0427bd34a129478dcc43021ad192b6",
+      "worktree_dirty": false
+    },
+    "oracle": {
+      "manifest": {
+        "seed": 52,
+        "generator_version": 1,
+        "rule_version": 1,
+        "logical_payments": 1000,
+        "batch_size": 5,
+        "payout_count": 200,
+        "source_counts": {
+          "BANK": 200,
+          "MERCHANT": 1000,
+          "PROCESSOR": 2450
+        },
+        "event_sha256": "5c83ea028a2a2b90752c688295a5fcfb0f6790d09c32f7df231cf058eb4e9fd1",
+        "label_sha256": "e6bddbe19502dedcd8283a1a650e2d8e6eb648d4f9b77e0ff2a51bcd36ee910f"
+      },
+      "python": "3.12.4",
+      "os": "Windows-11-10.0.26300-SP0",
+      "accepted": 3650,
+      "verified_journals": 2450,
+      "verified_payouts": 200,
+      "canonical_sha256": "a188245b40f66aa7d0414734da806cd29997848dc78100d87448aeac15817380",
+      "receipt_samples": 58,
+      "receipt_latency": {
+        "p50_ms": 260.74,
+        "p95_ms": 584.596,
+        "p99_ms": 588.849
+      },
+      "receipt_latency_file": "receipt-latency-ns.txt",
+      "observed_spool_bytes": 1220608,
+      "expected_spool_bytes": 2744320,
+      "expected_oracle_seconds": 0.087,
+      "ingest_seconds": 2.358,
+      "observed_terminal_seconds": 18.803,
+      "completion_timeout_seconds": 600.0,
+      "accepted_events_per_second": 1547.788,
+      "total_verified_seconds": 18.952,
+      "clients": 8,
+      "http_batch_size": 64,
+      "verification_transport": "postgres",
+      "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"
+    },
+    "verified_payments": 1000,
+    "sql_passed": 8,
+    "timing": {
+      "fsync": "on",
+      "payout_samples": 200,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        8976.73,
+        13452.93255,
+        13633.00611
+      ],
+      "first_receipt_to_final_decision_ms": [
+        9030.124,
+        13545.262949999998,
+        13720.94872
+      ]
+    },
+    "durable_completion": {
+      "last_completed": "2026-12-12T10:05:59.075274+00:00",
+      "first_completed": "2026-12-12T10:05:43.461782+00:00",
+      "completed_events": 3650,
+      "events_per_second": 233.77217601289962,
+      "completion_span_seconds": 15.613492
+    },
+    "wal_bytes_delta": 47954737,
+    "lock_query_stats": [
+      {
+        "calls": "534",
+        "total_ms": "3411.417",
+        "mean_ms": "6.3884"
+      }
+    ],
+    "sampled_lock_waits": {
+      "advisory": 1
+    },
+    "sampled_peak_queue": {
+      "DONE": 3436,
+      "READY": 3050,
+      "WAITING": 20
+    },
+    "database_samples": 4,
+    "container_observations": {
+      "db-1": {
+        "samples": 1,
+        "max_cpu_percent": 236.92,
+        "max_mib": 95.63
+      },
+      "api-1": {
+        "samples": 1,
+        "max_cpu_percent": 519.35,
+        "max_mib": 329.5
+      },
+      "worker-1": {
+        "samples": 1,
+        "max_cpu_percent": 52.5,
+        "max_mib": 264.9
+      },
+      "worker-2": {
+        "samples": 1,
+        "max_cpu_percent": 19.42,
+        "max_mib": 246.5
+      }
+    }
+  }
+]
