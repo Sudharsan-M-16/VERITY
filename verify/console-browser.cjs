@@ -121,8 +121,10 @@ async function main() {
       await button("Filter cases").click();
       await page.waitForTimeout(300);
     }
-    await caseButton.click();
+    await caseButton.press("Enter");
     await view("Decision history");
+    assert.ok(await page.getByRole("heading", {name: "payment:" + reference, exact: true})
+      .evaluate(el => el === document.activeElement));
     await page.getByText("Source evidence for version", {exact: false}).last().click();
     await page.getByText("console-capture", {exact: false}).filter({visible: true}).first().waitFor();
     await label("Note").fill("<b>Tenant-scoped fixture note</b>");
@@ -352,8 +354,71 @@ async function main() {
     await page.setViewportSize({width: 390, height: 844});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.screenshot({path: path.join(evidence, "report-mobile.png"), fullPage: true});
+    async function openShortfall(user) {
+      await signOut();
+      await signIn(user);
+      await button("Investigations").click();
+      await label("Status").selectOption("MANUALLY_RESOLVED");
+      await button("Filter cases").click();
+      await button(payout).click();
+      await button("Shortfall reversal").click();
+      await view("Reverse shortfall of 10 INR minor units");
+    }
+    await openShortfall("analyst");
+    await label("Reversal evidence").selectOption(bankId);
+    await label("Current payout policy version").fill("2");
+    await label("Reversal reason").fill("Independent review requested");
+    await button("Propose reversal").click();
+    await view("Reversal proposal");
+    const reversal = JSON.parse(await page.locator("section pre").filter({visible: true}).last().textContent());
+    assert.equal(reversal.maker, "analyst");
+    assert.equal(reversal.draft.evidenceId, bankId);
+    assert.equal(await button("Approve and post reversal").count(), 0);
+    const reversalUrl = base + "/api/v1/payouts/" + payout + "/shortfall-reversals/" + reversal.draft.proposalId;
+    const auth = user => ({Authorization: "Basic " +
+      Buffer.from(user + ":" + process.env["VERITY_" + accounts[user] + "_PASSWORD"]).toString("base64")});
+    const review = {reason: "Reviewed the original shortfall"};
+    assert.equal((await context.request.get(reversalUrl, {headers: auth("auditor-two")})).status(), 404);
+    assert.equal((await context.request.post(reversalUrl + "/approve",
+      {headers: auth("analyst"), data: review})).status(), 403);
+    assert.equal(postgres("SELECT count(*) FROM journals"), "4");
+    await openShortfall("reviewer");
+    assert.equal(await button("Propose reversal").count(), 0);
+    await label("Reversal proposal ID").fill(reversal.draft.proposalId);
+    await button("Inspect reversal").click();
+    await label("Reversal review reason").fill(review.reason);
+    await button("Approve and post reversal").click();
+    await view("Reversal posted");
+    const retry = await context.request.post(reversalUrl + "/approve", {headers: auth("reviewer"), data: review});
+    assert.equal(retry.status(), 200);
+    assert.equal((await retry.json()).reversingJournalId,
+      postgres("SELECT journal_id FROM journals WHERE reversal_of IS NOT NULL"));
+    const original = postgres("SELECT journal_id FROM journals WHERE adjustment_id IS NOT NULL");
+    assert.equal(reversal.draft.originalJournalId, original);
+    assert.equal(postgres("SELECT count(*) FROM journals"), "5");
+    assert.equal(postgres(`SELECT l.account_code,l.side,l.amount_minor FROM journals j
+      JOIN journal_lines l USING (tenant_id,journal_id,currency)
+      WHERE j.reversal_of IS NOT NULL ORDER BY l.account_code`).replaceAll("\r", ""),
+      "PROCESSOR_RECEIVABLE|DEBIT|10\nSETTLEMENT_SHORTFALL_EXPENSE|CREDIT|10");
+    await signOut();
+    await signIn("auditor");
+    await button("Ledger").click();
+    await journal.getByRole("columnheader", {name: "Reverses journal"}).waitFor();
+    await journal.locator("td:last-child").filter({hasText: original}).waitFor();
+    assert.equal(await journal.getByRole("row").count(), 6);
+    await button("Reports").click();
+    await button("Run report").click();
+    const afterDownload = page.waitForEvent("download");
+    await button("Download CSV").click();
+    await (await afterDownload).saveAs(path.join(evidence, "after-reversal.csv"));
+    const after = await fs.readFile(path.join(evidence, "after-reversal.csv"), "utf8");
+    assert.match(after, /"ledger","PROCESSOR_RECEIVABLE","INR","balanceMinor","100"/);
+    assert.match(after, /"ledger","BANK_CASH","INR","balanceMinor","90"/);
+    assert.match(after, /"ledger","SETTLEMENT_SHORTFALL_EXPENSE","INR","balanceMinor","0"/);
     assert.deepEqual(errors, []);
-    Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 4,
+    Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 5,
+      reversalOf: original, reportBeforeReversal: true, reversalMakerDenied: 403, reversalForeignLookup: 404,
+      approvalRetry: 200, afterReversal: {receivableMinor: 100, bankMinor: 90, writeOffMinor: 0},
       receivableMinor: 90, bankMinor: 90, writeOffMinor: 10, discrepancyMinor: 10, makerReview: 403,
       foreignLookup: 404, browserWriteDenials: 5, csvVerified: true, publishedPolicy: 2, recoveredRun: recovered.runId});
     await fs.writeFile(path.join(evidence, "browser.json"), JSON.stringify(observed, null, 2));

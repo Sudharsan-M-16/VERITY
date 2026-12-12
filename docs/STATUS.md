@@ -2,7 +2,7 @@
 
 ## Continuation from 4903fae ? 2026-12-12
 
-1aab103 recovered trial 62 and verified 63. [Spill and comparison](RESEARCH.md#reverse-order-and-spill-diagnosis). Offline [settlement review](adr/0014-cross-currency-review.md) tested via `python -m unittest discover -s verify -p 'test_*.py'` (29 passed, zero failures/skips). No live exchange accounting. Next verify console keyboard focus, reversal linkage and role separation.
+1aab103 recovered trial 62 and verified 63. [Spill and comparison](RESEARCH.md#reverse-order-and-spill-diagnosis). Offline [settlement review](adr/0014-cross-currency-review.md) tested via `python -m unittest discover -s verify -p 'test_*.py'` (29 passed, zero failures/skips). No live exchange accounting. 5fedd4d recorded the offline settlement checks. [Console reversal and keyboard workflow](RELEASE-GATES.md#shortfall-reversal-browser-gate) passed in runs 64 and 65. Next qualify the revision-bound package.
 
 ## Enterprise checkpoint · 2026-12-12 · started at 927090a31456dcc53a487d02f0701acaa40c7d65
 

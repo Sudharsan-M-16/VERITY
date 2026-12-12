@@ -35,3 +35,7 @@ python -m unittest discover -s verify -p 'test_*.py'
 | Enterprise V28–V29 | [Independent review](EXTERNAL-REPRODUCTION.md) pending. No final Enterprise release while mandatory gates remain open. |
 
 At every checkpoint reconcile the matrix, scorecard, status and claims with actual test counts and exact commands. Commit locally with the PRD byte hash unchanged. Record the tested revision and state any execution gaps.
+
+### Shortfall reversal browser gate
+
+On 5fedd4d plus the console changes run PowerShell 7 `./scripts/verify-console.ps1 -NetworkSubnet 10.96.65.0/24 -HttpPort 58365`. [Edge and PostgreSQL evidence](evidence/2026-12-12-reversal.json) from verity-console-ed900a9107. Run 64 passed the initial reversal. Run 65 added direct API denial, replay and post-reversal CSV checks. Both passed eight SQL invariants each. Case entry by Enter focuses the case heading. Independent analyst and reviewer posted one linked 10 paise reversal, debit receivable and credit expense. Original four journals plus one reversal after retry. Receivable 90 to 100, expense 10 to 0, bank 90 unchanged. Maker 403, foreign read 404 and same approval retry 200. The original CSV assertions remain. Synthetic Basic fixture only for this new flow.

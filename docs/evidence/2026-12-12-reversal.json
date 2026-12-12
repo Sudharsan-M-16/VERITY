@@ -1,0 +1,36 @@
+{
+  "orderId": "b2473f7e-f9b6-4b07-8e31-d9a2166205e8",
+  "captureId": "f68e6993-6395-4516-9db0-80190caf043e",
+  "proposalId": "cf0a0c1b-e72e-4199-add7-d3ba1ee16a71",
+  "journalCount": 5,
+  "reversalOf": "7f5f5abd-d957-420a-b282-bd139a1df14c",
+  "reportBeforeReversal": true,
+  "reversalMakerDenied": 403,
+  "reversalForeignLookup": 404,
+  "approvalRetry": 200,
+  "afterReversal": {
+    "receivableMinor": 100,
+    "bankMinor": 90,
+    "writeOffMinor": 0
+  },
+  "receivableMinor": 90,
+  "bankMinor": 90,
+  "writeOffMinor": 10,
+  "discrepancyMinor": 10,
+  "makerReview": 403,
+  "foreignLookup": 404,
+  "browserWriteDenials": 5,
+  "csvVerified": true,
+  "publishedPolicy": 2,
+  "recoveredRun": "6d4dc7fc-1036-4f14-9feb-c3af74ada2af",
+  "sql_checks": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ]
+}

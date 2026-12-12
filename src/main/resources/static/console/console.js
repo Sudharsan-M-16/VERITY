@@ -212,7 +212,10 @@ async function investigation(caseId, signal) {
   const detail = await api("cases/" + encoded(caseId) + "?limit=25", {signal});
   if (signal.aborted) return;
   body.replaceChildren(action("Back to investigations", () => openPage("Investigations")), result);
-  result.append(node("h2", caseId));
+  const heading = node("h2", caseId);
+  heading.tabIndex = -1;
+  result.append(heading);
+  heading.focus();
   const history = node("div");
   const governance = node("div");
   result.append(history, governance);
@@ -234,6 +237,8 @@ async function investigation(caseId, signal) {
   const payment = detail.scope === "PAYMENT";
   const base = payment ? paymentPath(caseId.slice("payment:".length)) : "payouts/" + encoded(caseId) + "/";
   const proposals = base + (payment ? "proposals" : "resolutions");
+  const reversal = node("section");
+  result.append(reversal);
   if (payment) await pageCollection(governance, "Investigation notes", base + "notes", "noteId",
     ["Actor", "Version", "Evidence", "Note"], entry => [entry.actor, entry.decisionVersion, entry.eventId, entry.note]);
   await pageCollection(governance, "Proposal history", proposals,
@@ -241,7 +246,9 @@ async function investigation(caseId, signal) {
     ["Maker", "Version", "Reason", "Reviewer", "Verdict", "Review reason", "Write-off (minor)", "Journal", "Action"], entry =>
       [entry.maker, entry.decisionVersion, entry.reason, entry.reviewer, entry.verdict, entry.reviewReason,
         entry.shortfallMinor, entry.adjustmentJournalId,
-        entry.verdict || !has("REVIEWER") ? "—" : action("Review proposal", async () => reviewProposal(proposals, caseId, entry))]);
+        !payment && entry.adjustmentJournalId ? action("Shortfall reversal", () =>
+          shortfallPanel(reversal, base, entry, detail.history.at(-1)?.evidenceEventIds ?? [])) :
+          entry.verdict || !has("REVIEWER") ? "—" : action("Review proposal", async () => reviewProposal(proposals, caseId, entry))]);
   if (!has("ANALYST", "REVIEWER") || !detail.history.length) return;
   const version = detail.history.at(-1);
   if (signal.aborted || detail.history.length === 25) return;
@@ -268,6 +275,48 @@ async function investigation(caseId, signal) {
   }
   if (payment) governance.append(record(true));
   if (has("ANALYST") && version.caseStatus === "OPEN") governance.append(record(false));
+}
+
+function shortfallPanel(parent, base, adjustment, evidence) {
+  const path = base + "shortfall-reversals";
+  const originalJournalId = adjustment.adjustmentJournalId;
+  const panel = node("div");
+  const title = node("h2", "Reverse shortfall of " + adjustment.shortfallMinor + " INR minor units");
+  title.tabIndex = -1;
+  parent.replaceChildren(title, node("p", "Original journal " + originalJournalId), panel);
+  title.focus();
+  function show(entry) {
+    if (entry.draft.originalJournalId !== originalJournalId) throw new Error("Different original journal.");
+    panel.replaceChildren();
+    snapshot(panel, entry.reviewer ? "Reversal posted" : "Reversal proposal", entry);
+    if (entry.reviewer || !has("REVIEWER") || entry.maker === session.username) return;
+    panel.append(node("p", "Approval posts an equal and opposite journal. The original remains in the ledger."),
+      form([["reason", "Reversal review reason", {max: 500}]], "Approve and post reversal", async (data, signal) => {
+        const posted = await api(path + "/" + encoded(entry.draft.proposalId) + "/approve", {data, signal});
+        if (!signal.aborted) show(posted);
+      }));
+  }
+  if (has("ANALYST") && evidence.length) {
+    let previous, proposalId;
+    panel.append(form([
+      ["evidenceId", "Reversal evidence", {choices: evidence.map(id => [id, id])}],
+      ["version", "Current payout policy version", {max: 10}],
+      ["reason", "Reversal reason", {multiline: true, max: 500}]
+    ], "Propose reversal", async ({evidenceId, version, reason}, signal) => {
+      if (!/^[1-9]\d*$/.test(version) || Number(version) > 2147483647) throw new Error("Invalid policy version.");
+      const data = {originalJournalId, evidenceId, policyVersion: Number(version), reason};
+      const key = JSON.stringify(data);
+      if (previous !== key) proposalId = crypto.randomUUID();
+      previous = key;
+      const entry = await api(path, {signal, data: {...data, proposalId}});
+      if (!signal.aborted) show(entry);
+    }));
+  }
+  panel.append(form([["id", "Reversal proposal ID", {max: 36}]], "Inspect reversal", async ({id}, signal) => {
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)) throw new Error("Invalid proposal ID.");
+    const entry = await api(path + "/" + encoded(id), {signal});
+    if (!signal.aborted) show(entry);
+  }));
 }
 
 function reviewProposal(proposals, caseId, entry) {
@@ -428,8 +477,9 @@ const pages = {
       }), row.currency, row.normalSide]));
     body.append(balance);
     await pageCollection(body, "Posted journals", "ledger/journals", "journalId",
-      ["Journal", "Debit", "Credit", "Amount (minor units)", "Currency", "Effective at", "Evidence"], row =>
-        [row.journalId, row.debit, row.credit, row.amountMinor, row.currency, row.effectiveAt, row.eventId ?? row.adjustmentId]);
+      ["Journal", "Debit", "Credit", "Amount (minor units)", "Currency", "Effective at", "Evidence", "Reverses journal"], row =>
+        [row.journalId, row.debit, row.credit, row.amountMinor, row.currency, row.effectiveAt,
+          row.eventId ?? row.adjustmentId, row.reversalOf]);
   }],
   Reports: [["AUDITOR"], () => {
     const result = node("div");

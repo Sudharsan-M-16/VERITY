@@ -24,3 +24,5 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 | V29 qualification | [Evidence scorecard](QUALITY-SCORECARD.md) | Blocked on earlier gates and external review. |
 
 V20 passed under the owner-approved scope on December 10, 2026. [Closure evidence](evidence/2026-12-10-enterprise-v20-closure.md) · [Expanded workflow evidence](evidence/2026-12-10-enterprise-v20-expanded.md)
+
+V20 extension on 5fedd4d plus [shortfall console changes](RELEASE-GATES.md#shortfall-reversal-browser-gate) verified in Edge. Manual proposal ID handoff. Recommendation approval and ownership release still need console workflows.
