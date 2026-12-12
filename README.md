@@ -2,7 +2,7 @@
 
 Follow a synthetic payment from a merchant order to its processor capture, bank settlement and double-entry journal. VERITY records disagreements, shows the evidence behind each decision and separates the person proposing a correction from the reviewer authorizing it.
 
-[Five-minute demo](docs/DEMO.md) ? [Run the console](docs/design/enterprise-console.md) ? [API](specs/openapi.json) ? [Release evidence](docs/RELEASE-CANDIDATE.md) ? [Reproduce the experiments](docs/RESEARCH.md)
+[Five-minute demo](docs/DEMO.md) · [Run the console](docs/design/enterprise-console.md) · [API](specs/openapi.json) · [Release evidence](docs/RELEASE-CANDIDATE.md) · [Reproduce the experiments](docs/RESEARCH.md)
 
 ## What to try
 
@@ -15,9 +15,27 @@ Follow a synthetic payment from a merchant order to its processor capture, bank 
 
 ## How it works
 
-Java 21 and Spring Boot serve the console and API. PostgreSQL stores source evidence, worker claims, decisions, governance history and journals. Workers reconcile asynchronously. A Python reference implementation checks the financial outcome independently of the Java processor. [Security boundaries](docs/design/security-and-boundaries.md) ? [Engineering decisions](docs/adr/) ? [Quality scorecard](docs/QUALITY-SCORECARD.md)
+Java 21 and Spring Boot serve the console and API. PostgreSQL stores source evidence, worker claims, decisions, governance history and journals. Workers reconcile asynchronously. A Python reference implementation checks the financial outcome independently of the Java processor. [Security boundaries](docs/design/security-and-boundaries.md) · [Engineering decisions](docs/adr/) · [Quality scorecard](docs/QUALITY-SCORECARD.md)
 
-**Scope** ? Synthetic data only. Authoritative posting is INR-only. [FX valuation exercises](docs/adr/0014-cross-currency-review.md) are offline. Local verification covers specific failure models. Independent security assessment, off-host recovery, hosted Enterprise approval and production operation remain unverified.
+**Scope** - Synthetic data only. Authoritative posting is INR-only. [FX valuation exercises](docs/adr/0014-cross-currency-review.md) are offline. Local verification covers specific failure models. Independent security assessment, off-host recovery, hosted Enterprise approval and production operation remain unverified.
+
+### Architecture at a glance
+
+```mermaid
+flowchart LR
+    S[Synthetic sources] --> A[Spring Boot API]
+    C[Operations console] --> A
+    I[OIDC provider] --> C
+    A --> D[(PostgreSQL)]
+    D --> W[Ledger and reconciliation workers]
+    W --> D
+    D --> V[Independent Python verification]
+    A --> M[Prometheus and Grafana]
+```
+
+The API commits a receipt and work item together. Workers claim work and post financial effects transactionally. Reviewers approve decisions against pinned evidence. Ownership changes leave journals untouched. Corrections use separate linked entries.
+
+For current behavior see [source contracts](docs/design/contracts.md), [operator identity](docs/design/enterprise-oidc.md), [matching](docs/design/recommendations.md), [reporting](docs/design/integrity-reporting.md) and [staging](docs/design/enterprise-staging.md). The original ReconCore proposal in ARCHITECTURE.md is historical.
 
 ## Local verification on Windows
 

@@ -22,3 +22,7 @@ Look up a payment or payout to open its evidence lifecycle. The timeline orders 
 ## Owner exercise
 
 Submit an order of 100 paise and capture of 90 paise using separate source records. Predict the discrepancy and both entries in the posted journal. Sign in as the analyst, attach evidence, and submit a proposal. Try the review as the analyst through the API and record the denial. Use the reviewer to approve, then export the auditor report. Explain why the proposal and approval change the case history while the receivable and revenue remain 90 paise. Record your own outcome and compare it with the browser fixture. Owner completion is pending.
+
+## Allocation handoff
+
+Follow the [split and release exercise](../DEMO.md#allocate-a-split-payment-and-release-ownership). Reviewers must check payout, UUID, amount, policy and evidence before submitting. An overlap indicates another recommendation shares evidence. It does not prove that either one is approved. On conflict, reopen Approval history or Release proposal before acting. A historical approval can still be present when its ownership has ended. Use a historical matches query at the relevant cutoff to distinguish these states.

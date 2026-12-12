@@ -2,7 +2,21 @@
 
 Console source 018b591, workload source 3d58718. The [allocation extension](RELEASE-GATES.md#allocation-browser-verification) supersedes the previous UI gap below. [Paced admission and recovery](RESEARCH.md#paced-tenant-trials) cover finite bursts. The previous inventory remains specific to 0ac8f83. Hosted Enterprise verification and independent review remain open.
 
-# Enterprise local candidate ? 2026-12-12
+### Local qualification of 02475ae64975fa99773b3c68d4dcae6e0efa3501
+
+[Gate extracts](evidence/2026-12-12-allocation-rc.json) and [image inventory](evidence/2026-12-12-allocation-bom.json). Follow the commands below with the following substitutions. Run each gate separately.
+
+| Gate | Arguments changed from the December 12 recipe | Result |
+|---|---|---|
+| Edge and PostgreSQL | 10.96.68.0/24, HTTP 58370 | Allocation, release, shortfall correction and eight zero SQL counts on the same application source before commit |
+| Packaged Java | 10.96.75.0/24, database 55575, HTTP 58375 | 6 unit and 43 integration tests, zero failures, errors or skips. Restart, 503 and 20-payment verification passed. Eight SQL counts zero. |
+| Two-instance identity | 10.96.76.0/24, HTTP 58376, OIDC 58377, peer 58378 | Hardened runtime, MFA, CSRF, tenant denial, shared session, logout and rewrap. 16 SQL counts zero. |
+| Python and models | Same commands | 32 Python tests passed with no skips. Six models passed and six expected faults detected. |
+| Local build, release policy, provenance and tree scan | Replace 0ac8f83 with 02475ae | 219 inventoried components, 79 nested jars, eight offline workflow cases. 408 tree entries, zero narrow scan findings. |
+
+The combined Windows command returned exit 1 despite the final inventory PASS output. Its redirected stream contained WSL duplicate configuration warnings and expected negative signature messages. The wrapper exit cause was not isolated. Repeated policy and provenance separately using the existing image with an explicit native exit check, which returned 0. Both inventories were byte-identical. The local fixture signer is ephemeral. The BOM is neither a vulnerability scan nor a protected release attestation. No hosted Enterprise run.
+
+# Enterprise local candidate · 2026-12-12
 
 Application source `0ac8f83bcad33696c72f3026d118906ef7be1c21` on codex/verity-core. [Filtered gate output](evidence/2026-12-12-rc.json) and [CycloneDX inventory](evidence/2026-12-12-rc-bom.json). Release qualification remains open. No Enterprise hosted run, production deployment or independent approval. The archive digest identifies build inputs. Byte-identical independent rebuilds have not been demonstrated.
 

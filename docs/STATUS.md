@@ -1,6 +1,6 @@
 # Enterprise allocation and workload checkpoint
 
-Start 1c4b144. Application 018b591. Paced harness 3d58718. Branch codex/verity-core. [Browser evidence](RELEASE-GATES.md#allocation-browser-verification) and [four clean paced trials](RESEARCH.md#paced-tenant-trials) passed. [Release record](RELEASE-CANDIDATE.md). Java financial logic and schema unchanged. No Enterprise hosted workflow requested. Previous candidate entries below are historical.
+Start 1c4b144. Application 018b591. Paced harness 3d58718. Branch codex/verity-core. [Browser evidence](RELEASE-GATES.md#allocation-browser-verification) and [four clean paced trials](RESEARCH.md#paced-tenant-trials) passed. [Release record](RELEASE-CANDIDATE.md). Java financial logic and schema unchanged. No Enterprise hosted workflow requested. Full candidate 02475ae64975fa99773b3c68d4dcae6e0efa3501. Gate logs in .local include enterprise-gate-75.log, rc-stage-76.log, rc-tlc-02475ae.log, rc-02475ae.log and rc-02475ae-repeat.log. The combined wrapper returned 1 despite PASS. The isolated native policy and signature check returned 0 with the same inventory. [Exact qualification](RELEASE-CANDIDATE.md). Original master SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378 unchanged. Resolve the latest evidence commit with git log -1 --format=%H -- docs/STATUS.md. Next inspect bench/multitenant.py and verify/test_tenant_pacing.py, add a bounded duplicate replay fraction distinct from new economic events, then run python -m unittest verify.test_tenant_pacing before a matched dominant replay trial. Long soaks, external approvals and human review remain pending. Previous candidate entries below are historical.
 
 # Enterprise candidate checkpoint - 2026-12-12
 
@@ -12,7 +12,7 @@ Next inspect `git grep -n -E 'Mapping|record' -- src/main/java/com/verity/api/Pa
 
 # VERITY checkpoint · 2026-12-04
 
-## Continuation from 4903fae ? 2026-12-12
+## Continuation from 4903fae · 2026-12-12
 
 1aab103 recovered trial 62 and verified 63. [Spill and comparison](RESEARCH.md#reverse-order-and-spill-diagnosis). Offline [settlement review](adr/0014-cross-currency-review.md) tested via `python -m unittest discover -s verify -p 'test_*.py'` (29 passed, zero failures/skips). No live exchange accounting. 5fedd4d recorded the offline settlement checks. [Console reversal and keyboard workflow](RELEASE-GATES.md#shortfall-reversal-browser-gate) passed in runs 64 and 65. Packaged checks are recorded above.
 

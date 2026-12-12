@@ -37,7 +37,7 @@ Status applies only to the acceptance check in each row. Historical baselines be
 
 [Baseline evidence](evidence/2026-12-04-v13-release.md) · [Hosted result](https://github.com/Sudharsan-M-16/VERITY/actions/runs/47375010329)
 
-### Candidate delta ? 0ac8f83
+### Candidate delta · 0ac8f83
 
 VERIFIED_LOCALLY for [reversal and traceability](evidence/2026-12-12-reversal.json), [runtime, formal checks and package verification](evidence/2026-12-12-rc.json), and [counterbalanced collector analysis](RESEARCH.md#reverse-order-and-spill-diagnosis). [Security scope and residuals](design/security-and-boundaries.md#enterprise-candidate-0ac8f83). The earlier row limitations still apply. Full console coverage, independent review, external deployment and production validation remain open.
 
