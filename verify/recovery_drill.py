@@ -65,12 +65,12 @@ def ready(service):
     wait_for(probe, service)
 
 
-def application(service, image, db, profile):
+def application(service, image, db, profile, extra_keys=()):
     options = ["--read-only", "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777",
                "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
                "-e", f"VERITY_JDBC_URL=jdbc:postgresql://{db}:5432/verity",
                "-e", "JAVA_TOOL_OPTIONS=-Xmx192m -XX:ActiveProcessorCount=2"]
-    keys = ["VERITY_DB_PASSWORD"]
+    keys = ["VERITY_DB_PASSWORD", *extra_keys]
     if profile == "migrate":
         keys.append("VERITY_MIGRATION_PASSWORD")
     if profile == "api":
