@@ -1,5 +1,24 @@
 # Evaluating correctness, fault tolerance and performance in VERITY
 
+### Matched collector trials
+
+[Retained measurements](evidence/2026-12-12-probe-pair.json) on clean 4958a36, seed 52, 10,000 payments each. The trial order was probe then control. Both independently matched the same digest across 36,500 events, 2,000 payouts and 24,500 journals, with all eight SQL checks zero per trial.
+
+| Trial | Admission events/s | Durable events/s | Payout p95 seconds | Through verification seconds | Poll SQL total ms |
+|---|---:|---:|---:|---:|---:|
+| 60 probe | 2226.910 | 252.979 | 122.064 | 149.410 | 151.985 |
+| 61 full | 2127.888 | 239.759 | 130.777 | 157.044 | 1066.656 |
+
+PostgreSQL recorded 42 hints (127.946 ms) and one final count (24.039 ms) versus 44 full counts. Payout time starts at the last receipt. Neither polling query spilled at 10k. Total database temporary bytes were 32,186,368 each. The difference in SQL execution time alone cannot explain the wall time gap. One pair leaves ordering and host activity uncontrolled. Keep the probe optional and do not extrapolate to 100k.
+
+Run sequentially from PowerShell after checking port and subnet availability. Substitute the new evidence directories for the two local run IDs. The comparator checked both input orders against retained evidence and rejected four mutations (reused project, worker mismatch, missing control and altered digest).
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/omega-v17-10k -NetworkSubnet 10.96.60.0/24 -HttpPort 58360 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 600 -ProgressProbe
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/omega-v17-10k -NetworkSubnet 10.96.61.0/24 -HttpPort 58361 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 600
+python -m bench.compare_polling .local/omega-v17-10k .local/verity-check-59c69908ee-workload .local/verity-check-21558c28d8-workload
+```
+
 ### Optional collector probe
 
 `-ProgressProbe` is a single-tenant measurement option. It prioritizes scoped quarantine detection and defers counting every DONE receipt while unfinished work exists. Both hints only prevent success. Once the hints are negative the collector still requires the original full count, exact receipt identities, payment projections, oracle and SQL checks. Diagnostics during backlog show a pending sentinel rather than the full status histogram. The default remains full counting.

@@ -15,6 +15,8 @@ Enterprise 100k passed on clean 1d6311b, `.local/verity-check-511e665054-workloa
 .local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.96.59.0/24 -HttpPort 58359 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600
 ```
 
+c15daa6 recorded the 100k audit and monitoring spill profile. 4958a36 added an opt-in collector probe. [Matched 10k trials](RESEARCH.md#matched-collector-trials) passed with identical financial digests and 16 zero SQL results. Python regression 26 passed with no skips. Next run the reverse order with fresh 62 and 63 subnets and ports 58362 and 58363 using the linked commands. No default changes. Protected release approval, off-host recovery and independent human review remain external.
+
 ## Enterprise verification · 2026-12-12 · from 2f2951a
 
 Branch `codex/verity-core`, clean at start. Master SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` unchanged. Local only. Use `git log -1 --format=%H -- docs/STATUS.md` to resolve this evidence checkpoint. No Java application or database migrations changed. Java, browser and TLC suites were not rerun here.
