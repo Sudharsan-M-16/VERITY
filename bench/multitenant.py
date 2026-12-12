@@ -9,12 +9,51 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import threading
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import database_state
 from bench.run import run
 from verify.compare_payments import compare_disk
 from verify.workload_input import verified_rows
+
+
+class TenantPacer:
+    """A fixed share of the offered event budget. Never catch up in bursts."""
+
+    def __init__(self, barrier, share, clock=time.monotonic, sleep=time.sleep):
+        self.barrier = barrier
+        self.share = share
+        self.clock = clock
+        self.sleep = sleep
+        self.lock = threading.Lock()
+        self.next_offer = 0
+
+    def ready(self):
+        self.barrier.wait(timeout=60)
+
+    def offer(self, count):
+        # Serialize permission only. The HTTP requests themselves may overlap.
+        with self.lock:
+            remaining = self.next_offer - self.clock()
+            while remaining > 0:
+                self.sleep(remaining)
+                remaining = self.next_offer - self.clock()
+            self.next_offer = self.clock() + count / self.share
+
+
+def pacing(manifest, rate):
+    if rate is None:
+        return {}
+    counts = manifest["tenant_event_counts"]
+    if (type(rate) is not int or not 25 <= rate <= 2000 or manifest["logical_payments"] != 1000
+            or len(counts) != 2 or not all(type(n) is int and n > 0 for n in counts.values())
+            or sum(counts.values()) > 10000):
+        raise ValueError("Pacing requires two nonempty tenants at 1k and 25..2000 events/s")
+    barrier = threading.Barrier(2)
+    return {tenant: TenantPacer(barrier, rate * count / sum(counts.values()))
+            for tenant, count in counts.items()}
 
 
 def partition(folder, output):
@@ -56,11 +95,12 @@ def partition(folder, output):
 
 def execute(args):
     manifest, groups = partition(args.input, args.output)
+    pacers = pacing(manifest, args.events_per_second)
 
     def verify_tenant(tenant, clients):
         directory = args.output / tenant
         run(args.url, directory / "input", directory / "oracle", clients, args.http_batch, args.database_container,
-            args.distro, completion_timeout=args.completion_timeout, tenant=tenant)
+            args.distro, completion_timeout=args.completion_timeout, tenant=tenant, pacer=pacers.get(tenant))
         command = database_state.command(args.database_container, args.distro, manifest["seed"], tenant)
 
         def export(sql):
@@ -114,4 +154,5 @@ if __name__ == "__main__":
     parser.add_argument("--clients", required=True, type=int, choices=range(2, 17))
     parser.add_argument("--http-batch", required=True, type=int, choices=range(1, 65))
     parser.add_argument("--completion-timeout", type=int, default=300)
+    parser.add_argument("--events-per-second", type=int, help="Combined offered event budget, weighted by input")
     execute(parser.parse_args())

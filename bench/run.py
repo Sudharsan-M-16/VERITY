@@ -77,16 +77,17 @@ def read_http_state(url, folder, manifest, spool, clients, deadline):
 
 
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
-        admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01", probe=False):
+        admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01", probe=False,
+        pacer=None):
     if probe and not database_container:
         raise ValueError("The progress probe requires database verification")
     with open_spool(output) as spool:
         run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                     admission_marker, completion_timeout, resume, tenant, spool, probe)
+                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer)
 
 
 def run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                 admission_marker, completion_timeout, resume, tenant, spool, probe=False):
+                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     if tenant not in {"demo-merchant-01", "demo-merchant-02"}:
         raise ValueError("Input tenant must agree with the selected ingestion principal")
@@ -101,6 +102,8 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     expected = digest_workload(folder, spool.path.parent, tenant)
     event_count = sum(manifest["source_counts"].values())
     rows = verified_rows(folder / "events.ndjson", manifest["event_sha256"])
+    if pacer:
+        pacer.ready()
     start = time.perf_counter_ns()
     new_receipts = 0
     replayed_receipts = 0
@@ -109,6 +112,8 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
         if any(row["tenantId"] != tenant for row in batch):
             raise ValueError("Input tenant must agree with the selected ingestion principal")
         payloads = [json.dumps(row).encode() for row in batch]
+        if pacer:
+            pacer.offer(len(batch))
         offered = time.perf_counter_ns()
         retries = 0
         while True:
@@ -185,6 +190,9 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
               "total_verified_seconds": round((time.perf_counter_ns() - start) / 1e9, 3),
               "clients": clients, "http_batch_size": http_batch, "verification_transport": "postgres" if database_container else "http",
               "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"}
+    if pacer:
+        report.update(method="Rate-limited closed-loop HTTP admission; request latency excludes pacing waits",
+                      target_events_per_second=pacer.share)
     if resume:
         report.update(method="Recovery replay of the same checksummed input; sampled HTTP requests can include replays",
                       new_receipts=new_receipts, replayed_receipts=replayed_receipts, http_503_retries=retries_total)

@@ -11,7 +11,7 @@ from bench.enterprise_evidence import digest, read, require
 from verify.disk_workload_oracle import digest_workload, actual_digest
 from verify.compare_payments import compare_disk
 from verify.workload_input import verified_rows
-from bench.multitenant import partition
+from bench.multitenant import pacing, partition
 
 
 def progress(project, seed):
@@ -39,8 +39,28 @@ def progress(project, seed):
       SELECT *,min(received_at) OVER () AS t0,
           lag(completed_at) OVER (PARTITION BY tenant_id ORDER BY completed_at) AS prev
       FROM events
+    ), ticks AS (
+      SELECT n AS second, start_at + n * interval '1 second' AS t
+      FROM (SELECT min(t0) AS start_at, max(completed_at) AS end_at FROM ranked) bounds
+      CROSS JOIN LATERAL generate_series(0,
+        LEAST(3600,ceil(extract(epoch FROM end_at-start_at)/5)::int*5),5) AS tick(n)
+    ), sampled AS (
+      SELECT tenant_id,second,
+        count(*) FILTER (WHERE received_at<=t) AS admitted,
+        count(*) FILTER (WHERE completed_at<=t) AS completed,
+        coalesce(extract(epoch FROM max(t-received_at)
+            FILTER (WHERE received_at<=t AND completed_at>t)),0) AS oldest_pending_s
+      FROM ranked CROSS JOIN ticks GROUP BY tenant_id,second
+    ), history AS (
+      SELECT tenant_id,json_agg(json_build_object('second',second,'admitted',admitted,
+          'completed',completed,'pending',admitted-completed,'oldest_pending_s',oldest_pending_s)
+          ORDER BY second) AS samples
+      FROM sampled GROUP BY tenant_id
     )
     SELECT json_build_object('tenant',tenant_id,'events',count(*),
+        'progress_5s',(SELECT samples FROM history h WHERE h.tenant_id=ranked.tenant_id),
+        'last_receipt_s',extract(epoch FROM max(received_at)-min(t0)),
+        'tail_drain_s',extract(epoch FROM max(completed_at)-max(received_at)),
         'done',count(*) FILTER(WHERE status='DONE' AND completed_at>=received_at),
         'first_done_s',extract(epoch FROM min(completed_at)-min(t0)),
         'last_done_s',extract(epoch FROM max(completed_at)-min(t0)),
@@ -96,9 +116,13 @@ def summarize(run, source):
     rows = progress(config["project"], manifest["seed"])
     require(len(rows) == 2 and {r["tenant"] for r in rows} == set(report["tenants"])
             == set(manifest["tenant_event_counts"]), "incomplete tenant population")
+    pacers = pacing(manifest, config.get("events_per_second"))
     for row in rows:
         tenant = row["tenant"]
         stats = report["tenants"][tenant]
+        expected_rate = pacers[tenant].share if pacers else None
+        require(stats.get("target_events_per_second") == expected_rate, "pacing configuration mismatch")
+        require(row["progress_5s"][-1]["completed"] == row["events"], "incomplete progress history")
         require(row["events"] == row["done"] == stats["events"] == stats["accepted"]
                 == manifest["tenant_event_counts"][tenant], "receipt mismatch")
         require(stats["verified_payments"] == stats["manifest"]["logical_payments"]

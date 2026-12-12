@@ -442,3 +442,5 @@ $env:JAVA_HOME = (Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1
 .\scripts\verify-local.ps1 -NetworkSubnet 10.92.248.0/24 -DbPort 55452 -HttpPort 58126 -Durability -SmokePayments 20 -SmokeSeed 76 -SmokeClients 4 -HttpBatch 16 -WorkerBatch 8 -DatabaseVerify
 python -m unittest discover -s verify -p 'test_*.py' -v
 ```
+
+From 1c4b144, [allocation gate](RELEASE-GATES.md#allocation-browser-verification) passed. Added optional bounded paced tenant admission and five-second progress reconstruction. Python discovery passed 32 tests. Next verify paced inputs against clean committed code.
