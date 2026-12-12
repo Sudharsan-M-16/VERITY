@@ -9,7 +9,7 @@ import subprocess
 from bench.enterprise_evidence import read, require
 
 
-def replay(run):
+def replay(run, spill=False):
     config = read(run / "configuration.json")
     project = config["project"]
     require(re.fullmatch(r"verity-check-[0-9a-f]{10}", project), "unexpected project")
@@ -37,9 +37,16 @@ def replay(run):
               AND starts_with(e.source_event_id,:'prefix'))""",
     }
     order = ["full", "unfinished", "unfinished", "full"] * 2
+    if spill:
+        probe = Path("verify/workload-probe.sql").read_text().split(r"\gset", 1)[0]
+        queries["hint"] = "SELECT EXISTS" + probe.split("SELECT EXISTS", 1)[1]
+        queries["full_32mb"] = baseline
+        order = ["full", "hint", "full_32mb", "full_32mb", "hint", "full"]
     sql = f"""\\set tenant demo-merchant-01
 \\set prefix {prefix}
 SELECT json_build_object('db_bytes',pg_database_size(current_database()),
+    'block_size',current_setting('block_size')::bigint,'work_mem',current_setting('work_mem'),
+    'hash_mem_multiplier',current_setting('hash_mem_multiplier'),
     'events',(SELECT count(*) FROM source_events),'journals',(SELECT count(*) FROM journals));
 SELECT coalesce(jsonb_agg(s),'[]') FROM (
     SELECT queryid,calls,temp_blks_read,temp_blks_written,
@@ -52,7 +59,11 @@ SELECT coalesce(jsonb_agg(s),'[]') FROM (
 SELECT json_object_agg(status,n) FROM (SELECT status,count AS n FROM ({baseline}) grouped) q;
 {queries['unfinished']};
 """
-    sql += "\n".join("EXPLAIN (ANALYZE,BUFFERS,TIMING OFF,FORMAT JSON) " + queries[key] + ";" for key in order)
+    if spill:
+        sql += queries["hint"] + ";\n"
+    for key in order:
+        sql += "SET work_mem='32MB';" if key == "full_32mb" else "RESET work_mem;"
+        sql += "EXPLAIN (ANALYZE,BUFFERS,TIMING OFF,FORMAT JSON) " + queries[key] + ";\n"
     process = subprocess.run(["docker", "run", "--rm", "--pull=never", "--network=none",
         "--name", "verity-plan-" + secrets.token_hex(5),
         "--mount", f"type=volume,src={volume},dst=/snapshot,readonly", "-i", meta["Image"], "sh", "-ec", setup],
@@ -60,6 +71,9 @@ SELECT json_object_agg(status,n) FROM (SELECT status,count AS n FROM ({baseline}
     if process.returncode:
         raise RuntimeError(process.stderr[-800:])
     db, temp, counts, unfinished, plans = process.stdout.split("\n", 4)
+    if spill:
+        hints, plans = plans.split("\n", 1)
+        require(hints == "f|f", "unexpected quarantine or pending work")
     require(json.loads(counts) == {"DONE": sum(manifest["source_counts"].values())}
             and unfinished == "f", "unexpected queue population")
     results = []
@@ -74,4 +88,6 @@ SELECT json_object_agg(status,n) FROM (SELECT status,count AS n FROM ({baseline}
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    print(json.dumps(replay(parser.parse_args().run), indent=2))
+    parser.add_argument("--spill", action="store_true", help="Compare production hint and session-only memory control")
+    args = parser.parse_args()
+    print(json.dumps(replay(args.run, args.spill), indent=2))

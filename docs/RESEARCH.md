@@ -19,6 +19,24 @@ Run sequentially from PowerShell after checking port and subnet availability. Su
 python -m bench.compare_polling .local/omega-v17-10k .local/verity-check-59c69908ee-workload .local/verity-check-21558c28d8-workload
 ```
 
+### Reverse order and spill diagnosis
+
+[Control 62 then probe 63](evidence/2026-12-12-reverse-pair.json) on clean 4903fae4f96bd15ace99fabf4b647bd80dbd249f. Run trial 61 above with subnet 10.96.62.0/24 and port 58362, then trial 60 with 10.96.63.0/24 and 58363. Compare using
+
+```powershell
+python -m bench.compare_polling .local/omega-v17-10k .local/verity-check-de8eb15497-workload .local/verity-check-474958c3d9-workload
+wsl -d FedoraLinux-42 -- python3 -m bench.replay_profile .local/verity-check-511e665054-workload --spill
+```
+
+| Trial | Admission events/s | Durable events/s | Payout p95 seconds | Through verification seconds | Poll SQL total ms |
+|---|---:|---:|---:|---:|---:|
+| 62 full | 2237.075 | 259.199 | 118.159 | 146.226 | 1083.042 |
+| 63 probe | 1219.171 | 194.405 | 155.368 | 192.874 | 209.549 |
+
+Both passed all eight invariants and complete verification. All four 10k digests match. Between pairs only documentation, evidence and the comparison tool changed. Run 62 finished before interruption and run 63 resumed hours later. Windows reported 8,549,776 KiB available before 63. Run 63 reached only 1,532 DONE by the fourth sample including warm-up versus 14,484 in 62. A diagnostic query during 63 saw 58.035 cumulative seconds of advisory lock calls over 960 calls. Sampling and host state were uncontrolled across the interruption. Neither 10k pair spilled in the polling statements. The SQL cost fell both times but the throughput direction reversed. Keep full counting by default.
+
+[Isolated replay](evidence/2026-12-12-spill.json) of the stopped 100k instance preserved its volume read-only and had no network. 1,790,516 temporary blocks at 8,192 bytes across 406 calls explains 14,667,907,072 cumulative bytes. The full status join at 4 MB work_mem with hash multiplier 2 used four hash batches and wrote 4,412 and 4,396 blocks. Raising only replay-session work_mem to 32 MB reduced this to one batch and zero writes, increasing reported hash memory from 7,488 to 29,856 KiB. Both actual two-part hints returned false on the drained clone and wrote zero blocks. These observations isolate the hash spill mechanism. The hint still needs one full count at completion. Avoid multiplying memory across production sessions or claiming a faster financial pipeline from a drained clone.
+
 ### Optional collector probe
 
 `-ProgressProbe` is a single-tenant measurement option. It prioritizes scoped quarantine detection and defers counting every DONE receipt while unfinished work exists. Both hints only prevent success. Once the hints are negative the collector still requires the original full count, exact receipt identities, payment projections, oracle and SQL checks. Diagnostics during backlog show a pending sentinel rather than the full status histogram. The default remains full counting.

@@ -15,7 +15,7 @@ Enterprise 100k passed on clean 1d6311b, `.local/verity-check-511e665054-workloa
 .local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/workload-100k -NetworkSubnet 10.96.59.0/24 -HttpPort 58359 -HttpBatch 64 -WorkerBatch 8 -Clients 8 -Workers 2 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 20 -CompletionTimeoutSeconds 3600
 ```
 
-c15daa6 recorded the 100k audit and monitoring spill profile. 4958a36 added an opt-in collector probe. [Matched 10k trials](RESEARCH.md#matched-collector-trials) passed with identical financial digests and 16 zero SQL results. Python regression 26 passed with no skips. Next run the reverse order with fresh 62 and 63 subnets and ports 58362 and 58363 using the linked commands. No default changes. Protected release approval, off-host recovery and independent human review remain external.
+c15daa6 recorded the 100k audit and monitoring spill profile. 4958a36 added an opt-in collector probe. [Matched 10k trials](RESEARCH.md#matched-collector-trials) passed with identical financial digests and 16 zero SQL results. Python regression 26 passed with no skips. 4903fae control 62 recovered and probe 63 completed. [Reverse comparison and spill evidence](RESEARCH.md#reverse-order-and-spill-diagnosis) passed, 16 additional zero SQL results. Throughput direction reversed. Four hash batches reproduced the 100k monitoring spill. No default changes. Protected release approval, off-host recovery and independent human review remain external.
 
 ## Enterprise verification · 2026-12-12 · from 2f2951a
 
