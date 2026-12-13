@@ -72,3 +72,5 @@ V26 ? [10k sustained evidence](evidence/2026-12-13-dominant-10k.json) VERIFIED_L
 V26 ? [Matched comparison](../bench/compare_sustained.py) VERIFIED_COMPLETE within the defined finite profile, including seven rejected evidence mutations.
 
 V20 ? Gate 114 supersedes the earlier approval and release UI gap and fixes long histories. See [case pagination](RELEASE-GATES.md#case-history-pagination).
+
+V23?V24/V27 ? [drill 116](evidence/5debe80-recovery.log) links verify/recovery-health.sql to the same-host primary, replica and rebuilt standby. Host loss remains untested.

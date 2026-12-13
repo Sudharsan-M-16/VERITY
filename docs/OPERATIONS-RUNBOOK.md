@@ -65,3 +65,25 @@ Check PostgreSQL temporary block writes by statement and poll count before chang
 For compatibility event intake distinguish 503 STORAGE_UNAVAILABLE from tenant denial (403), identity conflict (409) and oversize (413). Record correlation ID, client timestamps and the last acknowledged receipt. An interrupted commit has an unknown outcome. Preserve original source identity and bytes. For signed producers use a fresh nonce and signature. Check readiness and database connection failures before retrying with bounded backoff. Never generate new economic identities on retry. Batch items commit separately, so reconcile every item after an ambiguous response. Escalate changed receipt IDs or conflicting bytes immediately and suspend the affected producer.
 
 [Measured local drill](RESEARCH.md#active-storage-outage) used at most six incremental waits of 1 to 6 seconds per request, only for the expected 503. Candidate drill objectives for the same 1k fixture and seven-second hold are readiness within 15 s from stop, a confirmed retry within 20 s of first storage rejection per tenant and zero missing acknowledged work. Measure from the same clocks. Require all work DONE, matching independent financial and ownership evidence and zero invariant counts before accepting recovery. A finite pass cannot establish an availability SLO. Avoid synchronized retries at production scale. Monitor pending age and quarantine separately from READY depth.
+
+## Recovery health and retention
+
+For the PostgreSQL 18 synchronous drill only, use the operator connection on the current primary. Run from Fedora WSL. Never grant server file access to an API role.
+
+```sh
+docker exec -i "$primary" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity < verify/recovery-health.sql
+docker exec "$primary" df -P /var/lib/postgresql
+docker exec "$primary" gosu postgres pg_verifybackup /var/lib/postgresql/backup
+```
+
+The manifest path is specific to the drill. Its modification time is a freshness hint. Verify contents separately and retain the external receipt record. A timestamp alone cannot establish restorability. The thresholds in verify/recovery_drill.py apply to this local fixture and do not initiate failover, pruning or privilege changes.
+
+| Signal | Proposed trigger | Operator response and clear condition |
+|---|---|---|
+| NO_SYNC_PEER or SYNC_WAIT | No synchronous streaming peer or a sampled blocked commit | Pause producers and inspect both nodes. Avoid weakening synchronous commit. Fence before promotion. Clear after peer return, no waiting commits and receipt reconciliation. |
+| REPLAY_BEHIND | Unknown replay position with a peer or gap above 16 MiB | Check replay and WAL storage. Repeat the sample before making a capacity decision. Require replay through the last recorded acknowledged LSN. |
+| ARCHIVE_UNHEALTHY | Archiving disabled, latest archive action failed or oldest ready segment above 60 seconds | Inspect archiver logs, permissions and destination space. Confirm the missing segment and history files arrived intact before closing. Quiet periods do not require a segment every minute. |
+| BACKUP_MISSING_OR_STALE | Missing, future or over 24-hour-old backup manifest | Halt expiry. Verify a fresh physical backup and exercise restoration through an actual posting. Keep the preceding known-good chain. |
+| STORAGE_PRESSURE | At least 85% of the data filesystem in use | Stop new synthetic loads, examine WAL growth, slots, replication and archive backlog. Check the underlying host separately. Restore headroom before resuming. |
+
+For a proposed daily rotation keep at least two independently verified restore chains. Record system identifier, timeline, start/end LSN, timestamp, archive checksum inventory, legal hold, latest restore result and external receipt checkpoint for each chain. Retain all WAL and timeline history required by either chain or any slower replica. Incomplete inventory, missing history, mismatched system identifier or failed restore blocks expiry. Never remove files from pg_wal manually. No deletion or unattended expiry is enabled. [Measured drill](evidence/5debe80-recovery.log) sampled a blocked synchronous commit and its recovery, without exercising a production pager.

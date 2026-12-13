@@ -82,3 +82,5 @@ V26 sustained pilot IMPLEMENTED in bench/multitenant.py. The separate manifest c
 V26 VERIFIED_LOCALLY for [two 10k targets](RESEARCH.md#matched-lower-pace) with identical tenant outcomes. The lower target avoided a long drain in one run. No scheduler change.
 
 V20 VERIFIED_LOCALLY for the extended case-history workflow. Gate 114 used real Edge and PostgreSQL with keyboard focus checks and version-bound note creation. Human accessibility evaluation remains separate.
+
+V23/V24/V27 VERIFIED_LOCALLY for backup absence, peer loss, blocked commit, rejoin and successful post-failover posting on 5debe80. [Runbook](OPERATIONS-RUNBOOK.md#recovery-health-and-retention). Threshold fixtures cover archive, lag, age and storage. An external paging system was not exercised.

@@ -1,3 +1,7 @@
+## Recovery health verified
+
+Gate 116 passed on 5debe80, using the 59b7160 rollback image. Next reconcile the full regression, current inventory and advisory registers.
+
 ## Case history corrected
 
 Gate 114 passed. Build the committed image with sh scripts/build-local-release.sh HEAD in Fedora WSL and recheck its identity, signatures and the browser journey before release.

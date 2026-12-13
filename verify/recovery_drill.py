@@ -47,6 +47,32 @@ def sql(service, statement):
                    "-d", "verity", data=statement)
 
 
+def recovery_alerts(stats):
+    alerts = []
+    if stats["synchronous_peers"] < 1:
+        alerts.append("NO_SYNC_PEER")
+    elif stats["replay_gap_bytes"] is None or stats["replay_gap_bytes"] > 16 * 1024 * 1024:
+        alerts.append("REPLAY_BEHIND")
+    if stats["sync_waiters"] > 0:
+        alerts.append("SYNC_WAIT")
+    if not stats["archive_enabled"] or stats["archive_error"] or stats["oldest_archive_wait_s"] > 60:
+        alerts.append("ARCHIVE_UNHEALTHY")
+    if stats["manifest_age_s"] is None or not 0 <= stats["manifest_age_s"] <= 86400:
+        alerts.append("BACKUP_MISSING_OR_STALE")
+    if stats["space_used_percent"] >= 85:
+        alerts.append("STORAGE_PRESSURE")
+    return alerts
+
+
+def health(service, phase):
+    stats = json.loads(sql(service, Path("verify/recovery-health.sql").read_text()))
+    usage = execute(service, "df", "-P", "/var/lib/postgresql").splitlines()[-1].split()
+    stats["space_used_percent"] = int(usage[4].rstrip("%"))
+    alerts = recovery_alerts(stats)
+    print("health", json.dumps(dict(phase=phase, stats=stats, alerts=alerts)))
+    return stats, alerts
+
+
 def wait_for(check, description):
     deadline = time.monotonic() + 80
     while time.monotonic() < deadline:
@@ -281,9 +307,13 @@ def failover(image, expected, pending, pending_id):
         future = pool.submit(receipt, api, "ingestor", 202, capture("beyond-promotion", 31))
         wait_for(lambda: int(sql("replica", """select count(*) from pg_stat_activity
             where usename='verity_runtime' and wait_event='SyncRep'""")) > 0, "sync wait")
+        stats, alerts = health("replica", "standby stopped")
+        assert "NO_SYNC_PEER" in alerts and "SYNC_WAIT" in alerts
         assert not future.done()
         docker("start", project + "-rebuilt")
         beyond = future.result()["eventId"]
+    stats, alerts = health("replica", "standby rejoined")
+    assert stats["synchronous_peers"] == 1 and stats["sync_waiters"] == 0
     print("PASS synchronous commit waited for replacement standby restart")
     verify("replica", {**committed, beyond: 31})
     verify("rebuilt", {**committed, beyond: 31})
@@ -356,6 +386,8 @@ def drill(revision, previous):
     first = capture("baseline", 901)
     first_id = receipt(api, "ingestor", 202, first)["eventId"]
     verify("primary", {first_id: 901})
+    _, alerts = health("primary", "before backup")
+    assert "BACKUP_MISSING_OR_STALE" in alerts
     backup = "/var/lib/postgresql/backup"
     begin = time.monotonic()
     execute("primary", "gosu", "postgres", "pg_basebackup", "-U", "verity_bootstrap",
@@ -365,6 +397,8 @@ def drill(revision, previous):
     source = docker("inspect", "-f", '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}', project + "-primary")
     assert source
     standby(source)
+    stats, alerts = health("primary", "verified backup and synchronous standby")
+    assert not alerts and stats["wal_bytes_on_disk"] > 0
     second = capture("target", 99)
     second_id = receipt(api, "ingestor", 202, second)["eventId"]
     expected = {first_id: 901, second_id: 99}
