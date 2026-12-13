@@ -58,3 +58,5 @@ V26 [trial 97](RESEARCH.md#half-rate-check) VERIFIED_LOCALLY at 4dd99bd. Half-ra
 V27 [database triage](design/security-and-boundaries.md#gate-102-database-image) on gate 102. 95 source versions queried, 160 potential matches. Eleven simulated updates remain uninstalled. PGDG and remediation open.
 
 V22?V24 / V27 ? VERIFIED_LOCALLY for [database candidate compatibility](design/security-and-boundaries.md#gate-103-database-candidate) only. See infra/postgres/Dockerfile, verify/postgres_compat.py and verify/recovery_drill.py. Off-host recovery and trusted distribution remain BLOCKED.
+
+V22/V24/V27 ? VERIFIED_LOCALLY for the [monitoring subset](RELEASE-GATES.md#monitoring-regression) via scripts/verify-observability.ps1 and infra/monitoring/alerts.test.yml. Pending Go and Grafana applicability review.

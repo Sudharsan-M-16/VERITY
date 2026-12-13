@@ -68,3 +68,5 @@ V26 [trial 97](RESEARCH.md#half-rate-check) VERIFIED_LOCALLY at 4dd99bd. Half-ra
 V27 [database triage](design/security-and-boundaries.md#gate-102-database-image) on gate 102. 95 source versions queried, 160 potential matches. Eleven simulated updates remain uninstalled. PGDG and remediation open.
 
 **VERIFIED_LOCALLY ? database package compatibility.** [Gates 103?106](RELEASE-GATES.md#database-package-regression-13-december-2026) exercised the 18.7 derivative against 59b7160, preserving financial fingerprints, index checks and recovery. Supply-chain disposition remains open for the 133 matches and PGDG exclusions.
+
+**VERIFIED_LOCALLY ? monitoring integration.** [Gate 110](design/security-and-boundaries.md#monitoring-image-review) verifies dashboard provisioning and scrape authorization against 59b7160. Coverage excludes sustained availability, notification routing and complete dependency assurance.

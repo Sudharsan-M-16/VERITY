@@ -121,3 +121,27 @@ $release = @{ReleaseRevision=(git rev-parse 59b7160); ReleaseImage='sha256:aa1f0
 The first comparison stopped on the original cluster because template0 had no recorded version. Only a disconnected template0 marked as a template with a null version is exempted. Both copies of the synthetic fixture showed en_US.utf8 and 2.41 recorded and actual, 83 collatable indexes and identical fingerprints for 44 public tables, including one release and one reversal approval. Each logical restore matched the corresponding physical copy. pg_amcheck checked both databases on both images. No collation refresh or index rebuild was performed. This bounded test materializes sorted rows per table. Never apply it to production data.
 
 Keep the Compose digest 64c8b0d?9328 as the portable fallback until immutable distribution of the derivative and residual risk review. To revert an experiment stop its writers, use the original Compose configuration without DatabaseImage on a separate restored pre-change copy, compare acknowledged receipts, run invariants and verify a new synthetic posting before admitting work. Preserve the later WAL and reconcile intervening acknowledgments before any cutover. The drill exercised application rollback, not a live database downgrade.
+
+### Monitoring image review
+
+13 December 2026, linux/amd64. See [inventory, exact OSV responses and selected metrics](../evidence/2026-12-13-monitoring-images.json). Grafana 12.4.16 was below the 12.4.17 fixes for [organization invitations](https://grafana.com/security/security-advisories/cve-2026-88965/), [preinstalled plugin URLs](https://grafana.com/security/security-advisories/cve-2026-111006/) and [Jaeger](https://grafana.com/security/security-advisories/cve-2026-89048/). Signup is disabled and provisioning uses Prometheus. No vulnerable invocation was demonstrated. Compose now pins the upstream 12.4.17 Ubuntu digest. The first pull failed because the desktop credential helper was absent. A private empty Docker config allowed the anonymous digest pull.
+
+An additional local derivative applies eleven pinned updates from the signed Noble security snapshot, restoring UID 472 after installation. It reduced 11 matching binary predicates to zero in the same 212 comparisons across 56 of 115 installed packages. Notices [9444](https://ubuntu.com/security/notices/USN-9444-1), [9627](https://ubuntu.com/security/notices/USN-9627-1), [9730](https://ubuntu.com/security/notices/USN-9730-1), [9755](https://ubuntu.com/security/notices/USN-9755-1). APT reported three other packages not upgraded. Exact comparisons use dpkg inside the identified image. This is partial OVAL triage. The stock Compose Grafana image still has the 11 matches. The separate OSV query for github.com/grafana/grafana returned 46 IDs requiring deduplication and version-range review. Go module matching may misclassify product tags.
+
+Prometheus 3.16.0 reported Go 1.27.3, with seven OSV standard-library matches. The new 3.17.0 pin reports Go 1.27.4, removing [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859). Six matches remain. No runtime reachability conclusion. OSV returned no direct matches for the 0.316.0 and 0.317.0 module queries. Neither query covers all linked dependencies. No /etc/os-release in the prior Prometheus image. No complete BusyBox, plugin, frontend, tooling or Go dependency review. Do not expose these local services publicly.
+
+Rebuild and check from Fedora WSL. Preserve feed hash and time because the live feed changes. Compare the stock image by replacing the first argument with its full sha256 ID.
+
+```sh
+docker build -t verity-grafana:12.4.17-noble infra/monitoring/grafana
+curl --fail --max-filesize 16000000 https://security-metadata.canonical.com/oval/com.ubuntu.noble.usn.oval.xml.bz2 -o .local/noble.xml.bz2
+python3 verify/ubuntu_notices.py "$(docker image inspect -f '{{.Id}}' verity-grafana:12.4.17-noble)" .local/noble.xml.bz2 --grafana
+```
+
+In PowerShell 7 after loading the pinned monitoring images and local derivatives, with fresh ports and subnet, repeat gate 110 using the full local IDs. Resolve rebuilt IDs separately.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.110.0/24 -ApiPort 58413 -GrafanaPort 53110 -ApplicationImage sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17 -DatabaseImage sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59 -GrafanaImage sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5
+```
+
+Run promtool test rules alerts.test.yml from the mounted infra/monitoring directory with the pinned Prometheus image. A read-only filesystem alone failed to create test storage. A 64 MiB tmpfs on /tmp fixed the harness and both versions passed. Gate 107 reached eight clean financial checks then lost the services during Windows polling and exited 1. Simultaneous service exits before Compose cleanup were consistent with WSL lifetime loss. The harness now holds WSL open and includes probe status on timeout. Gates 108 (stock Grafana), 109 (patched Grafana) and 110 (patched Grafana with new Prometheus) exited zero. All used the patched PostgreSQL candidate. No incident delivery or availability guarantee.

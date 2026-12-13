@@ -120,3 +120,7 @@ Public release `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` contains the verified 
 | V19 documentation and independent reproduction | This manifest and its links | Traceability and scorecard updated for locally exercised capabilities. | [System architecture](architecture/system-overview.md) Â· [Correctness and performance research](RESEARCH.md) Â· [Reproduction](EXTERNAL-REPRODUCTION.md) Â· [Demo](DEMO.md) Â· [Interview guide](../learning/VERITY-INTERVIEW-GUIDE.md) Â· [Portfolio claims](CLAIMS.md). External review, owner exercises, and hosted verification of the current candidate remain pending. |
 
 The verified release candidate is `5d0088a86f076b77992667782a0167a3e44c853c`. The original product specification SHA-256 is `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Local verification uses synthetic fixtures, loopback ports and disposable Compose projects. The maintenance phase focuses on independent reproduction and owner-led technical mastery. The optional million-payment run and broker integration remain deferred.
+
+## Local infrastructure addendum
+
+Application 59b7160 and evidence df54363 remain the app baseline. [Database recovery](evidence/2026-12-13-postgres-candidate.json) and [monitoring regression](evidence/2026-12-13-monitoring-images.json) are separate infrastructure results. Gate 110 used both local derivatives. Stock Compose uses upstream database and Grafana images. [Residual risks](design/security-and-boundaries.md#monitoring-image-review) remain open. V29 is not signed off.

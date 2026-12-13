@@ -5,7 +5,7 @@ services:
       VERITY_MONITORING_ENABLED: "true"
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
   prometheus:
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     command: ["--config.file=/etc/prometheus/verity.yml", "--storage.tsdb.retention.time=2d"]
     volumes:
       - ./infra/monitoring/prometheus.yml:/etc/prometheus/verity.yml:ro
@@ -13,7 +13,7 @@ services:
       - ${VERITY_MONITOR_SECRET_FILE:?required}:/etc/prometheus/verity-password:ro
     depends_on: [api]
   grafana:
-    image: grafana/grafana:12.4.16-ubuntu@sha256:419850d0a812d18ebfaa7e21ed01ebea852a0aec03b02a9c8784970d3fb20d08
+    image: grafana/grafana:12.4.17-ubuntu@sha256:7900d0d0177943236ecea4929428ef2aa8837a26a61bde5680c17957491e3f75
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${VERITY_GRAFANA_PASSWORD:?required}
       GF_ANALYTICS_REPORTING_ENABLED: "false"

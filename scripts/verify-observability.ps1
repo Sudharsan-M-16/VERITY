@@ -3,11 +3,17 @@ param(
     [string]$Distro = 'FedoraLinux-42',
     [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$ApiPort = 58084,
-    [ValidateRange(1024,65535)][int]$GrafanaPort = 53000
+    [ValidateRange(1024,65535)][int]$GrafanaPort = 53000,
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$ApplicationImage,
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$DatabaseImage,
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$GrafanaImage
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/wsl-lifetime.ps1"
+$lifetime = $null
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    $lifetime = Start-VerityWslLifetime $Distro
     $project = 'verity-observe-' + [guid]::NewGuid().ToString('N').Substring(0,10)
     $run = ".local/$project"
     New-Item -ItemType Directory -Path "$run/docker" | Out-Null
@@ -35,6 +41,17 @@ networks:
 "@ | Set-Content "$run/network.yml"
         $files += @('-f',"$run/network.yml")
     }
+    if ($GrafanaImage -and !$ApplicationImage) { throw 'Grafana override requires pinned application and database' }
+    if ([bool]$ApplicationImage -ne [bool]$DatabaseImage) { throw 'Supply both immutable image IDs' }
+    if ($ApplicationImage) {
+        $images = @{api=$ApplicationImage; worker=$ApplicationImage; migrate=$ApplicationImage; db=$DatabaseImage}
+        if ($GrafanaImage) { $images['grafana'] = $GrafanaImage }
+        'services:' | Set-Content "$run/images.yml"
+        foreach ($service in $images.Keys) {
+            Add-Content "$run/images.yml" "  ${service}:`n    image: $($images[$service])`n    pull_policy: never"
+        }
+        $files += @('-f',"$run/images.yml")
+    }
     function Invoke-MonitorCompose {
         wsl -d $Distro -- env "DOCKER_CONFIG=$wslRoot/$run/docker" docker compose -p $project @files @args
         if ($LASTEXITCODE) { throw "Compose failure in $project" }
@@ -45,16 +62,28 @@ networks:
     $api = "http://127.0.0.1:$ApiPort"
     $grafana = "http://127.0.0.1:$GrafanaPort"
     try {
-        Invoke-MonitorCompose up -d --build --wait *> "$run/compose.log"
+        if ($ApplicationImage) {
+            Invoke-MonitorCompose up -d --no-build --pull never --wait *> "$run/compose.log"
+            foreach ($service in $images.Keys) {
+                $actual = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-$service-1"
+                if ($LASTEXITCODE -or $actual -cne $images[$service]) { throw "Unexpected image for $service" }
+                "$service|$actual" | Tee-Object "$run/images.txt" -Append
+            }
+        } else {
+            Invoke-MonitorCompose up -d --build --wait *> "$run/compose.log"
+        }
+        $lastProbe = "Health not UP"
         $ready = $false
         for ($i = 0; $i -lt 60; $i++) {
             try {
                 $ready = (Invoke-RestMethod "$api/actuator/health" -TimeoutSec 2).status -eq 'UP'
                 if ($ready) { break }
-            } catch {}
+            } catch {
+                $lastProbe = "Query failed ($($_.Exception.GetType().Name), HTTP $([int]$_.Exception.Response.StatusCode))"
+            }
             Start-Sleep -Seconds 1
         }
-        if (!$ready) { throw "API not ready. See $run/compose.log" }
+        if (!$ready) { throw "API not ready. $lastProbe. See $run/compose.log" }
         python simulator/golden.py "$run/sources"
         if ($LASTEXITCODE) { throw 'Golden source generation failed' }
         python scripts/demo.py "$run/sources" --url $api | Tee-Object "$run/golden.json"
@@ -76,18 +105,23 @@ networks:
         $admin = Basic 'admin' $env:VERITY_GRAFANA_PASSWORD
         $proxy = "$grafana/api/datasources/proxy/uid/verity-prometheus/api/v1/query"
         $scraped = $false
+        $lastProbe = "No response"
         for ($i = 0; $i -lt 60; $i++) {
+            if ($lifetime.HasExited) { throw 'WSL exited before monitoring verification' }
             try {
                 $data = Invoke-RestMethod "${proxy}?query=verity_queue_items" -Headers $admin -TimeoutSec 3
                 $adjustments = Invoke-RestMethod "${proxy}?query=verity_payout_adjustment_records" -Headers $admin -TimeoutSec 3
                 $done = $data.data.result | Where-Object { $_.metric.state -eq 'DONE' }
                 $scraped = $null -ne $done -and [int]$done.value[1] -eq 14 -and
                     [int]$adjustments.data.result[0].value[1] -eq 1
+                $lastProbe = "DONE=$($done.value[1]) adjustments=$($adjustments.data.result[0].value[1])"
                 if ($scraped) { break }
-            } catch {}
+            } catch {
+                $lastProbe = "Query failed ($($_.Exception.GetType().Name), HTTP $([int]$_.Exception.Response.StatusCode))"
+            }
             Start-Sleep -Seconds 1
         }
-        if (!$scraped) { throw "Prometheus did not expose fourteen DONE events and one adjustment. See $run" }
+        if (!$scraped) { throw "Prometheus did not expose fourteen DONE events and one adjustment. $lastProbe. See $run" }
         $data | ConvertTo-Json -Depth 12 | Set-Content "$run/prometheus-result.json"
         $dashboard = Invoke-RestMethod "$grafana/api/dashboards/uid/verity-operations" -Headers $admin
         if ($dashboard.dashboard.panels.Count -ne 8) { throw 'Grafana dashboard did not provision correctly' }
@@ -103,4 +137,5 @@ networks:
     }
 } finally {
     Pop-Location
+    Stop-VerityWslLifetime $lifetime
 }

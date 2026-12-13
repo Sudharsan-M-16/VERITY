@@ -1,0 +1,975 @@
+{
+  "grafana": {
+    "image": "sha256:7900d0d0177943236ecea4929428ef2aa8837a26a61bde5680c17957491e3f75",
+    "revision": "grafana version 12.4.17",
+    "feed_time": "2026-12-11T09:11:34",
+    "feed_sha256": "0555d21a7964e6351a0ec67735f704ecbbe2942399df5e4868448065c9fa3a18",
+    "packages": 115,
+    "compared_packages": 56,
+    "predicates": 212,
+    "columns": [
+      "package",
+      "installed",
+      "fixed",
+      "notice"
+    ],
+    "potential_matches": [
+      [
+        "bsdutils",
+        "1:2.39.3-9ubuntu6.6",
+        "1:2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ],
+      [
+        "libblkid1",
+        "2.39.3-9ubuntu6.6",
+        "2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ],
+      [
+        "libc-bin",
+        "2.39-0ubuntu8.12",
+        "2.39-0ubuntu8.13",
+        "USN-9730-1"
+      ],
+      [
+        "libc6",
+        "2.39-0ubuntu8.12",
+        "2.39-0ubuntu8.13",
+        "USN-9730-1"
+      ],
+      [
+        "libmount1",
+        "2.39.3-9ubuntu6.6",
+        "2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ],
+      [
+        "libsmartcols1",
+        "2.39.3-9ubuntu6.6",
+        "2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ],
+      [
+        "libuuid1",
+        "2.39.3-9ubuntu6.6",
+        "2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ],
+      [
+        "libzstd1",
+        "1.5.5+dfsg2-2build1.1",
+        "1.5.5+dfsg2-2ubuntu0.1",
+        "USN-9627-1"
+      ],
+      [
+        "mount",
+        "2.39.3-9ubuntu6.6",
+        "2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ],
+      [
+        "tar",
+        "1.35+dfsg-3ubuntu0.4",
+        "1.35+dfsg-3ubuntu0.5",
+        "USN-9755-1"
+      ],
+      [
+        "util-linux",
+        "2.39.3-9ubuntu6.6",
+        "2.39.3-9ubuntu6.7",
+        "USN-9444-1"
+      ]
+    ],
+    "inventory": [
+      {
+        "name": "deb/apt",
+        "version": "2.8.4ubuntu0.1"
+      },
+      {
+        "name": "deb/base-files",
+        "version": "13ubuntu10.5"
+      },
+      {
+        "name": "deb/base-passwd",
+        "version": "3.6.3build1"
+      },
+      {
+        "name": "deb/bash",
+        "version": "5.2.21-2ubuntu4"
+      },
+      {
+        "name": "deb/bsdutils",
+        "version": "1:2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/ca-certificates",
+        "version": "20261130ubuntu0.24.04.1"
+      },
+      {
+        "name": "deb/coreutils",
+        "version": "9.4-3ubuntu6.3"
+      },
+      {
+        "name": "deb/curl",
+        "version": "8.5.0-2ubuntu10.16"
+      },
+      {
+        "name": "deb/dash",
+        "version": "0.5.12-6ubuntu5"
+      },
+      {
+        "name": "deb/debconf",
+        "version": "1.5.86ubuntu1"
+      },
+      {
+        "name": "deb/debianutils",
+        "version": "5.17build1"
+      },
+      {
+        "name": "deb/diffutils",
+        "version": "1:3.10-1ubuntu0.1"
+      },
+      {
+        "name": "deb/dpkg",
+        "version": "1.22.6ubuntu6.6"
+      },
+      {
+        "name": "deb/e2fsprogs",
+        "version": "1.47.0-2.4~exp1ubuntu4.1"
+      },
+      {
+        "name": "deb/findutils",
+        "version": "4.9.0-5build1"
+      },
+      {
+        "name": "deb/gcc-14-base",
+        "version": "14.2.0-4ubuntu2~24.04.1"
+      },
+      {
+        "name": "deb/gpgv",
+        "version": "2.4.4-2ubuntu17.6"
+      },
+      {
+        "name": "deb/grep",
+        "version": "3.11-4build1"
+      },
+      {
+        "name": "deb/gzip",
+        "version": "1.12-1ubuntu3.2"
+      },
+      {
+        "name": "deb/hostname",
+        "version": "3.23+nmu2ubuntu2"
+      },
+      {
+        "name": "deb/init-system-helpers",
+        "version": "1.66ubuntu1"
+      },
+      {
+        "name": "deb/krb5-locales",
+        "version": "1.20.1-6ubuntu2.12"
+      },
+      {
+        "name": "deb/libacl1",
+        "version": "2.3.2-1build1.1"
+      },
+      {
+        "name": "deb/libapt-pkg6.0t64",
+        "version": "2.8.4ubuntu0.1"
+      },
+      {
+        "name": "deb/libassuan0",
+        "version": "2.5.6-1build1"
+      },
+      {
+        "name": "deb/libattr1",
+        "version": "1:2.5.2-1ubuntu0.1"
+      },
+      {
+        "name": "deb/libaudit-common",
+        "version": "1:3.1.2-2.1ubuntu0.1"
+      },
+      {
+        "name": "deb/libaudit1",
+        "version": "1:3.1.2-2.1ubuntu0.1"
+      },
+      {
+        "name": "deb/libblkid1",
+        "version": "2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/libbrotli1",
+        "version": "1.1.0-2ubuntu0.1"
+      },
+      {
+        "name": "deb/libbz2-1.0",
+        "version": "1.0.8-5.1ubuntu0.1"
+      },
+      {
+        "name": "deb/libc-bin",
+        "version": "2.39-0ubuntu8.12"
+      },
+      {
+        "name": "deb/libc6",
+        "version": "2.39-0ubuntu8.12"
+      },
+      {
+        "name": "deb/libcap-ng0",
+        "version": "0.8.4-2build2"
+      },
+      {
+        "name": "deb/libcap2",
+        "version": "1:2.66-5ubuntu2.4"
+      },
+      {
+        "name": "deb/libcom-err2",
+        "version": "1.47.0-2.4~exp1ubuntu4.1"
+      },
+      {
+        "name": "deb/libcrypt1",
+        "version": "1:4.4.36-4build1"
+      },
+      {
+        "name": "deb/libcurl4t64",
+        "version": "8.5.0-2ubuntu10.16"
+      },
+      {
+        "name": "deb/libdb5.3t64",
+        "version": "5.3.28+dfsg2-7"
+      },
+      {
+        "name": "deb/libdebconfclient0",
+        "version": "0.271ubuntu3"
+      },
+      {
+        "name": "deb/libext2fs2t64",
+        "version": "1.47.0-2.4~exp1ubuntu4.1"
+      },
+      {
+        "name": "deb/libffi8",
+        "version": "3.4.6-1build1"
+      },
+      {
+        "name": "deb/libgcc-s1",
+        "version": "14.2.0-4ubuntu2~24.04.1"
+      },
+      {
+        "name": "deb/libgcrypt20",
+        "version": "1.10.3-2ubuntu0.2"
+      },
+      {
+        "name": "deb/libgmp10",
+        "version": "2:6.3.0+dfsg-2ubuntu6.1"
+      },
+      {
+        "name": "deb/libgnutls30t64",
+        "version": "3.8.3-1.1ubuntu3.6"
+      },
+      {
+        "name": "deb/libgpg-error0",
+        "version": "1.47-3build2.1"
+      },
+      {
+        "name": "deb/libgssapi-krb5-2",
+        "version": "1.20.1-6ubuntu2.12"
+      },
+      {
+        "name": "deb/libhogweed6t64",
+        "version": "3.9.1-2.2build1.1"
+      },
+      {
+        "name": "deb/libidn2-0",
+        "version": "2.3.7-2build1.1"
+      },
+      {
+        "name": "deb/libk5crypto3",
+        "version": "1.20.1-6ubuntu2.12"
+      },
+      {
+        "name": "deb/libkeyutils1",
+        "version": "1.6.3-3build1"
+      },
+      {
+        "name": "deb/libkrb5-3",
+        "version": "1.20.1-6ubuntu2.12"
+      },
+      {
+        "name": "deb/libkrb5support0",
+        "version": "1.20.1-6ubuntu2.12"
+      },
+      {
+        "name": "deb/libldap-common",
+        "version": "2.6.10+dfsg-0ubuntu0.24.04.1"
+      },
+      {
+        "name": "deb/libldap2",
+        "version": "2.6.10+dfsg-0ubuntu0.24.04.1"
+      },
+      {
+        "name": "deb/liblz4-1",
+        "version": "1.9.4-1build1.1"
+      },
+      {
+        "name": "deb/liblzma5",
+        "version": "5.6.1+really5.4.5-1ubuntu0.4"
+      },
+      {
+        "name": "deb/libmd0",
+        "version": "1.1.0-2build1.1"
+      },
+      {
+        "name": "deb/libmount1",
+        "version": "2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/libncursesw6",
+        "version": "6.4+20240113-1ubuntu2.2"
+      },
+      {
+        "name": "deb/libnettle8t64",
+        "version": "3.9.1-2.2build1.1"
+      },
+      {
+        "name": "deb/libnghttp2-14",
+        "version": "1.59.0-1ubuntu0.5"
+      },
+      {
+        "name": "deb/libnpth0t64",
+        "version": "1.6-3.1build1"
+      },
+      {
+        "name": "deb/libp11-kit0",
+        "version": "0.25.3-4ubuntu2.2"
+      },
+      {
+        "name": "deb/libpam-modules",
+        "version": "1.5.3-5ubuntu5.7"
+      },
+      {
+        "name": "deb/libpam-modules-bin",
+        "version": "1.5.3-5ubuntu5.7"
+      },
+      {
+        "name": "deb/libpam-runtime",
+        "version": "1.5.3-5ubuntu5.7"
+      },
+      {
+        "name": "deb/libpam0g",
+        "version": "1.5.3-5ubuntu5.7"
+      },
+      {
+        "name": "deb/libpcre2-8-0",
+        "version": "10.42-4ubuntu2.2"
+      },
+      {
+        "name": "deb/libproc2-0",
+        "version": "2:4.0.4-4ubuntu3.3"
+      },
+      {
+        "name": "deb/libpsl5t64",
+        "version": "0.21.2-1.1build1"
+      },
+      {
+        "name": "deb/librtmp1",
+        "version": "2.4+20151223.gitfa8646d.1-2build7"
+      },
+      {
+        "name": "deb/libsasl2-2",
+        "version": "2.1.28+dfsg1-5ubuntu3.2"
+      },
+      {
+        "name": "deb/libsasl2-modules",
+        "version": "2.1.28+dfsg1-5ubuntu3.2"
+      },
+      {
+        "name": "deb/libsasl2-modules-db",
+        "version": "2.1.28+dfsg1-5ubuntu3.2"
+      },
+      {
+        "name": "deb/libseccomp2",
+        "version": "2.5.5-1ubuntu3.1"
+      },
+      {
+        "name": "deb/libselinux1",
+        "version": "3.5-2ubuntu2.1"
+      },
+      {
+        "name": "deb/libsemanage-common",
+        "version": "3.5-1build5"
+      },
+      {
+        "name": "deb/libsemanage2",
+        "version": "3.5-1build5"
+      },
+      {
+        "name": "deb/libsepol2",
+        "version": "3.5-2build1"
+      },
+      {
+        "name": "deb/libsmartcols1",
+        "version": "2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/libss2",
+        "version": "1.47.0-2.4~exp1ubuntu4.1"
+      },
+      {
+        "name": "deb/libssh-4",
+        "version": "0.10.6-2ubuntu0.6"
+      },
+      {
+        "name": "deb/libssl3t64",
+        "version": "3.0.13-0ubuntu3.18"
+      },
+      {
+        "name": "deb/libstdc++6",
+        "version": "14.2.0-4ubuntu2~24.04.1"
+      },
+      {
+        "name": "deb/libsystemd0",
+        "version": "255.4-1ubuntu8.19"
+      },
+      {
+        "name": "deb/libtasn1-6",
+        "version": "4.19.0-3ubuntu0.24.04.2"
+      },
+      {
+        "name": "deb/libtinfo6",
+        "version": "6.4+20240113-1ubuntu2.2"
+      },
+      {
+        "name": "deb/libudev1",
+        "version": "255.4-1ubuntu8.19"
+      },
+      {
+        "name": "deb/libunistring5",
+        "version": "1.1-2build1.1"
+      },
+      {
+        "name": "deb/libuuid1",
+        "version": "2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/libxxhash0",
+        "version": "0.8.2-2build1"
+      },
+      {
+        "name": "deb/libzstd1",
+        "version": "1.5.5+dfsg2-2build1.1"
+      },
+      {
+        "name": "deb/login",
+        "version": "1:4.13+dfsg1-4ubuntu3.2"
+      },
+      {
+        "name": "deb/logsave",
+        "version": "1.47.0-2.4~exp1ubuntu4.1"
+      },
+      {
+        "name": "deb/mawk",
+        "version": "1.3.4.20240123-1build1"
+      },
+      {
+        "name": "deb/mount",
+        "version": "2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/musl",
+        "version": "1.2.4-2"
+      },
+      {
+        "name": "deb/ncurses-base",
+        "version": "6.4+20240113-1ubuntu2.2"
+      },
+      {
+        "name": "deb/ncurses-bin",
+        "version": "6.4+20240113-1ubuntu2.2"
+      },
+      {
+        "name": "deb/openssl",
+        "version": "3.0.13-0ubuntu3.18"
+      },
+      {
+        "name": "deb/passwd",
+        "version": "1:4.13+dfsg1-4ubuntu3.2"
+      },
+      {
+        "name": "deb/perl-base",
+        "version": "5.38.2-3.2ubuntu0.7"
+      },
+      {
+        "name": "deb/procps",
+        "version": "2:4.0.4-4ubuntu3.3"
+      },
+      {
+        "name": "deb/publicsuffix",
+        "version": "20231001.0357-0.1"
+      },
+      {
+        "name": "deb/sed",
+        "version": "4.9-2ubuntu0.24.04.1"
+      },
+      {
+        "name": "deb/sensible-utils",
+        "version": "0.0.22"
+      },
+      {
+        "name": "deb/sysvinit-utils",
+        "version": "3.08-6ubuntu3"
+      },
+      {
+        "name": "deb/tar",
+        "version": "1.35+dfsg-3ubuntu0.4"
+      },
+      {
+        "name": "deb/tzdata",
+        "version": "2026f-0ubuntu0.24.04.1"
+      },
+      {
+        "name": "deb/ubuntu-keyring",
+        "version": "2023.11.28.1"
+      },
+      {
+        "name": "deb/unminimize",
+        "version": "0.2.1"
+      },
+      {
+        "name": "deb/util-linux",
+        "version": "2.39.3-9ubuntu6.6"
+      },
+      {
+        "name": "deb/zlib1g",
+        "version": "1:1.3.dfsg-3.1ubuntu2.3"
+      }
+    ]
+  },
+  "patched": {
+    "image": "sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5",
+    "revision": "grafana version 12.4.17",
+    "feed_time": "2026-12-11T09:11:34",
+    "feed_sha256": "0555d21a7964e6351a0ec67735f704ecbbe2942399df5e4868448065c9fa3a18",
+    "packages": 115,
+    "compared_packages": 56,
+    "predicates": 212,
+    "columns": [
+      "package",
+      "installed",
+      "fixed",
+      "notice"
+    ],
+    "potential_matches": [],
+    "changed_versions": {
+      "bsdutils": "1:2.39.3-9ubuntu6.7",
+      "libblkid1": "2.39.3-9ubuntu6.7",
+      "libc-bin": "2.39-0ubuntu8.13",
+      "libc6": "2.39-0ubuntu8.13",
+      "libmount1": "2.39.3-9ubuntu6.7",
+      "libsmartcols1": "2.39.3-9ubuntu6.7",
+      "libuuid1": "2.39.3-9ubuntu6.7",
+      "libzstd1": "1.5.5+dfsg2-2ubuntu0.1",
+      "mount": "2.39.3-9ubuntu6.7",
+      "tar": "1.35+dfsg-3ubuntu0.5",
+      "util-linux": "2.39.3-9ubuntu6.7"
+    }
+  },
+  "osv": {
+    "queries": [
+      {
+        "package": {
+          "ecosystem": "Go",
+          "name": "github.com/prometheus/prometheus"
+        },
+        "version": "0.316.0"
+      },
+      {
+        "package": {
+          "ecosystem": "Go",
+          "name": "stdlib"
+        },
+        "version": "1.27.3"
+      },
+      {
+        "package": {
+          "ecosystem": "Go",
+          "name": "github.com/grafana/grafana"
+        },
+        "version": "12.4.17"
+      }
+    ],
+    "results": [
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GO-2026-6859",
+            "modified": "2026-11-27T06:55:58.276140Z"
+          },
+          {
+            "id": "GO-2026-7037",
+            "modified": "2026-12-10T22:15:14.669790Z"
+          },
+          {
+            "id": "GO-2026-7038",
+            "modified": "2026-12-11T22:15:12.960765Z"
+          },
+          {
+            "id": "GO-2026-7039",
+            "modified": "2026-12-10T22:00:09.404096Z"
+          },
+          {
+            "id": "GO-2026-7049",
+            "modified": "2026-12-10T22:15:14.930793Z"
+          },
+          {
+            "id": "GO-2026-7051",
+            "modified": "2026-12-10T22:00:15.016958Z"
+          },
+          {
+            "id": "GO-2026-7052",
+            "modified": "2026-12-10T22:00:10.303806Z"
+          }
+        ]
+      },
+      {
+        "vulns": [
+          {
+            "id": "GHSA-3q27-7qjq-p9c5",
+            "modified": "2026-09-10T03:50:36.789177Z"
+          },
+          {
+            "id": "GHSA-3w66-95m3-8jxg",
+            "modified": "2026-09-28T17:10:47.965467Z"
+          },
+          {
+            "id": "GHSA-9493-h4f5-633x",
+            "modified": "2026-09-28T17:10:58.470413Z"
+          },
+          {
+            "id": "GHSA-9g84-39mm-q4p3",
+            "modified": "2026-09-28T17:11:22.953655Z"
+          },
+          {
+            "id": "GHSA-f74p-cwhp-x2wx",
+            "modified": "2026-09-28T17:10:47.137426Z"
+          },
+          {
+            "id": "GO-2024-2513",
+            "modified": "2026-06-19T12:44:20.411356Z"
+          },
+          {
+            "id": "GO-2024-2515",
+            "modified": "2026-06-19T18:29:27.543160Z"
+          },
+          {
+            "id": "GO-2024-2516",
+            "modified": "2026-06-19T12:44:18.843988Z"
+          },
+          {
+            "id": "GO-2024-2517",
+            "modified": "2026-06-19T12:44:22.835659Z"
+          },
+          {
+            "id": "GO-2024-2519",
+            "modified": "2026-06-19T12:44:21.751435Z"
+          },
+          {
+            "id": "GO-2024-2520",
+            "modified": "2026-06-19T12:44:18.772145Z"
+          },
+          {
+            "id": "GO-2024-2523",
+            "modified": "2026-06-19T12:44:23.272030Z"
+          },
+          {
+            "id": "GO-2024-2629",
+            "modified": "2026-02-04T03:15:59.897313Z"
+          },
+          {
+            "id": "GO-2024-2661",
+            "modified": "2026-06-19T18:29:27.740922Z"
+          },
+          {
+            "id": "GO-2024-2697",
+            "modified": "2026-06-19T18:29:27.351962Z"
+          },
+          {
+            "id": "GO-2024-2843",
+            "modified": "2026-06-19T12:44:21.821007Z"
+          },
+          {
+            "id": "GO-2024-2844",
+            "modified": "2026-02-04T03:01:44.923425Z"
+          },
+          {
+            "id": "GO-2024-2847",
+            "modified": "2026-02-04T04:16:59.555816Z"
+          },
+          {
+            "id": "GO-2024-2848",
+            "modified": "2026-02-04T04:03:33.735353Z"
+          },
+          {
+            "id": "GO-2024-2851",
+            "modified": "2026-02-04T03:26:38.369571Z"
+          },
+          {
+            "id": "GO-2024-2852",
+            "modified": "2026-02-04T02:33:46.857415Z"
+          },
+          {
+            "id": "GO-2024-2854",
+            "modified": "2026-02-04T04:31:11.254904Z"
+          },
+          {
+            "id": "GO-2024-2855",
+            "modified": "2026-02-04T04:20:50.531977Z"
+          },
+          {
+            "id": "GO-2024-2856",
+            "modified": "2026-06-19T18:29:27.107249Z"
+          },
+          {
+            "id": "GO-2024-2857",
+            "modified": "2026-06-19T18:29:26.053894Z"
+          },
+          {
+            "id": "GO-2024-2858",
+            "modified": "2026-02-04T04:08:04.025258Z"
+          },
+          {
+            "id": "GO-2024-2867",
+            "modified": "2026-02-04T02:50:22.132755Z"
+          },
+          {
+            "id": "GO-2024-3079",
+            "modified": "2026-02-04T04:33:32.558145Z"
+          },
+          {
+            "id": "GO-2024-3215",
+            "modified": "2026-02-04T04:34:44.806790Z"
+          },
+          {
+            "id": "GO-2024-3240",
+            "modified": "2026-02-04T03:52:33.449927Z"
+          },
+          {
+            "id": "GO-2025-3438",
+            "modified": "2026-02-04T02:46:12.063823Z"
+          },
+          {
+            "id": "GO-2025-3704",
+            "modified": "2026-06-19T18:29:27.291963Z"
+          },
+          {
+            "id": "GO-2025-3740",
+            "modified": "2026-06-19T12:44:23.018540Z"
+          },
+          {
+            "id": "GO-2025-3742",
+            "modified": "2026-06-19T12:44:21.446362Z"
+          },
+          {
+            "id": "GO-2025-3814",
+            "modified": "2026-06-19T12:44:22.483318Z"
+          },
+          {
+            "id": "GO-2025-3817",
+            "modified": "2026-06-19T12:44:19.496807Z"
+          },
+          {
+            "id": "GO-2026-5095",
+            "modified": "2026-06-26T15:44:23.678427Z"
+          },
+          {
+            "id": "GO-2026-5219",
+            "modified": "2026-06-26T15:44:23.297744Z"
+          },
+          {
+            "id": "GO-2026-5332",
+            "modified": "2026-07-02T14:44:21.636559Z"
+          },
+          {
+            "id": "GO-2026-5409",
+            "modified": "2026-06-26T15:44:23.196873Z"
+          },
+          {
+            "id": "GO-2026-5708",
+            "modified": "2026-06-26T15:44:23.368107Z"
+          },
+          {
+            "id": "GO-2026-6541",
+            "modified": "2026-09-28T17:10:47.965467Z"
+          },
+          {
+            "id": "GO-2026-6542",
+            "modified": "2026-09-28T17:11:22.953655Z"
+          },
+          {
+            "id": "GO-2026-6544",
+            "modified": "2026-09-28T17:00:25.303025Z"
+          },
+          {
+            "id": "GO-2026-6545",
+            "modified": "2026-09-28T17:10:58.470413Z"
+          },
+          {
+            "id": "GO-2026-6664",
+            "modified": "2026-10-07T17:55:45.029966Z"
+          }
+        ]
+      }
+    ]
+  },
+  "monitoring": [
+    {
+      "project": "verity-observe-0b8ded42dd",
+      "images": [
+        "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "db|sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59"
+      ],
+      "sql": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "samples": [
+        "verity_payout_adjustment_records 1.0",
+        "verity_queue_items{state=\"DONE\"} 14.0",
+        "verity_queue_items{state=\"QUARANTINED\"} 0.0",
+        "verity_queue_items{state=\"READY\"} 0.0",
+        "verity_queue_items{state=\"RETRY\"} 0.0",
+        "verity_queue_items{state=\"WAITING\"} 0.0"
+      ],
+      "prometheus": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+    },
+    {
+      "project": "verity-observe-811187ae43",
+      "images": [
+        "db|sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+        "grafana|sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5",
+        "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17"
+      ],
+      "sql": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "samples": [
+        "verity_payout_adjustment_records 1.0",
+        "verity_queue_items{state=\"DONE\"} 14.0",
+        "verity_queue_items{state=\"QUARANTINED\"} 0.0",
+        "verity_queue_items{state=\"READY\"} 0.0",
+        "verity_queue_items{state=\"RETRY\"} 0.0",
+        "verity_queue_items{state=\"WAITING\"} 0.0"
+      ],
+      "prometheus": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+    },
+    {
+      "project": "verity-observe-0c30e57c46",
+      "images": [
+        "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+        "db|sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+        "grafana|sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5",
+        "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17"
+      ],
+      "sql": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "samples": [
+        "verity_payout_adjustment_records 1.0",
+        "verity_queue_items{state=\"DONE\"} 14.0",
+        "verity_queue_items{state=\"QUARANTINED\"} 0.0",
+        "verity_queue_items{state=\"READY\"} 0.0",
+        "verity_queue_items{state=\"RETRY\"} 0.0",
+        "verity_queue_items{state=\"WAITING\"} 0.0"
+      ],
+      "prometheus": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+    }
+  ],
+  "prometheus": [
+    {
+      "version": "3.16.0",
+      "revision": "e2e28adeee2c5883d000fc82aca6008cfbf7e96d",
+      "go": "1.27.3",
+      "digest": "sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+    },
+    {
+      "version": "3.17.0",
+      "revision": "09044a3c117f4690a75518ae0ef591a9c7181939",
+      "go": "1.27.4",
+      "digest": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+    }
+  ],
+  "osv_update": {
+    "queries": [
+      {
+        "package": {
+          "ecosystem": "Go",
+          "name": "github.com/prometheus/prometheus"
+        },
+        "version": "0.317.0"
+      },
+      {
+        "package": {
+          "ecosystem": "Go",
+          "name": "stdlib"
+        },
+        "version": "1.27.4"
+      }
+    ],
+    "results": [
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GO-2026-7037",
+            "modified": "2026-12-10T22:15:14.669790Z"
+          },
+          {
+            "id": "GO-2026-7038",
+            "modified": "2026-12-11T22:15:12.960765Z"
+          },
+          {
+            "id": "GO-2026-7039",
+            "modified": "2026-12-10T22:00:09.404096Z"
+          },
+          {
+            "id": "GO-2026-7049",
+            "modified": "2026-12-10T22:15:14.930793Z"
+          },
+          {
+            "id": "GO-2026-7051",
+            "modified": "2026-12-10T22:00:15.016958Z"
+          },
+          {
+            "id": "GO-2026-7052",
+            "modified": "2026-12-10T22:00:10.303806Z"
+          }
+        ]
+      }
+    ]
+  }
+}

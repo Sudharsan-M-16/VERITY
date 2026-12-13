@@ -88,3 +88,7 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 ## Database package regression, 13 December 2026
 
 [Candidate and reproduction](design/security-and-boundaries.md#gate-103-database-candidate) on application 59b7160. Gate 103 exited zero with 8 unit and 43 integration tests, zero failures, errors or skips, restart and 73 accepted events, 49 journals, 4 payouts and 20 payment projections matching the original seed 81 digest. Gates 104 and 106 passed financial governance and two-instance identity with release IDs checked. SQL checks returned zero violations in all 32 application checks, 32 physical/logical comparison checks and 96 recovery checks. These include repeated checks of the same properties. Recovery 105 passed fencing, replacement standby, interrupted controller, timeline and damage tests, rollback and new posting in the same-host topology. Failover through posting took 14.625 s in this trial. Historical 13.706 s remains separate.
+
+## Monitoring regression
+
+[107?110](design/security-and-boundaries.md#monitoring-image-review) retained one failed poll and three subsequent successful runs. Each success verified 14 DONE events, one adjustment, eight Grafana panels, auditor scrape denial and eight zero-violation SQL checks. Promtool fixtures passed on both versions. Application 59b7160 Resolute triage reproduced the original report exactly. Python discovery passed 39 tests.

@@ -1,4 +1,4 @@
-"""Triage Ubuntu Resolute USN version predicates. This is not a full OVAL interpreter."""
+"""Triage Ubuntu USN version predicates. This is not a full OVAL interpreter."""
 import argparse
 import bz2
 import hashlib
@@ -10,7 +10,29 @@ from xml.etree import ElementTree
 
 
 def check(bom, feed):
-    data = json.loads(bom.read_text())
+    return evaluate(json.loads(bom.read_text()), feed, "resolute")
+
+
+def grafana(image, feed):
+    if not re.fullmatch("sha256:[a-f0-9]{64}", image):
+        raise ValueError("immutable image ID required")
+    def read(entry, *args):
+        return subprocess.check_output(["docker", "run", "--rm", "--pull=never", "--network=none",
+            "--read-only", "--cap-drop=ALL", "--memory=224m", "--entrypoint", entry, image, *args],
+            text=True, timeout=60).strip()
+    version = read("/usr/share/grafana/bin/grafana", "--version")
+    rows = read("dpkg-query", "-W", r"-f=${db:Status-Status}\t${Package}\t${Version}\n")
+    packages = [{"name": "deb/" + n, "version": v} for status,n,v in
+                (r.split("\t") for r in rows.splitlines()) if status == "installed"]
+    data = {"metadata": {"properties": [{"name": "verity:image", "value": image}],
+                         "component": {"version": version}}, "components": packages}
+    result = evaluate(data, feed, "noble")
+    result["inventory"] = packages
+    return result
+
+
+def evaluate(data, feed, suite):
+    platform = {"resolute": "Ubuntu 26.04", "noble": "Ubuntu 24.04"}[suite]
     meta = data["metadata"]
     image, = [p["value"] for p in meta["properties"] if p["name"] == "verity:image"]
     if not re.fullmatch("sha256:[0-9a-f]{64}", image):
@@ -26,8 +48,8 @@ def check(bom, feed):
     root = ElementTree.fromstring(xml)
     for node in root.iter():
         node.tag = node.tag.split("}")[-1]
-    if not any("Ubuntu 26.04" in p.text for p in root.iter("platform")):
-        raise ValueError("expected Ubuntu 26.04 definitions")
+    if not any(platform in p.text for p in root.iter("platform")):
+        raise ValueError(f"expected {platform} definitions")
     items = {n.get("id"): n for n in root.iter() if n.get("id")}
     checks = set()
     for definition in root.find("definitions"):
@@ -57,13 +79,13 @@ def check(bom, feed):
         raise ValueError("invalid package version")
     script = """set -eu
     . /etc/os-release
-    test "$ID:$VERSION_CODENAME" = ubuntu:resolute
+    test "$ID:$VERSION_CODENAME" = "ubuntu:$1"
     while read -r installed fixed; do
         if dpkg --compare-versions "$installed" lt "$fixed"; then echo older
         else test "$?" = 1; echo current; fi
     done"""
     result = subprocess.check_output(["docker", "run", "--pull=never", "--rm", "-i", "--network=none",
-        "--read-only", "--cap-drop=ALL", "--memory=64m", "--entrypoint=sh", image, "-c", script],
+        "--read-only", "--cap-drop=ALL", "--memory=64m", "--entrypoint=sh", image, "-c", script, "sh", suite],
         input="".join(f"{a} {b}\n" for a, b in pairs), text=True, timeout=60).splitlines()
     if (len(result) != len(pairs) or result[-2:] != ["older", "current"]
             or not set(result) <= {"older", "current"}):
@@ -77,7 +99,9 @@ def check(bom, feed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inventory", type=Path)
+    parser.add_argument("inventory", help="application BOM path or Grafana image ID")
+    parser.add_argument("--grafana", action="store_true")
     parser.add_argument("oval_bz2", type=Path)
     args = parser.parse_args()
-    print(json.dumps(check(args.inventory, args.oval_bz2), indent=2))
+    result = grafana(args.inventory, args.oval_bz2) if args.grafana else check(Path(args.inventory), args.oval_bz2)
+    print(json.dumps(result, indent=2))

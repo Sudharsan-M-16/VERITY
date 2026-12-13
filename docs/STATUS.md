@@ -1,3 +1,9 @@
+# Monitoring checkpoint
+
+From d954e5e on codex/verity-core. Resolve this checkpoint with git log -1 --format=%H -- docs/evidence/2026-12-13-monitoring-images.json. [Results and reproduction](design/security-and-boundaries.md#monitoring-image-review). Python discovery 39/39. Windows available memory dipped to about 1.8 GiB during recovery, then recovered. Check again before workloads. Local commits only, no hosted execution, no cost. Existing human, independent-host, hosted and signing gates remain open.
+
+Next run python -m unittest discover -s verify -p test_tenant_pacing.py then inspect bench/multitenant.py and EventController.java for mixed-validity batch rollback and record-size coverage. Keep previous workload reports readable.
+
 # PostgreSQL candidate verified locally
 
 Started clean at 06f2773 on codex/verity-core. Application 59b7160 unchanged. Resolve this increment with git log -1 --format=%H -- docs/evidence/2026-12-13-postgres-candidate.json. [Results](RELEASE-GATES.md#database-package-regression-13-december-2026) and [commands](design/security-and-boundaries.md#gate-103-database-candidate). No default change, push, hosted execution or spend. V29 remains open. Next inspect compose.observability.yml and verify/ubuntu_notices.py for Grafana Noble coverage.
