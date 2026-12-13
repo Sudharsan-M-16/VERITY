@@ -1,3 +1,7 @@
+# Outage remediation
+
+Trial 90 at 0718d8a failed after a planned stop during insert. API logs showed SQLSTATE 57P01 and TransactionSystemException during JDBC rollback masking DataAccessResourceFailureException. Client saw 403 then WinError 32 while cleaning the open NDJSON stream. Retain .local/replay-90.log and stopped verity-check-c2d77c5e5d. Targeted Maven test reproduced unhandled failure, then caught invalid multiline batch fixture (400). With valid NDJSON both endpoints return sanitized 503. See .local/storage-failure-{red,green,green2}.log. Python 37 passed. Next repeat below with 91 substituted for 90.
+
 # Paced outage harness
 
 From 8072c90. Seven focused and 37 total Python tests passed, PowerShell syntax checked. Live trial pending. Run in a child shell on a free subnet after preflight.

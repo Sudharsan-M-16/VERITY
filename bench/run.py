@@ -2,6 +2,7 @@
 """Verify an HTTP workload against the independent oracle and generator labels."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from itertools import batched
 import json
 from pathlib import Path

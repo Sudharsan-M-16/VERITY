@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -105,6 +106,18 @@ class EventController {
     @GetMapping("/{id}")
     ResponseEntity<Receipts.Receipt> find(@PathVariable UUID id, Principal principal) {
         return ResponseEntity.of(receipts.find(ApiSecurity.tenant(principal), id, UUID.randomUUID()));
+    }
+
+    // A connection lost during rollback can mask the original storage failure.
+    // The client must retry the same identity because commit status can be unknown.
+    @ExceptionHandler(TransactionSystemException.class)
+    ProblemDetail transactionFailure(TransactionSystemException failure) {
+        if (failure.getApplicationException() instanceof DataAccessResourceFailureException
+                || failure.getApplicationException() instanceof TransientDataAccessException
+                || failure.getCause() instanceof java.sql.SQLTransientConnectionException) {
+            return unavailable();
+        }
+        throw failure;
     }
 
     @ExceptionHandler({DataAccessResourceFailureException.class, TransientDataAccessException.class,
