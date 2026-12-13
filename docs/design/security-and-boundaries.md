@@ -52,3 +52,9 @@ Run `python verify/release_tree.py 0ac8f83` from the evidence checkout. 398 tree
 ## Admission probes on e876d26
 
 [Trial 91](../RESEARCH.md#active-storage-outage) used the compatibility endpoint. Both tenants rejected 65,537 bytes of JSON, 1,048,577 bytes of NDJSON and 65 events with 413 and distinct error codes. The post-drain probes compared five tenant table snapshots before and after, checked concurrent duplicates, wrong tenant and conflicting reuse. EventController bounds each body before admission. The API Hikari pool is capped at six with a 3000 ms checkout timeout and 8 s statement timeout. Those limits do not cap durable backlog or bound all concurrent HTTP bodies. Eight closed-loop clients do not establish open-loop overload protection. No new queue policy introduced. No trivy, grype, syft or gitleaks executable found on Windows or Fedora PATH. CVE and independent security assessment remain open.
+
+## Candidate identity and Maven follow-up
+
+[Staging and advisory evidence](../evidence/2026-12-13-identity96.json) for e876d26. The staged OIDC browser confirmed MFA, PKCE, TLS certificate validation, shared sessions, logout, live revocation, role and tenant denials and key lifecycle. OperatorTokenTest separately checks signed claim rejection. Session inactivity expiry, fixation and provider-only logout remain distinct from these tests.
+
+Extract /app/app.jar with docker run --rm --pull=never --network=none --read-only --entrypoint cat against the immutable candidate ID from RELEASE-CANDIDATE.md using binary stdout. Verify the recorded JAR hash before running python scripts/audit-packaged-maven.py .local/e876d26-audit.jar --output .local/osv-e876d26.json. All 79 byte-matched packaged libraries queried at https://api.osv.dev/v1/querybatch returned no matches and no pagination. Point-in-time version lookup only. Does not assess reachability, future advisories, licensing, browser tools, JVM or distribution packages.

@@ -1,3 +1,7 @@
+# Identity gate 96 passed
+
+Clean 98c547e, unchanged e876d26 app. See RELEASE-CANDIDATE.md for results. Next decompose tenant tail delays from retained volumes 88 and 89 using bench/tenant_evidence.py before changing scheduling. Earlier staging deferral below superseded.
+
 # Local recovery candidate - 2026-12-13
 
 Clean start 940eab5 on codex/verity-core. Low-rate pair 8072c90, outage harness 0718d8a, corrected application e876d26ffb79999236b3c86bc48c643606b9af78. Resolve the evidence commit with git log -1 --format=%H -- docs/evidence/2026-12-13-e876d26-local.json. Published reference unchanged locally at verity/main 5b315bb. No push or hosted job. [Candidate](RELEASE-CANDIDATE.md), [trial and failure](RESEARCH.md#active-storage-outage), [filtered logs](evidence/2026-12-13-e876d26-local.json). No live FX changes. Earlier continuation entries below are historical.

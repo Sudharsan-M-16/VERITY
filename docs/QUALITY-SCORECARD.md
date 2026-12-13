@@ -54,3 +54,5 @@ V26/V27 local follow-up, 2026-12-13. [Restart and evidence controls](RELEASE-GAT
 V26 [50/s paired evidence](RESEARCH.md#lower-rate-paired-replay-trial) at 940eab5. Two independently verified finite trials, 16 zero invariant counts. Control outer shell exit anomaly retained. Long soak pending.
 
 V26/V27/V29 local evidence at [e876d26](RELEASE-CANDIDATE.md#enterprise-storage-recovery-candidate). [Active storage outage](RESEARCH.md#active-storage-outage) recovered 3650 receipts with eight zero checks after 22 storage rejections. Six size-limit checks passed. Remaining limits include sustained overload, queue admission policy, external security review and host loss.
+
+V21/V22/V27 VERIFIED_LOCALLY for [two-instance gate 96](RELEASE-CANDIDATE.md#two-instance-staging-follow-up) on 98c547e with e876d26 application inputs. Sixteen zero counts, three invalid signed claim cases rejected separately. Maven OSV 79 mapped, zero matches. External assessment pending.

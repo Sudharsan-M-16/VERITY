@@ -1,3 +1,9 @@
+## Two-instance staging follow-up
+
+[Gate 96 and exact Maven query results](evidence/2026-12-13-identity96.json) supersede the previous staging deferral. Clean 98c547e, unchanged application inputs from e876d26. Windows free 12,616,148 KiB, CPU 3%, C free 179,093,639,168 bytes. Fedora WSL available 15,067 MiB and 824 GiB, Docker idle. Ran the STATUS.md console96 command on 10.96.96.0/24 ports 58396-58398, exit 0. Local .local/console96.log, project verity-console-b537b28555. Four runtime hardening checks, two file credential checks, real OIDC browser workflow and 16 zero SQL counts including journal, revocation and two key rewraps. Filesystem and network isolation remain same-host.
+
+In the follow-up test tree, Java 21 ./mvnw.cmd -o -B -ntp test passed eight unit tests, no failures, errors or skips (.local/token96.log). OperatorTokenTest uses the operator registration, Spring ID token decoder and a loopback ephemeral public key endpoint. Same-key RS256 positive control succeeded and three signed negatives failed validation (issuer, audience, expiry). No API runtime change. This does not simulate provider-wide revocation of an already active session.
+
 # Enterprise storage recovery candidate
 
 Application e876d26ffb79999236b3c86bc48c643606b9af78 on codex/verity-core. Local, synthetic INR, single-host PostgreSQL 18.7. Original MASTER_PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378. No hosted deployment or independent approval. This checkpoint does not close V29.
