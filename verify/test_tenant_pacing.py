@@ -116,6 +116,29 @@ class TenantPacingTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pacing(dict(self.manifest, logical_payments=10000), 100)
 
+    def test_sustained_comparison_rejects_mutations(self):
+        from bench.compare_sustained import compare as compare_controls
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        high, low = [read(root / ("2026-12-13-dominant-10k" + suffix + ".json")) for suffix in ("", "-100eps")]
+        left, right = compare_controls(high, low)
+        self.assertEqual((left["peak_pending"], right["peak_pending"]), (12127, 22))
+        self.assertEqual(right["overlap_intervals"], right["both_progressed"])
+        for path in [
+            ("configuration", "project"), ("configuration", "workers"),
+            ("results", "aggregate_receipt_to_done_seconds"),
+            ("progress", 0, "receipt_to_done_ms", 1),
+            ("progress", 1, "progress_5s", 3, "pending"),
+            ("progress", 1, "durable", "ownership_sha256"),
+            ("results", "tenants", "demo-merchant-01", "canonical_sha256"),
+        ]:
+            altered = deepcopy(low)
+            target = altered
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = high["configuration"]["project"] if path[-1] == "project" else -1
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                compare_controls(high, altered)
+
     def test_sustained_profile_rejects_changed_populations_and_excess_rate(self):
         manifest = dict(logical_payments=10000, generator_version=2, batch_size=5, payout_count=2000,
                         tenant_topology="dominant", tenant_event_counts={"demo-merchant-01": 32900, "demo-merchant-02": 3600},

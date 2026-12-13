@@ -78,3 +78,5 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 V26 sustained pilot IMPLEMENTED in bench/multitenant.py. The separate manifest constraints preserve the smaller replay envelope.
 
 **VERIFIED_LOCALLY ? finite overload and drainage.** [Trial 112](RESEARCH.md#sustained-dominant-workload-at-10k) completed 36,500 events with both tenants advancing, but a 212 s drain limits capacity claims. A matched lower-rate run and admission policy evaluation remain open.
+
+V26 VERIFIED_LOCALLY for [two 10k targets](RESEARCH.md#matched-lower-pace) with identical tenant outcomes. The lower target avoided a long drain in one run. No scheduler change.

@@ -1,3 +1,7 @@
+## Trial 113 verified
+
+The matched lower-rate run below passed at 8b99f0b. [Comparison](RESEARCH.md#matched-lower-pace). Next verify the console at the case history boundary.
+
 # Trial 112 verified
 
 From clean 06f2773 on codex/verity-core via d954e5e, ed21667, 89527d9, 8a8d69a and 624353e. Resolve ending evidence with git log -1 --format=%H -- docs/evidence/2026-12-13-dominant-10k.json. Application candidate 59b7160 unchanged. Published verity/main 5b315bb. No push, hosted actions, payments or expenditure. Historical 100k remains at 1d6311b. PRD unchanged. V29 open. See [pilot and constraints](RESEARCH.md#sustained-dominant-workload-at-10k), [security](design/security-and-boundaries.md#monitoring-image-review) and [external actions](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update).

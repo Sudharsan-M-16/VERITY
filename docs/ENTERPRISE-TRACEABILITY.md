@@ -68,3 +68,5 @@ V27/V29 ? [repository inspection](RELEASE-GATES.md#outgoing-tree-inspection) VER
 V26 ? 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.ps1 and bench/tenant_evidence.py. See STATUS for exact configuration.
 
 V26 ? [10k sustained evidence](evidence/2026-12-13-dominant-10k.json) VERIFIED_LOCALLY for finite progress, queue age, drainage, ownership and posting. Does not establish tenant SLOs.
+
+V26 ? [Matched comparison](../bench/compare_sustained.py) VERIFIED_COMPLETE within the defined finite profile, including seven rejected evidence mutations.

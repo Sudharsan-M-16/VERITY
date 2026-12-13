@@ -400,3 +400,20 @@ Both completion counts increased in all 29 complete five-second intervals ending
 WAL grew by 525,402,984 bytes and cumulative PostgreSQL temporary writes were 169,394,176 bytes. Nineteen container samples per service and 45 partial Windows samples are retained. Windows available memory started at 5,882,688 KiB and the lowest of those 45 samples was 2,459,956 KiB. A later separate reading near drain completion was 2,101,752 KiB. This does not qualify a million-payment envelope.
 
 Both financial oracles passed, including 24,500 journals, 2,000 payouts and 10,000 projections. Eight SQL checks were clear. Each tenant passed concurrent replay, conflict, foreign-access and three size probes outside timing. The second check repartitioned the original hashed inputs and read from a copy of the stopped cluster. Its 879 MiB data directory exceeded the 512 MiB RAM fixture, so only this larger profile uses an automatic disposable Docker volume with a 512 MiB container memory cap. Preserve the source volume read-only. Payout decision timing, continuous host pressure and explicit backpressure limits remain unmeasured in this trial.
+
+## Matched lower pace
+
+[Trial 113](evidence/2026-12-13-dominant-10k-100eps.json), clean 8b99f0b, reused the exact seed 52 input and worker settings of [112](#sustained-dominant-workload-at-10k). The application source was unchanged. Compose generated different image IDs. These were sequential single observations under variable host conditions. No statistical significance or sustained production capacity is implied.
+
+| Target events/s | First to last receipt events/s | Durable events/s | Duration s | Peak sampled pending | Oldest sampled s | Drain s |
+|---|---:|---:|---:|---:|---:|---:|
+| 250 | 130.545 | 74.226 | 491.744 | 12,127 | 211.351 | 212.146 |
+| 100 | 94.501 | 94.495 | 386.262 | 22 | 1.582 | 0.022 |
+
+Both tenants progressed in 72/72 complete overlapping five-second intervals at the lower target. Dominant and smaller p95 delays were 168.0 and 875.4 ms, or 101.7 and 102.2 ms after prerequisite arrival. All 72 smaller-tenant delays over one second had a prerequisite gap over one second. Advisory waits occurred in 23/75 activity snapshots. WAL increased by 488,016,444 bytes and temporary writes by 168,337,408 bytes. Lower offered load finished sooner in these two runs. A client can use 100/s as an experimental ceiling for this fixture while monitoring oldest age and adjusting down on backlog. Neither this ceiling nor the observed 22-item sample constitutes enforced server backpressure.
+
+Both tenants matched their original financial and ownership digests, including 24,500 journals, 10,000 projections and 2,000 payouts. Each raw gate and each stopped-volume check exited zero. Recheck trial 113 with python3 -m bench.tenant_evidence .local/verity-check-b43d8d45d7-workload .local/enterprise-dominant-10k in Fedora WSL. Compare the committed summaries with the following command. This comparison checks consistency and cannot replace the raw oracle.
+
+```sh
+python -m bench.compare_sustained docs/evidence/2026-12-13-dominant-10k.json docs/evidence/2026-12-13-dominant-10k-100eps.json
+```

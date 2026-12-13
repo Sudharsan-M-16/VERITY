@@ -1,0 +1,1462 @@
+{
+  "configuration": {
+    "project": "verity-check-b43d8d45d7",
+    "input": {
+      "seed": 52,
+      "generator_version": 2,
+      "rule_version": 1,
+      "logical_payments": 10000,
+      "batch_size": 5,
+      "payout_count": 2000,
+      "source_counts": {
+        "BANK": 2000,
+        "MERCHANT": 10000,
+        "PROCESSOR": 24500
+      },
+      "event_sha256": "3b2f248fd8bc864b5b9f6dc4cbc75c1b00d5e87d07e980543467033837fcaa88",
+      "label_sha256": "6d0ada6a03d775f3f66cb12be6b8206d8d3dde0501a712c7b4c67470d56fd184",
+      "tenant_topology": "dominant",
+      "tenant_event_counts": {
+        "demo-merchant-01": 32900,
+        "demo-merchant-02": 3600
+      }
+    },
+    "http_batch": 8,
+    "worker_batch": 8,
+    "workers": 2,
+    "clients": 8,
+    "worker_isolation": "read_committed",
+    "claim_layout": "keyed",
+    "worker_poll_ms": 100,
+    "rewrite_batched_inserts": true,
+    "recovery_replay": false,
+    "profile_drain": false,
+    "profile_concurrent": true,
+    "worker_loss": false,
+    "database_outage": false,
+    "profile_interval_seconds": 5,
+    "completion_timeout_seconds": 600,
+    "events_per_second": 100,
+    "replay_percent": 0,
+    "progress_probe": false,
+    "subnet": "10.96.113.0/24",
+    "distro": "FedoraLinux-42",
+    "api_port": 58416,
+    "source_revision": "8b99f0bd8ad7c645fccc1f64610287347958613f",
+    "worktree_dirty": false
+  },
+  "progress": [
+    {
+      "tenant": "demo-merchant-01",
+      "events": 32900,
+      "durable": {
+        "tenant_id": "demo-merchant-01",
+        "facts": 32900,
+        "journals": 22100,
+        "owned": 14733,
+        "ownership_sha256": "25f7c52fc4ae7e7283f0227c10538a8446e9612538cce370fc1320b177cd28a8",
+        "conflicts": 1,
+        "conflict_audits": 1
+      },
+      "progress_5s": [
+        {
+          "second": 0,
+          "admitted": 1,
+          "completed": 0,
+          "pending": 1,
+          "oldest_pending_s": 0.0
+        },
+        {
+          "second": 5,
+          "admitted": 448,
+          "completed": 445,
+          "pending": 3,
+          "oldest_pending_s": 0.094259
+        },
+        {
+          "second": 10,
+          "admitted": 873,
+          "completed": 871,
+          "pending": 2,
+          "oldest_pending_s": 0.068293
+        },
+        {
+          "second": 15,
+          "admitted": 1298,
+          "completed": 1295,
+          "pending": 3,
+          "oldest_pending_s": 0.165479
+        },
+        {
+          "second": 20,
+          "admitted": 1720,
+          "completed": 1719,
+          "pending": 1,
+          "oldest_pending_s": 0.047927
+        },
+        {
+          "second": 25,
+          "admitted": 2144,
+          "completed": 2140,
+          "pending": 4,
+          "oldest_pending_s": 0.066516
+        },
+        {
+          "second": 30,
+          "admitted": 2568,
+          "completed": 2560,
+          "pending": 8,
+          "oldest_pending_s": 0.078697
+        },
+        {
+          "second": 35,
+          "admitted": 2998,
+          "completed": 2988,
+          "pending": 10,
+          "oldest_pending_s": 0.177313
+        },
+        {
+          "second": 40,
+          "admitted": 3424,
+          "completed": 3416,
+          "pending": 8,
+          "oldest_pending_s": 0.033238
+        },
+        {
+          "second": 45,
+          "admitted": 3848,
+          "completed": 3843,
+          "pending": 5,
+          "oldest_pending_s": 0.040239
+        },
+        {
+          "second": 50,
+          "admitted": 4272,
+          "completed": 4270,
+          "pending": 2,
+          "oldest_pending_s": 0.042912
+        },
+        {
+          "second": 55,
+          "admitted": 4696,
+          "completed": 4696,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 60,
+          "admitted": 5128,
+          "completed": 5114,
+          "pending": 14,
+          "oldest_pending_s": 0.191118
+        },
+        {
+          "second": 65,
+          "admitted": 5552,
+          "completed": 5541,
+          "pending": 11,
+          "oldest_pending_s": 0.132331
+        },
+        {
+          "second": 70,
+          "admitted": 5976,
+          "completed": 5969,
+          "pending": 7,
+          "oldest_pending_s": 0.134199
+        },
+        {
+          "second": 75,
+          "admitted": 6400,
+          "completed": 6392,
+          "pending": 8,
+          "oldest_pending_s": 0.061294
+        },
+        {
+          "second": 80,
+          "admitted": 6824,
+          "completed": 6822,
+          "pending": 2,
+          "oldest_pending_s": 0.049515
+        },
+        {
+          "second": 85,
+          "admitted": 7249,
+          "completed": 7247,
+          "pending": 2,
+          "oldest_pending_s": 0.082696
+        },
+        {
+          "second": 90,
+          "admitted": 7680,
+          "completed": 7675,
+          "pending": 5,
+          "oldest_pending_s": 0.119176
+        },
+        {
+          "second": 95,
+          "admitted": 8104,
+          "completed": 8100,
+          "pending": 4,
+          "oldest_pending_s": 0.034601
+        },
+        {
+          "second": 100,
+          "admitted": 8528,
+          "completed": 8526,
+          "pending": 2,
+          "oldest_pending_s": 0.083093
+        },
+        {
+          "second": 105,
+          "admitted": 8953,
+          "completed": 8952,
+          "pending": 1,
+          "oldest_pending_s": 0.003776
+        },
+        {
+          "second": 110,
+          "admitted": 9379,
+          "completed": 9374,
+          "pending": 5,
+          "oldest_pending_s": 0.199681
+        },
+        {
+          "second": 115,
+          "admitted": 9804,
+          "completed": 9800,
+          "pending": 4,
+          "oldest_pending_s": 0.103937
+        },
+        {
+          "second": 120,
+          "admitted": 10232,
+          "completed": 10224,
+          "pending": 8,
+          "oldest_pending_s": 0.152775
+        },
+        {
+          "second": 125,
+          "admitted": 10656,
+          "completed": 10652,
+          "pending": 4,
+          "oldest_pending_s": 0.074015
+        },
+        {
+          "second": 130,
+          "admitted": 11080,
+          "completed": 11071,
+          "pending": 9,
+          "oldest_pending_s": 0.230169
+        },
+        {
+          "second": 135,
+          "admitted": 11506,
+          "completed": 11503,
+          "pending": 3,
+          "oldest_pending_s": 0.068893
+        },
+        {
+          "second": 140,
+          "admitted": 11936,
+          "completed": 11928,
+          "pending": 8,
+          "oldest_pending_s": 0.036636
+        },
+        {
+          "second": 145,
+          "admitted": 12360,
+          "completed": 12350,
+          "pending": 10,
+          "oldest_pending_s": 0.227546
+        },
+        {
+          "second": 150,
+          "admitted": 12784,
+          "completed": 12781,
+          "pending": 3,
+          "oldest_pending_s": 0.086704
+        },
+        {
+          "second": 155,
+          "admitted": 13208,
+          "completed": 13204,
+          "pending": 4,
+          "oldest_pending_s": 0.185201
+        },
+        {
+          "second": 160,
+          "admitted": 13637,
+          "completed": 13632,
+          "pending": 5,
+          "oldest_pending_s": 0.017105
+        },
+        {
+          "second": 165,
+          "admitted": 14057,
+          "completed": 14055,
+          "pending": 2,
+          "oldest_pending_s": 0.089715
+        },
+        {
+          "second": 170,
+          "admitted": 14488,
+          "completed": 14480,
+          "pending": 8,
+          "oldest_pending_s": 0.054303
+        },
+        {
+          "second": 175,
+          "admitted": 14912,
+          "completed": 14910,
+          "pending": 2,
+          "oldest_pending_s": 0.152036
+        },
+        {
+          "second": 180,
+          "admitted": 15341,
+          "completed": 15336,
+          "pending": 5,
+          "oldest_pending_s": 0.015807
+        },
+        {
+          "second": 185,
+          "admitted": 15766,
+          "completed": 15763,
+          "pending": 3,
+          "oldest_pending_s": 0.032586
+        },
+        {
+          "second": 190,
+          "admitted": 16192,
+          "completed": 16192,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 195,
+          "admitted": 16617,
+          "completed": 16616,
+          "pending": 1,
+          "oldest_pending_s": 0.00282
+        },
+        {
+          "second": 200,
+          "admitted": 17044,
+          "completed": 17040,
+          "pending": 4,
+          "oldest_pending_s": 0.106076
+        },
+        {
+          "second": 205,
+          "admitted": 17472,
+          "completed": 17463,
+          "pending": 9,
+          "oldest_pending_s": 0.100539
+        },
+        {
+          "second": 210,
+          "admitted": 17896,
+          "completed": 17895,
+          "pending": 1,
+          "oldest_pending_s": 0.028838
+        },
+        {
+          "second": 215,
+          "admitted": 18320,
+          "completed": 18312,
+          "pending": 8,
+          "oldest_pending_s": 0.079405
+        },
+        {
+          "second": 220,
+          "admitted": 18745,
+          "completed": 18743,
+          "pending": 2,
+          "oldest_pending_s": 0.165315
+        },
+        {
+          "second": 225,
+          "admitted": 19172,
+          "completed": 19168,
+          "pending": 4,
+          "oldest_pending_s": 0.160269
+        },
+        {
+          "second": 230,
+          "admitted": 19597,
+          "completed": 19592,
+          "pending": 5,
+          "oldest_pending_s": 0.018333
+        },
+        {
+          "second": 235,
+          "admitted": 20024,
+          "completed": 20010,
+          "pending": 14,
+          "oldest_pending_s": 0.202704
+        },
+        {
+          "second": 240,
+          "admitted": 20448,
+          "completed": 20447,
+          "pending": 1,
+          "oldest_pending_s": 0.066705
+        },
+        {
+          "second": 245,
+          "admitted": 20872,
+          "completed": 20871,
+          "pending": 1,
+          "oldest_pending_s": 0.030069
+        },
+        {
+          "second": 250,
+          "admitted": 21296,
+          "completed": 21283,
+          "pending": 13,
+          "oldest_pending_s": 0.253083
+        },
+        {
+          "second": 255,
+          "admitted": 21722,
+          "completed": 21712,
+          "pending": 10,
+          "oldest_pending_s": 0.09623
+        },
+        {
+          "second": 260,
+          "admitted": 22144,
+          "completed": 22142,
+          "pending": 2,
+          "oldest_pending_s": 0.160444
+        },
+        {
+          "second": 265,
+          "admitted": 22575,
+          "completed": 22568,
+          "pending": 7,
+          "oldest_pending_s": 0.021612
+        },
+        {
+          "second": 270,
+          "admitted": 23000,
+          "completed": 23000,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 275,
+          "admitted": 23424,
+          "completed": 23416,
+          "pending": 8,
+          "oldest_pending_s": 0.051269
+        },
+        {
+          "second": 280,
+          "admitted": 23848,
+          "completed": 23838,
+          "pending": 10,
+          "oldest_pending_s": 0.14867
+        },
+        {
+          "second": 285,
+          "admitted": 24272,
+          "completed": 24264,
+          "pending": 8,
+          "oldest_pending_s": 0.213306
+        },
+        {
+          "second": 290,
+          "admitted": 24696,
+          "completed": 24693,
+          "pending": 3,
+          "oldest_pending_s": 0.034488
+        },
+        {
+          "second": 295,
+          "admitted": 25128,
+          "completed": 25117,
+          "pending": 11,
+          "oldest_pending_s": 0.106775
+        },
+        {
+          "second": 300,
+          "admitted": 25552,
+          "completed": 25541,
+          "pending": 11,
+          "oldest_pending_s": 0.228118
+        },
+        {
+          "second": 305,
+          "admitted": 25976,
+          "completed": 25975,
+          "pending": 1,
+          "oldest_pending_s": 0.035353
+        },
+        {
+          "second": 310,
+          "admitted": 26405,
+          "completed": 26399,
+          "pending": 6,
+          "oldest_pending_s": 0.078222
+        },
+        {
+          "second": 315,
+          "admitted": 26832,
+          "completed": 26823,
+          "pending": 9,
+          "oldest_pending_s": 0.102377
+        },
+        {
+          "second": 320,
+          "admitted": 27256,
+          "completed": 27256,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 325,
+          "admitted": 27680,
+          "completed": 27673,
+          "pending": 7,
+          "oldest_pending_s": 0.080573
+        },
+        {
+          "second": 330,
+          "admitted": 28112,
+          "completed": 28103,
+          "pending": 9,
+          "oldest_pending_s": 0.10333
+        },
+        {
+          "second": 335,
+          "admitted": 28536,
+          "completed": 28526,
+          "pending": 10,
+          "oldest_pending_s": 0.225053
+        },
+        {
+          "second": 340,
+          "admitted": 28960,
+          "completed": 28952,
+          "pending": 8,
+          "oldest_pending_s": 0.079803
+        },
+        {
+          "second": 345,
+          "admitted": 29392,
+          "completed": 29380,
+          "pending": 12,
+          "oldest_pending_s": 0.186236
+        },
+        {
+          "second": 350,
+          "admitted": 29816,
+          "completed": 29807,
+          "pending": 9,
+          "oldest_pending_s": 0.23543
+        },
+        {
+          "second": 355,
+          "admitted": 30240,
+          "completed": 30232,
+          "pending": 8,
+          "oldest_pending_s": 0.077789
+        },
+        {
+          "second": 360,
+          "admitted": 30672,
+          "completed": 30661,
+          "pending": 11,
+          "oldest_pending_s": 0.109819
+        },
+        {
+          "second": 365,
+          "admitted": 31096,
+          "completed": 31087,
+          "pending": 9,
+          "oldest_pending_s": 0.114272
+        },
+        {
+          "second": 370,
+          "admitted": 31516,
+          "completed": 31511,
+          "pending": 5,
+          "oldest_pending_s": 0.083052
+        },
+        {
+          "second": 375,
+          "admitted": 31944,
+          "completed": 31941,
+          "pending": 3,
+          "oldest_pending_s": 0.124636
+        },
+        {
+          "second": 380,
+          "admitted": 32368,
+          "completed": 32357,
+          "pending": 11,
+          "oldest_pending_s": 0.163039
+        },
+        {
+          "second": 385,
+          "admitted": 32792,
+          "completed": 32791,
+          "pending": 1,
+          "oldest_pending_s": 0.073799
+        },
+        {
+          "second": 390,
+          "admitted": 32900,
+          "completed": 32900,
+          "pending": 0,
+          "oldest_pending_s": 0
+        }
+      ],
+      "dependency": {
+        "waited": 5623,
+        "invalid": 0,
+        "late_parent": 5425,
+        "over_1s": 0,
+        "parent_gap_over_1s": 0,
+        "adjusted_p95_ms": 101.66425,
+        "never_waited_p95_ms": 99.70079999999999
+      },
+      "last_receipt_s": 386.240179,
+      "tail_drain_s": 0.022094,
+      "receipt_to_done_ms": [
+        56.788,
+        167.96914999999998,
+        243.03389999999922
+      ],
+      "done": 32900,
+      "first_done_s": 0.079317,
+      "last_done_s": 386.262273,
+      "max_between_completions_s": 0.37159,
+      "completed_by_5s": 445,
+      "completed_by_10s": 871
+    },
+    {
+      "tenant": "demo-merchant-02",
+      "events": 3600,
+      "durable": {
+        "tenant_id": "demo-merchant-02",
+        "facts": 3600,
+        "journals": 2400,
+        "owned": 1596,
+        "ownership_sha256": "ab699639fba061f51f6554a6f4a667783a0721dac4ae5257b375d0c052f3b00f",
+        "conflicts": 1,
+        "conflict_audits": 1
+      },
+      "progress_5s": [
+        {
+          "second": 0,
+          "admitted": 0,
+          "completed": 0,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 5,
+          "admitted": 56,
+          "completed": 55,
+          "pending": 1,
+          "oldest_pending_s": 0.27599
+        },
+        {
+          "second": 10,
+          "admitted": 104,
+          "completed": 103,
+          "pending": 1,
+          "oldest_pending_s": 1.163188
+        },
+        {
+          "second": 15,
+          "admitted": 152,
+          "completed": 150,
+          "pending": 2,
+          "oldest_pending_s": 0.536766
+        },
+        {
+          "second": 20,
+          "admitted": 200,
+          "completed": 200,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 25,
+          "admitted": 248,
+          "completed": 247,
+          "pending": 1,
+          "oldest_pending_s": 1.541528
+        },
+        {
+          "second": 30,
+          "admitted": 304,
+          "completed": 298,
+          "pending": 6,
+          "oldest_pending_s": 0.875771
+        },
+        {
+          "second": 35,
+          "admitted": 352,
+          "completed": 350,
+          "pending": 2,
+          "oldest_pending_s": 0.968585
+        },
+        {
+          "second": 40,
+          "admitted": 400,
+          "completed": 399,
+          "pending": 1,
+          "oldest_pending_s": 0.320946
+        },
+        {
+          "second": 45,
+          "admitted": 448,
+          "completed": 447,
+          "pending": 1,
+          "oldest_pending_s": 0.47365
+        },
+        {
+          "second": 50,
+          "admitted": 496,
+          "completed": 493,
+          "pending": 3,
+          "oldest_pending_s": 0.572941
+        },
+        {
+          "second": 55,
+          "admitted": 544,
+          "completed": 543,
+          "pending": 1,
+          "oldest_pending_s": 0.708604
+        },
+        {
+          "second": 60,
+          "admitted": 600,
+          "completed": 592,
+          "pending": 8,
+          "oldest_pending_s": 0.034448
+        },
+        {
+          "second": 65,
+          "admitted": 648,
+          "completed": 648,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 70,
+          "admitted": 696,
+          "completed": 696,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 75,
+          "admitted": 744,
+          "completed": 743,
+          "pending": 1,
+          "oldest_pending_s": 0.3825
+        },
+        {
+          "second": 80,
+          "admitted": 792,
+          "completed": 792,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 85,
+          "admitted": 840,
+          "completed": 839,
+          "pending": 1,
+          "oldest_pending_s": 0.615054
+        },
+        {
+          "second": 90,
+          "admitted": 888,
+          "completed": 886,
+          "pending": 2,
+          "oldest_pending_s": 0.772377
+        },
+        {
+          "second": 95,
+          "admitted": 944,
+          "completed": 942,
+          "pending": 2,
+          "oldest_pending_s": 0.08205
+        },
+        {
+          "second": 100,
+          "admitted": 992,
+          "completed": 992,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 105,
+          "admitted": 1040,
+          "completed": 1038,
+          "pending": 2,
+          "oldest_pending_s": 0.336378
+        },
+        {
+          "second": 110,
+          "admitted": 1088,
+          "completed": 1086,
+          "pending": 2,
+          "oldest_pending_s": 0.449055
+        },
+        {
+          "second": 115,
+          "admitted": 1136,
+          "completed": 1136,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 120,
+          "admitted": 1184,
+          "completed": 1181,
+          "pending": 3,
+          "oldest_pending_s": 0.694986
+        },
+        {
+          "second": 125,
+          "admitted": 1240,
+          "completed": 1230,
+          "pending": 10,
+          "oldest_pending_s": 0.835477
+        },
+        {
+          "second": 130,
+          "admitted": 1288,
+          "completed": 1287,
+          "pending": 1,
+          "oldest_pending_s": 0.154074
+        },
+        {
+          "second": 135,
+          "admitted": 1336,
+          "completed": 1336,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 140,
+          "admitted": 1384,
+          "completed": 1383,
+          "pending": 1,
+          "oldest_pending_s": 1.196507
+        },
+        {
+          "second": 145,
+          "admitted": 1432,
+          "completed": 1430,
+          "pending": 2,
+          "oldest_pending_s": 1.314165
+        },
+        {
+          "second": 150,
+          "admitted": 1480,
+          "completed": 1478,
+          "pending": 2,
+          "oldest_pending_s": 0.611177
+        },
+        {
+          "second": 155,
+          "admitted": 1528,
+          "completed": 1527,
+          "pending": 1,
+          "oldest_pending_s": 1.582212
+        },
+        {
+          "second": 160,
+          "admitted": 1584,
+          "completed": 1584,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 165,
+          "admitted": 1632,
+          "completed": 1632,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 170,
+          "admitted": 1680,
+          "completed": 1679,
+          "pending": 1,
+          "oldest_pending_s": 0.30685
+        },
+        {
+          "second": 175,
+          "admitted": 1728,
+          "completed": 1728,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 180,
+          "admitted": 1776,
+          "completed": 1775,
+          "pending": 1,
+          "oldest_pending_s": 1.389622
+        },
+        {
+          "second": 185,
+          "admitted": 1824,
+          "completed": 1822,
+          "pending": 2,
+          "oldest_pending_s": 0.712549
+        },
+        {
+          "second": 190,
+          "admitted": 1877,
+          "completed": 1875,
+          "pending": 2,
+          "oldest_pending_s": 0.018285
+        },
+        {
+          "second": 195,
+          "admitted": 1928,
+          "completed": 1928,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 200,
+          "admitted": 1976,
+          "completed": 1976,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 205,
+          "admitted": 2024,
+          "completed": 2023,
+          "pending": 1,
+          "oldest_pending_s": 0.40125
+        },
+        {
+          "second": 210,
+          "admitted": 2072,
+          "completed": 2072,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 215,
+          "admitted": 2120,
+          "completed": 2119,
+          "pending": 1,
+          "oldest_pending_s": 0.656015
+        },
+        {
+          "second": 220,
+          "admitted": 2168,
+          "completed": 2167,
+          "pending": 1,
+          "oldest_pending_s": 0.775837
+        },
+        {
+          "second": 225,
+          "admitted": 2224,
+          "completed": 2223,
+          "pending": 1,
+          "oldest_pending_s": 0.070476
+        },
+        {
+          "second": 230,
+          "admitted": 2272,
+          "completed": 2271,
+          "pending": 1,
+          "oldest_pending_s": 0.199822
+        },
+        {
+          "second": 235,
+          "admitted": 2320,
+          "completed": 2319,
+          "pending": 1,
+          "oldest_pending_s": 1.12216
+        },
+        {
+          "second": 240,
+          "admitted": 2368,
+          "completed": 2366,
+          "pending": 2,
+          "oldest_pending_s": 0.467447
+        },
+        {
+          "second": 245,
+          "admitted": 2416,
+          "completed": 2416,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 250,
+          "admitted": 2464,
+          "completed": 2464,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 255,
+          "admitted": 2520,
+          "completed": 2510,
+          "pending": 10,
+          "oldest_pending_s": 0.821283
+        },
+        {
+          "second": 260,
+          "admitted": 2568,
+          "completed": 2567,
+          "pending": 1,
+          "oldest_pending_s": 0.124123
+        },
+        {
+          "second": 265,
+          "admitted": 2616,
+          "completed": 2615,
+          "pending": 1,
+          "oldest_pending_s": 0.262963
+        },
+        {
+          "second": 270,
+          "admitted": 2664,
+          "completed": 2664,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 275,
+          "admitted": 2712,
+          "completed": 2712,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 280,
+          "admitted": 2760,
+          "completed": 2758,
+          "pending": 2,
+          "oldest_pending_s": 0.650257
+        },
+        {
+          "second": 285,
+          "admitted": 2808,
+          "completed": 2808,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 290,
+          "admitted": 2864,
+          "completed": 2863,
+          "pending": 1,
+          "oldest_pending_s": 0.010593
+        },
+        {
+          "second": 295,
+          "admitted": 2912,
+          "completed": 2909,
+          "pending": 3,
+          "oldest_pending_s": 1.027515
+        },
+        {
+          "second": 300,
+          "admitted": 2960,
+          "completed": 2960,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 305,
+          "admitted": 3008,
+          "completed": 3007,
+          "pending": 1,
+          "oldest_pending_s": 0.381317
+        },
+        {
+          "second": 310,
+          "admitted": 3056,
+          "completed": 3056,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 315,
+          "admitted": 3104,
+          "completed": 3102,
+          "pending": 2,
+          "oldest_pending_s": 0.724447
+        },
+        {
+          "second": 320,
+          "admitted": 3160,
+          "completed": 3157,
+          "pending": 3,
+          "oldest_pending_s": 0.026243
+        },
+        {
+          "second": 325,
+          "admitted": 3208,
+          "completed": 3208,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 330,
+          "admitted": 3256,
+          "completed": 3256,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 335,
+          "admitted": 3304,
+          "completed": 3302,
+          "pending": 2,
+          "oldest_pending_s": 0.40286
+        },
+        {
+          "second": 340,
+          "admitted": 3352,
+          "completed": 3349,
+          "pending": 3,
+          "oldest_pending_s": 0.509744
+        },
+        {
+          "second": 345,
+          "admitted": 3400,
+          "completed": 3398,
+          "pending": 2,
+          "oldest_pending_s": 1.457856
+        },
+        {
+          "second": 350,
+          "admitted": 3448,
+          "completed": 3447,
+          "pending": 1,
+          "oldest_pending_s": 0.76
+        },
+        {
+          "second": 355,
+          "admitted": 3504,
+          "completed": 3501,
+          "pending": 3,
+          "oldest_pending_s": 0.095891
+        },
+        {
+          "second": 360,
+          "admitted": 3552,
+          "completed": 3550,
+          "pending": 2,
+          "oldest_pending_s": 0.21054
+        },
+        {
+          "second": 365,
+          "admitted": 3600,
+          "completed": 3600,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 370,
+          "admitted": 3600,
+          "completed": 3600,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 375,
+          "admitted": 3600,
+          "completed": 3600,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 380,
+          "admitted": 3600,
+          "completed": 3600,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 385,
+          "admitted": 3600,
+          "completed": 3600,
+          "pending": 0,
+          "oldest_pending_s": 0
+        },
+        {
+          "second": 390,
+          "admitted": 3600,
+          "completed": 3600,
+          "pending": 0,
+          "oldest_pending_s": 0
+        }
+      ],
+      "dependency": {
+        "waited": 610,
+        "invalid": 0,
+        "late_parent": 599,
+        "over_1s": 72,
+        "parent_gap_over_1s": 72,
+        "adjusted_p95_ms": 102.2478,
+        "never_waited_p95_ms": 101.3113
+      },
+      "last_receipt_s": 364.714961,
+      "tail_drain_s": 0.013779,
+      "receipt_to_done_ms": [
+        56.787499999999994,
+        875.3727999999999,
+        1654.1633699999995
+      ],
+      "done": 3600,
+      "first_done_s": 0.137296,
+      "last_done_s": 364.72874,
+      "max_between_completions_s": 0.89617,
+      "completed_by_5s": 55,
+      "completed_by_10s": 103
+    }
+  ],
+  "container_observations": {
+    "db-1": {
+      "samples": 15,
+      "max_cpu_percent": 52.08,
+      "max_mib": 345.3
+    },
+    "api-1": {
+      "samples": 15,
+      "max_cpu_percent": 73.0,
+      "max_mib": 396.0
+    },
+    "worker-1": {
+      "samples": 15,
+      "max_cpu_percent": 23.05,
+      "max_mib": 282.9
+    },
+    "worker-2": {
+      "samples": 15,
+      "max_cpu_percent": 19.63,
+      "max_mib": 324.7
+    }
+  },
+  "temp_bytes": 168337408,
+  "results": {
+    "manifest": {
+      "seed": 52,
+      "generator_version": 2,
+      "rule_version": 1,
+      "logical_payments": 10000,
+      "batch_size": 5,
+      "payout_count": 2000,
+      "source_counts": {
+        "BANK": 2000,
+        "MERCHANT": 10000,
+        "PROCESSOR": 24500
+      },
+      "event_sha256": "3b2f248fd8bc864b5b9f6dc4cbc75c1b00d5e87d07e980543467033837fcaa88",
+      "label_sha256": "6d0ada6a03d775f3f66cb12be6b8206d8d3dde0501a712c7b4c67470d56fd184",
+      "tenant_topology": "dominant",
+      "tenant_event_counts": {
+        "demo-merchant-01": 32900,
+        "demo-merchant-02": 3600
+      }
+    },
+    "tenants": {
+      "demo-merchant-01": {
+        "events": 32900,
+        "last_done": "2026-12-13T14:59:45.502037+00:00",
+        "first_receipt": "2026-12-13T14:53:19.239764+00:00",
+        "backlog_span_seconds": 386.262273,
+        "receipt_to_done_seconds": [
+          0.056788,
+          0.16796914999999998,
+          0.24303389999999922
+        ],
+        "durable_events_per_second": 85.17528710343399,
+        "verified_payments": 9000,
+        "manifest": {
+          "seed": 52,
+          "generator_version": 2,
+          "rule_version": 1,
+          "logical_payments": 9000,
+          "batch_size": 5,
+          "payout_count": 1800,
+          "source_counts": {
+            "BANK": 1800,
+            "MERCHANT": 9000,
+            "PROCESSOR": 22100
+          },
+          "event_sha256": "060147dee38f358e61291c9aa665ba80e7babb4cad00f9550aeda726c10e3371",
+          "label_sha256": "43dd0900b13e18260db9224bb72fc024078e24d4f2a37bf58ab7f75527fc3a23",
+          "tenant_topology": "dominant",
+          "tenant_event_counts": {
+            "demo-merchant-01": 32900,
+            "demo-merchant-02": 3600
+          },
+          "tenant": "demo-merchant-01"
+        },
+        "python": "3.12.4",
+        "os": "Windows-11-10.0.26300-SP0",
+        "accepted": 32900,
+        "verified_journals": 22100,
+        "verified_payouts": 1800,
+        "canonical_sha256": "83f417d398e7dc5fc8d9bc83e03e493675856ca1f6411194dfb5bcc86c53a2b3",
+        "receipt_samples": 4113,
+        "progress_probe": false,
+        "receipt_latency": {
+          "p50_ms": 90.267,
+          "p95_ms": 117.993,
+          "p99_ms": 154.552
+        },
+        "receipt_latency_file": "receipt-latency-ns.txt",
+        "observed_spool_bytes": 11214848,
+        "expected_spool_bytes": 24715264,
+        "expected_oracle_seconds": 1.019,
+        "ingest_seconds": 386.567,
+        "observed_terminal_seconds": 387.749,
+        "completion_timeout_seconds": 600.0,
+        "accepted_events_per_second": 85.108,
+        "total_verified_seconds": 387.878,
+        "clients": 4,
+        "http_batch_size": 8,
+        "verification_transport": "postgres",
+        "method": "Rate-limited closed-loop HTTP admission; request latency excludes pacing waits",
+        "target_events_per_second": 90.13698630136986,
+        "transport": {
+          "extra_percent": 0,
+          "unique_accepted": 32900,
+          "duplicates": 0,
+          "delivery_attempts": 32900,
+          "replay_requests": 0,
+          "initial_requests": 4113,
+          "replay_latency_ms": []
+        },
+        "after_drain": {
+          "concurrent_duplicates": 2,
+          "identity_conflict": 409,
+          "foreign_tenant": 403,
+          "unchanged_tables": 5
+        },
+        "size_rejections_413": 3
+      },
+      "demo-merchant-02": {
+        "events": 3600,
+        "last_done": "2026-12-13T14:59:23.968504+00:00",
+        "first_receipt": "2026-12-13T14:53:19.240623+00:00",
+        "backlog_span_seconds": 364.727881,
+        "receipt_to_done_seconds": [
+          0.056787500000000005,
+          0.8753728,
+          1.6541633699999994
+        ],
+        "durable_events_per_second": 9.87037237221796,
+        "verified_payments": 1000,
+        "manifest": {
+          "seed": 52,
+          "generator_version": 2,
+          "rule_version": 1,
+          "logical_payments": 1000,
+          "batch_size": 5,
+          "payout_count": 200,
+          "source_counts": {
+            "PROCESSOR": 2400,
+            "MERCHANT": 1000,
+            "BANK": 200
+          },
+          "event_sha256": "8e8c77d7a93179d18d22b00ac3d8ada50322af2cc8245a0b96039a981626d180",
+          "label_sha256": "1cb4101141c690de96ec9704f494d51989bf812e19313e7b71c564f5fb8a385f",
+          "tenant_topology": "dominant",
+          "tenant_event_counts": {
+            "demo-merchant-01": 32900,
+            "demo-merchant-02": 3600
+          },
+          "tenant": "demo-merchant-02"
+        },
+        "python": "3.12.4",
+        "os": "Windows-11-10.0.26300-SP0",
+        "accepted": 3600,
+        "verified_journals": 2400,
+        "verified_payouts": 200,
+        "canonical_sha256": "5e62bcfe71c6c90a7c00a92e446d4dd74da196f2aacaa1fbf8962b9118ed8ac0",
+        "receipt_samples": 450,
+        "progress_probe": false,
+        "receipt_latency": {
+          "p50_ms": 102.506,
+          "p95_ms": 130.676,
+          "p99_ms": 175.974
+        },
+        "receipt_latency_file": "receipt-latency-ns.txt",
+        "observed_spool_bytes": 1269760,
+        "expected_spool_bytes": 2756608,
+        "expected_oracle_seconds": 0.293,
+        "ingest_seconds": 365.051,
+        "observed_terminal_seconds": 365.534,
+        "completion_timeout_seconds": 600.0,
+        "accepted_events_per_second": 9.862,
+        "total_verified_seconds": 365.743,
+        "clients": 4,
+        "http_batch_size": 8,
+        "verification_transport": "postgres",
+        "method": "Rate-limited closed-loop HTTP admission; request latency excludes pacing waits",
+        "target_events_per_second": 9.863013698630137,
+        "transport": {
+          "extra_percent": 0,
+          "unique_accepted": 3600,
+          "duplicates": 0,
+          "delivery_attempts": 3600,
+          "replay_requests": 0,
+          "initial_requests": 450,
+          "replay_latency_ms": []
+        },
+        "after_drain": {
+          "concurrent_duplicates": 2,
+          "identity_conflict": 409,
+          "foreign_tenant": 403,
+          "unchanged_tables": 5
+        },
+        "size_rejections_413": 3
+      }
+    },
+    "aggregate_receipt_to_done_seconds": 386.262273,
+    "aggregate_durable_events_per_second": 94.49537930928088
+  },
+  "invariant_counts": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ],
+  "worker_loss": null,
+  "advisory_sql": [
+    {
+      "calls": "10841",
+      "total_ms": "87256.416",
+      "mean_ms": "8.0487"
+    }
+  ],
+  "wal_bytes": 488016444,
+  "sample_summary": {
+    "postgres_snapshots": 75,
+    "with_advisory_wait": 23,
+    "max_activity_rows": 19
+  },
+  "image_ids": [
+    "/verity-check-b43d8d45d7-db-1 sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+    "/verity-check-b43d8d45d7-api-1 sha256:b79b658f4eef18ac51ed9eda2b63378d0dbe3999b092544a36624e07bcd56f78",
+    "/verity-check-b43d8d45d7-worker-1 sha256:735fded14873662f3e0be444a1426f0776c35f2096d61d00f171447b5f259ae2"
+  ]
+}

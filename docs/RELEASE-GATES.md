@@ -104,3 +104,5 @@ At 89527d9 the expanded verify/release_tree.py scan covered all 16 commits after
 V26 pilot harness from 8a8d69a ? PowerShell parsed and 40 Python tests passed including malformed pilot profiles. Require real database evidence before acceptance.
 
 [Pilot 112](RESEARCH.md#sustained-dominant-workload-at-10k) passed independent recheck and financial integrity at 624353e. Collector changes passed Python discovery 40/40 and the WSL recheck. The 250/s target was not sustained.
+
+Gate 113 at 8b99f0b passed 36,500 events, both oracles, eight SQL checks and stopped-volume recheck. Python discovery passed 41 tests with zero failures or skips. [Details](RESEARCH.md#matched-lower-pace).
