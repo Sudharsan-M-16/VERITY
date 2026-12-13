@@ -4,7 +4,7 @@ Application 5debe80 and infrastructure ba84ba7. See [candidate](RELEASE-CANDIDAT
 
 The lower-pace 10k trial, long-history browser correction, recovery sampler and advisory dispositions are recorded below or in the candidate manifest. Python discovery passed 42 tests. Release regression passed 8 unit and 45 integration tests, 32 SQL checks, browser, identity, six models and six negative controls. Recovery separately passed 96 SQL checks. No hosted execution. V29 remains open.
 
-Next implement V24-A against [retention rules](OPERATIONS-RUNBOOK.md#recovery-health-and-retention), then run `python -m unittest discover -s verify -p 'test_*.py'`. Preserve all volumes and archives. Older entries below are historical.
+Evidence 02f8d6bb8812214b94bb8a534d1c69d52301afb7. V24-A passed read-only planner tests, 44 Python tests total with no failures or skips. Nine AI_EXECUTABLE groups remain. Next run `python -m unittest discover -s verify -p 'test_tenant_pacing.py'` and extend bench/multitenant.py with a bounded pool saturation and retry control (V26-A). Compare durable receipt identities and financial digests after drainage. Older entries below are historical.
 
 ## Recovery health verified
 

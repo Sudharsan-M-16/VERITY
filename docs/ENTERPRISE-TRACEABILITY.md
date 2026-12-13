@@ -61,18 +61,20 @@ V22?V24 / V27 ? VERIFIED_LOCALLY for [database candidate compatibility](design/s
 
 V22/V24/V27 ? VERIFIED_LOCALLY for the [monitoring subset](RELEASE-GATES.md#monitoring-regression) via scripts/verify-observability.ps1 and infra/monitoring/alerts.test.yml. Pending Go and Grafana applicability review.
 
-V26 ? [NDJSON admission](design/contracts.md#ndjson-acceptance-and-ambiguous-retries) VERIFIED_LOCALLY for the three VerityPostgresIT ndjson cases. EventController validates the request, Receipts commits per row.
+V26 - [NDJSON admission](design/contracts.md#ndjson-acceptance-and-ambiguous-retries) VERIFIED_LOCALLY for the three VerityPostgresIT ndjson cases. EventController validates the request, Receipts commits per row.
 
 V27/V29 ? [repository inspection](RELEASE-GATES.md#outgoing-tree-inspection) VERIFIED_LOCALLY through 89527d9. No hosted enforcement inferred.
 
-V26 ? 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.ps1 and bench/tenant_evidence.py. See STATUS for exact configuration.
+V26 - 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.ps1 and bench/tenant_evidence.py. See STATUS for exact configuration.
 
-V26 ? [10k sustained evidence](evidence/2026-12-13-dominant-10k.json) VERIFIED_LOCALLY for finite progress, queue age, drainage, ownership and posting. Does not establish tenant SLOs.
+V26 - [10k sustained evidence](evidence/2026-12-13-dominant-10k.json) VERIFIED_LOCALLY for finite progress, queue age, drainage, ownership and posting. Does not establish tenant SLOs.
 
-V26 ? [Matched comparison](../bench/compare_sustained.py) VERIFIED_COMPLETE within the defined finite profile, including seven rejected evidence mutations.
+V26 - [Matched comparison](../bench/compare_sustained.py) VERIFIED_COMPLETE within the defined finite profile, including seven rejected evidence mutations.
 
-V20 ? Gate 114 supersedes the earlier approval and release UI gap and fixes long histories. See [case pagination](RELEASE-GATES.md#case-history-pagination).
+V20 - Gate 114 supersedes the earlier approval and release UI gap and fixes long histories. See [case pagination](RELEASE-GATES.md#case-history-pagination).
 
-V23?V24/V27 ? [drill 116](evidence/5debe80-recovery.log) links verify/recovery-health.sql to the same-host primary, replica and rebuilt standby. Host loss remains untested.
+V23-V24/V27 - [drill 116](evidence/5debe80-recovery.log) links verify/recovery-health.sql to the same-host primary, replica and rebuilt standby. Host loss remains untested.
 
 V20?V29 current status and original requirements are reconciled in the [residual register](RESIDUAL-WORK.md). [Candidate 5debe80](RELEASE-CANDIDATE.md) supersedes earlier local application revisions without transferring benchmark claims.
+
+V24-A links the [read-only retention check](../verify/retention.py) to [positive and refusal fixtures](../verify/test_retention.py). The runbook documents its dependency on complete operator attestations.

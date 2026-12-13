@@ -2,7 +2,7 @@
 
 **V29 acceptance remains open.** Application revision `5debe804e09889c3db5d6d0ac41129c817d382c9`, infrastructure and recovery checkpoint `ba84ba759cdda4ca693acc536d665a855921191a`. Resolve the evidence commit with `git log -1 --format=%H -- docs/evidence/5debe80-local.json`. Later documentation commits do not change those binaries. Original PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
 
-[Machine-readable verification](evidence/5debe80-local.json) ? [Inventory](evidence/5debe80-bom.json) ? [Recovery](evidence/5debe80-recovery.log) ? [Disposition register](RESIDUAL-WORK.md) ? [Reviewer checklist](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update)
+[Machine-readable verification](evidence/5debe80-local.json) - [Inventory](evidence/5debe80-bom.json) - [Recovery](evidence/5debe80-recovery.log) - [Disposition register](RESIDUAL-WORK.md) - [Reviewer checklist](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update)
 
 Synthetic INR only. Deployment was local Windows with FedoraLinux-42 WSL and Docker, PostgreSQL 18.7, API and worker services, and an additional API and local OIDC provider for TLS staging. No independent failure domains. The only production-source change since 59b7160 is the investigation console. The 219 inventory entries including 79 hashed JARs were unchanged. Local signature verification used an ephemeral test key.
 

@@ -87,3 +87,13 @@ The manifest path is specific to the drill. Its modification time is a freshness
 | STORAGE_PRESSURE | At least 85% of the data filesystem in use | Stop new synthetic loads, examine WAL growth, slots, replication and archive backlog. Check the underlying host separately. Restore headroom before resuming. |
 
 For a proposed daily rotation keep at least two independently verified restore chains. Record system identifier, timeline, start/end LSN, timestamp, archive checksum inventory, legal hold, latest restore result and external receipt checkpoint for each chain. Retain all WAL and timeline history required by either chain or any slower replica. Incomplete inventory, missing history, mismatched system identifier or failed restore blocks expiry. Never remove files from pg_wal manually. No deletion or unattended expiry is enabled. [Measured drill](evidence/5debe80-recovery.log) sampled a blocked synchronous commit and its recovery, without exercising a production pager.
+
+### Read-only rotation review
+
+Run `Get-Content -Raw inventory.json | python -m verify.retention` from the repository root. [Fixture and negative controls](../verify/test_retention.py) define the JSON shape. To reproduce without a cluster use
+
+```powershell
+python -c "from verify.test_retention import fixture; import time,json; print(json.dumps(fixture(int(time.time()))))" | python -m verify.retention
+```
+
+The synthetic result retains base0 and base1 and lists base2 for operator review. All WAL stays protected. Each epoch is UTC Unix seconds. Supply SHA-256 values for distinct verified backup manifests, external receipt checkpoints, required archives determined during verified recovery and independently observed archive files. Attest inventory completeness, archive health, replication health and restore results only after checking the drill outputs. The planner compares declared sets and trusts those attestations. It cannot infer missing dependencies omitted from both inventories or prove physical independence. Any hold blocks the entire proposal. Treat any error as a stop. There is no delete command or automated expiry.

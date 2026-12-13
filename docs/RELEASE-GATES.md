@@ -101,7 +101,7 @@ On ed21667 plus the VerityPostgresIT additions committed with this entry, verity
 
 At 89527d9 the expanded verify/release_tree.py scan covered all 16 commits after 5b315bb, including 441 tip entries. Zero findings. The original scanner found eight of 17 synthetic markers. Added environment variants, backups, database headers, JWT forms and literal service credentials. The initial service pattern crossed lines between blank assignments in .env.example. Restricting it to horizontal whitespace and testing both blank values and CRLF credentials fixed that false positive. All 39 Python tests passed. This is a heuristic tree scan, excluding untracked data, commit messages and semantic identification of personal information.
 
-V26 pilot harness from 8a8d69a ? PowerShell parsed and 40 Python tests passed including malformed pilot profiles. Require real database evidence before acceptance.
+V26 pilot harness from 8a8d69a - PowerShell parsed and 40 Python tests passed including malformed pilot profiles. Require real database evidence before acceptance.
 
 [Pilot 112](RESEARCH.md#sustained-dominant-workload-at-10k) passed independent recheck and financial integrity at 624353e. Collector changes passed Python discovery 40/40 and the WSL recheck. The 250/s target was not sustained.
 
@@ -114,3 +114,5 @@ Gate 114, verity-console-4abd7cdc73, on the console changes in this commit. scri
 [Recovery 116](evidence/5debe80-recovery.log) on 5debe80 and the patched PostgreSQL derivative verified the 59b7160 rollback path, 12 sets of eight SQL invariants, 14.111 seconds through posting and three successful PITR paths. The read-only monitor observed a missing backup, peer loss and a waiting synchronous commit. Both healthy samples reported zero replay gap. The fault observation itself adds time to the standby interruption.
 
 Gates 115?120 on application 5debe80 passed. [Exact commands and evidence](RELEASE-CANDIDATE.md) cover signed inventory, 8 release policies, 8 Java unit and 45 PostgreSQL integration tests, restart with durable replay, 20 independent projections, 49 journals, 4 payouts, long case history, identity staging, 32 SQL checks and six TLC models with six detected faults. Recovery 116 added 96 SQL checks. All wrappers exited zero. No hosted workflow was dispatched.
+
+V24-A passed synthetic retention tests in the 44-test Python discovery run after evidence commit 02f8d6b. No automatic archive expiry is permitted. See [runbook](OPERATIONS-RUNBOOK.md#read-only-rotation-review).

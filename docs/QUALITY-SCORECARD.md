@@ -85,4 +85,6 @@ V20 VERIFIED_LOCALLY for the extended case-history workflow. Gate 114 used real 
 
 V23/V24/V27 VERIFIED_LOCALLY for backup absence, peer loss, blocked commit, rejoin and successful post-failover posting on 5debe80. [Runbook](OPERATIONS-RUNBOOK.md#recovery-health-and-retention). Threshold fixtures cover archive, lag, age and storage. An external paging system was not exercised.
 
-**Candidate 5debe80** ? [new evidence](evidence/5debe80-local.json) supersedes earlier Java, browser, staging and inventory counts. See the [remaining acceptance criteria](RESIDUAL-WORK.md). The 10k controls and monitoring measurements retain their own revision labels.
+**Candidate 5debe80** - [new evidence](evidence/5debe80-local.json) supersedes earlier Java, browser, staging and inventory counts. See the [remaining acceptance criteria](RESIDUAL-WORK.md). The 10k controls and monitoring measurements retain their own revision labels.
+
+V24-A VERIFIED_LOCALLY for synthetic rotation review only. Two retention tests exercise oldest-chain selection and 15 refusal cases. Physical restoration evidence remains separate in drill 116.
