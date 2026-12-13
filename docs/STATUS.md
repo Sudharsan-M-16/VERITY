@@ -1,3 +1,7 @@
+# Runtime update awaiting requalification
+
+From 9637722. Docker fixture built with 22 pinned Ubuntu package upgrades. Python discovery 39 passed. Next run sh scripts/build-local-release.sh HEAD in Fedora, verify the generated image with scripts/verify-local-provenance.ps1 and repeat notice and browser checks. The preliminary image verity-check:resolute96 has no verified source label.
+
 # Trial 97 complete
 
 4dd99bd matched trial 89 financial and ownership results. See RESEARCH.md. Next verify runtime USN version matches against the candidate inventory and rerun the staging checks after any image change.
