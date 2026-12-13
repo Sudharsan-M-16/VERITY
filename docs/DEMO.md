@@ -15,3 +15,16 @@ After a shortfall write-off, record the current policy version and original jour
 In Payouts find the declaration receipt. In Allocations the analyst enters its UUID, payout reference and current policy version. The bounded search uses exact time and amount with up to six candidates. Check the anchor, candidates and overlapping recommendations. Give the recommendation ID and payout reference to a different reviewer. In Allocations choose Replay recommendation. Check the pinned digest and evidence before approving. Stale and ambiguous records cannot be approved.
 
 As analyst open Approval history using the same IDs. Provide a supporting receipt, current policy and reason to propose release. The reviewer looks up Release proposal using its new ID and payout reference, inspects the evidence and records the release reason. Look up the same ID after an interrupted response. Historical approval remains visible after release. Fresh eligible evidence can trigger automatic matching. The operator must transfer IDs between roles. No financial reversal is implied.
+
+## Extended walkthrough on the local candidate
+
+Pre-stage the synthetic fixture and reserve separate roles. The automated harness stops each stack, so use the retained checks for a short presentation and the [manifest](RELEASE-CANDIDATE.md) for live reruns. Do not present independent fixtures as one continuous login session.
+
+| Minutes | Demonstration | Evidence to inspect |
+| --- | --- | --- |
+| 0 to 5 | Follow the five-minute payment and settlement story above. | Show the accepted receipt and duplicate ID, fee and bank lines. |
+| 5 to 10 | Open verify/operator-oidc-browser.cjs beside the identity results. Trace secure login, shared session, tenant denial, grant removal and logout. | Identify where the second API rejects access. Keep secrets off screen. |
+| 10 to 17 | Trace the console actions in verify/console-browser.cjs for discrepancy evidence, a unique recommendation, ambiguity, independent approval, competing approval, release and reacquisition. | Compare the three historical ownership states and the unchanged journal digest. |
+| 17 to 21 | Follow the shortfall correction, ledger and historical reporting steps. | Locate the link from compensation to the original journal and show both report cutoffs. |
+| 21 to 26 | Use the queue dashboard, storage incident and recovery checks. | Explain why a missing response cannot authorize a new event identity. Separate stopped database readiness from a successful financial retry. |
+| 26 to 30 | Compare the 100k workload and tenant pair with the independent verification evidence. | Explain the difference between receipt, prerequisite arrival and completion. Show the limits of same-host tests and identify outstanding reviews. |

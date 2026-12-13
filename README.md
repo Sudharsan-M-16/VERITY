@@ -4,6 +4,10 @@ Follow a synthetic payment from a merchant order to its processor capture, bank 
 
 [Five-minute demo](docs/DEMO.md) · [Run the console](docs/design/enterprise-console.md) · [API](specs/openapi.json) · [Release evidence](docs/RELEASE-CANDIDATE.md) · [Reproduce the experiments](docs/RESEARCH.md)
 
+## Local Enterprise qualification
+
+The [release manifest](docs/RELEASE-CANDIDATE.md) identifies the image used for browser and identity tests. Read the [storage outage case study](docs/RESEARCH.md#active-storage-outage) to see how a failed JDBC rollback surfaced as a permission error. The [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing) separates time waiting for financial evidence from work after it arrives. The historical 100,000-payment result belongs to `1d6311b`.
+
 ## What to try
 
 | Workflow | What to check |

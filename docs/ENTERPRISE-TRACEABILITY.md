@@ -50,3 +50,7 @@ V21/V22/V27 VERIFIED_LOCALLY for [two-instance gate 96](RELEASE-CANDIDATE.md#two
 V26 [dependency timing](RESEARCH.md#prerequisite-timing) VERIFIED_LOCALLY for retained trials 88, 89 and 91. Arrival gaps explain both low-rate smaller-tenant tails. No inference of starvation freedom.
 
 V26 [trial 97](RESEARCH.md#half-rate-check) VERIFIED_LOCALLY at 4dd99bd. Half-rate timing prediction held, 3650 completed and eight zero counts. No sustained overload guarantee.
+
+## Candidate 59b7160
+
+[Reproduction and artifact identity](RELEASE-CANDIDATE.md#enterprise-local-qualification-candidate-59b7160) and [gate extracts](evidence/2026-12-13-59b7160-local.json) supersede older counts for this candidate. VERIFIED_LOCALLY for V20/V21 financial and identity browser paths with immutable image ID checks, 51 Java and 39 Python tests, 32 zero SQL results, six formal passes and six detected faults. V22/V27 package triage checked 149 predicates, 22 installed package updates and no remaining matches in that scope. V29 remains partial. Other service images, long-duration overload safeguards and broader security coverage remain open. External reviews, protected hosted approval, true host loss and owner defence remain unverified.

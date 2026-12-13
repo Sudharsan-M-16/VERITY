@@ -64,3 +64,22 @@ Extract /app/app.jar with docker run --rm --pull=never --network=none --read-onl
 [Canonical USN comparisons](../evidence/2026-12-13-usn-before.json) on the e876d26 inventory used the 2026-12-11 Resolute feed from [Canonical](https://ubuntu.com/security/oval). verify/ubuntu_notices.py evaluates binary-package less-than predicates with the image's dpkg and two control comparisons. It does not evaluate full OVAL applicability, installed feature reachability or kernel status. 149 comparisons covered 64 of 140 packages. The other 76 had no matched predicates. There were 22 version matches across nine notices, including the nghttp2 regression notice. No exploitability determination.
 
 The Temurin 21-jre tag and previous digest resolved to the same linux/amd64 image. Keep the base pinned and install the 22 explicit versions from Ubuntu's signed 20261212T000000Z resolute-security snapshot. The install requires HTTPS access to that snapshot and a valid Ubuntu signing keyring. Reassess from a fresh feed when updating the pins. Keep upstream license and copyright files. Other architectures have not been qualified. First dry run failed on a CRLF package name. Repeating with LF and building Dockerfile upgraded 22, added and removed none. Three other packages not upgraded. Logs .local/resolve96.log, resolve96b.log, patch96.log. No security clearance inferred from package version comparisons.
+
+### Runtime recheck on 59b7160
+
+[New inventory](../evidence/2026-12-13-59b7160-bom.json) and [same-feed results](../evidence/2026-12-13-usn-after.json). Exactly the 22 binary versions with older-than predicates changed to the fixed versions. All 79 nested JAR hashes agree with the earlier OSV input. 149 checks across 64 packages, zero remaining matches. The result is limited to this signed build inventory, Ubuntu 26.04 amd64 and this feed snapshot. Refresh it before distribution. Compare the checksum for exact reproduction.
+
+```sh
+curl --fail --max-filesize 12000000 https://security-metadata.canonical.com/oval/com.ubuntu.resolute.usn.oval.xml.bz2 -o .local/resolute96.xml.bz2
+python3 verify/ubuntu_notices.py docs/evidence/2026-12-13-59b7160-bom.json .local/resolute96.xml.bz2
+```
+
+Residual risk register
+
+| Scope | Status | Required follow-up |
+| --- | --- | --- |
+| Application OS | Partial version triage | Review unsupported OVAL conditions, unchanged packages and new notices. Update snapshot, review diff, rebuild and repeat gates. |
+| Application JAR | 79 exact library matches to earlier byte inventory | Repeat public OSV query with each dependency change. JVM and build plugins require separate review. |
+| PostgreSQL, Keycloak, Prometheus, Grafana | Image pins are separate from advisory results | Scan each actual deployed digest and record findings and exclusions before external use. |
+| Test dependencies and actions | Partial | Inventory Python, browser tooling, CI and transitive build dependencies. Keep credentials out of untrusted builds. |
+| Distribution | Pending | Retain license texts, check attribution and source obligations per artifact and consult a qualified reviewer before distribution. No license clearance claimed. |

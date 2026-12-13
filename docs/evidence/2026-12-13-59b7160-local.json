@@ -1,0 +1,154 @@
+{
+  "application": "59b7160e16b663490e330a519c5b75d7b4d9a172",
+  "java": [
+    "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0"
+  ],
+  "restart": [
+    "PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.",
+    "PASS: An accepted scoped run survived PostgreSQL restart and completed after workers restarted.",
+    "PASS: PostgreSQL restarted with persistent receipt IDs and financial effects."
+  ],
+  "python": [
+    "Ran 39 tests in 4.802s",
+    "",
+    "OK"
+  ],
+  "smoke": [
+    "\"verified_journals\": 49,",
+    "\"verified_payouts\": 4,",
+    "\"canonical_sha256\": \"869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108\",",
+    "{\"verified_payment_projections\": 20}"
+  ],
+  "identity": {
+    "oidcCodePkce": true,
+    "approved": true,
+    "makerDenied": 403,
+    "foreignDenied": 404,
+    "missingCsrfDenied": 403,
+    "ungrantedDenied": true,
+    "logoutVerified": true,
+    "grantAndRevocation": true,
+    "managedKeyOverlap": true,
+    "retiredKeyDenied": 401,
+    "mfa": true,
+    "certificateVerified": true,
+    "sharedSession": true,
+    "rewrapped": 2
+  },
+  "identityImages": [
+    "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+    "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+    "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+    "api-peer|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17"
+  ],
+  "identitySql": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0",
+    "oidc_review_and_distinct_actors|0",
+    "fixture_journal|0",
+    "managed_keys_and_lineage|0",
+    "managed_key_retired|0",
+    "one_operator_revocation|0",
+    "rejected_delivery_not_persisted|0",
+    "rewrap_audited|0",
+    "old_ciphertext_remaining|0"
+  ],
+  "browser": {
+    "allocation": {
+      "unique": "bc18b6b6-beff-4c4b-8ad9-b4283ade725e",
+      "releaseId": "b2f60e72-d8b3-4138-a9b5-59caeef98546",
+      "stale": 409,
+      "ambiguous": 409,
+      "competing": 409,
+      "history": [
+        "MANUAL",
+        "RELEASED",
+        "AUTOMATIC"
+      ],
+      "ownershipOnlyDigest": "2a13e281aa30953a955c21fc1e150232"
+    },
+    "orderId": "f40c8824-a747-48d2-ab66-5062fa2bbb4b",
+    "captureId": "31f951ef-b4c4-485c-a02a-687c19e2c891",
+    "proposalId": "62de51f2-c37d-4ba0-8c35-581d53ed380a",
+    "journalCount": 5,
+    "reversalOf": "5b605043-bc9a-4037-81e0-95f5d7b97bec",
+    "reportBeforeReversal": true,
+    "reversalMakerDenied": 403,
+    "reversalForeignLookup": 404,
+    "approvalRetry": 200,
+    "afterReversal": {
+      "receivableMinor": 100,
+      "bankMinor": 90,
+      "writeOffMinor": 0
+    },
+    "receivableMinor": 90,
+    "bankMinor": 90,
+    "writeOffMinor": 10,
+    "discrepancyMinor": 10,
+    "makerReview": 403,
+    "foreignLookup": 404,
+    "browserWriteDenials": 5,
+    "csvVerified": true,
+    "publishedPolicy": 2,
+    "recoveredRun": "339ae801-6d1f-4306-97f8-27b6c5443b8f"
+  },
+  "browserImages": [
+    "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+    "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+    "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17"
+  ],
+  "browserSql": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ],
+  "controls": [
+    "migrate|10001:10001|true|[\"ALL\"]|[\"no-new-privileges:true\"]|rw,noexec,nosuid,nodev,size=64m,mode=1777",
+    "api|10001:10001|true|[\"ALL\"]|[\"no-new-privileges:true\"]|rw,noexec,nosuid,nodev,size=64m,mode=1777",
+    "worker|10001:10001|true|[\"ALL\"]|[\"no-new-privileges:true\"]|rw,noexec,nosuid,nodev,size=64m,mode=1777",
+    "api-peer|10001:10001|true|[\"ALL\"]|[\"no-new-privileges:true\"]|rw,noexec,nosuid,nodev,size=64m,mode=1777",
+    "api|file_credentials|0",
+    "api-peer|file_credentials|0"
+  ],
+  "sql": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ],
+  "models": [
+    "PASS ReceiptWorker exit=0 Progress(17) at 2026-12-13 14:38:34: 7,392 states generated, 1,741 distinct states found, 0 states left on queue. 7392 states generated, 1741 distinct states found, 0 states left on queue.",
+    "PASS PartialCommit exit=12 60 states generated, 45 distinct states found, 32 states left on queue.",
+    "PASS ShortfallPosting exit=0 35 states generated, 29 distinct states found, 0 states left on queue.",
+    "PASS PartialShortfall exit=12 9 states generated, 9 distinct states found, 3 states left on queue.",
+    "PASS PayoutReview exit=0 70 states generated, 62 distinct states found, 0 states left on queue.",
+    "PASS StalePayoutReview exit=12 52 states generated, 33 distinct states found, 18 states left on queue.",
+    "PASS MovementOwnership exit=0 167 states generated, 98 distinct states found, 0 states left on queue.",
+    "PASS DuplicateOwnership exit=12 54 states generated, 33 distinct states found, 18 states left on queue.",
+    "PASS AllocationRelease exit=0 16 states generated, 11 distinct states found, 0 states left on queue.",
+    "PASS StaleActiveClaim exit=12 11 states generated, 10 distinct states found, 1 states left on queue.",
+    "PASS CompensatingReversal exit=0 3 states generated, 3 distinct states found, 0 states left on queue.",
+    "PASS MissingReversalCredit exit=12 2 states generated, 2 distinct states found, 0 states left on queue."
+  ],
+  "policy": [
+    "PASS release checks: 2 accepted, 6 rejected",
+    "PASS 219 components including 79 nested jars",
+    "PASS local policy and inventory for 59b7160e16b663490e330a519c5b75d7b4d9a172"
+  ]
+}

@@ -1,3 +1,36 @@
+# Enterprise local qualification candidate 59b7160
+
+Application and image build revision 59b7160e16b663490e330a519c5b75d7b4d9a172 on codex/verity-core. Locate the local evidence revision with git log -1 --format=%H -- docs/evidence/2026-12-13-59b7160-local.json. Original MASTER_PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378. Synthetic INR only. General FX remains offline. V29 open pending remaining assurance, no hosted Enterprise approval. Earlier entries below are historical.
+
+[Selected gate results](evidence/2026-12-13-59b7160-local.json) | [Inventory](evidence/2026-12-13-59b7160-bom.json) | [Notice triage](design/security-and-boundaries.md#runtime-recheck-on-59b7160) | [Owner actions](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update)
+
+Artifact | SHA-256
+---|---
+Source archive | c399f05943c35eb57a820e87a83323abeb4db8d6b99a295b75e473c2da613398
+Docker image | aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17
+Application JAR in image | c98a19184fbc88f532f5c415260cf1bbd3a7c33e58753c22e8d1340b1ea80fdf
+Inventory | 7fb404c8e7a545ef59702d9fc6e1f072b05641b466414826d911a210a77c9f7c
+
+Run serially from the evidence checkout on Windows with FedoraLinux-42, Docker, fixture images, JDK 21, Node, Edge, Python 3.12 and PowerShell 7. Use the checked-in release harness at the evidence revision. Supply the full independently checked ID of the resulting local build. The recorded IDs identify one build, without assuming every rebuild is bit-identical. Fresh builds may require network access to the package snapshot and dependency repositories. Use fresh ports and subnets. Run commands separately and require native exit 0.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+$env:JAVA_TOOL_OPTIONS='-Xmx384m -XX:ActiveProcessorCount=2'
+wsl -d FedoraLinux-42 -- sh scripts/build-local-release.sh 59b7160
+./scripts/verify-local-provenance.ps1 -Revision 59b7160
+./scripts/verify-console.ps1 -NetworkSubnet 10.96.100.0/24 -HttpPort 58400 -OidcPort 58401 -PeerPort 58402 -Staging -ReleaseRevision 59b7160e16b663490e330a519c5b75d7b4d9a172 -ReleaseImage sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17
+./scripts/verify-console.ps1 -NetworkSubnet 10.96.101.0/24 -HttpPort 58403 -ReleaseRevision 59b7160e16b663490e330a519c5b75d7b4d9a172 -ReleaseImage sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17
+./scripts/verify-local.ps1 -NetworkSubnet 10.96.102.0/24 -DbPort 55602 -HttpPort 58404 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+./scripts/check-models.ps1
+python -m unittest discover -s verify -p 'test_*.py'
+python verify/release_tree.py HEAD
+```
+
+The release verification wrapper checked eight offline release cases, rebuilt the inventory and rejected both signature mutations with an ephemeral fixture signer. Logs .local/build-59b7160.log and .local/provenance-59b7160.log. All 79 nested dependency identities and hashes match e876d26. Gate 100 ran hardened API, peer, worker and migrator using the recorded image with shared sessions, fixture TLS and Keycloak. Gate 101 ran the financial browser on the same image. The harness rejected a wrong image ID before startup. See .local/console100.log, console101.log and bad-image101.log. Gate 102 uses Maven locally and containerized PostgreSQL, separate from the recorded Docker artifact. Prior 100k performance remains specific to 1d6311b. Recovery beyond the packaged restart remains historical and same-host.
+
+Current verification exited 0 for both browser gates (16 and 8 zero counts), packaged gate 102 (eight unit, 43 PostgreSQL integration, no skips or failures), Python discovery (39 passed, no skips or failures), six TLC models and six deliberate counterexamples. Packaged smoke independently matched 20 payments, four payouts and 49 journals with digest 869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108 and eight further zero SQL checks. This is 32 SQL checks for the candidate. Trial 97 and gate 96 are separate earlier results. See .local/enterprise-gate-102.log, python-59b7160.log and tlc-59b7160.log.
+
 ## Two-instance staging follow-up
 
 [Gate 96 and exact Maven query results](evidence/2026-12-13-identity96.json) supersede the previous staging deferral. Clean 98c547e, unchanged application inputs from e876d26. Windows free 12,616,148 KiB, CPU 3%, C free 179,093,639,168 bytes. Fedora WSL available 15,067 MiB and 824 GiB, Docker idle. Ran the STATUS.md console96 command on 10.96.96.0/24 ports 58396-58398, exit 0. Local .local/console96.log, project verity-console-b537b28555. Four runtime hardening checks, two file credential checks, real OIDC browser workflow and 16 zero SQL counts including journal, revocation and two key rewraps. Filesystem and network isolation remain same-host.

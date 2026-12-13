@@ -6,6 +6,8 @@ param(
     [ValidateRange(1024,65535)][int]$OidcPort,
     [ValidateRange(1024,65535)][int]$PeerPort,
     [switch]$Staging,
+    [ValidatePattern('^[a-f0-9]{40}$')][string]$ReleaseRevision,
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$ReleaseImage,
     [string]$Distro = 'FedoraLinux-42'
 )
 $ErrorActionPreference = 'Stop'
@@ -26,11 +28,27 @@ function Invoke-ConsoleCompose {
     $files = @('-f', 'compose.yml', '-f', "$run/network.yml")
     if ($Staging) { $files += @('-f', 'compose.staging.yml') }
     if ($secretRoot) { $files += @('-f', "$run/file-credentials.yml") }
+    if ($ReleaseRevision) { $files += @('-f', "$run/release.yml") }
     wsl -d $Distro -- docker compose -p $project @files @args
     if ($LASTEXITCODE) { throw "Compose failed for $project" }
 }
 try {
+    if ([bool]$ReleaseRevision -ne [bool]$ReleaseImage) { throw 'Provide both release revision and image ID' }
     New-Item -ItemType Directory -Path $run | Out-Null
+    if ($ReleaseRevision) {
+        $tag = 'verity-local:' + $ReleaseRevision.Substring(0,7)
+        $info = (wsl -d $Distro -- docker image inspect $tag | ConvertFrom-Json)[0]
+        if ($LASTEXITCODE -or $info.Id -cne $ReleaseImage -or
+            $info.Config.Labels.'org.opencontainers.image.revision' -cne $ReleaseRevision) {
+            throw 'Release identity mismatch'
+        }
+        $releaseServices = @('migrate','api','worker')
+        if ($PeerPort) { $releaseServices += 'api-peer' }
+        'services:' | Set-Content "$run/release.yml"
+        foreach ($service in $releaseServices) {
+            "  ${service}: {image: '$tag', pull_policy: never}" | Add-Content "$run/release.yml"
+        }
+    }
     foreach ($name in $passwords) { [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process') }
     $env:VERITY_CONSOLE_ENABLED = 'true'
     $env:VERITY_REQUIRE_SIGNED_INGEST = 'false'
@@ -240,7 +258,16 @@ $peerHardening
     $wslKeepalive = [Diagnostics.Process]::Start($keepaliveStart)
     Invoke-ConsoleCompose config --quiet *> "$run/config.log"
     'Compose accepted the fixture configuration' | Tee-Object "$run/phases.txt"
-    Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
+    if ($ReleaseRevision) {
+        Invoke-ConsoleCompose up -d --no-build --pull never --wait *> "$run/compose.log"
+        foreach ($service in $releaseServices) {
+            $actual = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-$service-1"
+            if ($LASTEXITCODE -or $actual -cne $ReleaseImage) { throw "Wrong image for $service" }
+            "$service|$actual" | Tee-Object "$run/release-images.txt" -Append
+        }
+    } else {
+        Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
+    }
     'Compose services are ready' | Tee-Object -FilePath "$run/phases.txt" -Append
     if ($Staging) {
         $services = @('migrate', 'api', 'worker')

@@ -1,0 +1,16 @@
+{
+  "image": "sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+  "revision": "59b7160e16b663490e330a519c5b75d7b4d9a172",
+  "feed_time": "2026-12-11T09:10:48",
+  "feed_sha256": "2a322f46953e24c49e4e717892e0d200facddfe4d5629afba460fb12f47a342d",
+  "packages": 140,
+  "compared_packages": 64,
+  "predicates": 149,
+  "columns": [
+    "package",
+    "installed",
+    "fixed",
+    "notice"
+  ],
+  "potential_matches": []
+}

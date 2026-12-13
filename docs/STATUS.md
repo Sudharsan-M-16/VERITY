@@ -1,3 +1,11 @@
+# Candidate 59b7160 - 2026-12-13
+
+From clean 98c547e on codex/verity-core. ece87ae identity and Maven, 4dd99bd tenant timing analysis, 9637722 half-rate verification, 59b7160 runtime packages. Exact evidence revision via git log -1 --format=%H -- docs/evidence/2026-12-13-59b7160-local.json. Remote verity/main confirmed 5b315bb. No remote changes. MASTER_PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378 unchanged. [Manifest and commands](RELEASE-CANDIDATE.md), [notice register](design/security-and-boundaries.md#runtime-recheck-on-59b7160), [trial 97](RESEARCH.md#half-rate-check), [owner actions](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update). Prior entries below historical.
+
+Gates 100-102 exited 0. Both release browser profiles checked actual container image IDs. 51 Java and 39 Python passed, 32 zero SQL counts, six formal passes and six detected mutations. Tests and release inventory remain local. Retain stopped volumes and ignored logs. No million-payment attempt. Admission controls, sustained overload beyond finite trials, other service advisory coverage, external reviews, off-host validation and protected approval remain open.
+
+Next inspect the database image actually used by gate 102 with wsl -d FedoraLinux-42 -- docker inspect --format '{{.Image}}' verity-check-2ee771d738-db-1. Use docker run --rm --pull=never --network none --read-only --entrypoint cat with that local image ID and /etc/os-release to identify its distribution. Select matching vendor notices and inventory packages before proposing any image change. Do not apply the Ubuntu-specific comparator to other distributions.
+
 # Runtime update awaiting requalification
 
 From 9637722. Docker fixture built with 22 pinned Ubuntu package upgrades. Python discovery 39 passed. Next run sh scripts/build-local-release.sh HEAD in Fedora, verify the generated image with scripts/verify-local-provenance.ps1 and repeat notice and browser checks. The preliminary image verity-check:resolute96 has no verified source label.
