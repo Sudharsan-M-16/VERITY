@@ -96,16 +96,16 @@ def read_http_state(url, folder, manifest, spool, clients, deadline):
 
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
         admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01", probe=False,
-        pacer=None, replay_percent=0):
+        pacer=None, replay_percent=0, database_outage=False):
     if probe and not database_container:
         raise ValueError("The progress probe requires database verification")
     with open_spool(output) as spool:
         run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer, replay_percent)
+                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer, replay_percent, database_outage)
 
 
 def run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None, replay_percent=0):
+                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None, replay_percent=0, database_outage=False):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     if tenant not in {"demo-merchant-01", "demo-merchant-02"}:
         raise ValueError("Input tenant must agree with the selected ingestion principal")
@@ -119,6 +119,8 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     folder = staged
     expected = digest_workload(folder, spool.path.parent, tenant)
     event_count = sum(manifest["source_counts"].values())
+    if database_outage and (not pacer or not database_container or resume or replay_percent or http_batch != 1):
+        raise ValueError("Outage requires fresh single-event paced admission")
     if replay_percent and (not pacer or not database_container or resume or event_count > 10000):
         raise ValueError("Replay requires a bounded paced PostgreSQL workload")
     rows = verified_rows(folder / "events.ndjson", manifest["event_sha256"])
@@ -127,6 +129,9 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     start = time.perf_counter_ns()
     new_receipts = 0
     replayed_receipts = 0
+
+    failures = []
+    recovered = []
 
     def submit(job):
         batch, extra = job
@@ -150,8 +155,12 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                     valid = status == 200 and len(result) == len(batch)
                 break
             except HTTPError as error:
-                retry = resume and error.code == 503 and retries < 4
-                error.close()
+                with error:
+                    retry = resume and error.code == 503 and retries < 4
+                    if database_outage and error.code == 503 and retries < 6:
+                        retry = json.load(error).get("code") == "STORAGE_UNAVAILABLE"
+                        if retry:
+                            failures.append(time.time_ns())
                 if not retry:
                     raise
                 retries += 1
@@ -164,6 +173,13 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                    for row, item in zip(batch, result, strict=True)]
         if any(not isinstance(entry[0], str) or not entry[0] for entry in entries):
             raise RuntimeError("Ingestion returned a missing or invalid event ID")
+        if database_outage and retries:
+            # Discard the successful response for client purposes, retaining it as witness only.
+            code, duplicate = request(url, "events", ingestor, payloads[0])
+            if code != 200:
+                raise RuntimeError("Lost response replay was not a duplicate")
+            check_replay(entries, [duplicate])
+            recovered.append(time.time_ns())
         durations = []
         while extra:
             count = min(len(batch), extra)
@@ -240,6 +256,13 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                                    replay_requests=len(replay_ns), initial_requests=spool.samples,
                                    replay_latency_ms=[round(replay_ns[(len(replay_ns)*p-1)//100]/1e6, 3)
                                                       for p in (50, 95, 99)] if replay_ns else [])
+    if database_outage:
+        if not failures or not recovered or retries_total != len(failures):
+            raise RuntimeError("Outage did not exercise storage rejection and recovery")
+        report["outage"] = dict(storage_503=len(failures), verified_retries=len(recovered),
+                                total_attempts=new_receipts + len(failures) + len(recovered),
+                                first_503_ns=min(failures), last_503_ns=max(failures),
+                                first_verified_retry_ns=min(recovered), last_verified_retry_ns=max(recovered))
     if resume:
         report.update(method="Recovery replay of the same checksummed input; sampled HTTP requests can include replays",
                       new_receipts=new_receipts, replayed_receipts=replayed_receipts, http_503_retries=retries_total)

@@ -7,6 +7,7 @@ param(
     [switch]$ProfileDrain,
     [switch]$ProfileConcurrent,
     [switch]$WorkerLoss,
+    [switch]$DatabaseOutage,
     [ValidateRange(25,2000)][Nullable[int]]$EventsPerSecond,
     [ValidateRange(0,300)][int]$ReplayPercent = 0,
     [switch]$ProgressProbe,
@@ -38,6 +39,9 @@ try {
     if ($ReplayPercent -and !$EventsPerSecond) { throw 'Replay requires -EventsPerSecond' }
     if ($EventsPerSecond -and (!$multiTenant -or !$ProfileConcurrent -or $manifest.logical_payments -ne 1000)) {
         throw 'Rate control requires a concurrent two-tenant 1k profile'
+    }
+    if ($DatabaseOutage -and (!$EventsPerSecond -or $WorkerLoss -or $HttpBatch -ne 1 -or $ReplayPercent)) {
+        throw 'Database outage requires paced single-event requests without other faults or duplicates'
     }
     if ($ProgressProbe -and $multiTenant) { throw 'Probe experiment requires single-tenant workload' }
     if ($WorkerLoss -and (!$multiTenant -or !$ProfileConcurrent -or $Workers -lt 2)) {
@@ -99,7 +103,7 @@ services:
     [pscustomobject]@{ project=$project; input=$manifest; http_batch=$HttpBatch; worker_batch=$WorkerBatch
         workers=$Workers; clients=$Clients; worker_isolation=$Isolation; claim_layout=$ClaimLayout; worker_poll_ms=$WorkerPollMs
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
-        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss
+        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss; database_outage=[bool]$DatabaseOutage
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
         events_per_second=$EventsPerSecond
         replay_percent=$ReplayPercent
@@ -127,6 +131,7 @@ services:
         if ($EventsPerSecond) { $admissionArgs += @('--events-per-second',"$EventsPerSecond") }
         if ($ReplayPercent) { $admissionArgs += @('--replay-percent',"$ReplayPercent") }
         if ($ProgressProbe) { $admissionArgs += '--progress-probe' }
+        if ($DatabaseOutage) { $admissionArgs += '--database-outage' }
         if ($RecoveryReplay) { $admissionArgs += '--resume' }
         if ($CompletionTimeoutSeconds) { $admissionArgs += @('--completion-timeout',"$CompletionTimeoutSeconds") }
         if (!$ProfileDrain) {
@@ -145,8 +150,8 @@ services:
                 if ($LASTEXITCODE) { throw 'Could not initialize concurrent profile' }
                 Export-WorkloadSql 'verify/drain-counters.sql' | Set-Content "$run/drain-before.json"
             }
-            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds,([bool]$WorkerLoss) -ScriptBlock {
-                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval,$InjectLoss)
+            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds,([bool]$WorkerLoss),([bool]$DatabaseOutage) -ScriptBlock {
+                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval,$InjectLoss,$Outage)
                 $ErrorActionPreference='Stop'
                 Set-Location -LiteralPath $Root
                 $files = $FileList -split '\|'
@@ -168,6 +173,37 @@ services:
                 while ($true) {
                     $sample = Get-Content verify/profile-snapshot.sql -Raw | Sql
                     $sample | Add-Content "$Output/drain-samples.ndjson"
+                    if ($Outage -and ($sample | ConvertFrom-Json).queue.DONE -gt 300) {
+                        if ($ProjectName -notmatch '^verity-check-[a-f0-9]{10}$') { throw 'Unknown fixture' }
+                        $info = (wsl -d $Dist -- docker inspect $container | ConvertFrom-Json)[0]
+                        if ($LASTEXITCODE -or !$info.State.Running -or
+                            $info.Config.Labels.'com.docker.compose.project' -ne $ProjectName -or
+                            $info.Config.Labels.'com.docker.compose.service' -ne 'db') {
+                            throw 'Refusing to interrupt an unverified database'
+                        }
+                        $timer = [Diagnostics.Stopwatch]::StartNew()
+                        try {
+                            wsl -d $Dist -- docker stop -t 20 $info.Id | Out-Null
+                            if ($LASTEXITCODE) { throw 'Database stop failed' }
+                            $state = wsl -d $Dist -- docker inspect -f '{{.State.Status}}:{{.State.ExitCode}}' $info.Id
+                            if ($LASTEXITCODE -or $state -ne 'exited:0') { throw 'Expected clean database stop' }
+                            $stopped = $timer.Elapsed.TotalSeconds
+                            Start-Sleep -Seconds 7
+                        } finally {
+                            wsl -d $Dist -- docker start $info.Id | Out-Null
+                            if ($LASTEXITCODE) { throw 'Database restart failed' }
+                        }
+                        do {
+                            Start-Sleep -Milliseconds 500
+                            wsl -d $Dist -- docker exec $info.Id pg_isready -U verity_bootstrap -d verity *> $null
+                            $healthy = $LASTEXITCODE -eq 0
+                        } until ($healthy -or $timer.Elapsed.TotalSeconds -gt 60)
+                        if (!$healthy) { throw 'Database readiness timed out' }
+                        [pscustomobject]@{victim=$container; state=$state; stopped_s=$stopped
+                            ready_s=$timer.Elapsed.TotalSeconds; before=($sample | ConvertFrom-Json).queue} |
+                            ConvertTo-Json | Set-Content "$Output/database-outage.json"
+                        $Outage = $false
+                    }
                     if ($InjectLoss) {
                         $snapshot = $sample | ConvertFrom-Json
                         if ($snapshot.queue.READY -ge 100 -and $snapshot.queue.DONE -gt 5) {
@@ -219,6 +255,7 @@ services:
         if ($collectProfile) {
             if ($gate.State -eq 'Failed') { Receive-Job $gate -Keep -ErrorAction Stop }
             Stop-Job $gate
+            if ($DatabaseOutage -and !(Test-Path "$run/database-outage.json")) { throw 'Missing database interruption' }
             if ($WorkerLoss -and !(Test-Path "$run/worker-loss.json")) { throw 'Required interruption did not occur' }
             if (!(Test-Path "$run/drain-before.json") -or !(Test-Path "$run/drain-samples.ndjson")) {
                 throw 'Drain profile did not produce the initial counters and samples'

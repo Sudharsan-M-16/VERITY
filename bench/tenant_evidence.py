@@ -166,6 +166,20 @@ def recheck(run, source, report):
                 require(verified == metadata["logical_payments"], "payment mismatch")
 
 
+def validate_outage(config, outage, tenants):
+    require(outage["victim"] == config["project"] + "-db-1" and outage["state"] == "exited:0"
+            and outage["ready_s"] >= outage["stopped_s"] + 7 > 7
+            and outage["before"]["DONE"] > 300, "database outage not confirmed")
+    for stats in tenants.values():
+        obs = stats["outage"]
+        require(stats["accepted"] == stats["transport"]["unique_accepted"]
+                and 0 < obs["verified_retries"] <= obs["storage_503"] <= obs["verified_retries"] * 6
+                and obs["total_attempts"] == stats["accepted"] + obs["storage_503"] + obs["verified_retries"]
+                and obs["first_503_ns"] <= obs["last_503_ns"] < obs["last_verified_retry_ns"]
+                and obs["first_503_ns"] < obs["first_verified_retry_ns"] <= obs["last_verified_retry_ns"],
+                "invalid storage rejection or recovery evidence")
+
+
 def summarize(run, source):
     config = read(run / "configuration.json")
     report = read(run / "oracle/multi-tenant-report.json")
@@ -212,6 +226,11 @@ def summarize(run, source):
         loss = read(run / "worker-loss.json")
         require(loss["victim"] == config["project"] + "-worker-2" and loss["state"] == "exited:137:false"
                 and loss["ready"] >= 100 and loss["done"] > 5, "interruption not verified")
+    if "database_outage" in config:
+        require(all(t["size_rejections_413"] == 3 for t in report["tenants"].values()), "missing bound check")
+    if config.get("database_outage"):
+        report["database_outage"] = read(run / "database-outage.json")
+        validate_outage(config, report["database_outage"], report["tenants"])
     observed = container_samples(run, config)
     require({"api-1", "db-1", "worker-1"} <= observed.keys(), "missing container evidence")
     elapsed = max(row["last_done_s"] for row in rows)

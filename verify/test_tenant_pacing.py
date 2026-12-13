@@ -8,7 +8,7 @@ from bench.enterprise_evidence import read
 
 from bench.multitenant import TenantPacer, pacing
 from bench.run import check_replay, replay_batches
-from bench.tenant_evidence import check_transport
+from bench.tenant_evidence import check_transport, validate_outage
 
 
 class TenantPacingTest(unittest.TestCase):
@@ -32,6 +32,21 @@ class TenantPacingTest(unittest.TestCase):
         for trials in ([heavy], [control], [control, heavy, heavy]):
             with self.assertRaises(ValueError):
                 compare(trials)
+
+    def test_active_outage_evidence(self):
+        config = dict(project="fixture")
+        outage = dict(victim="fixture-db-1", state="exited:0", stopped_s=1, ready_s=9, before=dict(DONE=301))
+        stats = dict(accepted=360, transport=dict(unique_accepted=360))
+        obs = dict(verified_retries=2, storage_503=4, total_attempts=366, first_503_ns=1,
+                   last_503_ns=4, first_verified_retry_ns=5, last_verified_retry_ns=6)
+        validate_outage(config, outage, {"t": dict(stats, outage=obs)})
+        for change in (dict(total_attempts=360), dict(verified_retries=0, total_attempts=364),
+                       dict(last_503_ns=7), dict(storage_503=13, total_attempts=375)):
+            with self.assertRaises(ValueError):
+                validate_outage(config, outage, {"t": dict(stats, outage=obs | change)})
+        for change in (dict(victim="other-db-1"), dict(state="running:0"), dict(ready_s=5)):
+            with self.assertRaises(ValueError):
+                validate_outage(config, outage | change, {"t": dict(stats, outage=obs)})
 
     def test_replay_bounds_and_partial_batch(self):
         for p in (0, 1, 5, 50, 100, 201, 300):

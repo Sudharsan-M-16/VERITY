@@ -108,6 +108,22 @@ def completed_probes(url, tenant, folder, export):
         f"FROM {table} t WHERE tenant_id=:'tenant';"
         for table in ("source_events", "work_items", "journals", "journal_lines", "payout_movement_ownership"))
     before = export(snapshot)
+    probe = json.dumps(dict(event, sourceEventId="limit-probe")).encode()
+    for endpoint, data, reason in (
+        ("events", probe.ljust(65537), "PAYLOAD_TOO_LARGE"),
+        ("events/batch", probe.ljust(1048577), "BATCH_TOO_LARGE"),
+        ("events/batch", b"\n".join([probe] * 65), "BATCH_TOO_MANY_EVENTS"),
+    ):
+        try:
+            request(url, endpoint, actor, data,
+                    content_type="application/json" if endpoint == "events" else "application/x-ndjson")
+        except HTTPError as error:
+            with error:
+                if error.code != 413 or json.load(error).get("code") != reason:
+                    raise RuntimeError("Unexpected size rejection " + reason)
+        else:
+            raise RuntimeError("Oversized input accepted " + reason)
+
     if len(before.splitlines()) != 5:
         raise RuntimeError("Incomplete post-drain snapshot")
     ids = json.loads(export("""SELECT jsonb_object_agg(source || ':' || source_event_id,event_id)
@@ -154,7 +170,7 @@ def execute(args):
         directory = args.output / tenant
         run(args.url, directory / "input", directory / "oracle", clients, args.http_batch, args.database_container,
             args.distro, completion_timeout=args.completion_timeout, tenant=tenant, pacer=pacers.get(tenant),
-            replay_percent=args.replay_percent)
+            replay_percent=args.replay_percent, database_outage=args.database_outage)
         command = database_state.command(args.database_container, args.distro, manifest["seed"], tenant)
 
         def export(sql):
@@ -184,6 +200,7 @@ def execute(args):
         stats.update(json.loads((directory / "oracle/report.json").read_text(encoding="utf-8")))
         if pacers:
             stats["after_drain"] = completed_probes(args.url, tenant, directory / "input", export)
+            stats["size_rejections_413"] = 3
         return stats
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -212,4 +229,5 @@ if __name__ == "__main__":
     parser.add_argument("--completion-timeout", type=int, default=300)
     parser.add_argument("--events-per-second", type=int, help="Combined offered event budget, weighted by input")
     parser.add_argument("--replay-percent", type=int, default=0, choices=range(301))
+    parser.add_argument("--database-outage", action="store_true")
     execute(parser.parse_args())

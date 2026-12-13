@@ -1,3 +1,11 @@
+# Paced outage harness
+
+From 8072c90. Seven focused and 37 total Python tests passed, PowerShell syntax checked. Live trial pending. Run in a child shell on a free subnet after preflight.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.90.0/24 -HttpPort 58390 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 1 -DatabaseOutage -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 50 -ReplayPercent 0 *> .local/replay-90.log; exit $LASTEXITCODE
+```
+
 # Low-rate replay pair
 
 940eab5, trials 88/89 checked independently. See [measurement and wrapper caveat](RESEARCH.md#lower-rate-paired-replay-trial). Next qualify database outage under active paced admission. For Windows PowerShell child commands always end with explicit exit $LASTEXITCODE after native redirection.
