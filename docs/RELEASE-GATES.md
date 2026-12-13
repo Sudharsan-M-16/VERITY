@@ -92,3 +92,7 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 ## Monitoring regression
 
 [107?110](design/security-and-boundaries.md#monitoring-image-review) retained one failed poll and three subsequent successful runs. Each success verified 14 DONE events, one adjustment, eight Grafana panels, auditor scrape denial and eight zero-violation SQL checks. Promtool fixtures passed on both versions. Application 59b7160 Resolute triage reproduced the original report exactly. Python discovery passed 39 tests.
+
+## Batch gate 111
+
+On ed21667 plus the VerityPostgresIT additions committed with this entry, verity-check-268de76aae used the [database candidate](evidence/2026-12-13-postgres-candidate.json). With JDK 21 and MAVEN_ARGS set to -Dit.test=VerityPostgresIT#ndjson* in a separate process, scripts/verify-local.ps1 -NetworkSubnet 10.96.111.0/24 -DbPort 55611 -DatabaseImage $db exited zero. Eight units and three selected integration tests passed without skips, including two new cases. A 64-row 1 MiB batch with a 64 KiB first row produced 64 journals. One extra byte at either boundary and invalid monetary forms were rejected before any prefix receipt. A second-row SQLSTATE 40001 injected by trigger returned 503. The first committed receipt posted once. Exact retry preserved its ID and posted only the missing effect. This simulates a transaction failure, separate from the historical live shutdown.

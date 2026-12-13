@@ -70,3 +70,5 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 **VERIFIED_LOCALLY ? database package compatibility.** [Gates 103?106](RELEASE-GATES.md#database-package-regression-13-december-2026) exercised the 18.7 derivative against 59b7160, preserving financial fingerprints, index checks and recovery. Supply-chain disposition remains open for the 133 matches and PGDG exclusions.
 
 **VERIFIED_LOCALLY ? monitoring integration.** [Gate 110](design/security-and-boundaries.md#monitoring-image-review) verifies dashboard provisioning and scrape authorization against 59b7160. Coverage excludes sustained availability, notification routing and complete dependency assurance.
+
+**VERIFIED_LOCALLY ? batch admission.** [Gate 111](RELEASE-GATES.md#batch-gate-111) covers exact size boundaries and recovery after partial durable acceptance. Connection saturation and sustained backlog limits remain open.

@@ -60,3 +60,5 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 V22?V24 / V27 ? VERIFIED_LOCALLY for [database candidate compatibility](design/security-and-boundaries.md#gate-103-database-candidate) only. See infra/postgres/Dockerfile, verify/postgres_compat.py and verify/recovery_drill.py. Off-host recovery and trusted distribution remain BLOCKED.
 
 V22/V24/V27 ? VERIFIED_LOCALLY for the [monitoring subset](RELEASE-GATES.md#monitoring-regression) via scripts/verify-observability.ps1 and infra/monitoring/alerts.test.yml. Pending Go and Grafana applicability review.
+
+V26 ? [NDJSON admission](design/contracts.md#ndjson-acceptance-and-ambiguous-retries) VERIFIED_LOCALLY for the three VerityPostgresIT ndjson cases. EventController validates the request, Receipts commits per row.

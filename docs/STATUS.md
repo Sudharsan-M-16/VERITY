@@ -1,3 +1,7 @@
+# Batch admission
+
+From ed21667, application unchanged. Eight pacing tests passed. [Gate 111](RELEASE-GATES.md#batch-gate-111) passed on the derivative. Next inspect verify/release_tree.py for environment variants and backup formats, test via python -m unittest discover -s verify -p test_release_tree.py, then audit outgoing trees.
+
 # Monitoring checkpoint
 
 From d954e5e on codex/verity-core. Resolve this checkpoint with git log -1 --format=%H -- docs/evidence/2026-12-13-monitoring-images.json. [Results and reproduction](design/security-and-boundaries.md#monitoring-image-review). Python discovery 39/39. Windows available memory dipped to about 1.8 GiB during recovery, then recovered. Check again before workloads. Local commits only, no hosted execution, no cost. Existing human, independent-host, hosted and signing gates remain open.

@@ -34,3 +34,9 @@ The client validates all rows then submits each independently with a fresh nonce
 ### Local verification
 
 From 4f1ee04 with importer changes, run `python3 -m verify.bank_drill verity-local:10ee703 10.96.42.0/24` in Fedora WSL with a free subnet. Run 41 passed before checksum enforcement. Run 42 (verity-drill-d8d31a7925, same image as [run 40](../evidence/2026-12-12-timeline.log)) rejected a modified hash, an unsupported second row and a cross-tenant signature (401) with zero receipts. Prefix replay returned the same ID. A changed amount returned 409 with one conflict. Two exact journals (1,234 + 1 minor units per side) and eight zero-count SQL checks passed. `python3 -m unittest discover -s verify -p 'test_*.py'` passed 20 tests including four CSV contract tests. The disposable fixture stops its containers and retains volumes. Docker administrators can inspect synthetic credentials. No external provider, general FX, durable bulk cursor or cross-file atomicity claim.
+
+## NDJSON acceptance and ambiguous retries
+
+POST /api/v1/events/batch with application/x-ndjson accepts up to 64 events, 65,536 bytes per record and 1,048,576 bytes total including delimiters. One trailing newline is permitted. The controller validates framing, all decoded records and tenant authorization before accepting the first record. A validation failure leaves the whole input unaccepted.
+
+Each receipt then commits individually. On a temporary storage error or lost response, preserve the exact payload and identities, back off and retry the batch. A committed prefix can already have financial effects. Inspect each returned disposition and retain original receipt IDs. Never assign fresh identities to work around a conflict. An HTTP 200 batch response alone does not establish posting. Check the receipts through completion and reconcile effects.

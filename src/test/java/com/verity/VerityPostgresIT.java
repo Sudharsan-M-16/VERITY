@@ -2281,6 +2281,87 @@ class VerityPostgresIT {
         assertThat(journalCount("PROCESSOR:CAPTURE:http-batch-b")).isEqualTo(1);
     }
 
+    @Test
+    void ndjsonByteAndRecordBoundariesPreserveAllOrNothingValidation() throws Exception {
+        String auth = "ingestor:" + INGEST;
+        String row = event("edge-0", "edge-0", "CAPTURE", "edge-0", null, null, 125);
+        String prefix = row + "\n";
+        String tail = event("edge-1", "edge-1", "CAPTURE", "edge-1", null, null, 125);
+        String tooLong = tail + " ".repeat(65_537 - tail.getBytes(StandardCharsets.UTF_8).length);
+        var oversized = postNdjson(prefix + tooLong, auth);
+        assertThat(oversized.statusCode()).isEqualTo(413);
+        assertThat(JSON.readTree(oversized.body()).path("code").asString()).isEqualTo("PAYLOAD_TOO_LARGE");
+        for (String value : java.util.List.of("1.25", "9223372036854775808", "1e2")) {
+            var bad = postNdjson(prefix + tail.replace("125", value), auth);
+            assertThat(bad.statusCode()).isEqualTo(400);
+            assertThat(JSON.readTree(bad.body()).path("code").asString()).isEqualTo("INTEGER_MINOR_UNITS_REQUIRED");
+        }
+        // ASCII fixtures. First row exactly 64 KiB. 64 rows including delimiters total exactly 1 MiB.
+        StringBuilder body = new StringBuilder();
+        for (int i = 0; i < 64; i++) {
+            String key = "edge-" + i;
+            String item = event(key, key, "CAPTURE", key, null, null, 125);
+            int bytes = i == 0 ? 65_536 : i == 63 ? 1_048_576 - body.length() - 1 : 15_600;
+            body.append(item).append(" ".repeat(bytes - item.length())).append('\n');
+        }
+        assertThat(body.toString().getBytes(StandardCharsets.UTF_8).length).isEqualTo(1_048_576);
+        var overflow = postNdjson(body + "\n", auth);
+        assertThat(overflow.statusCode()).isEqualTo(413);
+        assertThat(JSON.readTree(overflow.body()).path("code").asString()).isEqualTo("BATCH_TOO_LARGE");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM source_events WHERE source_event_id LIKE 'edge-%'", Long.class))
+                .isZero();
+        var response = postNdjson(body.toString(), auth);
+        assertThat(response.statusCode()).isEqualTo(200);
+        var receipts = JSON.readTree(response.body());
+        assertThat(receipts.size()).isEqualTo(64);
+        for (var receipt : receipts) {
+            assertThat(receipt.path("disposition").asString()).isEqualTo("ACCEPTED");
+        }
+        drain();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key LIKE 'PROCESSOR:CAPTURE:edge-%'", Long.class))
+                .isEqualTo(64);
+    }
+
+    @Test
+    void ndjsonRetryAfterSecondRowStorageFailurePreservesCommittedPrefix() throws Exception {
+        String auth = "ingestor:" + INGEST;
+        String body = event("partial-a", "partial-a", "CAPTURE", "partial-a", null, null, 125)
+                + "\n" + event("partial-b", "partial-b", "CAPTURE", "partial-b", null, null, 275);
+        ownerSql("""
+                CREATE FUNCTION interrupt_batch_receipt() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF NEW.source_event_id='partial-b' THEN
+                        RAISE EXCEPTION 'test serialization failure' USING ERRCODE='40001';
+                    END IF;
+                    RETURN NEW;
+                END $$;
+                CREATE TRIGGER interrupt_batch BEFORE INSERT ON source_events
+                    FOR EACH ROW EXECUTE FUNCTION interrupt_batch_receipt();
+                """);
+        try {
+            var failed = postNdjson(body, auth);
+            assertThat(failed.statusCode()).isEqualTo(503);
+            assertThat(JSON.readTree(failed.body()).path("code").asString()).isEqualTo("STORAGE_UNAVAILABLE");
+        } finally {
+            ownerSql("DROP TRIGGER interrupt_batch ON source_events; DROP FUNCTION interrupt_batch_receipt()");
+        }
+        String original = jdbc.queryForObject("SELECT event_id::text FROM source_events WHERE source_event_id='partial-a'", String.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM source_events WHERE source_event_id='partial-b'", Long.class)).isZero();
+        drain();
+        assertThat(journalCount("PROCESSOR:CAPTURE:partial-a")).isOne();
+        assertThat(journalCount("PROCESSOR:CAPTURE:partial-b")).isZero();
+        var retry = postNdjson(body, auth);
+        assertThat(retry.statusCode()).isEqualTo(200);
+        var receipts = JSON.readTree(retry.body());
+        assertThat(receipts.size()).isEqualTo(2);
+        assertThat(receipts.get(0).path("eventId").asString()).isEqualTo(original);
+        assertThat(receipts.get(0).path("disposition").asString()).isEqualTo("DUPLICATE");
+        assertThat(receipts.get(1).path("disposition").asString()).isEqualTo("ACCEPTED");
+        drain();
+        assertThat(journalCount("PROCESSOR:CAPTURE:partial-a")).isOne();
+        assertThat(journalCount("PROCESSOR:CAPTURE:partial-b")).isOne();
+    }
+
     private static HttpResponse<String> postNdjson(String body, String auth) throws Exception {
         var encoded = java.util.Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/events/batch"))
