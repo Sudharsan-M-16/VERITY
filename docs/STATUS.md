@@ -1,3 +1,7 @@
+# Replay milestone - 2026-12-13
+
+Clean trial revision fb80887 from published 5b315bb. [Results and commands](RESEARCH.md#replay-and-congestion-under-skewed-admission). Logs .local/replay-80.log through replay-86.log, rechecks .local/review-80.json through review-86.json. Seven stopped deployments, 56 zero SQL counts, 36 Python tests passed, no skips or failures. Next rerun packaged PostgreSQL restart to verify identity preservation with current harness. Keep larger benchmarks deferred due to sampled free memory below 1 GiB. No remote changes.
+
 # Replay qualification from 5b315bb - 2026-12-13
 
 Recovered the uncommitted harness and review notes. Five pacing tests and all 35 Python tests passed. Next run the matched dominant 1k control and 5, 50 and 200 additional deliveries per 100 original events with a 350 unique event/s target, then 200 with worker loss. Evaluate smaller-tenant completion at 5/10 seconds, maximum inter-completion gap, receipt-to-completion p95, peak sampled age and drain tail. Count post-drain rejections outside throughput. Keep changes local.

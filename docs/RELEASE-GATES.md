@@ -47,3 +47,7 @@ On 5fedd4d plus the console changes run PowerShell 7 `./scripts/verify-console.p
 ### Allocation browser verification
 
 PowerShell 7 `./scripts/verify-console.ps1 -NetworkSubnet 10.96.68.0/24 -HttpPort 58370` on 1c4b144 plus console changes, fixture verity-console-8b8d359d9b. [Real Edge and PostgreSQL results](evidence/2026-12-12-allocations.json). A 40+60 split matched 100. A second eligible solution forced ambiguity. Stale, ambiguous and competing approvals each returned 409. Both ownership actions rejected maker-role writes and foreign reads and accepted reviewer replay. The entire journal and line digest stayed unchanged before and after each ownership action. After reversal of one bank receipt, replacement and closure, historical reads returned MANUAL, no ownership and AUTOMATIC. The five journals refer to the separate shortfall test before additional ingestion. Eight zero SQL counts. These browser checks exercise serialized conflicts. The Java suite separately covers races.
+
+### V26 replay qualification at fb80887
+
+[Seven finite replay trials](RESEARCH.md#replay-and-congestion-under-skewed-admission) VERIFIED_LOCALLY with bench/multitenant.py, bench/tenant_evidence.py and bench/compare_replay.py. Fourteen tenant histories matched. The tests reject changed receipt identities, financial or ownership digests, missing controls and incorrect transport counts. Long-duration fairness and server overload protection remain open.

@@ -7,7 +7,7 @@ import re
 import subprocess
 import tempfile
 
-from bench.enterprise_evidence import digest, read, require
+from bench.enterprise_evidence import digest, read, require, container_samples
 from verify.disk_workload_oracle import digest_workload, actual_digest
 from verify.compare_payments import compare_disk
 from verify.workload_input import verified_rows
@@ -35,6 +35,23 @@ def progress(project, seed):
       SELECT tenant_id,received_at,completed_at,status
       FROM source_events JOIN work_items USING(tenant_id,event_id)
       WHERE starts_with(source_event_id,'bench-{int(seed)}-')
+    ), durable AS (
+      SELECT e.tenant_id, count(f.event_id) AS facts, count(j.event_id) AS journals,
+        count(o.event_id) AS owned,
+        encode(sha256(convert_to(coalesce(string_agg(jsonb_build_array(
+            e.source,e.source_event_id,o.payout_ref,o.amount_minor,o.event_type,
+            o.automatic_decision_id IS NOT NULL)::text, E'\\n' ORDER BY e.source,e.source_event_id)
+            FILTER (WHERE o.event_id IS NOT NULL),''),'UTF8')),'hex') AS ownership_sha256,
+        count(c.event_id) AS conflicts, count(a.event_id) AS conflict_audits
+      FROM source_events e
+      LEFT JOIN economic_facts f USING (tenant_id,event_id)
+      LEFT JOIN journals j USING (tenant_id,event_id)
+      LEFT JOIN payout_movement_ownership o USING (tenant_id,event_id)
+      LEFT JOIN ingest_conflicts c USING (tenant_id,event_id)
+      LEFT JOIN audit_events a ON (a.tenant_id,a.event_id)=(e.tenant_id,e.event_id)
+        AND a.action='IDENTITY_CONFLICT'
+      WHERE starts_with(e.source_event_id,'bench-{int(seed)}-')
+      GROUP BY e.tenant_id
     ), ranked AS (
       SELECT *,min(received_at) OVER () AS t0,
           lag(completed_at) OVER (PARTITION BY tenant_id ORDER BY completed_at) AS prev
@@ -58,6 +75,7 @@ def progress(project, seed):
       FROM sampled GROUP BY tenant_id
     )
     SELECT json_build_object('tenant',tenant_id,'events',count(*),
+        'durable',(SELECT row_to_json(d) FROM durable d WHERE d.tenant_id=ranked.tenant_id),
         'progress_5s',(SELECT samples FROM history h WHERE h.tenant_id=ranked.tenant_id),
         'last_receipt_s',extract(epoch FROM max(received_at)-min(t0)),
         'tail_drain_s',extract(epoch FROM max(completed_at)-max(received_at)),
@@ -104,6 +122,27 @@ def check_transport(stats, percent, batch, samples):
     require(stats["transport"] == expected, "invalid transport evidence")
     require(stats["after_drain"] == dict(concurrent_duplicates=2, identity_conflict=409, foreign_tenant=403,
                                          unchanged_tables=5), "post-drain check mismatch")
+
+
+def check_measurements(stats, folder, row):
+    span = row["last_done_s"]
+    require(span > 0 and abs(stats["receipt_to_done_seconds"][1] * 1000 - row["receipt_to_done_ms"][1]) < .001,
+            "tenant latency mismatch")
+    samples = []
+    with (folder / "receipt-latency-ns.txt").open(encoding="ascii") as stream:
+        for line in stream:
+            require(len(samples) < stats["events"] and re.fullmatch(r"[1-9][0-9]{0,18}", line.strip()),
+                    "invalid initial request sample")
+            samples.append(int(line))
+    require(len(samples) == stats["receipt_samples"] and samples, "missing initial samples")
+    samples.sort()
+    for p in (50, 95, 99):
+        expected = round(samples[(p * len(samples)-1)//100] / 1e6, 3)
+        require(stats["receipt_latency"][f"p{p}_ms"] == expected, "initial request percentile mismatch")
+    seconds = stats["ingest_seconds"]
+    rate = stats["accepted_events_per_second"]
+    require(seconds > 0 and rate > 0 and (seconds-.0005)*(rate-.0005) <= stats["events"]
+            <= (seconds+.0005)*(rate+.0005), "tenant admission rate mismatch")
 
 
 def recheck(run, source, report):
@@ -155,6 +194,11 @@ def summarize(run, source):
         if pacers and ("replay_percent" in config or "transport" in stats):
             with (run / "oracle" / tenant / "oracle/replay-latency-ns.txt").open(encoding="ascii") as samples:
                 check_transport(stats, config["replay_percent"], config["http_batch"], samples)
+            check_measurements(stats, run / "oracle" / tenant / "oracle", row)
+            db = row["durable"]
+            require(db["conflicts"] == db["conflict_audits"] == 1, "missing conflict or audit")
+            require(db["facts"] == row["events"] and db["journals"] == stats["verified_journals"],
+                    "incorrect economic fact or journal population")
         require(row["progress_5s"][-1]["completed"] == row["events"], "incomplete progress history")
         require(row["events"] == row["done"] == stats["events"] == stats["accepted"]
                 == manifest["tenant_event_counts"][tenant], "receipt mismatch")
@@ -168,7 +212,14 @@ def summarize(run, source):
         loss = read(run / "worker-loss.json")
         require(loss["victim"] == config["project"] + "-worker-2" and loss["state"] == "exited:137:false"
                 and loss["ready"] >= 100 and loss["done"] > 5, "interruption not verified")
-    return dict(configuration=config, progress=rows, results=report, invariant_counts=checks, worker_loss=loss,
+    observed = container_samples(run, config)
+    require({"api-1", "db-1", "worker-1"} <= observed.keys(), "missing container evidence")
+    elapsed = max(row["last_done_s"] for row in rows)
+    require(abs(elapsed - report["aggregate_receipt_to_done_seconds"]) < .00001
+            and abs(sum(row["events"] for row in rows) / elapsed -
+                    report["aggregate_durable_events_per_second"]) < .0001, "invalid aggregate throughput")
+    return dict(configuration=config, progress=rows, container_observations=observed,
+                temp_bytes=after["database"]["temp_bytes"] - before["database"]["temp_bytes"], results=report, invariant_counts=checks, worker_loss=loss,
                 advisory_sql=locks, wal_bytes=int(after["wal"]["wal_bytes"])-int(before["wal"]["wal_bytes"]))
 
 

@@ -304,3 +304,30 @@ Choose an unused subnet and API port for each run. The runner prints the evidenc
 The release adds one PostgreSQL ownership projection for both automatic matching and manual approvals. The migration backfills the latest automatic decisions and retains the complete history. Approval pins evidence and the policy version and records all ownership rows in one transaction. The release verification exercises a populated upgrade, a failed partial write, concurrent reviewers, and late evidence. See the [V13 release evidence](evidence/2026-12-04-v13-release.md) and the [ownership ADR](adr/0010-exclusive-movement-ownership.md).
 
 The V13 workload checks correctness on a small fixed seed. The 100,000-payment results characterize the earlier measured revisions. V13 adds receipt locking and allocation writes whose full-scale cost has not been measured.
+
+## Replay and congestion under skewed admission
+
+Code fb808872aec73016e6677c8c5ab6ac8e2eed46c9, 2026-12-13. Each fresh PostgreSQL 18.7 project received the same 1,000-payment dominant input (seed 52, 3,290 and 360 unique events). Eight clients split equally, two workers, keyed claims, HTTP and worker batches of eight, 100 ms worker poll, READ COMMITTED, synchronous commit and fsync on. Trial 86 interrupted worker 2 after sampling 114 READY and 636 DONE including warm-up. No change to server configuration. All seven runs executed serially. Original paced requests are budgeted at 350 events/s in aggregate. Each client repeats the exact bytes of a deterministic prefix after its initial acknowledgement before asking for more work. The fraction is extra deliveries per 100 unique events, rounded down per tenant. 200 means two retries per original. Pacing limits new submissions, so increasing client work can lower actual load on the workers.
+
+| Run | Extra % | Delivery attempts | Initial admissions/s by tenant | Durable events/s overall | Receipt to done p95 ms by tenant | Last receipt to drain s by tenant |
+|---|---:|---:|---|---:|---|---|
+| [80](evidence/2026-12-13-replay-80.json) | 200 | 10950 | 140.0 / 34.0 | 158.32 | 800 / 834 | 0.04 / 0.10 |
+| [81](evidence/2026-12-13-replay-81.json) | 0 | 3650 | 245.8 / 34.4 | 209.63 | 4195 / 3708 | 4.32 / 3.93 |
+| [82](evidence/2026-12-13-replay-82.json) | 5 | 3832 | 238.2 / 34.2 | 219.68 | 3577 / 3536 | 3.17 / 3.51 |
+| [83](evidence/2026-12-13-replay-83.json) | 50 | 5475 | 187.2 / 34.3 | 191.27 | 2970 / 2627 | 1.91 / 2.67 |
+| [84](evidence/2026-12-13-replay-84.json) | 0 | 3650 | 243.8 / 34.6 | 227.53 | 3132 / 3143 | 2.84 / 3.15 |
+| [85](evidence/2026-12-13-replay-85.json) | 200 | 10950 | 132.4 / 34.1 | 149.37 | 936 / 1033 | 0.07 / 0.11 |
+| [86](evidence/2026-12-13-replay-86.json) | 200 + worker loss | 10950 | 135.2 / 34.1 | 133.48 | 3512 / 2881 | 3.43 / 2.98 |
+
+Across runs 49,457 timed delivery attempts comprise 25,550 initial receipts plus 23,907 verified duplicates. Each run independently matched 3,650 economic facts, 2,450 journals, 200 payouts and all 1,000 payment projections. Stopped-volume copies confirmed matching ownership hashes over 1,473 and 156 owned movements and one recorded conflict and audit per tenant. All 56 invariant counts were zero. The timed requests exclude 28 additional concurrent duplicate responses after drain, 14 changed-payload 409s and 14 wrong-tenant 403s. These checks compared receipts, work, journals, lines and ownership before and after. No signed nonce reuse is implied by compatibility ingestion replay.
+
+Admission is unique count divided by each client's tenant-wide ingestion window, including waits and replays. Durable throughput spans the first database receipt to last completion across tenants. Heavy replay reduced realized unique admission and hence backlog in this closed-loop setup. Lower p95 cannot be interpreted as faster application code. Control throughput ranged 209.63 to 227.53 and heavy replay 149.37 to 158.32. In trial 86 the smaller tenant completed 152 and 275 events by 5 and 10 seconds. Its maximum inter-completion gap was 0.82 s versus 0.49 s in 85. Peak sampled pending counts in 86 were 484 and 77. Sparse five-second samples can miss peaks. No starvation guarantee or long soak. WAL deltas 46.2 to 47.3 MB, temporary bytes 10,207,232 each. Advisory call means varied from 3.96 to 16.29 ms. Docker snapshots every 25 seconds are sparse. Windows free memory dropped from 5,488,296 KiB at initial inspection to 866,476 KiB during the series. No larger runs.
+
+Use the original dominant 1k generator command above. In PowerShell 7, use unused ranges and a clean checkout. Repeat with (subnet, port, percent) (80,58380,200), (81,58381,0), (82,58382,5), (83,58383,50), (84,58384,0), (85,58385,200), (86,58386,200). Add -WorkerLoss only for 86. Reconstruct with the later evidence tools on each stopped project and compare the resulting JSON. Use fresh IDs for new trials.
+
+```powershell
+./scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.80.0/24 -HttpPort 58380 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 350 -ReplayPercent 200
+wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-1342f1a9e5-workload .local/enterprise-dominant-1k
+python -m bench.compare_replay (Get-ChildItem docs/evidence/2026-12-13-replay-*.json).FullName
+python -m unittest discover -s verify -p 'test_*.py'
+```

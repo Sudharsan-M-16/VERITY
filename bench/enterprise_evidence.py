@@ -59,6 +59,24 @@ def validate_timings(report, completed, timing, latencies):
                 "receipt percentile mismatch")
 
 
+def container_samples(run, config):
+    observed = {}
+    with (run / "container-samples.log").open(encoding="utf-8-sig") as stream:
+        for line in stream:
+            fields = line.split()
+            if len(fields) < 4 or not fields[1].startswith(config["project"] + "-"):
+                continue
+            service = fields[1][len(config["project"]) + 1:]
+            cpu = float(fields[2].removesuffix("%"))
+            memory, unit = re.fullmatch(r"([0-9.]+)(KiB|MiB|GiB|B)", fields[3]).groups()
+            mib = float(memory) * {"GiB": 1024, "MiB": 1, "KiB": 1/1024, "B": 1/1048576}[unit]
+            stats = observed.setdefault(service, dict(samples=0, max_cpu_percent=0, max_mib=0))
+            stats["samples"] += 1
+            stats["max_cpu_percent"] = max(stats["max_cpu_percent"], cpu)
+            stats["max_mib"] = max(stats["max_mib"], mib)
+    return observed
+
+
 def summarize(run, source):
     oracle = run / "oracle"
     config = read(run / "configuration.json")
@@ -106,20 +124,7 @@ def summarize(run, source):
             peaks |= Counter(row["queue"])
             waits.update(a["wait"] for a in row["activity"] if a["wait_type"] == "Lock")
             samples += 1
-    observed = {}
-    with (run / "container-samples.log").open(encoding="utf-8-sig") as stream:
-        for line in stream:
-            fields = line.split()
-            if len(fields) < 4 or not fields[1].startswith(config["project"] + "-"):
-                continue
-            service = fields[1][len(config["project"]) + 1:]
-            cpu = float(fields[2].removesuffix("%"))
-            memory, unit = re.fullmatch(r"([0-9.]+)(KiB|MiB|GiB|B)", fields[3]).groups()
-            mib = float(memory) * {"GiB": 1024, "MiB": 1, "KiB": 1/1024, "B": 1/1048576}[unit]
-            stats = observed.setdefault(service, dict(samples=0, max_cpu_percent=0, max_mib=0))
-            stats["samples"] += 1
-            stats["max_cpu_percent"] = max(stats["max_cpu_percent"], cpu)
-            stats["max_mib"] = max(stats["max_mib"], mib)
+    observed = container_samples(run, config)
     required = {"api-1", "db-1"} | {f"worker-{n+1}" for n in range(config["workers"])}
     require(required <= observed.keys() and samples, "missing resource samples")
     return dict(config=config, oracle=report, verified_payments=payments, sql_passed=len(checks),

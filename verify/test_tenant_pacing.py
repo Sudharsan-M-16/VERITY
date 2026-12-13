@@ -1,6 +1,10 @@
 """Deterministic tests for the optional shared workload rate."""
 from concurrent.futures import ThreadPoolExecutor
 import unittest
+from copy import deepcopy
+from pathlib import Path
+from bench.compare_replay import compare
+from bench.enterprise_evidence import read
 
 from bench.multitenant import TenantPacer, pacing
 from bench.run import check_replay, replay_batches
@@ -8,6 +12,24 @@ from bench.tenant_evidence import check_transport
 
 
 class TenantPacingTest(unittest.TestCase):
+    def test_replay_comparison_rejects_altered_evidence(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        heavy, control = [read(root / f"2026-12-13-replay-{i}.json") for i in (80, 81)]
+        self.assertEqual([row["deliveries"] for row in compare([control, heavy])], [3650, 10950])
+        for path in (("configuration", "workers"), ("progress", 1, "durable", "ownership_sha256"),
+                     ("results", "tenants", "demo-merchant-01", "canonical_sha256"),
+                     ("results", "tenants", "demo-merchant-02", "transport", "delivery_attempts")):
+            altered = deepcopy(heavy)
+            value = altered
+            for key in path[:-1]:
+                value = value[key]
+            value[path[-1]] = "altered"
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                compare([control, altered])
+        for trials in ([heavy], [control], [control, heavy, heavy]):
+            with self.assertRaises(ValueError):
+                compare(trials)
+
     def test_replay_bounds_and_partial_batch(self):
         for p in (0, 1, 5, 50, 100, 201, 300):
             jobs = list(replay_batches(range(3290), 8, p))
