@@ -11,10 +11,12 @@ import subprocess
 import sys
 import threading
 import time
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import database_state
-from bench.run import run
+from bench.run import run, check_replay
+from scripts.demo import request
 from verify.compare_payments import compare_disk
 from verify.workload_input import verified_rows
 
@@ -93,14 +95,66 @@ def partition(folder, output):
     return manifest, groups
 
 
+def completed_probes(url, tenant, folder, export):
+    """After drain, race two duplicate deliveries and challenge tenant and identity boundaries."""
+    actor = "ingestor-two" if tenant == "demo-merchant-02" else "ingestor"
+    other = "ingestor" if actor == "ingestor-two" else "ingestor-two"
+    with (folder / "events.ndjson").open(encoding="utf8") as stream:
+        event = next(row for row in map(json.loads, stream) if row["amountMinor"] > 1)
+    payload = json.dumps(event).encode()
+    # Fixed table names, no event fields interpolated in SQL.
+    snapshot = "\\set ON_ERROR_STOP on\n" + "\n".join(
+        f"SELECT count(*),md5(string_agg(md5(row_to_json(t)::text),'' ORDER BY md5(row_to_json(t)::text))) "
+        f"FROM {table} t WHERE tenant_id=:'tenant';"
+        for table in ("source_events", "work_items", "journals", "journal_lines", "payout_movement_ownership"))
+    before = export(snapshot)
+    if len(before.splitlines()) != 5:
+        raise RuntimeError("Incomplete post-drain snapshot")
+    ids = json.loads(export("""SELECT jsonb_object_agg(source || ':' || source_event_id,event_id)
+        FROM source_events WHERE tenant_id=:'tenant' AND starts_with(source_event_id,:'prefix');"""))
+    receipt = ids[event["source"] + ":" + event["sourceEventId"]]
+    gate = threading.Barrier(2)
+
+    def duplicate():
+        gate.wait(timeout=10)
+        status, body = request(url, "events", actor, payload)
+        if status != 200:
+            raise RuntimeError("Missing historical receipt")
+        check_replay([(receipt,)], [body])
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(duplicate) for _ in range(2)]
+        for job in jobs:
+            job.result()
+    changed = json.dumps(dict(event, amountMinor=event["amountMinor"] - 1)).encode()
+    for user, data, code, expected in ((actor, changed, 409, "IDENTITY_CONFLICT"),
+                                       (other, payload, 403, "TENANT_DENIED")):
+        try:
+            request(url, "events", user, data)
+        except HTTPError as error:
+            with error:
+                problem = json.load(error)
+            if (error.code != code or problem.get("code") != expected
+                    or (code == 409 and problem.get("eventId") != receipt)):
+                raise RuntimeError("Unexpected replay rejection")
+        else:
+            raise RuntimeError("Invalid replay accepted")
+    if before != export(snapshot):
+        raise RuntimeError("Post-drain challenges changed durable state")
+    return dict(concurrent_duplicates=2, identity_conflict=409, foreign_tenant=403, unchanged_tables=5)
+
+
 def execute(args):
     manifest, groups = partition(args.input, args.output)
     pacers = pacing(manifest, args.events_per_second)
+    if args.replay_percent and not pacers:
+        raise ValueError("Replay requires paced admission")
 
     def verify_tenant(tenant, clients):
         directory = args.output / tenant
         run(args.url, directory / "input", directory / "oracle", clients, args.http_batch, args.database_container,
-            args.distro, completion_timeout=args.completion_timeout, tenant=tenant, pacer=pacers.get(tenant))
+            args.distro, completion_timeout=args.completion_timeout, tenant=tenant, pacer=pacers.get(tenant),
+            replay_percent=args.replay_percent)
         command = database_state.command(args.database_container, args.distro, manifest["seed"], tenant)
 
         def export(sql):
@@ -128,6 +182,8 @@ def execute(args):
         stats["durable_events_per_second"] = stats["events"] / stats["backlog_span_seconds"]
         stats["verified_payments"] = verified
         stats.update(json.loads((directory / "oracle/report.json").read_text(encoding="utf-8")))
+        if pacers:
+            stats["after_drain"] = completed_probes(args.url, tenant, directory / "input", export)
         return stats
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -155,4 +211,5 @@ if __name__ == "__main__":
     parser.add_argument("--http-batch", required=True, type=int, choices=range(1, 65))
     parser.add_argument("--completion-timeout", type=int, default=300)
     parser.add_argument("--events-per-second", type=int, help="Combined offered event budget, weighted by input")
+    parser.add_argument("--replay-percent", type=int, default=0, choices=range(301))
     execute(parser.parse_args())

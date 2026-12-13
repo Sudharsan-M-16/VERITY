@@ -3,9 +3,42 @@ from concurrent.futures import ThreadPoolExecutor
 import unittest
 
 from bench.multitenant import TenantPacer, pacing
+from bench.run import check_replay, replay_batches
+from bench.tenant_evidence import check_transport
 
 
 class TenantPacingTest(unittest.TestCase):
+    def test_replay_bounds_and_partial_batch(self):
+        for p in (0, 1, 5, 50, 100, 201, 300):
+            jobs = list(replay_batches(range(3290), 8, p))
+            self.assertEqual(sum(n for _, n in jobs), 3290 * p // 100)
+            self.assertEqual([v for batch, _ in jobs for v in batch], list(range(3290)))
+            self.assertTrue(all(0 <= n <= 3 * len(batch) for batch, n in jobs))
+        for bad in (-1, True, 1.5, 301):
+            with self.assertRaises(ValueError):
+                list(replay_batches(range(10), 8, bad))
+
+    def test_replay_requires_exact_identity_and_disposition(self):
+        result = [dict(eventId=x, disposition="DUPLICATE") for x in ("a", "b")]
+        check_replay([("a",), ("b",)], result)
+        for changed in (result[::-1], result[:1], [dict(result[0], disposition="ACCEPTED"), result[1]]):
+            with self.assertRaises(RuntimeError):
+                check_replay([("a",), ("b",)], changed)
+
+    def test_reject_mutated_delivery_measurements(self):
+        stats = dict(events=9, receipt_samples=2,
+                     transport=dict(extra_percent=50, unique_accepted=9, duplicates=4, delivery_attempts=13,
+                                    replay_requests=1, initial_requests=2, replay_latency_ms=[1, 1, 1]),
+                     after_drain=dict(concurrent_duplicates=2, identity_conflict=409,
+                                      foreign_tenant=403, unchanged_tables=5))
+        check_transport(stats, 50, 8, ["1000000"])
+        for sample in ([], ["1000001", "1"], ["2000000"], ["0"]):
+            with self.assertRaises(ValueError):
+                check_transport(stats, 50, 8, sample)
+        for key in ("delivery_attempts", "unique_accepted", "duplicates", "replay_requests"):
+            with self.assertRaises(ValueError):
+                check_transport(dict(stats, transport={**stats["transport"], key: 99}), 50, 8, ["1000000"])
+
     manifest = {"logical_payments": 1000, "tenant_event_counts": {"a": 3300, "b": 350}}
 
     def test_rate_tracks_count_not_client_split(self):

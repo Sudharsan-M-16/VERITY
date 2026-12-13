@@ -8,6 +8,7 @@ param(
     [switch]$ProfileConcurrent,
     [switch]$WorkerLoss,
     [ValidateRange(25,2000)][Nullable[int]]$EventsPerSecond,
+    [ValidateRange(0,300)][int]$ReplayPercent = 0,
     [switch]$ProgressProbe,
     [switch]$RecoveryReplay,
     [ValidateRange(1,60)][int]$ProfileIntervalSeconds = 5,
@@ -34,6 +35,7 @@ try {
     $inputPath = (Resolve-Path -LiteralPath $InputDirectory).Path
     $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
     $multiTenant = $null -ne $manifest.tenant_topology
+    if ($ReplayPercent -and !$EventsPerSecond) { throw 'Replay requires -EventsPerSecond' }
     if ($EventsPerSecond -and (!$multiTenant -or !$ProfileConcurrent -or $manifest.logical_payments -ne 1000)) {
         throw 'Rate control requires a concurrent two-tenant 1k profile'
     }
@@ -100,6 +102,7 @@ services:
         profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
         events_per_second=$EventsPerSecond
+        replay_percent=$ReplayPercent
         progress_probe=[bool]$ProgressProbe
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
         source_revision=$revision; worktree_dirty=$dirty } |
@@ -122,6 +125,7 @@ services:
         if (!$ready) { throw "Workload API is unavailable. See $run/compose.log" }
         $admissionArgs = @()
         if ($EventsPerSecond) { $admissionArgs += @('--events-per-second',"$EventsPerSecond") }
+        if ($ReplayPercent) { $admissionArgs += @('--replay-percent',"$ReplayPercent") }
         if ($ProgressProbe) { $admissionArgs += '--progress-probe' }
         if ($RecoveryReplay) { $admissionArgs += '--resume' }
         if ($CompletionTimeoutSeconds) { $admissionArgs += @('--completion-timeout',"$CompletionTimeoutSeconds") }

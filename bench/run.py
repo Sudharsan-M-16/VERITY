@@ -28,6 +28,24 @@ def bounded_map(pool, function, values, clients):
         yield from pool.map(function, chunk)
 
 
+def replay_batches(rows, size, percent):
+    """Extra deliveries per 100 unique rows, evenly apportioned across batches."""
+    if type(percent) is not int or not 0 <= percent <= 300:
+        raise ValueError("Replay percentage must be an integer from 0 to 300")
+    offset = 0
+    for batch in batched(rows, size):
+        extra = (offset + len(batch)) * percent // 100 - offset * percent // 100
+        yield batch, extra
+        offset += len(batch)
+
+
+def check_replay(entries, result):
+    if len(result) != len(entries) or any(
+            item["disposition"] != "DUPLICATE" or item["eventId"] != expected[0]
+            for item, expected in zip(result, entries, strict=True)):
+        raise RuntimeError("Replay changed receipt identity or disposition")
+
+
 def read_http_state(url, folder, manifest, spool, clients, deadline):
     def status_of(event_id):
         return event_id, request(url, "events/" + event_id, "auditor")[1]
@@ -78,16 +96,16 @@ def read_http_state(url, folder, manifest, spool, clients, deadline):
 
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
         admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01", probe=False,
-        pacer=None):
+        pacer=None, replay_percent=0):
     if probe and not database_container:
         raise ValueError("The progress probe requires database verification")
     with open_spool(output) as spool:
         run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer)
+                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer, replay_percent)
 
 
 def run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None):
+                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None, replay_percent=0):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     if tenant not in {"demo-merchant-01", "demo-merchant-02"}:
         raise ValueError("Input tenant must agree with the selected ingestion principal")
@@ -101,6 +119,8 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     folder = staged
     expected = digest_workload(folder, spool.path.parent, tenant)
     event_count = sum(manifest["source_counts"].values())
+    if replay_percent and (not pacer or not database_container or resume or event_count > 10000):
+        raise ValueError("Replay requires a bounded paced PostgreSQL workload")
     rows = verified_rows(folder / "events.ndjson", manifest["event_sha256"])
     if pacer:
         pacer.ready()
@@ -108,7 +128,8 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     new_receipts = 0
     replayed_receipts = 0
 
-    def submit(batch):
+    def submit(job):
+        batch, extra = job
         if any(row["tenantId"] != tenant for row in batch):
             raise ValueError("Input tenant must agree with the selected ingestion principal")
         payloads = [json.dumps(row).encode() for row in batch]
@@ -143,12 +164,28 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                    for row, item in zip(batch, result, strict=True)]
         if any(not isinstance(entry[0], str) or not entry[0] for entry in entries):
             raise RuntimeError("Ingestion returned a missing or invalid event ID")
-        return entries, latency, sum(item["disposition"] == "ACCEPTED" for item in result), retries
+        durations = []
+        while extra:
+            count = min(len(batch), extra)
+            then = time.perf_counter_ns()
+            code, duplicate = request(url, "events/batch", ingestor, b"\n".join(payloads[:count]),
+                                      content_type="application/x-ndjson", timeout=60)
+            durations.append(time.perf_counter_ns() - then)
+            if code != 200:
+                raise RuntimeError("Unexpected replay status")
+            check_replay(entries[:count], duplicate)
+            extra -= count
+        return entries, latency, sum(item["disposition"] == "ACCEPTED" for item in result), retries, durations, job[1]
 
     retries_total = 0
+    replay_ns = []
+    extra_count = 0
     with ThreadPoolExecutor(max_workers=clients) as pool:
         last_progress = 0
-        for entries, latency, accepted_rows, retries in bounded_map(pool, submit, batched(rows, http_batch), clients):
+        jobs = replay_batches(rows, http_batch, replay_percent)
+        for entries, latency, accepted_rows, retries, durations, extra in bounded_map(pool, submit, jobs, clients):
+            replay_ns.extend(durations)
+            extra_count += extra
             spool.acknowledge(entries, latency)
             new_receipts += accepted_rows
             replayed_receipts += len(entries) - accepted_rows
@@ -193,6 +230,16 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     if pacer:
         report.update(method="Rate-limited closed-loop HTTP admission; request latency excludes pacing waits",
                       target_events_per_second=pacer.share)
+        if extra_count != event_count * replay_percent // 100:
+            raise RuntimeError("Replay count mismatch")
+        replay_ns.sort()
+        (output / "replay-latency-ns.txt").write_text(
+            "".join(f"{ns}\n" for ns in replay_ns), encoding="ascii")
+        report["transport"] = dict(extra_percent=replay_percent, unique_accepted=new_receipts,
+                                   duplicates=extra_count, delivery_attempts=new_receipts + extra_count,
+                                   replay_requests=len(replay_ns), initial_requests=spool.samples,
+                                   replay_latency_ms=[round(replay_ns[(len(replay_ns)*p-1)//100]/1e6, 3)
+                                                      for p in (50, 95, 99)] if replay_ns else [])
     if resume:
         report.update(method="Recovery replay of the same checksummed input; sampled HTTP requests can include replays",
                       new_receipts=new_receipts, replayed_receipts=replayed_receipts, http_503_retries=retries_total)

@@ -78,6 +78,34 @@ def progress(project, seed):
     return [json.loads(line) for line in output.splitlines()]
 
 
+def check_transport(stats, percent, batch, samples):
+    require(type(percent) is int and 0 <= percent <= 300 and type(batch) is int and 1 <= batch <= 64,
+            "invalid replay settings")
+    count = stats["events"]
+    require(type(count) is int and 0 < count <= 10000, "invalid population")
+    # Reconstruct request counts independently using cumulative delivery budgets.
+    requests = 0
+    for start in range(0, count, batch):
+        end = min(start + batch, count)
+        deliveries = end * percent // 100 - start * percent // 100
+        requests += (deliveries + end - start - 1) // (end - start)
+    duplicates = count * percent // 100
+    initial = (count + batch - 1) // batch
+    ns = []
+    for line in samples:
+        require(len(ns) < requests and re.fullmatch(r"[1-9][0-9]{0,18}", line.strip()), "bad replay sample")
+        ns.append(int(line))
+    require(len(ns) == requests and stats["receipt_samples"] == initial, "incomplete HTTP samples")
+    ns.sort()
+    expected = dict(extra_percent=percent, unique_accepted=count, duplicates=duplicates,
+                    delivery_attempts=count + duplicates, replay_requests=requests, initial_requests=initial,
+                    replay_latency_ms=[round(ns[(p * requests - 1) // 100] / 1e6, 3)
+                                       for p in (50, 95, 99)] if requests else [])
+    require(stats["transport"] == expected, "invalid transport evidence")
+    require(stats["after_drain"] == dict(concurrent_duplicates=2, identity_conflict=409, foreign_tenant=403,
+                                         unchanged_tables=5), "post-drain check mismatch")
+
+
 def recheck(run, source, report):
     # Repartition the original checked input. Do not trust a retained per-tenant input copy.
     with tempfile.TemporaryDirectory() as folder:
@@ -124,6 +152,9 @@ def summarize(run, source):
         stats = report["tenants"][tenant]
         expected_rate = pacers[tenant].share if pacers else None
         require(stats.get("target_events_per_second") == expected_rate, "pacing configuration mismatch")
+        if pacers and ("replay_percent" in config or "transport" in stats):
+            with (run / "oracle" / tenant / "oracle/replay-latency-ns.txt").open(encoding="ascii") as samples:
+                check_transport(stats, config["replay_percent"], config["http_batch"], samples)
         require(row["progress_5s"][-1]["completed"] == row["events"], "incomplete progress history")
         require(row["events"] == row["done"] == stats["events"] == stats["accepted"]
                 == manifest["tenant_event_counts"][tenant], "receipt mismatch")
