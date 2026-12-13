@@ -1,3 +1,7 @@
+# Low-rate replay pair
+
+940eab5, trials 88/89 checked independently. See [measurement and wrapper caveat](RESEARCH.md#lower-rate-paired-replay-trial). Next qualify database outage under active paced admission. For Windows PowerShell child commands always end with explicit exit $LASTEXITCODE after native redirection.
+
 # Replay and restart checkpoint - 2026-12-13
 
 Local codex/verity-core from published 5b315bb through fb80887 and 62a759e. Resolve this follow-up with git log -1 --format=%H -- scripts/verify-local-provenance.ps1. [Restart and inventory evidence](RELEASE-GATES.md#replay-restart-and-release-exit-codes). No product changes, remote actions or hosted checks. Docker ps empty on final recheck. Retain stopped volumes and .local logs. Prior entries below are historical.

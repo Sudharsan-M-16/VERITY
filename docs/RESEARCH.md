@@ -331,3 +331,16 @@ wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-13
 python -m bench.compare_replay (Get-ChildItem docs/evidence/2026-12-13-replay-*.json).FullName
 python -m unittest discover -s verify -p 'test_*.py'
 ```
+
+## Lower-rate paired replay trial
+
+Clean 940eab5 on Windows, seed 52, PostgreSQL 18.7 in Fedora WSL. Use the command under Replay and restart checkpoint in STATUS.md, then replace 88 with 89 in subnet, port and log and set ReplayPercent 0. Use explicit exit $LASTEXITCODE in a child Windows PowerShell. Original workload and stopped-copy commands above. Compare separately with python -m bench.compare_replay docs/evidence/2026-12-13-replay-88.json docs/evidence/2026-12-13-replay-89.json. Earlier 350/s series uses different settings. No dedicated warm-up beyond the golden fixture.
+
+Trial | Extra deliveries | Unique ingest/s by tenant | Durable events/s | Span s | p95 receipt to done ms | Peak pending sampled | Oldest pending sampled s | Maximum completion gap s
+---|---:|---|---:|---:|---|---|---|---
+88 | 1825 | 42.61 / 5.026 | 47.421 | 76.970 | 269 / 1692 | 11 / 10 | .356 / 3.005 | .234 / 1.647
+89 | 0 | 42.638 / 5.030 | 47.395 | 77.013 | 279 / 1689 | 12 / 10 | .429 / 2.998 | .246 / 1.711
+
+The configured 50/s budget covers original events. Each trial admitted and completed 3290 / 360 events, verified 1000 projections, 200 payouts and 2450 journals, matching both financial and ownership digests, eight zero counts per trial. Smaller tenant completed 55 by ten seconds and 350 by 70 seconds in both. It progressed every five seconds to drain but experienced longer tails even without duplicates. The 8-event batches at roughly 5/s naturally space arrivals. Gaps include idle time and pending includes evidence waits. No causal estimate, sustained capacity or starvation bound from one pair. WAL 45,097,621 / 45,204,570 bytes. Initial Windows free 5,108,120 KiB, CPU 4%, C free 180,676,251,648 bytes, WSL available 14,965 MiB and 826 GiB disk. Before control 3,714,568 KiB Windows free, sampled low 1,071,248 during control.
+
+Control outer Windows PowerShell exited 1 despite PASS and clean stop. WSL wrote duplicate configuration warnings to stderr. Reproduced with pwsh writing stderr and exiting 0. Redirecting all streams left $? false and native LASTEXITCODE 0. Ending with if ($LASTEXITCODE) {exit $LASTEXITCODE} returned 1, explicit exit $LASTEXITCODE returned 0. Preserve original wrapper failure. Both independent stopped-copy checks and paired comparison exited 0.
