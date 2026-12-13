@@ -48,3 +48,5 @@ VERIFIED_LOCALLY for [reversal and traceability](evidence/2026-12-12-reversal.js
 ### V26 replay qualification at fb80887
 
 [Seven finite replay trials](RESEARCH.md#replay-and-congestion-under-skewed-admission) VERIFIED_LOCALLY with bench/multitenant.py, bench/tenant_evidence.py and bench/compare_replay.py. Fourteen tenant histories matched. The tests reject changed receipt identities, financial or ownership digests, missing controls and incorrect transport counts. Long-duration fairness and server overload protection remain open.
+
+V26/V27 local follow-up, 2026-12-13. [Restart and evidence controls](RELEASE-GATES.md#replay-restart-and-release-exit-codes) cover real outage recovery, four report mutations and missing-image failure propagation. Prior image 02475ae only. No hosted or independent qualification.

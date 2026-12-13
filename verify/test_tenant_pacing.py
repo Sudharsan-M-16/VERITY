@@ -16,7 +16,10 @@ class TenantPacingTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "docs/evidence"
         heavy, control = [read(root / f"2026-12-13-replay-{i}.json") for i in (80, 81)]
         self.assertEqual([row["deliveries"] for row in compare([control, heavy])], [3650, 10950])
-        for path in (("configuration", "workers"), ("progress", 1, "durable", "ownership_sha256"),
+        for path in (("results", "aggregate_durable_events_per_second"),
+                     ("invariant_counts", 2), ("progress", 0, "done"),
+                     ("results", "tenants", "demo-merchant-01", "transport", "duplicates"),
+                     ("configuration", "workers"), ("progress", 1, "durable", "ownership_sha256"),
                      ("results", "tenants", "demo-merchant-01", "canonical_sha256"),
                      ("results", "tenants", "demo-merchant-02", "transport", "delivery_attempts")):
             altered = deepcopy(heavy)

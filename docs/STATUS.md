@@ -1,3 +1,13 @@
+# Replay and restart checkpoint - 2026-12-13
+
+Local codex/verity-core from published 5b315bb through fb80887 and 62a759e. Resolve this follow-up with git log -1 --format=%H -- scripts/verify-local-provenance.ps1. [Restart and inventory evidence](RELEASE-GATES.md#replay-restart-and-release-exit-codes). No product changes, remote actions or hosted checks. Docker ps empty on final recheck. Retain stopped volumes and .local logs. Prior entries below are historical.
+
+Next check Windows free RAM, WSL disk, Docker networks and ports. After memory recovers run a longer low-rate comparison against a matched zero-replay control on a fresh subnet/port (89/58389). Compare small-tenant progress and inter-completion gaps with bench.tenant_evidence. Keep resource-sensitive larger runs deferred. This finite test will not establish long-run starvation freedom. Active database interruption during paced traffic, admission limits, broader security coverage, off-host recovery, hosted protection and human review remain open.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.88.0/24 -HttpPort 58388 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 50 -ReplayPercent 50 *> .local/replay-88.log; if ($LASTEXITCODE) {exit $LASTEXITCODE}
+```
+
 # Replay milestone - 2026-12-13
 
 Clean trial revision fb80887 from published 5b315bb. [Results and commands](RESEARCH.md#replay-and-congestion-under-skewed-admission). Logs .local/replay-80.log through replay-86.log, rechecks .local/review-80.json through review-86.json. Seven stopped deployments, 56 zero SQL counts, 36 Python tests passed, no skips or failures. Next rerun packaged PostgreSQL restart to verify identity preservation with current harness. Keep larger benchmarks deferred due to sampled free memory below 1 GiB. No remote changes.

@@ -51,3 +51,20 @@ PowerShell 7 `./scripts/verify-console.ps1 -NetworkSubnet 10.96.68.0/24 -HttpPor
 ### V26 replay qualification at fb80887
 
 [Seven finite replay trials](RESEARCH.md#replay-and-congestion-under-skewed-admission) VERIFIED_LOCALLY with bench/multitenant.py, bench/tenant_evidence.py and bench/compare_replay.py. Fourteen tenant histories matched. The tests reject changed receipt identities, financial or ownership digests, missing controls and incorrect transport counts. Long-duration fairness and server overload protection remain open.
+
+## Replay restart and release exit codes
+
+2026-12-13, application inputs at 62a759e unchanged from 02475ae. PowerShell 7, Java 21, PostgreSQL 18.7 with fsync and synchronous commit on. From repository root in Windows PowerShell run in a child shell (last line exits).
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+$env:JAVA_TOOL_OPTIONS='-Xmx384m -XX:ActiveProcessorCount=2'
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local.ps1 -NetworkSubnet 10.96.87.0/24 -DbPort 55587 -HttpPort 58387 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify *> .local/enterprise-gate-87.log; exit $LASTEXITCODE
+```
+
+Exit 0, .local/enterprise-gate-87.log. Six unit and 43 PostgreSQL tests with zero errors, failures or skips. Outage retry returned 503 STORAGE_UNAVAILABLE. Accepted scoped run completed after restart and persistent receipt identities and financial effects survived. Separate smoke verified 73 receipts, 20 projections, four payouts, 49 journals, eight zero counts, digest 869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108. This is separate from the seven paced trials in RESEARCH.
+
+The earlier combined wrapper exit 1 remains unexplained. A new checked PowerShell entry point verifies matching workflow and verifier inputs and checks each WSL process exit independently. Run .local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local-provenance.ps1 -Revision 02475ae against the retained local image. Exit 0, two policy accepts, six rejections, ephemeral signature and reproducibility checks passed including stranger and modified inventory rejection. 219 components including 79 nested jars. BOM SHA-256 e6537c978bf26bd071a368d8e5040e431796a38ff9aeaa5b9d35eadb2568471f at .local/provenance-EjwIrl0K/bom.json. Same command with 62a759e intentionally missing image exited 1 after policy passed. Logs .local/policy-02475ae.log and .local/policy-62a759e.log. No new image built or trusted signer established.
+
+Offline comparison previously accepted four isolated edits to aggregate rate, invariant output, done count and duplicate count. All four now rejected. The seven saved reports passed the comparison command in RESEARCH. Python discovery passed all 36 tests with no skips. Consistency checks cannot detect all coordinated edits.
