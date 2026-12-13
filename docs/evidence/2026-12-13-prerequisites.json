@@ -1,0 +1,68 @@
+[
+  {
+    "trial": 88,
+    "tenant": "demo-merchant-01",
+    "waited": 558,
+    "invalid": 0,
+    "late_parent": 528,
+    "over_1s": 0,
+    "parent_gap_over_1s": 0,
+    "adjusted_p95_ms": 101.58655,
+    "never_waited_p95_ms": 100.40599999999996
+  },
+  {
+    "trial": 88,
+    "tenant": "demo-merchant-02",
+    "waited": 58,
+    "invalid": 0,
+    "late_parent": 58,
+    "over_1s": 39,
+    "parent_gap_over_1s": 39,
+    "adjusted_p95_ms": 98.85655000000001,
+    "never_waited_p95_ms": 98.74149999999999
+  },
+  {
+    "trial": 89,
+    "tenant": "demo-merchant-01",
+    "waited": 570,
+    "invalid": 0,
+    "late_parent": 532,
+    "over_1s": 0,
+    "parent_gap_over_1s": 0,
+    "adjusted_p95_ms": 106.99589999999998,
+    "never_waited_p95_ms": 104.87559999999999
+  },
+  {
+    "trial": 89,
+    "tenant": "demo-merchant-02",
+    "waited": 61,
+    "invalid": 0,
+    "late_parent": 58,
+    "over_1s": 39,
+    "parent_gap_over_1s": 39,
+    "adjusted_p95_ms": 102.9076,
+    "never_waited_p95_ms": 103.78949999999996
+  },
+  {
+    "trial": 91,
+    "tenant": "demo-merchant-01",
+    "waited": 564,
+    "invalid": 0,
+    "late_parent": 546,
+    "over_1s": 4,
+    "parent_gap_over_1s": 2,
+    "adjusted_p95_ms": 96.47955,
+    "never_waited_p95_ms": 95.804
+  },
+  {
+    "trial": 91,
+    "tenant": "demo-merchant-02",
+    "waited": 62,
+    "invalid": 0,
+    "late_parent": 62,
+    "over_1s": 41,
+    "parent_gap_over_1s": 41,
+    "adjusted_p95_ms": 94.6874,
+    "never_waited_p95_ms": 94.39865
+  }
+]

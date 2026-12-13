@@ -32,9 +32,16 @@ def progress(project, seed):
     """
     query = f"""
     WITH events AS (
-      SELECT tenant_id,received_at,completed_at,status
-      FROM source_events JOIN work_items USING(tenant_id,event_id)
-      WHERE starts_with(source_event_id,'bench-{int(seed)}-')
+      SELECT e.tenant_id, e.received_at, w.completed_at, w.status,
+        a.event_id IS NOT NULL AS waited, p.event_id IS NOT NULL AS linked,
+        greatest(e.received_at, p.received_at) AS available
+      FROM source_events e JOIN work_items w USING(tenant_id,event_id)
+      LEFT JOIN audit_events a ON a.tenant_id=e.tenant_id AND a.event_id=e.event_id
+        AND a.action LIKE 'WAITING:%'
+      LEFT JOIN economic_facts f ON (f.tenant_id,f.source,f.source_record_id,f.event_type)
+        = (e.tenant_id,e.source,e.related_record_ref,split_part(a.action,':',2))
+      LEFT JOIN source_events p ON p.tenant_id=f.tenant_id AND p.event_id=f.event_id
+      WHERE starts_with(e.source_event_id,'bench-{int(seed)}-')
     ), durable AS (
       SELECT e.tenant_id, count(f.event_id) AS facts, count(j.event_id) AS journals,
         count(o.event_id) AS owned,
@@ -77,6 +84,16 @@ def progress(project, seed):
     SELECT json_build_object('tenant',tenant_id,'events',count(*),
         'durable',(SELECT row_to_json(d) FROM durable d WHERE d.tenant_id=ranked.tenant_id),
         'progress_5s',(SELECT samples FROM history h WHERE h.tenant_id=ranked.tenant_id),
+        'dependency',json_build_object(
+            'waited',count(*) FILTER (WHERE waited),
+            'invalid',count(*) FILTER (WHERE waited AND (NOT linked OR available>completed_at)),
+            'late_parent',count(*) FILTER (WHERE available>received_at),
+            'over_1s',count(*) FILTER (WHERE completed_at-received_at>interval '1 second'),
+            'parent_gap_over_1s',count(*) FILTER (WHERE available-received_at>interval '1 second'),
+            'adjusted_p95_ms',percentile_cont(0.95) WITHIN GROUP
+                (ORDER BY extract(epoch FROM completed_at-available)*1000),
+            'never_waited_p95_ms',percentile_cont(0.95) WITHIN GROUP
+                (ORDER BY extract(epoch FROM completed_at-received_at)*1000) FILTER (WHERE NOT waited)),
         'last_receipt_s',extract(epoch FROM max(received_at)-min(t0)),
         'tail_drain_s',extract(epoch FROM max(completed_at)-max(received_at)),
         'receipt_to_done_ms',percentile_cont(ARRAY[0.5,0.95,0.99]) WITHIN GROUP
@@ -201,6 +218,7 @@ def summarize(run, source):
             == set(manifest["tenant_event_counts"]), "incomplete tenant population")
     pacers = pacing(manifest, config.get("events_per_second"))
     for row in rows:
+        require(row["dependency"]["invalid"] == 0, "missing or late prerequisite at completion")
         tenant = row["tenant"]
         stats = report["tenants"][tenant]
         expected_rate = pacers[tenant].share if pacers else None

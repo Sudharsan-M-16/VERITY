@@ -364,3 +364,11 @@ Reproduce in Windows PowerShell from a clean checkout with the existing generate
 .local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.91.0/24 -HttpPort 58391 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 1 -DatabaseOutage -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 50 -ReplayPercent 0 *> .local/replay-91.log; exit $LASTEXITCODE
 wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-bb93fd9ea3-workload .local/enterprise-dominant-1k
 ```
+
+## Prerequisite timing
+
+[Stopped-copy results](evidence/2026-12-13-prerequisites.json) for trials 88/89 at 940eab5 and outage 91 at e876d26. Re-run bench.tenant_evidence for each retained project. The additional query links WAITING audit reason, tenant, source and related record to the parent economic fact and its receipt, following LedgerWorker.finish. Every prior progress row reproduced with no unmatched waited dependency. The later of child and parent receipt is a lower bound for eligibility. The residual includes processing the parent and scheduling. It is not pure service time.
+
+In both low-rate trials 39 of 360 smaller-tenant events exceeded one second from receipt to completion. All 39 already spent over a second awaiting parent arrival. No dominant events exceeded one second. P95 from the later receipt was 101.6 / 98.9 ms (88) and 107.0 / 102.9 ms (89), dominant / smaller. Never-waited p95 was 100.4 / 98.7 and 104.9 / 103.8 ms. Trial 91 had four dominant events over one second, only two explained by parent gaps over a second. No general claim about contention. Preserve original end-to-end numbers.
+
+Prior prediction for a further run with unchanged seed 52, batch 8 and 25/s instead of 50/s: slower batch arrivals should increase smaller-tenant raw p95, while p95 after both receipts should stay below 250 ms. Reject an attribution to prerequisite arrival if long events do not overlap long parent gaps. Keep scheduling unchanged until evidence implicates worker selection.

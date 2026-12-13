@@ -1,3 +1,7 @@
+# Tenant timing analysis
+
+From ece87ae using the retained trials. See RESEARCH.md for the next 25/s hypothesis and measure both raw and adjusted p95. Use the trial 89 command with fresh subnet and port 97/58399.
+
 # Identity gate 96 passed
 
 Clean 98c547e, unchanged e876d26 app. See RELEASE-CANDIDATE.md for results. Next decompose tenant tail delays from retained volumes 88 and 89 using bench/tenant_evidence.py before changing scheduling. Earlier staging deferral below superseded.
