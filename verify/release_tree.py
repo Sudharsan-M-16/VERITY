@@ -4,13 +4,20 @@ import subprocess
 import sys
 
 PATTERNS = {
+    "database export": rb"\A(?:PGDMP|SQLite format 3\x00|--\r?\n-- PostgreSQL database (?:cluster )?dump)",
+    "JWT": rb"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{16,}",
+    "literal service credential": rb"(?im)^[ \t]*(?:export[ \t]+)?(?:VERITY_[A-Z0-9_]*(?:PASSWORD|SECRET)|POSTGRES_PASSWORD)[ \t]*[:=][ \t]*['\"]?[A-Za-z0-9_+/=-]{16,}['\"]?[ \t]*\r?$",
     "private key": rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----",
     "github token": rb"(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{32,}",
     "access key": rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
     "connection credential": rb"(?i)(?:postgres(?:ql)?|https?)://[^\s/:@]+:[^\s/@$]{6,}@",
     "bearer": rb"(?i)bearer [a-z0-9_.-]{32,}",
 }
-ARTIFACT = re.compile(rb"(?i)(?:^|/)(?:\.env|\.local|pgdata|pg_wal)(?:$|/)|\.(?:p12|pfx|key|jks|dump|sqlite3?|db|tar|zip|jar)$")
+ARTIFACT = re.compile(
+    rb"(?i)(?:^|/)(?:\.env(?:\.(?!example$)[^/]+)?|\.local|pgdata|pg_wal)(?:$|/)"
+    rb"|\.(?:env|p12|pfx|key|jks|dump|backup|bak|sqlite3?|db|tar|zip|jar|gz|tgz|xz|bz2|7z)$"
+    rb"|\.(?:sqlite3?|db)-(?:shm|wal|journal)$"
+)
 
 
 def check(revision):

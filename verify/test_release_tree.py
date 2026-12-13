@@ -27,6 +27,7 @@ class ReleaseTreeTest(unittest.TestCase):
             root = Path(folder)
             git("init", "--quiet")
             (root / "safe").write_bytes(b"example")
+            (root / ".env.example").write_bytes(b"VERITY_DB_PASSWORD=\nVERITY_INGEST_PASSWORD=\n")
             scan(0)
             token = b"X" * 40
             (root / "unsafe").write_bytes(b"\n".join([b"ghp_" + token, b"AKIA" + token[:16],
@@ -35,5 +36,12 @@ class ReleaseTreeTest(unittest.TestCase):
             (root / "snapshot.db").write_bytes(b"synthetic")
             (root / "bulk").write_bytes(b"x" * 2097153)
             output = scan(7)
+            for artifact in (".env.production", "staging.env", "snapshot.sql.gz", "wallet.pfx",
+                             "cluster.backup", "data.sqlite-wal", "database.bak"):
+                (root / artifact).write_bytes(b"synthetic")
+            (root / "renamed").write_bytes(b"PGDMP" + bytes(30))
+            (root / "session.txt").write_bytes(b"eyJ" + token + b".eyJ" + token + b"." + token)
+            (root / "local.txt").write_bytes(b"VERITY_DB_PASSWORD=" + token + b"\r\n")
+            scan(17)
             self.assertIn("restricted artifact path", output)
             self.assertIn("unexpected object or size", output)

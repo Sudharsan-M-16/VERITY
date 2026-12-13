@@ -72,3 +72,5 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 **VERIFIED_LOCALLY ? monitoring integration.** [Gate 110](design/security-and-boundaries.md#monitoring-image-review) verifies dashboard provisioning and scrape authorization against 59b7160. Coverage excludes sustained availability, notification routing and complete dependency assurance.
 
 **VERIFIED_LOCALLY ? batch admission.** [Gate 111](RELEASE-GATES.md#batch-gate-111) covers exact size boundaries and recovery after partial durable acceptance. Connection saturation and sustained backlog limits remain open.
+
+**VERIFIED_LOCALLY ? outgoing tree checks.** [Scanner regression](RELEASE-GATES.md#outgoing-tree-inspection) detects 17 synthetic findings without printing their contents. Repeat at publication and review flagged content privately.

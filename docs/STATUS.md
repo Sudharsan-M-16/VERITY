@@ -1,3 +1,9 @@
+# Outgoing tree checks
+
+Clean baseline 06f2773, changes d954e5e, ed21667 and 89527d9. Use git log -1 --format=%H -- verify/release_tree.py for this increment. Branch codex/verity-core, application 59b7160 unchanged. PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378. Confirmed verity/main 5b315bb and ancestry. No push, hosted work or cost. [Audit](RELEASE-GATES.md#outgoing-tree-inspection). Final V29 still open.
+
+Next inspect the 1k-only bounds in bench/multitenant.py, bench/tenant_evidence.py, scripts/run-container-workload.ps1 and verify/test_tenant_pacing.py. Preserve rejection of mislabeled populations. Generate the controlled input with python bench/generate.py .local/enterprise-dominant-10k --payments 10000 --seed 52 --batch-size 5 --tenant-topology dominant. Keep large runs gated on memory.
+
 # Batch admission
 
 From ed21667, application unchanged. Eight pacing tests passed. [Gate 111](RELEASE-GATES.md#batch-gate-111) passed on the derivative. Next inspect verify/release_tree.py for environment variants and backup formats, test via python -m unittest discover -s verify -p test_release_tree.py, then audit outgoing trees.
