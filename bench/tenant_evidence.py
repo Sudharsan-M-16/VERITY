@@ -1,4 +1,4 @@
-"""Verify scoped progress on a RAM copy of a stopped workload volume in Fedora WSL."""
+"""Verify scoped progress on a disposable copy of a stopped workload volume in Fedora WSL."""
 import argparse
 import csv
 import json
@@ -14,7 +14,7 @@ from verify.workload_input import verified_rows
 from bench.multitenant import pacing, partition, sustained_input
 
 
-def progress(project, seed):
+def progress(project, seed, *, pilot=False):
     require(re.fullmatch(r"verity-check-[0-9a-f]{10}", project), "not a local trial")
     node = project + "-db-1"
     meta, = json.loads(subprocess.check_output(["docker", "inspect", node]))
@@ -106,10 +106,13 @@ def progress(project, seed):
         'completed_by_10s',count(*) FILTER(WHERE completed_at<=t0+interval '10 seconds'))
     FROM ranked GROUP BY tenant_id ORDER BY tenant_id;
     """
+    # The 10k cluster with WAL exceeds the 512 MiB RAM fixture. Docker owns
+    # the anonymous destination and removes it with this one-shot container.
+    destination = (["--mount", "type=volume,dst=/var/lib/postgresql,volume-nocopy", "--memory=512m"]
+                   if pilot else ["--tmpfs", "/var/lib/postgresql:size=512m"])
     output = subprocess.check_output(["docker", "run", "--rm", "--network=none", "--pull=never",
-        "--mount", f"type=volume,src={volume},dst=/snapshot,readonly", "--tmpfs",
-        "/var/lib/postgresql:size=512m", "-i", meta["Image"], "sh", "-ec", setup],
-        text=True, input=query, timeout=60)
+        "--mount", f"type=volume,src={volume},dst=/snapshot,readonly", *destination, "-i", meta["Image"], "sh", "-ec", setup],
+        text=True, input=query, timeout=180 if pilot else 60)
     return [json.loads(line) for line in output.splitlines()]
 
 
@@ -217,7 +220,7 @@ def summarize(run, source):
     for sample in (before, after):
         require(sample["fsync"] == sample["synchronous_commit"] == "on", "unexpected durability")
     recheck(run, source, report)
-    rows = progress(config["project"], manifest["seed"])
+    rows = progress(config["project"], manifest["seed"], pilot=pilot)
     require(len(rows) == 2 and {r["tenant"] for r in rows} == set(report["tenants"])
             == set(manifest["tenant_event_counts"]), "incomplete tenant population")
     pacers = pacing(manifest, config.get("events_per_second"))

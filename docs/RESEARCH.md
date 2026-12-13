@@ -383,3 +383,20 @@ Admission was 22.265 / 2.515 events/s. Durable completion 24.728 events/s over 1
 .local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.97.0/24 -HttpPort 58399 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 25 -ReplayPercent 0 *> .local/replay-97.log; exit $LASTEXITCODE
 wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-053255333a-workload .local/enterprise-dominant-1k
 ```
+
+## Sustained dominant workload at 10k
+
+[Trial 112](evidence/2026-12-13-dominant-10k.json), clean 624353e, Compose rebuild with the upstream PostgreSQL 18.7 digest. This was a separate workload from the local patched database trials. Seed 52, 9,000 and 1,000 payments, 32,900 and 3,600 events, no timed duplicates, two keyed workers, worker and HTTP batches of eight, 100 ms polling and eight clients. Durability stayed on. One trial only.
+
+The pacers targeted 250 unique events/s total. HTTP concurrency limited achievable traffic. The observed interval from first to last database receipt was 279.597 s (130.545 events/s), with the smaller tenant finished admitting by 147.439 s. The actual HTTP admission rates by tenant were 117.528 and 24.360 events/s over different windows. Do not sum them. From first receipt to last durable completion the rate was **74.226 events/s** over 491.744 s. Drain after the final admission took 212.146 s. Across synchronized five-second samples the peak pending total was 12,127 and oldest pending age reached 211.351 s. Sampling can miss peaks.
+
+| Tenant | HTTP p50 / p95 / p99 ms | Receipt to DONE p95 s | After prerequisites p95 s | Longest completion gap s |
+|---|---|---:|---:|---:|
+| Dominant | 262.917 / 332.504 / 381.439 | 195.112 | 195.103 | 0.255 |
+| Smaller | 265.837 / 330.835 / 371.799 | 88.575 | 88.571 | 2.089 |
+
+Both completion counts increased in all 29 complete five-second intervals ending before the earlier last admission. No prerequisite lag exceeded one second in the recorded slow-event classification. The large tails survived prerequisite adjustment, unlike the low-rate 1k trials. Advisory waits appeared in 62 of 88 activity snapshots. The profiled advisory statement took 315.046 cumulative seconds over 5,416 calls. Waits can overlap and do not isolate causality. Keep tenant serialization. No starvation guarantee or production capacity estimate.
+
+WAL grew by 525,402,984 bytes and cumulative PostgreSQL temporary writes were 169,394,176 bytes. Nineteen container samples per service and 45 partial Windows samples are retained. Windows available memory started at 5,882,688 KiB and the lowest of those 45 samples was 2,459,956 KiB. A later separate reading near drain completion was 2,101,752 KiB. This does not qualify a million-payment envelope.
+
+Both financial oracles passed, including 24,500 journals, 2,000 payouts and 10,000 projections. Eight SQL checks were clear. Each tenant passed concurrent replay, conflict, foreign-access and three size probes outside timing. The second check repartitioned the original hashed inputs and read from a copy of the stopped cluster. Its 879 MiB data directory exceeded the 512 MiB RAM fixture, so only this larger profile uses an automatic disposable Docker volume with a 512 MiB container memory cap. Preserve the source volume read-only. Payout decision timing, continuous host pressure and explicit backpressure limits remain unmeasured in this trial.

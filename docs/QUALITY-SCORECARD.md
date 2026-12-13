@@ -76,3 +76,5 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 **VERIFIED_LOCALLY ? outgoing tree checks.** [Scanner regression](RELEASE-GATES.md#outgoing-tree-inspection) detects 17 synthetic findings without printing their contents. Repeat at publication and review flagged content privately.
 
 V26 sustained pilot IMPLEMENTED in bench/multitenant.py. The separate manifest constraints preserve the smaller replay envelope.
+
+**VERIFIED_LOCALLY ? finite overload and drainage.** [Trial 112](RESEARCH.md#sustained-dominant-workload-at-10k) completed 36,500 events with both tenants advancing, but a 212 s drain limits capacity claims. A matched lower-rate run and admission policy evaluation remain open.

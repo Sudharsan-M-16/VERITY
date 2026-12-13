@@ -66,3 +66,5 @@ V26 ? [NDJSON admission](design/contracts.md#ndjson-acceptance-and-ambiguous-ret
 V27/V29 ? [repository inspection](RELEASE-GATES.md#outgoing-tree-inspection) VERIFIED_LOCALLY through 89527d9. No hosted enforcement inferred.
 
 V26 ? 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.ps1 and bench/tenant_evidence.py. See STATUS for exact configuration.
+
+V26 ? [10k sustained evidence](evidence/2026-12-13-dominant-10k.json) VERIFIED_LOCALLY for finite progress, queue age, drainage, ownership and posting. Does not establish tenant SLOs.

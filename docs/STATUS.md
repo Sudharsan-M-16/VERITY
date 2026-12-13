@@ -1,3 +1,13 @@
+# Trial 112 verified
+
+From clean 06f2773 on codex/verity-core via d954e5e, ed21667, 89527d9, 8a8d69a and 624353e. Resolve ending evidence with git log -1 --format=%H -- docs/evidence/2026-12-13-dominant-10k.json. Application candidate 59b7160 unchanged. Published verity/main 5b315bb. No push, hosted actions, payments or expenditure. Historical 100k remains at 1d6311b. PRD unchanged. V29 open. See [pilot and constraints](RESEARCH.md#sustained-dominant-workload-at-10k), [security](design/security-and-boundaries.md#monitoring-image-review) and [external actions](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update).
+
+Trial 112 and WSL python3 -m bench.tenant_evidence .local/verity-check-804bfeb5da-workload .local/enterprise-dominant-10k both exited zero. Full Python discovery passed 40 tests. Keep this volume. Next matched lower target after checking available Windows and WSL memory, Docker idle, subnet and port. Use the same hashed input, no other heavy processes. Recheck the new stopped project in Fedora WSL with the same command substituting its evidence directory.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-10k -NetworkSubnet 10.96.113.0/24 -HttpPort 58416 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 600 -EventsPerSecond 100 -ReplayPercent 0 *> .local/pilot113.log; exit $LASTEXITCODE
+```
+
 # Sustained pilot prepared
 
 From 8a8d69a. 40 Python tests passed, including 9 pacing tests. Generated the 10k fixture below. Only the specified two-tenant dominant control shape is admitted at 25?300 events/s. Next run from the clean harness revision after memory check, then recheck the stopped trial via python3 -m bench.tenant_evidence inside Fedora WSL. Require complete progress for both tenants, measure smaller-tenant progress during dominant arrivals, and report tails and backlog separately. No starvation-freedom claim.
