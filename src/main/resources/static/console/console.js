@@ -209,7 +209,9 @@ function projections(label, route) {
 
 async function investigation(caseId, signal) {
   const result = node("div");
-  const detail = await api("cases/" + encoded(caseId) + "?limit=25", {signal});
+  // A lookahead distinguishes a complete 25-row history from an older page.
+  const route = "cases/" + encoded(caseId);
+  const detail = await api(route + "?limit=26", {signal});
   if (signal.aborted) return;
   body.replaceChildren(action("Back to investigations", () => openPage("Investigations")), result);
   const heading = node("h2", caseId);
@@ -219,21 +221,41 @@ async function investigation(caseId, signal) {
   const history = node("div");
   const governance = node("div");
   result.append(history, governance);
-  function displayHistory(entries) {
+  let latest;
+  function displayHistory(page, previous) {
+    const entries = page.slice(0, 25);
+    const section = node("section");
+    section.tabIndex = -1;
+    section.setAttribute("aria-label", "Decision history from version " + entries[0].version);
     table("Decision history", ["Version", "Status", "Reason", "Recorded at"], entries.map(row =>
-      [row.version, row.caseStatus, row.reason, row.decidedAt]), history);
+      [row.version, row.caseStatus, row.reason, row.decidedAt]), section);
     entries.forEach(row => {
       const evidence = node("details");
       evidence.append(node("summary", "Source evidence for version " + row.version),
         node("pre", JSON.stringify(row.sourceEvidence, null, 2)));
-      history.append(evidence);
+      section.append(evidence);
     });
-    if (entries.length === 25) history.append(action("More history", async next => {
-      const more = await api("cases/" + encoded(caseId) + "?" + params({limit: 25, after: entries.at(-1).version}), {signal: next});
-      if (!next.aborted) displayHistory(more.history);
-    }));
+    if (page.length > 25) {
+      const cursor = entries.at(-1).version;
+      const more = action("More history", async next => {
+        const response = await api(route + "?" + params({limit: 26, after: cursor}), {signal: next});
+        if (next.aborted || !more.isConnected) return;
+        if (!response.history.length || response.history[0].version !== page[25].version) {
+          throw new Error("History changed. Reopen this investigation.");
+        }
+        displayHistory(response.history, more);
+      });
+      section.append(more);
+    } else {
+      latest = entries.at(-1);
+      investigationForms(governance, caseId, payment, base, proposals, latest);
+    }
+    history.append(section);
+    if (previous) {
+      previous.remove();
+      section.focus();
+    }
   }
-  displayHistory(detail.history);
   const payment = detail.scope === "PAYMENT";
   const base = payment ? paymentPath(caseId.slice("payment:".length)) : "payouts/" + encoded(caseId) + "/";
   const proposals = base + (payment ? "proposals" : "resolutions");
@@ -246,12 +268,16 @@ async function investigation(caseId, signal) {
     ["Maker", "Version", "Reason", "Reviewer", "Verdict", "Review reason", "Write-off (minor)", "Journal", "Action"], entry =>
       [entry.maker, entry.decisionVersion, entry.reason, entry.reviewer, entry.verdict, entry.reviewReason,
         entry.shortfallMinor, entry.adjustmentJournalId,
-        !payment && entry.adjustmentJournalId ? action("Shortfall reversal", () =>
-          shortfallPanel(reversal, base, entry, detail.history.at(-1)?.evidenceEventIds ?? [])) :
+        !payment && entry.adjustmentJournalId ? action("Shortfall reversal", () => {
+          if (!latest) throw new Error("Load the remaining history before reversing a shortfall.");
+          return shortfallPanel(reversal, base, entry, latest.evidenceEventIds ?? []);
+        }) :
           entry.verdict || !has("REVIEWER") ? "—" : action("Review proposal", async () => reviewProposal(proposals, caseId, entry))]);
-  if (!has("ANALYST", "REVIEWER") || !detail.history.length) return;
-  const version = detail.history.at(-1);
-  if (signal.aborted || detail.history.length === 25) return;
+  if (!signal.aborted && detail.history.length) displayHistory(detail.history);
+}
+
+function investigationForms(governance, caseId, payment, base, proposals, version) {
+  if (!has("ANALYST", "REVIEWER")) return;
   if (!Number.isSafeInteger(version.version)) return;
   const evidence = {choices: (version.evidenceEventIds ?? []).map(id => [id, id])};
   if (!evidence.choices.length) return;

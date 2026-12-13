@@ -70,3 +70,5 @@ V26 ? 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.
 V26 ? [10k sustained evidence](evidence/2026-12-13-dominant-10k.json) VERIFIED_LOCALLY for finite progress, queue age, drainage, ownership and posting. Does not establish tenant SLOs.
 
 V26 ? [Matched comparison](../bench/compare_sustained.py) VERIFIED_COMPLETE within the defined finite profile, including seven rejected evidence mutations.
+
+V20 ? Gate 114 supersedes the earlier approval and release UI gap and fixes long histories. See [case pagination](RELEASE-GATES.md#case-history-pagination).

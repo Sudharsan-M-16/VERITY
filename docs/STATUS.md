@@ -1,3 +1,7 @@
+## Case history corrected
+
+Gate 114 passed. Build the committed image with sh scripts/build-local-release.sh HEAD in Fedora WSL and recheck its identity, signatures and the browser journey before release.
+
 ## Trial 113 verified
 
 The matched lower-rate run below passed at 8b99f0b. [Comparison](RESEARCH.md#matched-lower-pace). Next verify the console at the case history boundary.

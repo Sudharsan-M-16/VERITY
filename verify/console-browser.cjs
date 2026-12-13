@@ -534,6 +534,49 @@ async function main() {
     assert.deepEqual(await owners(cutoff()), ["AUTOMATIC"]);
     observed.allocation = {unique: unique.recommendationId, releaseId, stale: 409, ambiguous: 409,
       competing: 409, history: ["MANUAL", "RELEASED", "AUTOMATIC"], ownershipOnlyDigest: beforeOwnership};
+    // Build a real multi-page open case. Wait for each decision to avoid worker batch coalescing.
+    const historyRef = "aaa-history";
+    const historyButton = "payment:" + historyRef;
+    const historyApi = base + "/api/v1/cases/" + encodeURIComponent(historyButton) + "?limit=50";
+    await ingest("MERCHANT", "ORDER_CREATED", historyRef, 999, {paymentRef: historyRef, orderRef: historyRef});
+    await drain();
+    let lastId;
+    for (let n = 1; n <= 26; n++) {
+      if (n > 24) await login("ingestor");
+      lastId = await ingest("PROCESSOR", "CAPTURE", historyRef + "-" + n, n,
+        {paymentRef: historyRef, orderRef: historyRef});
+      await drain();
+      if (n < 24) continue;
+      const response = await context.request.get(historyApi, {headers: auth("analyst")});
+      assert.equal(response.status(), 200);
+      const rows = (await response.json()).history;
+      assert.equal(rows.length, n);
+      await login("analyst");
+      await button("Investigations").click();
+      await button(historyButton).click();
+      await view("Decision history");
+      if (n === 26) {
+        assert.equal(await button("Add note").count(), 0);
+        await button("More history").press("Enter");
+        const section = page.getByRole("region", {name: "Decision history from version " + rows.at(-1).version});
+        await section.waitFor();
+        assert.ok(await section.evaluate(el => el === document.activeElement));
+      }
+      await button("Add note").waitFor();
+      await button("Propose resolution").waitFor();
+      assert.equal(await button("More history").count(), 0);
+      await label("Evidence receipt").first().selectOption(lastId);
+      if (n === 26) {
+        const created = page.waitForResponse(r => r.url().endsWith("/notes") && r.request().method() === "POST");
+        await label("Note").fill("Latest page evidence");
+        await button("Add note").click();
+        const note = await created;
+        assert.ok(note.ok());
+        assert.equal(note.request().postDataJSON().decisionVersion, rows.at(-1).version);
+        await page.getByRole("cell", {name: "Latest page evidence"}).waitFor();
+      }
+    }
+    observed.caseHistory = [24, 25, 26];
     assert.deepEqual(errors, []);
     Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 5,
       reversalOf: original, reportBeforeReversal: true, reversalMakerDenied: 403, reversalForeignLookup: 404,
