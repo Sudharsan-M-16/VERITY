@@ -1,0 +1,1566 @@
+{
+  "base_revision": "06f2773f66e9dde0c8f88985356abb42e4da49b4",
+  "dockerfile_sha256": "98c7903f89a771b95345ef7ffeb5cde541e2dab0c06035b4b8a18948280fa867",
+  "inrelease_sha256": "897967626bb7c7c9c41f55e9a97a6d6e03541134b3d3527afb2ab28671a32392",
+  "binary_columns": [
+    "version",
+    "source",
+    "source_version"
+  ],
+  "original_packages": {
+    "adduser": [
+      "3.152",
+      "adduser",
+      "3.152"
+    ],
+    "apt": [
+      "3.0.4",
+      "apt",
+      "3.0.4"
+    ],
+    "base-files": [
+      "13.8+deb13u8",
+      "base-files",
+      "13.8+deb13u8"
+    ],
+    "base-passwd": [
+      "3.6.7",
+      "base-passwd",
+      "3.6.7"
+    ],
+    "bash": [
+      "5.2.37-2+b10",
+      "bash",
+      "5.2.37-2"
+    ],
+    "bsdutils": [
+      "1:2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "coreutils": [
+      "9.7-3",
+      "coreutils",
+      "9.7-3"
+    ],
+    "dash": [
+      "0.5.12-12",
+      "dash",
+      "0.5.12-12"
+    ],
+    "debconf": [
+      "1.5.91",
+      "debconf",
+      "1.5.91"
+    ],
+    "debian-archive-keyring": [
+      "2025.1",
+      "debian-archive-keyring",
+      "2025.1"
+    ],
+    "debianutils": [
+      "5.23.2",
+      "debianutils",
+      "5.23.2"
+    ],
+    "diffutils": [
+      "1:3.10-4",
+      "diffutils",
+      "1:3.10-4"
+    ],
+    "dirmngr": [
+      "2.4.7-21+deb13u1+b5",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "dpkg": [
+      "1.22.22",
+      "dpkg",
+      "1.22.22"
+    ],
+    "findutils": [
+      "4.10.0-3",
+      "findutils",
+      "4.10.0-3"
+    ],
+    "gcc-14-base": [
+      "14.2.0-19",
+      "gcc-14",
+      "14.2.0-19"
+    ],
+    "gnupg": [
+      "2.4.7-21+deb13u1",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "gnupg-l10n": [
+      "2.4.7-21+deb13u1",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "gpg": [
+      "2.4.7-21+deb13u1+b5",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "gpg-agent": [
+      "2.4.7-21+deb13u1+b5",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "gpgconf": [
+      "2.4.7-21+deb13u1+b5",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "gpgsm": [
+      "2.4.7-21+deb13u1+b5",
+      "gnupg2",
+      "2.4.7-21+deb13u1"
+    ],
+    "grep": [
+      "3.11-4",
+      "grep",
+      "3.11-4"
+    ],
+    "gzip": [
+      "1.13-1+deb13u1",
+      "gzip",
+      "1.13-1+deb13u1"
+    ],
+    "hostname": [
+      "3.25",
+      "hostname",
+      "3.25"
+    ],
+    "init-system-helpers": [
+      "1.69~deb13u1",
+      "init-system-helpers",
+      "1.69~deb13u1"
+    ],
+    "less": [
+      "668-1",
+      "less",
+      "668-1"
+    ],
+    "libacl1": [
+      "2.3.2-2+b1",
+      "acl",
+      "2.3.2-2"
+    ],
+    "libapparmor1": [
+      "4.1.0-1",
+      "apparmor",
+      "4.1.0-1"
+    ],
+    "libapt-pkg7.0": [
+      "3.0.4",
+      "apt",
+      "3.0.4"
+    ],
+    "libassuan9": [
+      "3.0.2-2",
+      "libassuan",
+      "3.0.2-2"
+    ],
+    "libattr1": [
+      "1:2.5.2-3",
+      "attr",
+      "1:2.5.2-3"
+    ],
+    "libaudit-common": [
+      "1:4.0.2-2+deb13u1",
+      "audit",
+      "1:4.0.2-2+deb13u1"
+    ],
+    "libaudit1": [
+      "1:4.0.2-2+deb13u1",
+      "audit",
+      "1:4.0.2-2+deb13u1"
+    ],
+    "libblkid1": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "libbsd0": [
+      "0.12.2-2",
+      "libbsd",
+      "0.12.2-2"
+    ],
+    "libbz2-1.0": [
+      "1.0.8-6",
+      "bzip2",
+      "1.0.8-6"
+    ],
+    "libc-bin": [
+      "2.41-12+deb13u5",
+      "glibc",
+      "2.41-12+deb13u5"
+    ],
+    "libc-l10n": [
+      "2.41-12+deb13u5",
+      "glibc",
+      "2.41-12+deb13u5"
+    ],
+    "libc6": [
+      "2.41-12+deb13u5",
+      "glibc",
+      "2.41-12+deb13u5"
+    ],
+    "libcap-ng0": [
+      "0.8.5-4+b1",
+      "libcap-ng",
+      "0.8.5-4"
+    ],
+    "libcap2": [
+      "1:2.75-10+deb13u1+b3",
+      "libcap2",
+      "1:2.75-10+deb13u1"
+    ],
+    "libcom-err2": [
+      "1.47.2-3+b12",
+      "e2fsprogs",
+      "1.47.2-3"
+    ],
+    "libcrypt1": [
+      "1:4.4.38-1",
+      "libxcrypt",
+      "1:4.4.38-1"
+    ],
+    "libdb5.3t64": [
+      "5.3.28+dfsg2-9",
+      "db5.3",
+      "5.3.28+dfsg2-9"
+    ],
+    "libdebconfclient0": [
+      "0.280",
+      "cdebconf",
+      "0.280"
+    ],
+    "libedit2": [
+      "3.1-20250104-1",
+      "libedit",
+      "3.1-20250104-1"
+    ],
+    "libffi8": [
+      "3.4.8-2",
+      "libffi",
+      "3.4.8-2"
+    ],
+    "libgcc-s1": [
+      "14.2.0-19",
+      "gcc-14",
+      "14.2.0-19"
+    ],
+    "libgcrypt20": [
+      "1.11.0-7+deb13u1",
+      "libgcrypt20",
+      "1.11.0-7+deb13u1"
+    ],
+    "libgdbm-compat4t64": [
+      "1.24-2",
+      "gdbm",
+      "1.24-2"
+    ],
+    "libgdbm6t64": [
+      "1.24-2",
+      "gdbm",
+      "1.24-2"
+    ],
+    "libgmp10": [
+      "2:6.3.0+dfsg-3",
+      "gmp",
+      "2:6.3.0+dfsg-3"
+    ],
+    "libgnutls30t64": [
+      "3.8.9-3+deb13u4",
+      "gnutls28",
+      "3.8.9-3+deb13u4"
+    ],
+    "libgpg-error0": [
+      "1.51-4",
+      "libgpg-error",
+      "1.51-4"
+    ],
+    "libgssapi-krb5-2": [
+      "1.21.3-5+deb13u2",
+      "krb5",
+      "1.21.3-5+deb13u2"
+    ],
+    "libhogweed6t64": [
+      "3.10.1-1",
+      "nettle",
+      "3.10.1-1"
+    ],
+    "libicu76": [
+      "76.1-4",
+      "icu",
+      "76.1-4"
+    ],
+    "libidn2-0": [
+      "2.3.8-2",
+      "libidn2",
+      "2.3.8-2"
+    ],
+    "libjson-perl": [
+      "4.10000-1",
+      "libjson-perl",
+      "4.10000-1"
+    ],
+    "libk5crypto3": [
+      "1.21.3-5+deb13u2",
+      "krb5",
+      "1.21.3-5+deb13u2"
+    ],
+    "libkeyutils1": [
+      "1.6.3-6",
+      "keyutils",
+      "1.6.3-6"
+    ],
+    "libkrb5-3": [
+      "1.21.3-5+deb13u2",
+      "krb5",
+      "1.21.3-5+deb13u2"
+    ],
+    "libkrb5support0": [
+      "1.21.3-5+deb13u2",
+      "krb5",
+      "1.21.3-5+deb13u2"
+    ],
+    "libksba8": [
+      "1.6.7-2+b1",
+      "libksba",
+      "1.6.7-2"
+    ],
+    "liblastlog2-2": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "libldap2": [
+      "2.6.10+dfsg-1",
+      "openldap",
+      "2.6.10+dfsg-1"
+    ],
+    "libllvm19": [
+      "1:19.1.7-3+b1",
+      "llvm-toolchain-19",
+      "1:19.1.7-3"
+    ],
+    "liblz4-1": [
+      "1.10.0-4",
+      "lz4",
+      "1.10.0-4"
+    ],
+    "liblzma5": [
+      "5.8.1-1+deb13u2",
+      "xz-utils",
+      "5.8.1-1+deb13u2"
+    ],
+    "libmd0": [
+      "1.1.0-2+b1",
+      "libmd",
+      "1.1.0-2"
+    ],
+    "libmount1": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "libncursesw6": [
+      "6.5+20250216-2",
+      "ncurses",
+      "6.5+20250216-2"
+    ],
+    "libnettle8t64": [
+      "3.10.1-1",
+      "nettle",
+      "3.10.1-1"
+    ],
+    "libnpth0t64": [
+      "1.8-3",
+      "npth",
+      "1.8-3"
+    ],
+    "libnss-wrapper": [
+      "1.1.16-1",
+      "nss-wrapper",
+      "1.1.16-1"
+    ],
+    "libnuma1": [
+      "2.0.19-1",
+      "numactl",
+      "2.0.19-1"
+    ],
+    "libp11-kit0": [
+      "0.25.5-3",
+      "p11-kit",
+      "0.25.5-3"
+    ],
+    "libpam-modules": [
+      "1.7.0-5",
+      "pam",
+      "1.7.0-5"
+    ],
+    "libpam-modules-bin": [
+      "1.7.0-5",
+      "pam",
+      "1.7.0-5"
+    ],
+    "libpam-runtime": [
+      "1.7.0-5",
+      "pam",
+      "1.7.0-5"
+    ],
+    "libpam0g": [
+      "1.7.0-5",
+      "pam",
+      "1.7.0-5"
+    ],
+    "libpcre2-8-0": [
+      "10.46-1~deb13u3",
+      "pcre2",
+      "10.46-1~deb13u3"
+    ],
+    "libperl5.40": [
+      "5.40.1-6+deb13u1",
+      "perl",
+      "5.40.1-6+deb13u1"
+    ],
+    "libpq5": [
+      "19.0-2.pgdg13+1",
+      "postgresql-19",
+      "19.0-2.pgdg13+1"
+    ],
+    "libproc2-0": [
+      "2:4.0.4-9",
+      "procps",
+      "2:4.0.4-9"
+    ],
+    "libreadline8t64": [
+      "8.2-6",
+      "readline",
+      "8.2-6"
+    ],
+    "libsasl2-2": [
+      "2.1.28+dfsg1-9",
+      "cyrus-sasl2",
+      "2.1.28+dfsg1-9"
+    ],
+    "libsasl2-modules-db": [
+      "2.1.28+dfsg1-9",
+      "cyrus-sasl2",
+      "2.1.28+dfsg1-9"
+    ],
+    "libseccomp2": [
+      "2.6.0-2",
+      "libseccomp",
+      "2.6.0-2"
+    ],
+    "libselinux1": [
+      "3.8.1-1",
+      "libselinux",
+      "3.8.1-1"
+    ],
+    "libsemanage-common": [
+      "3.8.1-1",
+      "libsemanage",
+      "3.8.1-1"
+    ],
+    "libsemanage2": [
+      "3.8.1-1",
+      "libsemanage",
+      "3.8.1-1"
+    ],
+    "libsepol2": [
+      "3.8.1-1",
+      "libsepol",
+      "3.8.1-1"
+    ],
+    "libsmartcols1": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "libsqlite3-0": [
+      "3.46.1-7+deb13u2",
+      "sqlite3",
+      "3.46.1-7+deb13u2"
+    ],
+    "libssl3t64": [
+      "3.5.9-1~deb13u1",
+      "openssl",
+      "3.5.9-1~deb13u1"
+    ],
+    "libstdc++6": [
+      "14.2.0-19",
+      "gcc-14",
+      "14.2.0-19"
+    ],
+    "libsystemd-shared": [
+      "257.13-1~deb13u1",
+      "systemd",
+      "257.13-1~deb13u1"
+    ],
+    "libsystemd0": [
+      "257.13-1~deb13u1",
+      "systemd",
+      "257.13-1~deb13u1"
+    ],
+    "libtasn1-6": [
+      "4.20.0-2+deb13u1",
+      "libtasn1-6",
+      "4.20.0-2+deb13u1"
+    ],
+    "libtext-charwidth-perl": [
+      "0.04-11+b4",
+      "libtext-charwidth-perl",
+      "0.04-11"
+    ],
+    "libtext-wrapi18n-perl": [
+      "0.06-10",
+      "libtext-wrapi18n-perl",
+      "0.06-10"
+    ],
+    "libtinfo6": [
+      "6.5+20250216-2",
+      "ncurses",
+      "6.5+20250216-2"
+    ],
+    "libudev1": [
+      "257.13-1~deb13u1",
+      "systemd",
+      "257.13-1~deb13u1"
+    ],
+    "libunistring5": [
+      "1.3-2",
+      "libunistring",
+      "1.3-2"
+    ],
+    "liburing2": [
+      "2.9-1",
+      "liburing",
+      "2.9-1"
+    ],
+    "libuuid1": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "libxml2": [
+      "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "libxml2",
+      "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+    ],
+    "libxslt1.1": [
+      "1.1.35-1.2+deb13u3",
+      "libxslt",
+      "1.1.35-1.2+deb13u3"
+    ],
+    "libxxhash0": [
+      "0.8.3-2",
+      "xxhash",
+      "0.8.3-2"
+    ],
+    "libz3-4": [
+      "4.13.3-1",
+      "z3",
+      "4.13.3-1"
+    ],
+    "libzstd1": [
+      "1.5.7+dfsg-1",
+      "libzstd",
+      "1.5.7+dfsg-1"
+    ],
+    "locales": [
+      "2.41-12+deb13u5",
+      "glibc",
+      "2.41-12+deb13u5"
+    ],
+    "login": [
+      "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "login.defs": [
+      "1:4.17.4-2",
+      "shadow",
+      "1:4.17.4-2"
+    ],
+    "mawk": [
+      "1.3.4.20250131-1",
+      "mawk",
+      "1.3.4.20250131-1"
+    ],
+    "mount": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "ncurses-base": [
+      "6.5+20250216-2",
+      "ncurses",
+      "6.5+20250216-2"
+    ],
+    "ncurses-bin": [
+      "6.5+20250216-2",
+      "ncurses",
+      "6.5+20250216-2"
+    ],
+    "netbase": [
+      "6.5",
+      "netbase",
+      "6.5"
+    ],
+    "openssl": [
+      "3.5.9-1~deb13u1",
+      "openssl",
+      "3.5.9-1~deb13u1"
+    ],
+    "openssl-provider-legacy": [
+      "3.5.9-1~deb13u1",
+      "openssl",
+      "3.5.9-1~deb13u1"
+    ],
+    "passwd": [
+      "1:4.17.4-2",
+      "shadow",
+      "1:4.17.4-2"
+    ],
+    "perl": [
+      "5.40.1-6+deb13u1",
+      "perl",
+      "5.40.1-6+deb13u1"
+    ],
+    "perl-base": [
+      "5.40.1-6+deb13u1",
+      "perl",
+      "5.40.1-6+deb13u1"
+    ],
+    "perl-modules-5.40": [
+      "5.40.1-6+deb13u1",
+      "perl",
+      "5.40.1-6+deb13u1"
+    ],
+    "pinentry-curses": [
+      "1.3.1-2",
+      "pinentry",
+      "1.3.1-2"
+    ],
+    "postgresql-18": [
+      "18.7-1.pgdg13+5",
+      "postgresql-18",
+      "18.7-1.pgdg13+5"
+    ],
+    "postgresql-18-jit": [
+      "18.7-1.pgdg13+5",
+      "postgresql-18",
+      "18.7-1.pgdg13+5"
+    ],
+    "postgresql-client-18": [
+      "18.7-1.pgdg13+5",
+      "postgresql-18",
+      "18.7-1.pgdg13+5"
+    ],
+    "postgresql-client-common": [
+      "297.pgdg13+1",
+      "postgresql-common",
+      "297.pgdg13+1"
+    ],
+    "postgresql-common": [
+      "297.pgdg13+1",
+      "postgresql-common",
+      "297.pgdg13+1"
+    ],
+    "procps": [
+      "2:4.0.4-9",
+      "procps",
+      "2:4.0.4-9"
+    ],
+    "readline-common": [
+      "8.2-6",
+      "readline",
+      "8.2-6"
+    ],
+    "sed": [
+      "4.9-2+deb13u1",
+      "sed",
+      "4.9-2+deb13u1"
+    ],
+    "sensible-utils": [
+      "0.0.25",
+      "sensible-utils",
+      "0.0.25"
+    ],
+    "sqv": [
+      "1.3.0-3+b2",
+      "rust-sequoia-sqv",
+      "1.3.0-3"
+    ],
+    "ssl-cert": [
+      "1.1.3",
+      "ssl-cert",
+      "1.1.3"
+    ],
+    "systemd": [
+      "257.13-1~deb13u1",
+      "systemd",
+      "257.13-1~deb13u1"
+    ],
+    "sysvinit-utils": [
+      "3.14-4",
+      "sysvinit",
+      "3.14-4"
+    ],
+    "tar": [
+      "1.35+dfsg-3.1",
+      "tar",
+      "1.35+dfsg-3.1"
+    ],
+    "tzdata": [
+      "2026f-0+deb13u1",
+      "tzdata",
+      "2026f-0+deb13u1"
+    ],
+    "ucf": [
+      "3.0052",
+      "ucf",
+      "3.0052"
+    ],
+    "util-linux": [
+      "2.41.5-0+deb13u1",
+      "util-linux",
+      "2.41.5-0+deb13u1"
+    ],
+    "xz-utils": [
+      "5.8.1-1+deb13u2",
+      "xz-utils",
+      "5.8.1-1+deb13u2"
+    ],
+    "zlib1g": [
+      "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "zlib",
+      "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    ],
+    "zstd": [
+      "1.5.7+dfsg-1",
+      "libzstd",
+      "1.5.7+dfsg-1"
+    ]
+  },
+  "candidate_replacements": {
+    "libc-bin": [
+      "2.41-12+deb13u6",
+      "glibc",
+      "2.41-12+deb13u6"
+    ],
+    "libc-l10n": [
+      "2.41-12+deb13u6",
+      "glibc",
+      "2.41-12+deb13u6"
+    ],
+    "libc6": [
+      "2.41-12+deb13u6",
+      "glibc",
+      "2.41-12+deb13u6"
+    ],
+    "libssl3t64": [
+      "3.5.10-1~deb13u1",
+      "openssl",
+      "3.5.10-1~deb13u1"
+    ],
+    "libzstd1": [
+      "1.5.7+dfsg-1+deb13u1",
+      "libzstd",
+      "1.5.7+dfsg-1+deb13u1"
+    ],
+    "locales": [
+      "2.41-12+deb13u6",
+      "glibc",
+      "2.41-12+deb13u6"
+    ],
+    "login.defs": [
+      "1:4.17.4-2+deb13u1",
+      "shadow",
+      "1:4.17.4-2+deb13u1"
+    ],
+    "openssl": [
+      "3.5.10-1~deb13u1",
+      "openssl",
+      "3.5.10-1~deb13u1"
+    ],
+    "openssl-provider-legacy": [
+      "3.5.10-1~deb13u1",
+      "openssl",
+      "3.5.10-1~deb13u1"
+    ],
+    "passwd": [
+      "1:4.17.4-2+deb13u1",
+      "shadow",
+      "1:4.17.4-2+deb13u1"
+    ],
+    "zstd": [
+      "1.5.7+dfsg-1+deb13u1",
+      "libzstd",
+      "1.5.7+dfsg-1+deb13u1"
+    ]
+  },
+  "osv_debian13": {
+    "acl": {
+      "version": "2.3.2-2",
+      "ids": [
+        "DEBIAN-CVE-2026-54369",
+        "DEBIAN-CVE-2026-54370"
+      ]
+    },
+    "adduser": {
+      "version": "3.152",
+      "ids": []
+    },
+    "apparmor": {
+      "version": "4.1.0-1",
+      "ids": []
+    },
+    "apt": {
+      "version": "3.0.4",
+      "ids": [
+        "DEBIAN-CVE-2011-3374"
+      ]
+    },
+    "attr": {
+      "version": "1:2.5.2-3",
+      "ids": [
+        "DEBIAN-CVE-2026-54371"
+      ]
+    },
+    "audit": {
+      "version": "1:4.0.2-2+deb13u1",
+      "ids": []
+    },
+    "base-files": {
+      "version": "13.8+deb13u8",
+      "ids": []
+    },
+    "base-passwd": {
+      "version": "3.6.7",
+      "ids": []
+    },
+    "bash": {
+      "version": "5.2.37-2",
+      "ids": []
+    },
+    "bzip2": {
+      "version": "1.0.8-6",
+      "ids": [
+        "DEBIAN-CVE-2026-42250"
+      ]
+    },
+    "cdebconf": {
+      "version": "0.280",
+      "ids": []
+    },
+    "coreutils": {
+      "version": "9.7-3",
+      "ids": [
+        "DEBIAN-CVE-2017-18018",
+        "DEBIAN-CVE-2025-5278",
+        "DEBIAN-CVE-2026-56391",
+        "DEBIAN-CVE-2026-56392"
+      ]
+    },
+    "cyrus-sasl2": {
+      "version": "2.1.28+dfsg1-9",
+      "ids": [
+        "DEBIAN-CVE-2026-107161",
+        "DEBIAN-CVE-2026-129483"
+      ]
+    },
+    "dash": {
+      "version": "0.5.12-12",
+      "ids": [
+        "DEBIAN-CVE-2026-102473",
+        "DEBIAN-CVE-2026-102474"
+      ]
+    },
+    "db5.3": {
+      "version": "5.3.28+dfsg2-9",
+      "ids": []
+    },
+    "debconf": {
+      "version": "1.5.91",
+      "ids": []
+    },
+    "debian-archive-keyring": {
+      "version": "2025.1",
+      "ids": []
+    },
+    "debianutils": {
+      "version": "5.23.2",
+      "ids": []
+    },
+    "diffutils": {
+      "version": "1:3.10-4",
+      "ids": [
+        "DEBIAN-CVE-2026-53910"
+      ]
+    },
+    "dpkg": {
+      "version": "1.22.22",
+      "ids": [
+        "DEBIAN-CVE-2026-91094"
+      ]
+    },
+    "e2fsprogs": {
+      "version": "1.47.2-3",
+      "ids": []
+    },
+    "findutils": {
+      "version": "4.10.0-3",
+      "ids": []
+    },
+    "gcc-14": {
+      "version": "14.2.0-19",
+      "ids": [
+        "DEBIAN-CVE-2026-102010",
+        "DEBIAN-CVE-2026-114690",
+        "DEBIAN-CVE-2026-114691",
+        "DEBIAN-CVE-2026-115455",
+        "DEBIAN-CVE-2026-115456",
+        "DEBIAN-CVE-2026-125709",
+        "DEBIAN-CVE-2026-95619"
+      ]
+    },
+    "gdbm": {
+      "version": "1.24-2",
+      "ids": []
+    },
+    "glibc": {
+      "version": "2.41-12+deb13u6",
+      "ids": [
+        "DEBIAN-CVE-2010-4756",
+        "DEBIAN-CVE-2018-20796",
+        "DEBIAN-CVE-2019-1010022",
+        "DEBIAN-CVE-2019-1010023",
+        "DEBIAN-CVE-2019-1010024",
+        "DEBIAN-CVE-2019-1010025",
+        "DEBIAN-CVE-2019-9192",
+        "DEBIAN-CVE-2026-145112",
+        "DEBIAN-CVE-2026-146837",
+        "DEBIAN-CVE-2026-146838",
+        "DEBIAN-CVE-2026-148716"
+      ]
+    },
+    "gmp": {
+      "version": "2:6.3.0+dfsg-3",
+      "ids": []
+    },
+    "gnupg2": {
+      "version": "2.4.7-21+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2022-3219",
+        "DEBIAN-CVE-2025-68972",
+        "DEBIAN-CVE-2026-105712",
+        "DEBIAN-CVE-2026-24882",
+        "DEBIAN-CVE-2026-57062"
+      ]
+    },
+    "gnutls28": {
+      "version": "3.8.9-3+deb13u4",
+      "ids": [
+        "DEBIAN-CVE-2011-3389",
+        "DEBIAN-CVE-2026-127039",
+        "DEBIAN-CVE-2026-127040",
+        "DEBIAN-CVE-2026-127231",
+        "DEBIAN-CVE-2026-67693",
+        "DEBIAN-CVE-2026-88647",
+        "DEBIAN-CVE-2026-88648",
+        "DEBIAN-CVE-2026-95184",
+        "DEBIAN-CVE-2026-95210"
+      ]
+    },
+    "grep": {
+      "version": "3.11-4",
+      "ids": []
+    },
+    "gzip": {
+      "version": "1.13-1+deb13u1",
+      "ids": []
+    },
+    "hostname": {
+      "version": "3.25",
+      "ids": []
+    },
+    "icu": {
+      "version": "76.1-4",
+      "ids": []
+    },
+    "init-system-helpers": {
+      "version": "1.69~deb13u1",
+      "ids": []
+    },
+    "keyutils": {
+      "version": "1.6.3-6",
+      "ids": []
+    },
+    "krb5": {
+      "version": "1.21.3-5+deb13u2",
+      "ids": [
+        "DEBIAN-CVE-2018-5709",
+        "DEBIAN-CVE-2024-26458",
+        "DEBIAN-CVE-2024-26461",
+        "DEBIAN-CVE-2026-107708",
+        "DEBIAN-CVE-2026-107778"
+      ]
+    },
+    "less": {
+      "version": "668-1",
+      "ids": []
+    },
+    "libassuan": {
+      "version": "3.0.2-2",
+      "ids": []
+    },
+    "libbsd": {
+      "version": "0.12.2-2",
+      "ids": []
+    },
+    "libcap-ng": {
+      "version": "0.8.5-4",
+      "ids": []
+    },
+    "libcap2": {
+      "version": "1:2.75-10+deb13u1",
+      "ids": []
+    },
+    "libedit": {
+      "version": "3.1-20250104-1",
+      "ids": []
+    },
+    "libffi": {
+      "version": "3.4.8-2",
+      "ids": []
+    },
+    "libgcrypt20": {
+      "version": "1.11.0-7+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2018-6829",
+        "DEBIAN-CVE-2024-2236"
+      ]
+    },
+    "libgpg-error": {
+      "version": "1.51-4",
+      "ids": []
+    },
+    "libidn2": {
+      "version": "2.3.8-2",
+      "ids": []
+    },
+    "libjson-perl": {
+      "version": "4.10000-1",
+      "ids": []
+    },
+    "libksba": {
+      "version": "1.6.7-2",
+      "ids": []
+    },
+    "libmd": {
+      "version": "1.1.0-2",
+      "ids": []
+    },
+    "libseccomp": {
+      "version": "2.6.0-2",
+      "ids": []
+    },
+    "libselinux": {
+      "version": "3.8.1-1",
+      "ids": []
+    },
+    "libsemanage": {
+      "version": "3.8.1-1",
+      "ids": []
+    },
+    "libsepol": {
+      "version": "3.8.1-1",
+      "ids": []
+    },
+    "libtasn1-6": {
+      "version": "4.20.0-2+deb13u1",
+      "ids": []
+    },
+    "libtext-charwidth-perl": {
+      "version": "0.04-11",
+      "ids": []
+    },
+    "libtext-wrapi18n-perl": {
+      "version": "0.06-10",
+      "ids": []
+    },
+    "libunistring": {
+      "version": "1.3-2",
+      "ids": []
+    },
+    "liburing": {
+      "version": "2.9-1",
+      "ids": []
+    },
+    "libxcrypt": {
+      "version": "1:4.4.38-1",
+      "ids": []
+    },
+    "libxml2": {
+      "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "ids": [
+        "DEBIAN-CVE-2026-11979",
+        "DEBIAN-CVE-2026-137067",
+        "DEBIAN-CVE-2026-137068",
+        "DEBIAN-CVE-2026-137069",
+        "DEBIAN-CVE-2026-137072",
+        "DEBIAN-CVE-2026-137073",
+        "DEBIAN-CVE-2026-137074",
+        "DEBIAN-CVE-2026-137075",
+        "DEBIAN-CVE-2026-137082",
+        "DEBIAN-CVE-2026-6653",
+        "DEBIAN-CVE-2026-74860",
+        "DEBIAN-CVE-2026-76781",
+        "DEBIAN-CVE-2026-86138",
+        "DEBIAN-CVE-2026-86140",
+        "DEBIAN-CVE-2026-86141",
+        "DEBIAN-CVE-2026-86142",
+        "DEBIAN-CVE-2026-86143",
+        "DEBIAN-CVE-2026-86144"
+      ]
+    },
+    "libxslt": {
+      "version": "1.1.35-1.2+deb13u3",
+      "ids": [
+        "DEBIAN-CVE-2015-9019",
+        "DEBIAN-CVE-2025-10911",
+        "DEBIAN-CVE-2025-11731"
+      ]
+    },
+    "libzstd": {
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "ids": []
+    },
+    "llvm-toolchain-19": {
+      "version": "1:19.1.7-3",
+      "ids": [
+        "DEBIAN-CVE-2024-7883",
+        "DEBIAN-CVE-2026-13573",
+        "DEBIAN-CVE-2026-13574"
+      ]
+    },
+    "lz4": {
+      "version": "1.10.0-4",
+      "ids": []
+    },
+    "mawk": {
+      "version": "1.3.4.20250131-1",
+      "ids": []
+    },
+    "ncurses": {
+      "version": "6.5+20250216-2",
+      "ids": [
+        "DEBIAN-CVE-2025-6141",
+        "DEBIAN-CVE-2025-69720"
+      ]
+    },
+    "netbase": {
+      "version": "6.5",
+      "ids": []
+    },
+    "nettle": {
+      "version": "3.10.1-1",
+      "ids": []
+    },
+    "npth": {
+      "version": "1.8-3",
+      "ids": []
+    },
+    "nss-wrapper": {
+      "version": "1.1.16-1",
+      "ids": []
+    },
+    "numactl": {
+      "version": "2.0.19-1",
+      "ids": []
+    },
+    "openldap": {
+      "version": "2.6.10+dfsg-1",
+      "ids": [
+        "DEBIAN-CVE-2015-3276",
+        "DEBIAN-CVE-2017-14159",
+        "DEBIAN-CVE-2017-17740",
+        "DEBIAN-CVE-2020-15719",
+        "DEBIAN-CVE-2026-22185"
+      ]
+    },
+    "openssl": {
+      "version": "3.5.10-1~deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2026-121481",
+        "DEBIAN-CVE-2026-95690"
+      ]
+    },
+    "p11-kit": {
+      "version": "0.25.5-3",
+      "ids": [
+        "DEBIAN-CVE-2026-13757",
+        "DEBIAN-CVE-2026-18938"
+      ]
+    },
+    "pam": {
+      "version": "1.7.0-5",
+      "ids": [
+        "DEBIAN-CVE-2025-8941",
+        "DEBIAN-CVE-2026-137898",
+        "DEBIAN-CVE-2026-54411"
+      ]
+    },
+    "pcre2": {
+      "version": "10.46-1~deb13u3",
+      "ids": []
+    },
+    "perl": {
+      "version": "5.40.1-6+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2011-4116",
+        "DEBIAN-CVE-2026-148636",
+        "DEBIAN-CVE-2026-15534",
+        "DEBIAN-CVE-2026-40558",
+        "DEBIAN-CVE-2026-82560",
+        "DEBIAN-CVE-2026-9538"
+      ]
+    },
+    "pinentry": {
+      "version": "1.3.1-2",
+      "ids": []
+    },
+    "procps": {
+      "version": "2:4.0.4-9",
+      "ids": []
+    },
+    "readline": {
+      "version": "8.2-6",
+      "ids": []
+    },
+    "rust-sequoia-sqv": {
+      "version": "1.3.0-3",
+      "ids": []
+    },
+    "sed": {
+      "version": "4.9-2+deb13u1",
+      "ids": []
+    },
+    "sensible-utils": {
+      "version": "0.0.25",
+      "ids": []
+    },
+    "shadow": {
+      "version": "1:4.17.4-2+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2007-5686",
+        "DEBIAN-CVE-2024-56433"
+      ]
+    },
+    "sqlite3": {
+      "version": "3.46.1-7+deb13u2",
+      "ids": [
+        "DEBIAN-CVE-2021-45346",
+        "DEBIAN-CVE-2025-70873",
+        "DEBIAN-CVE-2026-119371",
+        "DEBIAN-CVE-2026-119372",
+        "DEBIAN-CVE-2026-119373",
+        "DEBIAN-CVE-2026-119374",
+        "DEBIAN-CVE-2026-119375",
+        "DEBIAN-CVE-2026-119376",
+        "DEBIAN-CVE-2026-119377",
+        "DEBIAN-CVE-2026-119378",
+        "DEBIAN-CVE-2026-119379",
+        "DEBIAN-CVE-2026-119586",
+        "DEBIAN-CVE-2026-119591",
+        "DEBIAN-CVE-2026-145576",
+        "DEBIAN-CVE-2026-145577",
+        "DEBIAN-CVE-2026-50812",
+        "DEBIAN-CVE-2026-50813"
+      ]
+    },
+    "ssl-cert": {
+      "version": "1.1.3",
+      "ids": []
+    },
+    "systemd": {
+      "version": "257.13-1~deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2013-4392",
+        "DEBIAN-CVE-2023-31437",
+        "DEBIAN-CVE-2023-31438",
+        "DEBIAN-CVE-2023-31439",
+        "DEBIAN-CVE-2026-15059",
+        "DEBIAN-CVE-2026-16742"
+      ]
+    },
+    "sysvinit": {
+      "version": "3.14-4",
+      "ids": []
+    },
+    "tar": {
+      "version": "1.35+dfsg-3.1",
+      "ids": [
+        "DEBIAN-CVE-2005-2541",
+        "DEBIAN-CVE-2026-18477",
+        "DEBIAN-CVE-2026-18508",
+        "DEBIAN-CVE-2026-5704"
+      ]
+    },
+    "tzdata": {
+      "version": "2026f-0+deb13u1",
+      "ids": []
+    },
+    "ucf": {
+      "version": "3.0052",
+      "ids": []
+    },
+    "util-linux": {
+      "version": "2.41.5-0+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2022-0563",
+        "DEBIAN-CVE-2026-3184",
+        "DEBIAN-CVE-2026-76642",
+        "DEBIAN-CVE-2026-78408",
+        "DEBIAN-CVE-2026-78409",
+        "DEBIAN-CVE-2026-78410"
+      ]
+    },
+    "xxhash": {
+      "version": "0.8.3-2",
+      "ids": []
+    },
+    "xz-utils": {
+      "version": "5.8.1-1+deb13u2",
+      "ids": []
+    },
+    "z3": {
+      "version": "4.13.3-1",
+      "ids": []
+    },
+    "zlib": {
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "ids": []
+    }
+  },
+  "removed_matches": {
+    "glibc": [
+      "DEBIAN-CVE-2026-100290",
+      "DEBIAN-CVE-2026-115819",
+      "DEBIAN-CVE-2026-121757",
+      "DEBIAN-CVE-2026-121758",
+      "DEBIAN-CVE-2026-124024",
+      "DEBIAN-CVE-2026-126765",
+      "DEBIAN-CVE-2026-136270",
+      "DEBIAN-CVE-2026-84243",
+      "DSA-6693-1"
+    ],
+    "libzstd": [
+      "DEBIAN-CVE-2026-124851",
+      "DSA-6657-1"
+    ],
+    "openssl": [
+      "DEBIAN-CVE-2026-107493",
+      "DEBIAN-CVE-2026-107494",
+      "DEBIAN-CVE-2026-107496",
+      "DEBIAN-CVE-2026-120666",
+      "DEBIAN-CVE-2026-121482",
+      "DEBIAN-CVE-2026-124709",
+      "DEBIAN-CVE-2026-35190",
+      "DEBIAN-CVE-2026-84785",
+      "DEBIAN-CVE-2026-84786",
+      "DEBIAN-CVE-2026-88822",
+      "DEBIAN-CVE-2026-88823",
+      "DEBIAN-CVE-2026-95691",
+      "DEBIAN-CVE-2026-95692",
+      "DSA-6682-1"
+    ],
+    "shadow": [
+      "DEBIAN-CVE-2026-135901",
+      "DSA-6661-1"
+    ]
+  },
+  "comparison": {
+    "project": "verity-console-8f52426408",
+    "original": "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+    "candidate": "sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+    "checks": [
+      "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit|en_US.utf8|en_US.utf8|2.41|2.41",
+      "plpgsql|1.0",
+      "collatable indexes|83",
+      "audit_events|36|66b027381d3e7fe9b8a3f5e2a2a0eb89851d1c83efa0b4b1bcc9827994ff8235",
+      "economic_facts|18|4f2a83a02a1d6bfa1b61577051eefe726b76cfff698f9e73ecc7ff98ea1c07fc",
+      "flyway_schema_history|23|0fd51e3b4aa6561b51c1edd0e9fb491da521c6f3a35bcdf68d0d5998b6dbe0bd",
+      "ingest_conflicts|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "journal_lines|28|9554b57e137bd37f5363bfec8474444aea840cebe947e9abf935689f306d78ae",
+      "journals|14|c8de171b102a2cadcbe7a41c2556cd0bb857c8ab5f6dbba9ab3105a90a40602a",
+      "ledger_accounts|14|62d72c745b44c642ff300164c7b598319c8d4c30126daebb45112ef307cf040c",
+      "operator_grants|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operator_revocations|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "payment_case_proposals|1|208dad324d2fc2a7d1e5f9a519bee0a8b49c8f4fa52af9b9067afea317e9f341",
+      "payment_case_reviews|1|c1d3f024cb10fb32b91ee6f047f42b89eaecbd96b3e4a9a1ca026426f0646500",
+      "payment_decisions|5|535cd345fa755515b1b5feda48012fe56cd37eb957b331f21a229975cf83b863",
+      "payment_evidence|6|7c4d0d11efec4486209cbd228ba596c0a6d92d3ffb4e464d48454657e6068df5",
+      "payment_investigation_notes|1|68c646fb1cae3482ac588f120d1e4aa0f096c9a92a66c3c51925cb904a50163e",
+      "payout_allocation_releases|1|46d13d8a7b039bc47afc25296370f77997edd084613df06f0ea03e1a0c9915dc",
+      "payout_allocations|10|1face1f3a30101b59aecc0e6c20527b96594c24606e076c203aeee177254a144",
+      "payout_decisions|16|16c3f6ffcc3e452b8de3d9900ced9adc95054e79d3fe30a8bf0f4df400b8fb62",
+      "payout_evidence|55|3de4dff48e453d504037ae098ef6e813225be7cf18ae6a53eda60a363a5daac9",
+      "payout_manual_movements|4|6c31b3258d93b2792ada72b6776a41beb7b4c2c11a7442381b1c0109af7bdaa0",
+      "payout_movement_ownership|5|9b262b4a423c9c324d2c75193ea376e007dcc9bfd26ba98578dcd50adce435fb",
+      "payout_policies|3|f04e94f798c25bee3f8d55bab1c9719ec783661287a8dd2dc3d16a65dd090823",
+      "payout_recommendation_approvals|1|56d045591f20dbe065e86b4d61ffee3a0a768aa33628ce043d7f21db417000ab",
+      "payout_recommendations|4|02c4d32db62e72ac399dc1e95204f09bcb933c95ce9a833931146115b6c8e17d",
+      "payout_release_proposals|1|864592e7d9a282dad5158b5d7bf215613eb3fa9ddc876979031316a7a237a713",
+      "payout_resolution_proposals|1|df167088168691547edea69dc7392b8cab4b768fa41d6c020804509435b766d3",
+      "payout_resolution_reviews|1|9c798ce0eaacdf348a13cd4f34bb8ef58649d9e982856e2cb407c9f679b9b2a3",
+      "payout_shortfall_adjustments|1|5cb7de02f3fd357982a2ba25a1bf00f1cea1e7bedf290e39521f7a7f83106c41",
+      "projection_refreshes|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provisioned_source_keys|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reconciliation_run_attempts|4|1e4dc835ffa63711028315befa3638db297d73e765c10fbfed95cc66ddbd5428",
+      "reconciliation_run_outcomes|5|e31565e8fcfa6a4a88f6ac30090fbc62c05b0f688c7b07d485658eda0dd154eb",
+      "reconciliation_runs|5|e4c1fdc45e81d46c83ecf3aaf99150d57f7b62f3780ee734ba60ce0e9ea0fc3e",
+      "redrive_requests|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "shortfall_reversal_approvals|1|dc37a1692cb569e89a94fe2b3106f96ea4e40d2e30ebd3b0b975d3dd9e447c99",
+      "shortfall_reversal_proposals|1|13b8058b9308cf90889e0c0fb5f14a8e68865e5e943480261321dce2e6e6aa95",
+      "signed_ingest_nonces|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signed_ingest_revocations|1|4ccce03a4309f2b10357f664b29291d272ca51a2031ba546246ef9fdf49c1b5a",
+      "source_events|18|137ab0a28cad3ef66c96e7fe8097ec3b213b59f0af5661a8d2502cf8354ccb70",
+      "source_key_rewraps|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "spring_session|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "spring_session_attributes|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tenants|2|2e8976e368cba3b8d4d96975de2431451d52a5ef812ae6dc7a0a7bf5ae85b7e9",
+      "work_failures|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "work_items|18|6dedc29cdf5d7eb645d31b1da15e8755d61fe64cc8dd520a0ec94fc03285bdb8",
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0",
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ]
+  },
+  "recovery": [
+    "{\"project\": \"verity-drill-cc7060da6b\", \"revision\": \"59b7160e16b663490e330a519c5b75d7b4d9a172\", \"image\": \"sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17\", \"rollback\": \"sha256:310ef196119e4e43785963c5a96ecfac78e7e87457cea900892f7d0d9076047d\", \"postgres\": \"sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59\"}",
+    "primary verified receipts and journals 1 minor 901 SQL 8/8",
+    "verified backup seconds 0.679 50448\t/var/lib/postgresql/backup",
+    "synchronous standby streaming",
+    "primary verified receipts and journals 2 minor 1000 SQL 8/8",
+    "restore point 0/4006A58",
+    "primary verified receipts and journals 3 minor 1001 SQL 8/8",
+    "PITR 1 verified_target seconds 1.408",
+    "restored verified receipts and journals 2 minor 1000 SQL 8/8",
+    "restored verified receipts and journals 3 minor 1007 SQL 8/8",
+    "PASS rollback authorization, receipt history and new posting",
+    "runtime worker blocked at journal write",
+    "pre-fault replay gap bytes 0",
+    "PASS partition alone insufficient for promotion",
+    "PASS resumed after promotion controller exit",
+    "fence and promote seconds 5.391",
+    "synchronous standby streaming",
+    "redundancy restored seconds 7.764",
+    "replica verified receipts and journals 5 minor 1041 SQL 8/8",
+    "failover through new posting seconds 14.625",
+    "rebuilt verified receipts and journals 5 minor 1041 SQL 8/8",
+    "child restore point 0/8000090",
+    "PASS synchronous commit waited for replacement standby restart",
+    "replica verified receipts and journals 6 minor 1072 SQL 8/8",
+    "rebuilt verified receipts and journals 6 minor 1072 SQL 8/8",
+    "child archive 000000020000000000000008 history 1\t0/5000CC0\tno recovery target specified",
+    "PASS stale timeline 1 copy refused writer eligibility",
+    "PASS rejected missing 00000002.history",
+    "PASS rejected missing 000000020000000000000008",
+    "PASS rejected truncated 000000020000000000000008",
+    "PITR 2 2026-12-13 09:31:19.46741+00 seconds 1.371",
+    "clock verified receipts and journals 5 minor 1041 SQL 8/8",
+    "PITR 2 after_failover seconds 2.655",
+    "child verified receipts and journals 5 minor 1041 SQL 8/8",
+    "child verified receipts and journals 6 minor 1052 SQL 8/8",
+    "PASS damaged physical backup rejected"
+  ],
+  "verification": {
+    "enterprise-gate-103": [
+      "db|sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+      "[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 90.23 s -- in com.verity.VerityPostgresIT",
+      "[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS",
+      "  \"replay_status\": 200,",
+      "  \"replay_status\": 200,",
+      "PASS: PostgreSQL restarted with persistent receipt IDs and financial effects.",
+      "    \"event_sha256\": \"31b507c27c59ce4546b4f006f90d11f65fda2731130844a88987819d9ca4b09f\",",
+      "  \"accepted\": 73,",
+      "  \"verified_journals\": 49,",
+      "  \"verified_payouts\": 4,",
+      "  \"canonical_sha256\": \"869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108\",",
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0",
+      "{\"fsync\": \"on\", \"payout_samples\": 4, \"postgres_version\": \"18.7 (Debian 18.7-1.pgdg13+5)\", \"synchronous_commit\": \"on\", \"default_transaction_isolation\": \"read committed\", \"negative_last_receipt_samples\": 0, \"last_receipt_to_final_decision_ms\": [74.795, 96.90785, 97.41197], \"first_receipt_to_final_decision_ms\": [1167.2945, 1353.5912999999998, 1377.74946]}",
+      "{\"verified_payment_projections\": 20}"
+    ],
+    "console104": [
+      "Evidence: .local/verity-console-effdc28495",
+      "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "db|sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+      "Browser workflow passed",
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "console106": [
+      "Evidence: .local/verity-console-5003a1232d",
+      "migrate|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "api|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "worker|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "api-peer|sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17",
+      "db|sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+      "Browser workflow passed",
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0",
+      "oidc_review_and_distinct_actors|0",
+      "fixture_journal|0",
+      "managed_keys_and_lineage|0",
+      "managed_key_retired|0",
+      "one_operator_revocation|0",
+      "rejected_delivery_not_persisted|0",
+      "rewrap_audited|0",
+      "old_ciphertext_remaining|0"
+    ]
+  }
+}

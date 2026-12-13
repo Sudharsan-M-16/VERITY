@@ -3,6 +3,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
@@ -415,8 +416,13 @@ grep -q PG_VERSION /tmp/check""")
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) != 4:
-        sys.exit("Usage: python3 verify/recovery_drill.py REVISION PREVIOUS_IMAGE FREE_SUBNET (assertions required)")
+    if not __debug__ or len(sys.argv) not in (4, 5):
+        sys.exit("Usage: python3 verify/recovery_drill.py REVISION PREVIOUS_IMAGE FREE_SUBNET [DATABASE_IMAGE_ID] (assertions required)")
+    if len(sys.argv) == 5:
+        postgres = sys.argv[4]
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", postgres) or docker(
+                "image", "inspect", "-f", "{{.Id}}", postgres) != postgres:
+            sys.exit("Expected a local immutable database image ID")
     try:
         drill(sys.argv[1], sys.argv[2])
     finally:

@@ -1,6 +1,7 @@
 
 [CmdletBinding()]
 param(
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$DatabaseImage,
     [string]$Distro = 'FedoraLinux-42',
     [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$DbPort = 55432,
@@ -42,6 +43,9 @@ services:
     ports:
       - "127.0.0.1:${DbPort}:5432"
 "@ | Set-Content -LiteralPath $override
+    if ($DatabaseImage) {
+        Add-Content -LiteralPath $override "    image: $DatabaseImage`n    pull_policy: never"
+    }
     if ($ProfileRun) {
         Add-Content -LiteralPath $override '    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on"]'
     }
@@ -66,6 +70,11 @@ networks:
     try {
         Invoke-DbCompose up -d --wait db
         $started = $true
+        if ($DatabaseImage) {
+            $actualDb = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-db-1"
+            if ($LASTEXITCODE -or $actualDb -cne $DatabaseImage) { throw 'Database image mismatch' }
+            "db|$actualDb" | Tee-Object "$run/database-image.txt"
+        }
         if ($UsePackagedBuild) {
             $jar = Get-FileHash 'target/verity-0.1.0-SNAPSHOT.jar' -Algorithm SHA256
             "Using existing packaged artifact SHA-256 $($jar.Hash)" | Tee-Object -FilePath "$run/package.txt"

@@ -93,3 +93,31 @@ Of 148 installed binaries, six PGDG packages were excluded from Debian matching 
 Disposable APT simulation against https://deb.debian.org/debian-security trixie-security main initially failed TLS verification. Retried with Fedora's public CA bundle mounted read-only and retained Debian keyring signature verification. See .local/pg102-sim.err and pg102-sim2.log. APT proposed 11 upgrades without additions or removals. Querying proposed source versions reduced the four corresponding advisory counts from 42 to 15 with no new IDs. This is a version comparison only. It leaves 133 matches across the proposed package set. No database deployment was modified.
 
 Verify package-specific impact and test a new immutable database image against migrations, runtime privileges, collation versions, logical and physical restore, HA and WAL drills. Check existing indexes for collation effects from the glibc update using an isolated copy.
+
+### Gate 103 database candidate
+
+[Installed versions, changed binaries, advisory IDs and test output](../evidence/2026-12-13-postgres-candidate.json) supplement the [original Debian register](../evidence/2026-12-13-postgres-osv.json). Apply candidate_replacements over original_packages to reconstruct the second inventory. On 13 December 2026 the Debian 13 OSV querybatch for 95 exact source revisions returned 133 candidate matches across 29 sources, down from 160 across 30. No new IDs appeared. Of 148 binaries, the signed security suite upgraded eleven. The versions of glibc, OpenSSL, shadow and libzstd accounted for 27 removed source/ID pairs. A removed match does not establish prior exploitability. glibc supports running processes and locale handling. Presence of OpenSSL, compression libraries or password tools alone does not establish use of affected functions. Six PGDG packages including server and client libraries remain outside this comparison. Check [Debian](https://security-tracker.debian.org/tracker/) and [PostgreSQL](https://www.postgresql.org/support/security/18/) for current applicability. No independent assessment.
+
+Rebuild in Fedora WSL from the repository root. BuildKit mounts a digest-pinned CA bundle only during installation. APT checks signed Debian metadata and package hashes. This uses the live security suite with exact version pins. A superseded version can block rebuilding. Do not relax signature checks or substitute a later package without requalification.
+
+```sh
+docker build --no-cache -t verity-postgres:18.7-u6 infra/postgres
+db=$(docker image inspect -f '{{.Id}}' verity-postgres:18.7-u6)
+# Use a stopped, cleanly shut down synthetic console project created on the original image.
+python3 verify/postgres_compat.py "$project" "$db"
+python3 verify/recovery_drill.py "$(git rev-parse 59b7160)" verity-local:e876d26 10.96.105.0/24 "$db"
+```
+
+Use a free subnet and the recorded local app images. Record the new database ID even when package revisions agree. On Windows pass the ID to PowerShell 7 in $db and use fresh unused networks and ports on subsequent runs. Set JAVA_HOME to JDK 21 and put its bin directory on PATH.
+
+```powershell
+$db = (wsl -d FedoraLinux-42 -- docker image inspect -f '{{.Id}}' verity-postgres:18.7-u6).Trim()
+$release = @{ReleaseRevision=(git rev-parse 59b7160); ReleaseImage='sha256:aa1f03584a872a19a84be9c40c8abc15c786a08810e0a2dec73180512f55fb17'; DatabaseImage=$db}
+./scripts/verify-local.ps1 -NetworkSubnet 10.96.103.0/24 -DbPort 55603 -HttpPort 58405 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify -DatabaseImage $db
+./scripts/verify-console.ps1 @release -NetworkSubnet 10.96.104.0/24 -HttpPort 58406
+./scripts/verify-console.ps1 @release -NetworkSubnet 10.96.106.0/24 -HttpPort 58407 -OidcPort 58408 -PeerPort 58409 -Staging
+```
+
+The first comparison stopped on the original cluster because template0 had no recorded version. Only a disconnected template0 marked as a template with a null version is exempted. Both copies of the synthetic fixture showed en_US.utf8 and 2.41 recorded and actual, 83 collatable indexes and identical fingerprints for 44 public tables, including one release and one reversal approval. Each logical restore matched the corresponding physical copy. pg_amcheck checked both databases on both images. No collation refresh or index rebuild was performed. This bounded test materializes sorted rows per table. Never apply it to production data.
+
+Keep the Compose digest 64c8b0d?9328 as the portable fallback until immutable distribution of the derivative and residual risk review. To revert an experiment stop its writers, use the original Compose configuration without DatabaseImage on a separate restored pre-change copy, compare acknowledged receipts, run invariants and verify a new synthetic posting before admitting work. Preserve the later WAL and reconcile intervening acknowledgments before any cutover. The drill exercised application rollback, not a live database downgrade.

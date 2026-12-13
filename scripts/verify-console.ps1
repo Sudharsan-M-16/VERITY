@@ -1,6 +1,7 @@
 #Requires -Version 7.2
 [CmdletBinding()]
 param(
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$DatabaseImage,
     [Parameter(Mandatory)][ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$HttpPort = 58167,
     [ValidateRange(1024,65535)][int]$OidcPort,
@@ -33,6 +34,7 @@ function Invoke-ConsoleCompose {
     if ($LASTEXITCODE) { throw "Compose failed for $project" }
 }
 try {
+    if ($DatabaseImage -and !$ReleaseRevision) { throw 'Database override requires a pinned release' }
     if ([bool]$ReleaseRevision -ne [bool]$ReleaseImage) { throw 'Provide both release revision and image ID' }
     New-Item -ItemType Directory -Path $run | Out-Null
     if ($ReleaseRevision) {
@@ -45,6 +47,9 @@ try {
         $releaseServices = @('migrate','api','worker')
         if ($PeerPort) { $releaseServices += 'api-peer' }
         'services:' | Set-Content "$run/release.yml"
+        if ($DatabaseImage) {
+            Add-Content "$run/release.yml" "  db:`n    image: $DatabaseImage`n    pull_policy: never"
+        }
         foreach ($service in $releaseServices) {
             "  ${service}: {image: '$tag', pull_policy: never}" | Add-Content "$run/release.yml"
         }
@@ -267,6 +272,11 @@ $peerHardening
         }
     } else {
         Invoke-ConsoleCompose up -d --build --wait *> "$run/compose.log"
+    }
+    if ($DatabaseImage) {
+        $actualDb = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-db-1"
+        if ($LASTEXITCODE -or $actualDb -cne $DatabaseImage) { throw 'Database image mismatch' }
+        "db|$actualDb" | Tee-Object "$run/database-image.txt"
     }
     'Compose services are ready' | Tee-Object -FilePath "$run/phases.txt" -Append
     if ($Staging) {

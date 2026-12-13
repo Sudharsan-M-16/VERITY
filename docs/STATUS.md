@@ -1,3 +1,7 @@
+# PostgreSQL candidate verified locally
+
+Started clean at 06f2773 on codex/verity-core. Application 59b7160 unchanged. Resolve this increment with git log -1 --format=%H -- docs/evidence/2026-12-13-postgres-candidate.json. [Results](RELEASE-GATES.md#database-package-regression-13-december-2026) and [commands](design/security-and-boundaries.md#gate-103-database-candidate). No default change, push, hosted execution or spend. V29 remains open. Next inspect compose.observability.yml and verify/ubuntu_notices.py for Grafana Noble coverage.
+
 # Database advisory follow-up
 
 Local codex/verity-core from 98c547e. Candidate 59b7160, gate evidence df54363. Resolve this checkpoint with git log -1 --format=%H -- docs/evidence/2026-12-13-postgres-osv.json. No push or hosted dispatch. Through df54363 the scan examined 12 outgoing trees, tip 435 entries with zero pattern findings, plus 352 local document link targets across ten guides. Heuristic coverage only. No running Docker containers on post-gate inspection. [Database findings](design/security-and-boundaries.md#gate-102-database-image) supersede the pending inventory. Original PRD unchanged.
