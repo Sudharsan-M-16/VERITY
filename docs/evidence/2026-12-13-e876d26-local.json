@@ -1,0 +1,90 @@
+{
+  "application": "e876d26ffb79999236b3c86bc48c643606b9af78",
+  "java": [
+    "[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0"
+  ],
+  "restart": [
+    "PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.",
+    "PASS: An accepted scoped run survived PostgreSQL restart and completed after workers restarted.",
+    "PASS: PostgreSQL restarted with persistent receipt IDs and financial effects."
+  ],
+  "browser": {
+    "allocation": {
+      "unique": "bc291c76-68a9-4f20-b07d-bcede1229a75",
+      "releaseId": "06b67631-cae0-43c5-9df1-d6ba606d65a6",
+      "stale": 409,
+      "ambiguous": 409,
+      "competing": 409,
+      "history": [
+        "MANUAL",
+        "RELEASED",
+        "AUTOMATIC"
+      ],
+      "ownershipOnlyDigest": "dd796492d4943470b44f8827ff1da2dd"
+    },
+    "orderId": "aab67c85-e272-445d-ab72-829747fa77fa",
+    "captureId": "85066964-5f95-4249-b172-3872728cfee4",
+    "proposalId": "c5543f7a-74eb-44fd-bb18-00d88e64ae99",
+    "journalCount": 5,
+    "reversalOf": "65154256-7bf4-4dc1-b80f-83bbac929aee",
+    "reportBeforeReversal": true,
+    "reversalMakerDenied": 403,
+    "reversalForeignLookup": 404,
+    "approvalRetry": 200,
+    "afterReversal": {
+      "receivableMinor": 100,
+      "bankMinor": 90,
+      "writeOffMinor": 0
+    },
+    "receivableMinor": 90,
+    "bankMinor": 90,
+    "writeOffMinor": 10,
+    "discrepancyMinor": 10,
+    "makerReview": 403,
+    "foreignLookup": 404,
+    "browserWriteDenials": 5,
+    "csvVerified": true,
+    "publishedPolicy": 2,
+    "recoveredRun": "ba7e36fa-9bc5-45c6-ba52-0bab7c75e614"
+  },
+  "sql": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ],
+  "browserSql": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ],
+  "models": [
+    "PASS ReceiptWorker exit=0 Progress(17) at 2026-12-13 09:49:52: 7,392 states generated, 1,741 distinct states found, 0 states left on queue. 7392 states generated, 1741 distinct states found, 0 states left on queue.",
+    "PASS PartialCommit exit=12 60 states generated, 45 distinct states found, 32 states left on queue.",
+    "PASS ShortfallPosting exit=0 35 states generated, 29 distinct states found, 0 states left on queue.",
+    "PASS PartialShortfall exit=12 9 states generated, 9 distinct states found, 3 states left on queue.",
+    "PASS PayoutReview exit=0 70 states generated, 62 distinct states found, 0 states left on queue.",
+    "PASS StalePayoutReview exit=12 51 states generated, 32 distinct states found, 17 states left on queue.",
+    "PASS MovementOwnership exit=0 167 states generated, 98 distinct states found, 0 states left on queue.",
+    "PASS DuplicateOwnership exit=12 54 states generated, 33 distinct states found, 18 states left on queue.",
+    "PASS AllocationRelease exit=0 16 states generated, 11 distinct states found, 0 states left on queue.",
+    "PASS StaleActiveClaim exit=12 11 states generated, 10 distinct states found, 1 states left on queue.",
+    "PASS CompensatingReversal exit=0 3 states generated, 3 distinct states found, 0 states left on queue.",
+    "PASS MissingReversalCredit exit=12 2 states generated, 2 distinct states found, 0 states left on queue."
+  ],
+  "policy": [
+    "PASS release checks: 2 accepted, 6 rejected",
+    "PASS 219 components including 79 nested jars",
+    "PASS local policy and inventory for e876d26ffb79999236b3c86bc48c643606b9af78"
+  ]
+}

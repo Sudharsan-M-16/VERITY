@@ -42,3 +42,5 @@ V20 [allocation workflow](RELEASE-GATES.md#allocation-browser-verification) veri
 [Seven finite replay trials](RESEARCH.md#replay-and-congestion-under-skewed-admission) VERIFIED_LOCALLY with bench/multitenant.py, bench/tenant_evidence.py and bench/compare_replay.py. Fourteen tenant histories matched. The tests reject changed receipt identities, financial or ownership digests, missing controls and incorrect transport counts. Long-duration fairness and server overload protection remain open.
 
 V26 [50/s paired evidence](RESEARCH.md#lower-rate-paired-replay-trial) at 940eab5. Two independently verified finite trials, 16 zero invariant counts. Control outer shell exit anomaly retained. Long soak pending.
+
+V26/V27/V29 local evidence at [e876d26](RELEASE-CANDIDATE.md#enterprise-storage-recovery-candidate). [Active storage outage](RESEARCH.md#active-storage-outage) recovered 3650 receipts with eight zero checks after 22 storage rejections. Six size-limit checks passed. Remaining limits include sustained overload, queue admission policy, external security review and host loss.

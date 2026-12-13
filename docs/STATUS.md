@@ -1,3 +1,17 @@
+# Local recovery candidate - 2026-12-13
+
+Clean start 940eab5 on codex/verity-core. Low-rate pair 8072c90, outage harness 0718d8a, corrected application e876d26ffb79999236b3c86bc48c643606b9af78. Resolve the evidence commit with git log -1 --format=%H -- docs/evidence/2026-12-13-e876d26-local.json. Published reference unchanged locally at verity/main 5b315bb. No push or hosted job. [Candidate](RELEASE-CANDIDATE.md), [trial and failure](RESEARCH.md#active-storage-outage), [filtered logs](evidence/2026-12-13-e876d26-local.json). No live FX changes. Earlier continuation entries below are historical.
+
+All 50 Java and 38 Python tests passed, six TLC passes and six mutations detected. Successful workloads 88, 89 and 91, packaged gate 94 and basic browser 95 returned 40 zero SQL counts total. Control outer shell caveat in RESEARCH. Retain .local logs and stopped projects. Browser headroom fell to 673,632 KiB with one instance. Trial 91 reached 615,892 KiB. Avoid concurrent load, larger workloads and two-instance staging until sufficient headroom for another JVM and Keycloak beyond the measured single-instance footprint. Check Windows free memory, WSL free -m and df -h /, Docker ps, subnet and ports. Next run in a fresh child shell with unused ports.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.96.0/24 -HttpPort 58396 -OidcPort 58397 -PeerPort 58398 -Staging *> .local/console96.log; exit $LASTEXITCODE
+```
+
+Require native exit zero, both API instances, OIDC, MFA, session sharing and revocation, logout, rewrap and all 16 SQL counts zero. Save sanitized evidence. Long soak, queue admission policy, advisory scans, independent review, protected hosting and off-host DR remain open.
+
 # Outage remediation
 
 Trial 90 at 0718d8a failed after a planned stop during insert. API logs showed SQLSTATE 57P01 and TransactionSystemException during JDBC rollback masking DataAccessResourceFailureException. Client saw 403 then WinError 32 while cleaning the open NDJSON stream. Retain .local/replay-90.log and stopped verity-check-c2d77c5e5d. Targeted Maven test reproduced unhandled failure, then caught invalid multiline batch fixture (400). With valid NDJSON both endpoints return sanitized 503. See .local/storage-failure-{red,green,green2}.log. Python 37 passed. Next repeat below with 91 substituted for 90.

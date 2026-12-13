@@ -33,6 +33,29 @@ class TenantPacingTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(trials)
 
+    def test_recovery_preserves_control_financial_and_ownership_results(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        control, trial = [read(root / f"2026-12-13-replay-{i}.json") for i in (89, 91)]
+        self.assertEqual(control["configuration"]["input"], trial["configuration"]["input"])
+        self.assertEqual(control["invariant_counts"], trial["invariant_counts"])
+        self.assertEqual(len(trial["invariant_counts"]), 8)
+        self.assertTrue(all(line.endswith("|0") for line in trial["invariant_counts"]))
+        report = trial["results"]
+        validate_outage(trial["configuration"], report["database_outage"], report["tenants"])
+        for record in (control, trial):
+            self.assertEqual(len(record["progress"]), 2)
+            self.assertEqual({row["tenant"] for row in record["progress"]},
+                             set(control["configuration"]["input"]["tenant_event_counts"]))
+        expected = {row["tenant"]: row["durable"] for row in control["progress"]}
+        for row in trial["progress"]:
+            tenant = row["tenant"]
+            self.assertEqual(row["durable"], expected[tenant])
+            self.assertEqual(row["done"], expected[tenant]["facts"])
+            item = report["tenants"][tenant]
+            self.assertEqual(item["size_rejections_413"], 3)
+            for field in ("canonical_sha256", "verified_journals", "verified_payouts", "verified_payments"):
+                self.assertEqual(item[field], control["results"]["tenants"][tenant][field])
+
     def test_active_outage_evidence(self):
         config = dict(project="fixture")
         outage = dict(victim="fixture-db-1", state="exited:0", stopped_s=1, ready_s=9, before=dict(DONE=301))

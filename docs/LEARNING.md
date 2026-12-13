@@ -47,3 +47,7 @@ Read [the drill](../verify/recovery_drill.py) and predict the balances at the ba
 ### Candidate defence exercise
 
 Use bench/replay_profile.py and the retained plans to explain why four hash batches can generate many gigabytes of cumulative writes on a smaller database. Compare both trial orders before attributing any throughput change. Then trace shortfallPanel through ShortfallReversals.approve and the original journal link. Predict the second approval response, debit and credit, bank balance and foreign lookup before reading the [fixture](evidence/2026-12-12-reversal.json). Explain why a release of ownership would require different assertions. No owner attempt recorded.
+
+## Diagnose a failed acknowledgment
+
+Trace EventController.accept, Receipts.accept and ObservationSpool.observe. Explain how SQLSTATE 57P01 can produce a rollback exception and why changing an event identity on retry risks a second effect. Compare trials 89 and 91. Identify which clocks include backoff and which omit admission waiting. Exercise on a disposable copy of trial 91 evidence by increasing total_attempts without changing any outcomes. Predict the invariant violated in validate_outage before running it. Explain why a per-item batch commit requires different retry accounting. Owner exercise pending.

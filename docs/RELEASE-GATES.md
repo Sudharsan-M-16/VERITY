@@ -70,3 +70,5 @@ The earlier combined wrapper exit 1 remains unexplained. A new checked PowerShel
 Offline comparison previously accepted four isolated edits to aggregate rate, invariant output, done count and duplicate count. All four now rejected. The seven saved reports passed the comparison command in RESEARCH. Python discovery passed all 36 tests with no skips. Consistency checks cannot detect all coordinated edits.
 
 V26 [50/s paired evidence](RESEARCH.md#lower-rate-paired-replay-trial) at 940eab5. Two independently verified finite trials, 16 zero invariant counts. Control outer shell exit anomaly retained. Long soak pending.
+
+V26/V27/V29 local evidence at [e876d26](RELEASE-CANDIDATE.md#enterprise-storage-recovery-candidate). [Active storage outage](RESEARCH.md#active-storage-outage) recovered 3650 receipts with eight zero checks after 22 storage rejections. Six size-limit checks passed. Remaining limits include sustained overload, queue admission policy, external security review and host loss.

@@ -52,3 +52,5 @@ VERIFIED_LOCALLY for [reversal and traceability](evidence/2026-12-12-reversal.js
 V26/V27 local follow-up, 2026-12-13. [Restart and evidence controls](RELEASE-GATES.md#replay-restart-and-release-exit-codes) cover real outage recovery, four report mutations and missing-image failure propagation. Prior image 02475ae only. No hosted or independent qualification.
 
 V26 [50/s paired evidence](RESEARCH.md#lower-rate-paired-replay-trial) at 940eab5. Two independently verified finite trials, 16 zero invariant counts. Control outer shell exit anomaly retained. Long soak pending.
+
+V26/V27/V29 local evidence at [e876d26](RELEASE-CANDIDATE.md#enterprise-storage-recovery-candidate). [Active storage outage](RESEARCH.md#active-storage-outage) recovered 3650 receipts with eight zero checks after 22 storage rejections. Six size-limit checks passed. Remaining limits include sustained overload, queue admission policy, external security review and host loss.

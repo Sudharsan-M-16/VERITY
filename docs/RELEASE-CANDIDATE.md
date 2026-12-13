@@ -1,3 +1,26 @@
+# Enterprise storage recovery candidate
+
+Application e876d26ffb79999236b3c86bc48c643606b9af78 on codex/verity-core. Local, synthetic INR, single-host PostgreSQL 18.7. Original MASTER_PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378. No hosted deployment or independent approval. This checkpoint does not close V29.
+
+[Trial 91 and failed predecessor](RESEARCH.md#active-storage-outage) and [security scope](design/security-and-boundaries.md#admission-probes-on-e876d26). Tests include single and batch MVC rollback errors plus real interrupted single-event intake. Historical 100k remains 1d6311b only. HA and PITR evidence remains same-host historical. General FX is review-only.
+
+From repository root with PowerShell 7 and JDK 21 as below, run the December 12 recipe with these changes. Check native exit codes separately. Preserve logs in .local.
+
+- verify-local on subnet 10.96.94.0/24, DbPort 55594, HttpPort 58394, Durability, SmokePayments 20, SmokeSeed 81, DatabaseVerify. Exit 0, seven unit and 43 integration passed, zero failures, errors or skips. PostgreSQL 503, restart, run recovery, receipt replay and eight zero invariants. 20 projections, four payouts, 49 journals. Digest 869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108 in enterprise-gate-94.log.
+- Python discovery passed 37 at the harness change and 38 including the saved outage comparison in the evidence follow-up. Six TLC models passed and all six expected counterexamples detected, tlc-e876d26.log. Application revision tree audit 422 entries with zero pattern hits. This excludes review of history, exploitability or human judgment.
+- wsl -d FedoraLinux-42 -- sh scripts/build-local-release.sh e876d26 then ./scripts/verify-local-provenance.ps1 -Revision e876d26. Exit 0. Eight policy cases. Repeated inventory matched, temporary signer accepted, stranger and altered input rejected. Logs build-e876d26.log and provenance-e876d26.log. [Inventory](evidence/2026-12-13-e876d26-bom.json) has 219 components including 79 nested jars. Fixture signature and public verification material retained locally in provenance-7vodYr3K. No durable signer trust or CVE clearance.
+
+- Basic Edge via verify-console.ps1 -NetworkSubnet 10.96.95.0/24 -HttpPort 58395 exited 0. Stale, ambiguous and competing proposals returned 409. History MANUAL, RELEASED, AUTOMATIC. Eight SQL counts zero. [Filtered gate results](evidence/2026-12-13-e876d26-local.json) from console95.log, enterprise-gate-94.log, tlc-e876d26.log and provenance-e876d26.log. First Windows PowerShell JSON formatter was stopped for excessive resource use. Extracted selected log lines in Python and checked counts. Two-instance identity remains historical due to host pressure.
+
+Artifact | SHA-256
+---|---
+Git build archive | 5e06bdf59826dd74cb4d0c5e350bdfbb40d63e22864cfe43959856ade8e69e53
+Docker image ID | 310ef196119e4e43785963c5a96ecfac78e7e87457cea900892f7d0d9076047d
+Application JAR | 35eefa358af78c0d5b7da7d0357f4b3808c581dd08bd2bc751ab6c485fe7623c
+Inventory | 86704fab0a8677039badf81b0ec074af701ed5760efc596a67cffbe6f76782ec
+
+Earlier sections are historical evidence.
+
 # Enterprise allocation qualification
 
 Console source 018b591, workload source 3d58718. The [allocation extension](RELEASE-GATES.md#allocation-browser-verification) supersedes the previous UI gap below. [Paced admission and recovery](RESEARCH.md#paced-tenant-trials) cover finite bursts. The previous inventory remains specific to 0ac8f83. Hosted Enterprise verification and independent review remain open.
@@ -16,7 +39,7 @@ Console source 018b591, workload source 3d58718. The [allocation extension](RELE
 
 The combined Windows command returned exit 1 despite the final inventory PASS output. Its redirected stream contained WSL duplicate configuration warnings and expected negative signature messages. The wrapper exit cause was not isolated. Repeated policy and provenance separately using the existing image with an explicit native exit check, which returned 0. Both inventories were byte-identical. The local fixture signer is ephemeral. The BOM is neither a vulnerability scan nor a protected release attestation. No hosted Enterprise run.
 
-# Enterprise local candidate · 2026-12-12
+# Enterprise local candidate Â· 2026-12-12
 
 Application source `0ac8f83bcad33696c72f3026d118906ef7be1c21` on codex/verity-core. [Filtered gate output](evidence/2026-12-12-rc.json) and [CycloneDX inventory](evidence/2026-12-12-rc-bom.json). Release qualification remains open. No Enterprise hosted run, production deployment or independent approval. The archive digest identifies build inputs. Byte-identical independent rebuilds have not been demonstrated.
 
@@ -51,10 +74,10 @@ Public release `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a` contains the verified 
 
 | Scope | Tested revision | Local result | Evidence and remaining limits |
 | --- | --- | --- | --- |
-| Original financial core, V14 scoped execution and V15 governance | Java application ancestry `a15250b` | 6 Java unit and 43 PostgreSQL integration tests passed on the December 8 rerun. | [Traceability](REQUIREMENTS-MATRIX.md) · [Financial fixtures and exact commands](STATUS.md). Compensating reversal applies to the established shortfall policy. |
-| V16 source authentication | `a15250b` | Scoped HMAC, nonce replay, rotation and revocation verified in PostgreSQL. | [Security boundaries](design/security-and-boundaries.md) · [Signing ADR](adr/0013-signed-ingestion.md). Supported signed contract covers single-event INR intake. General FX is deferred. |
-| V17 full financial verification | `346ead5`, `ed81453`, `23766e0` | The application passed 100k. The updated disk-backed path passed 10k and a balanced two-tenant 1k. All eight SQL checks were zero. Python 16/16. | [Scale](evidence/2026-12-08-v17-100k.md) · [Collector and resource preflight](evidence/2026-12-08-bounded-collection.md). 1M deferred. |
-| V18 deployment and restoration | `ec396b7` | Independent database cluster restored 27 table digests, eight SQL checks, restricted runtime authorization and a historical receipt through a running API. Patched monitoring smoke passed. | [Recovery](evidence/2026-12-08-off-cluster-restore.md) · [Operations](OPERATIONS-RUNBOOK.md) · [Advisory review](evidence/2026-12-08-container-advisories.md). Full OS package correlation and off-host recovery are pending. |
-| V19 documentation and independent reproduction | This manifest and its links | Traceability and scorecard updated for locally exercised capabilities. | [System architecture](architecture/system-overview.md) · [Correctness and performance research](RESEARCH.md) · [Reproduction](EXTERNAL-REPRODUCTION.md) · [Demo](DEMO.md) · [Interview guide](../learning/VERITY-INTERVIEW-GUIDE.md) · [Portfolio claims](CLAIMS.md). External review, owner exercises, and hosted verification of the current candidate remain pending. |
+| Original financial core, V14 scoped execution and V15 governance | Java application ancestry `a15250b` | 6 Java unit and 43 PostgreSQL integration tests passed on the December 8 rerun. | [Traceability](REQUIREMENTS-MATRIX.md) Â· [Financial fixtures and exact commands](STATUS.md). Compensating reversal applies to the established shortfall policy. |
+| V16 source authentication | `a15250b` | Scoped HMAC, nonce replay, rotation and revocation verified in PostgreSQL. | [Security boundaries](design/security-and-boundaries.md) Â· [Signing ADR](adr/0013-signed-ingestion.md). Supported signed contract covers single-event INR intake. General FX is deferred. |
+| V17 full financial verification | `346ead5`, `ed81453`, `23766e0` | The application passed 100k. The updated disk-backed path passed 10k and a balanced two-tenant 1k. All eight SQL checks were zero. Python 16/16. | [Scale](evidence/2026-12-08-v17-100k.md) Â· [Collector and resource preflight](evidence/2026-12-08-bounded-collection.md). 1M deferred. |
+| V18 deployment and restoration | `ec396b7` | Independent database cluster restored 27 table digests, eight SQL checks, restricted runtime authorization and a historical receipt through a running API. Patched monitoring smoke passed. | [Recovery](evidence/2026-12-08-off-cluster-restore.md) Â· [Operations](OPERATIONS-RUNBOOK.md) Â· [Advisory review](evidence/2026-12-08-container-advisories.md). Full OS package correlation and off-host recovery are pending. |
+| V19 documentation and independent reproduction | This manifest and its links | Traceability and scorecard updated for locally exercised capabilities. | [System architecture](architecture/system-overview.md) Â· [Correctness and performance research](RESEARCH.md) Â· [Reproduction](EXTERNAL-REPRODUCTION.md) Â· [Demo](DEMO.md) Â· [Interview guide](../learning/VERITY-INTERVIEW-GUIDE.md) Â· [Portfolio claims](CLAIMS.md). External review, owner exercises, and hosted verification of the current candidate remain pending. |
 
 The verified release candidate is `5d0088a86f076b77992667782a0167a3e44c853c`. The original product specification SHA-256 is `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Local verification uses synthetic fixtures, loopback ports and disposable Compose projects. The maintenance phase focuses on independent reproduction and owner-led technical mastery. The optional million-payment run and broker integration remain deferred.
