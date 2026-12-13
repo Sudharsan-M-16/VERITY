@@ -1,0 +1,634 @@
+{
+  "image": "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+  "distribution": "Debian:13",
+  "installed_binaries": 148,
+  "pgdg_exclusions": {
+    "libpq5": "19.0-2.pgdg13+1",
+    "postgresql-18": "18.7-1.pgdg13+5",
+    "postgresql-18-jit": "18.7-1.pgdg13+5",
+    "postgresql-client-18": "18.7-1.pgdg13+5",
+    "postgresql-client-common": "297.pgdg13+1",
+    "postgresql-common": "297.pgdg13+1"
+  },
+  "osv_source_versions": {
+    "acl": {
+      "version": "2.3.2-2",
+      "ids": [
+        "DEBIAN-CVE-2026-54369",
+        "DEBIAN-CVE-2026-54370"
+      ]
+    },
+    "adduser": {
+      "version": "3.152",
+      "ids": []
+    },
+    "apparmor": {
+      "version": "4.1.0-1",
+      "ids": []
+    },
+    "apt": {
+      "version": "3.0.4",
+      "ids": [
+        "DEBIAN-CVE-2011-3374"
+      ]
+    },
+    "attr": {
+      "version": "1:2.5.2-3",
+      "ids": [
+        "DEBIAN-CVE-2026-54371"
+      ]
+    },
+    "audit": {
+      "version": "1:4.0.2-2+deb13u1",
+      "ids": []
+    },
+    "base-files": {
+      "version": "13.8+deb13u8",
+      "ids": []
+    },
+    "base-passwd": {
+      "version": "3.6.7",
+      "ids": []
+    },
+    "bash": {
+      "version": "5.2.37-2",
+      "ids": []
+    },
+    "bzip2": {
+      "version": "1.0.8-6",
+      "ids": [
+        "DEBIAN-CVE-2026-42250"
+      ]
+    },
+    "cdebconf": {
+      "version": "0.280",
+      "ids": []
+    },
+    "coreutils": {
+      "version": "9.7-3",
+      "ids": [
+        "DEBIAN-CVE-2017-18018",
+        "DEBIAN-CVE-2025-5278",
+        "DEBIAN-CVE-2026-56391",
+        "DEBIAN-CVE-2026-56392"
+      ]
+    },
+    "cyrus-sasl2": {
+      "version": "2.1.28+dfsg1-9",
+      "ids": [
+        "DEBIAN-CVE-2026-107161",
+        "DEBIAN-CVE-2026-129483"
+      ]
+    },
+    "dash": {
+      "version": "0.5.12-12",
+      "ids": [
+        "DEBIAN-CVE-2026-102473",
+        "DEBIAN-CVE-2026-102474"
+      ]
+    },
+    "db5.3": {
+      "version": "5.3.28+dfsg2-9",
+      "ids": []
+    },
+    "debconf": {
+      "version": "1.5.91",
+      "ids": []
+    },
+    "debian-archive-keyring": {
+      "version": "2025.1",
+      "ids": []
+    },
+    "debianutils": {
+      "version": "5.23.2",
+      "ids": []
+    },
+    "diffutils": {
+      "version": "1:3.10-4",
+      "ids": [
+        "DEBIAN-CVE-2026-53910"
+      ]
+    },
+    "dpkg": {
+      "version": "1.22.22",
+      "ids": [
+        "DEBIAN-CVE-2026-91094"
+      ]
+    },
+    "e2fsprogs": {
+      "version": "1.47.2-3",
+      "ids": []
+    },
+    "findutils": {
+      "version": "4.10.0-3",
+      "ids": []
+    },
+    "gcc-14": {
+      "version": "14.2.0-19",
+      "ids": [
+        "DEBIAN-CVE-2026-102010",
+        "DEBIAN-CVE-2026-114690",
+        "DEBIAN-CVE-2026-114691",
+        "DEBIAN-CVE-2026-115455",
+        "DEBIAN-CVE-2026-115456",
+        "DEBIAN-CVE-2026-125709",
+        "DEBIAN-CVE-2026-95619"
+      ]
+    },
+    "gdbm": {
+      "version": "1.24-2",
+      "ids": []
+    },
+    "glibc": {
+      "version": "2.41-12+deb13u5",
+      "ids": [
+        "DEBIAN-CVE-2010-4756",
+        "DEBIAN-CVE-2018-20796",
+        "DEBIAN-CVE-2019-1010022",
+        "DEBIAN-CVE-2019-1010023",
+        "DEBIAN-CVE-2019-1010024",
+        "DEBIAN-CVE-2019-1010025",
+        "DEBIAN-CVE-2019-9192",
+        "DEBIAN-CVE-2026-100290",
+        "DEBIAN-CVE-2026-115819",
+        "DEBIAN-CVE-2026-121757",
+        "DEBIAN-CVE-2026-121758",
+        "DEBIAN-CVE-2026-124024",
+        "DEBIAN-CVE-2026-126765",
+        "DEBIAN-CVE-2026-136270",
+        "DEBIAN-CVE-2026-145112",
+        "DEBIAN-CVE-2026-146837",
+        "DEBIAN-CVE-2026-146838",
+        "DEBIAN-CVE-2026-148716",
+        "DEBIAN-CVE-2026-84243",
+        "DSA-6693-1"
+      ]
+    },
+    "gmp": {
+      "version": "2:6.3.0+dfsg-3",
+      "ids": []
+    },
+    "gnupg2": {
+      "version": "2.4.7-21+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2022-3219",
+        "DEBIAN-CVE-2025-68972",
+        "DEBIAN-CVE-2026-105712",
+        "DEBIAN-CVE-2026-24882",
+        "DEBIAN-CVE-2026-57062"
+      ]
+    },
+    "gnutls28": {
+      "version": "3.8.9-3+deb13u4",
+      "ids": [
+        "DEBIAN-CVE-2011-3389",
+        "DEBIAN-CVE-2026-127039",
+        "DEBIAN-CVE-2026-127040",
+        "DEBIAN-CVE-2026-127231",
+        "DEBIAN-CVE-2026-67693",
+        "DEBIAN-CVE-2026-88647",
+        "DEBIAN-CVE-2026-88648",
+        "DEBIAN-CVE-2026-95184",
+        "DEBIAN-CVE-2026-95210"
+      ]
+    },
+    "grep": {
+      "version": "3.11-4",
+      "ids": []
+    },
+    "gzip": {
+      "version": "1.13-1+deb13u1",
+      "ids": []
+    },
+    "hostname": {
+      "version": "3.25",
+      "ids": []
+    },
+    "icu": {
+      "version": "76.1-4",
+      "ids": []
+    },
+    "init-system-helpers": {
+      "version": "1.69~deb13u1",
+      "ids": []
+    },
+    "keyutils": {
+      "version": "1.6.3-6",
+      "ids": []
+    },
+    "krb5": {
+      "version": "1.21.3-5+deb13u2",
+      "ids": [
+        "DEBIAN-CVE-2018-5709",
+        "DEBIAN-CVE-2024-26458",
+        "DEBIAN-CVE-2024-26461",
+        "DEBIAN-CVE-2026-107708",
+        "DEBIAN-CVE-2026-107778"
+      ]
+    },
+    "less": {
+      "version": "668-1",
+      "ids": []
+    },
+    "libassuan": {
+      "version": "3.0.2-2",
+      "ids": []
+    },
+    "libbsd": {
+      "version": "0.12.2-2",
+      "ids": []
+    },
+    "libcap-ng": {
+      "version": "0.8.5-4",
+      "ids": []
+    },
+    "libcap2": {
+      "version": "1:2.75-10+deb13u1",
+      "ids": []
+    },
+    "libedit": {
+      "version": "3.1-20250104-1",
+      "ids": []
+    },
+    "libffi": {
+      "version": "3.4.8-2",
+      "ids": []
+    },
+    "libgcrypt20": {
+      "version": "1.11.0-7+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2018-6829",
+        "DEBIAN-CVE-2024-2236"
+      ]
+    },
+    "libgpg-error": {
+      "version": "1.51-4",
+      "ids": []
+    },
+    "libidn2": {
+      "version": "2.3.8-2",
+      "ids": []
+    },
+    "libjson-perl": {
+      "version": "4.10000-1",
+      "ids": []
+    },
+    "libksba": {
+      "version": "1.6.7-2",
+      "ids": []
+    },
+    "libmd": {
+      "version": "1.1.0-2",
+      "ids": []
+    },
+    "libseccomp": {
+      "version": "2.6.0-2",
+      "ids": []
+    },
+    "libselinux": {
+      "version": "3.8.1-1",
+      "ids": []
+    },
+    "libsemanage": {
+      "version": "3.8.1-1",
+      "ids": []
+    },
+    "libsepol": {
+      "version": "3.8.1-1",
+      "ids": []
+    },
+    "libtasn1-6": {
+      "version": "4.20.0-2+deb13u1",
+      "ids": []
+    },
+    "libtext-charwidth-perl": {
+      "version": "0.04-11",
+      "ids": []
+    },
+    "libtext-wrapi18n-perl": {
+      "version": "0.06-10",
+      "ids": []
+    },
+    "libunistring": {
+      "version": "1.3-2",
+      "ids": []
+    },
+    "liburing": {
+      "version": "2.9-1",
+      "ids": []
+    },
+    "libxcrypt": {
+      "version": "1:4.4.38-1",
+      "ids": []
+    },
+    "libxml2": {
+      "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "ids": [
+        "DEBIAN-CVE-2026-11979",
+        "DEBIAN-CVE-2026-137067",
+        "DEBIAN-CVE-2026-137068",
+        "DEBIAN-CVE-2026-137069",
+        "DEBIAN-CVE-2026-137072",
+        "DEBIAN-CVE-2026-137073",
+        "DEBIAN-CVE-2026-137074",
+        "DEBIAN-CVE-2026-137075",
+        "DEBIAN-CVE-2026-137082",
+        "DEBIAN-CVE-2026-6653",
+        "DEBIAN-CVE-2026-74860",
+        "DEBIAN-CVE-2026-76781",
+        "DEBIAN-CVE-2026-86138",
+        "DEBIAN-CVE-2026-86140",
+        "DEBIAN-CVE-2026-86141",
+        "DEBIAN-CVE-2026-86142",
+        "DEBIAN-CVE-2026-86143",
+        "DEBIAN-CVE-2026-86144"
+      ]
+    },
+    "libxslt": {
+      "version": "1.1.35-1.2+deb13u3",
+      "ids": [
+        "DEBIAN-CVE-2015-9019",
+        "DEBIAN-CVE-2025-10911",
+        "DEBIAN-CVE-2025-11731"
+      ]
+    },
+    "libzstd": {
+      "version": "1.5.7+dfsg-1",
+      "ids": [
+        "DEBIAN-CVE-2026-124851",
+        "DSA-6657-1"
+      ]
+    },
+    "llvm-toolchain-19": {
+      "version": "1:19.1.7-3",
+      "ids": [
+        "DEBIAN-CVE-2024-7883",
+        "DEBIAN-CVE-2026-13573",
+        "DEBIAN-CVE-2026-13574"
+      ]
+    },
+    "lz4": {
+      "version": "1.10.0-4",
+      "ids": []
+    },
+    "mawk": {
+      "version": "1.3.4.20250131-1",
+      "ids": []
+    },
+    "ncurses": {
+      "version": "6.5+20250216-2",
+      "ids": [
+        "DEBIAN-CVE-2025-6141",
+        "DEBIAN-CVE-2025-69720"
+      ]
+    },
+    "netbase": {
+      "version": "6.5",
+      "ids": []
+    },
+    "nettle": {
+      "version": "3.10.1-1",
+      "ids": []
+    },
+    "npth": {
+      "version": "1.8-3",
+      "ids": []
+    },
+    "nss-wrapper": {
+      "version": "1.1.16-1",
+      "ids": []
+    },
+    "numactl": {
+      "version": "2.0.19-1",
+      "ids": []
+    },
+    "openldap": {
+      "version": "2.6.10+dfsg-1",
+      "ids": [
+        "DEBIAN-CVE-2015-3276",
+        "DEBIAN-CVE-2017-14159",
+        "DEBIAN-CVE-2017-17740",
+        "DEBIAN-CVE-2020-15719",
+        "DEBIAN-CVE-2026-22185"
+      ]
+    },
+    "openssl": {
+      "version": "3.5.9-1~deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2026-107493",
+        "DEBIAN-CVE-2026-107494",
+        "DEBIAN-CVE-2026-107496",
+        "DEBIAN-CVE-2026-120666",
+        "DEBIAN-CVE-2026-121481",
+        "DEBIAN-CVE-2026-121482",
+        "DEBIAN-CVE-2026-124709",
+        "DEBIAN-CVE-2026-35190",
+        "DEBIAN-CVE-2026-84785",
+        "DEBIAN-CVE-2026-84786",
+        "DEBIAN-CVE-2026-88822",
+        "DEBIAN-CVE-2026-88823",
+        "DEBIAN-CVE-2026-95690",
+        "DEBIAN-CVE-2026-95691",
+        "DEBIAN-CVE-2026-95692",
+        "DSA-6682-1"
+      ]
+    },
+    "p11-kit": {
+      "version": "0.25.5-3",
+      "ids": [
+        "DEBIAN-CVE-2026-13757",
+        "DEBIAN-CVE-2026-18938"
+      ]
+    },
+    "pam": {
+      "version": "1.7.0-5",
+      "ids": [
+        "DEBIAN-CVE-2025-8941",
+        "DEBIAN-CVE-2026-137898",
+        "DEBIAN-CVE-2026-54411"
+      ]
+    },
+    "pcre2": {
+      "version": "10.46-1~deb13u3",
+      "ids": []
+    },
+    "perl": {
+      "version": "5.40.1-6+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2011-4116",
+        "DEBIAN-CVE-2026-148636",
+        "DEBIAN-CVE-2026-15534",
+        "DEBIAN-CVE-2026-40558",
+        "DEBIAN-CVE-2026-82560",
+        "DEBIAN-CVE-2026-9538"
+      ]
+    },
+    "pinentry": {
+      "version": "1.3.1-2",
+      "ids": []
+    },
+    "procps": {
+      "version": "2:4.0.4-9",
+      "ids": []
+    },
+    "readline": {
+      "version": "8.2-6",
+      "ids": []
+    },
+    "rust-sequoia-sqv": {
+      "version": "1.3.0-3",
+      "ids": []
+    },
+    "sed": {
+      "version": "4.9-2+deb13u1",
+      "ids": []
+    },
+    "sensible-utils": {
+      "version": "0.0.25",
+      "ids": []
+    },
+    "shadow": {
+      "version": "1:4.17.4-2",
+      "ids": [
+        "DEBIAN-CVE-2007-5686",
+        "DEBIAN-CVE-2024-56433",
+        "DEBIAN-CVE-2026-135901",
+        "DSA-6661-1"
+      ]
+    },
+    "sqlite3": {
+      "version": "3.46.1-7+deb13u2",
+      "ids": [
+        "DEBIAN-CVE-2021-45346",
+        "DEBIAN-CVE-2025-70873",
+        "DEBIAN-CVE-2026-119371",
+        "DEBIAN-CVE-2026-119372",
+        "DEBIAN-CVE-2026-119373",
+        "DEBIAN-CVE-2026-119374",
+        "DEBIAN-CVE-2026-119375",
+        "DEBIAN-CVE-2026-119376",
+        "DEBIAN-CVE-2026-119377",
+        "DEBIAN-CVE-2026-119378",
+        "DEBIAN-CVE-2026-119379",
+        "DEBIAN-CVE-2026-119586",
+        "DEBIAN-CVE-2026-119591",
+        "DEBIAN-CVE-2026-145576",
+        "DEBIAN-CVE-2026-145577",
+        "DEBIAN-CVE-2026-50812",
+        "DEBIAN-CVE-2026-50813"
+      ]
+    },
+    "ssl-cert": {
+      "version": "1.1.3",
+      "ids": []
+    },
+    "systemd": {
+      "version": "257.13-1~deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2013-4392",
+        "DEBIAN-CVE-2023-31437",
+        "DEBIAN-CVE-2023-31438",
+        "DEBIAN-CVE-2023-31439",
+        "DEBIAN-CVE-2026-15059",
+        "DEBIAN-CVE-2026-16742"
+      ]
+    },
+    "sysvinit": {
+      "version": "3.14-4",
+      "ids": []
+    },
+    "tar": {
+      "version": "1.35+dfsg-3.1",
+      "ids": [
+        "DEBIAN-CVE-2005-2541",
+        "DEBIAN-CVE-2026-18477",
+        "DEBIAN-CVE-2026-18508",
+        "DEBIAN-CVE-2026-5704"
+      ]
+    },
+    "tzdata": {
+      "version": "2026f-0+deb13u1",
+      "ids": []
+    },
+    "ucf": {
+      "version": "3.0052",
+      "ids": []
+    },
+    "util-linux": {
+      "version": "2.41.5-0+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2022-0563",
+        "DEBIAN-CVE-2026-3184",
+        "DEBIAN-CVE-2026-76642",
+        "DEBIAN-CVE-2026-78408",
+        "DEBIAN-CVE-2026-78409",
+        "DEBIAN-CVE-2026-78410"
+      ]
+    },
+    "xxhash": {
+      "version": "0.8.3-2",
+      "ids": []
+    },
+    "xz-utils": {
+      "version": "5.8.1-1+deb13u2",
+      "ids": []
+    },
+    "z3": {
+      "version": "4.13.3-1",
+      "ids": []
+    },
+    "zlib": {
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "ids": []
+    }
+  },
+  "simulated_upgrades": {
+    "libc6": "2.41-12+deb13u6",
+    "libc-bin": "2.41-12+deb13u6",
+    "login.defs": "1:4.17.4-2+deb13u1",
+    "passwd": "1:4.17.4-2+deb13u1",
+    "openssl-provider-legacy": "3.5.10-1~deb13u1",
+    "libzstd1": "1.5.7+dfsg-1+deb13u1",
+    "libssl3t64": "3.5.10-1~deb13u1",
+    "libc-l10n": "2.41-12+deb13u6",
+    "locales": "2.41-12+deb13u6",
+    "openssl": "3.5.10-1~deb13u1",
+    "zstd": "1.5.7+dfsg-1+deb13u1"
+  },
+  "proposed_source_versions": {
+    "glibc": {
+      "version": "2.41-12+deb13u6",
+      "ids": [
+        "DEBIAN-CVE-2010-4756",
+        "DEBIAN-CVE-2018-20796",
+        "DEBIAN-CVE-2019-1010022",
+        "DEBIAN-CVE-2019-1010023",
+        "DEBIAN-CVE-2019-1010024",
+        "DEBIAN-CVE-2019-1010025",
+        "DEBIAN-CVE-2019-9192",
+        "DEBIAN-CVE-2026-145112",
+        "DEBIAN-CVE-2026-146837",
+        "DEBIAN-CVE-2026-146838",
+        "DEBIAN-CVE-2026-148716"
+      ]
+    },
+    "libzstd": {
+      "version": "1.5.7+dfsg-1+deb13u1",
+      "ids": []
+    },
+    "openssl": {
+      "version": "3.5.10-1~deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2026-121481",
+        "DEBIAN-CVE-2026-95690"
+      ]
+    },
+    "shadow": {
+      "version": "1:4.17.4-2+deb13u1",
+      "ids": [
+        "DEBIAN-CVE-2007-5686",
+        "DEBIAN-CVE-2024-56433"
+      ]
+    }
+  }
+}

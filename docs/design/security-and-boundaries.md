@@ -83,3 +83,13 @@ Residual risk register
 | PostgreSQL, Keycloak, Prometheus, Grafana | Image pins are separate from advisory results | Scan each actual deployed digest and record findings and exclusions before external use. |
 | Test dependencies and actions | Partial | Inventory Python, browser tooling, CI and transitive build dependencies. Keep credentials out of untrusted builds. |
 | Distribution | Pending | Retain license texts, check attribution and source obligations per artifact and consult a qualified reviewer before distribution. No license clearance claimed. |
+
+### Gate 102 database image
+
+[Package and advisory register](../evidence/2026-12-13-postgres-osv.json) for local PostgreSQL 18.7, Debian 13 amd64. The upstream manifest matched the pin. Use a disposable network-isolated read-only container at the recorded digest. Invoke dpkg-query -W with tab-separated db:Status-Status, Package, Version, source:Package and source:Version fields. On Windows use WSL --exec to preserve the format variables. Initial shell expansion produced no valid rows and was rejected.
+
+Of 148 installed binaries, six PGDG packages were excluded from Debian matching including the server and libpq. Review them separately against [PostgreSQL advisories](https://www.postgresql.org/support/security/). We sent only the 95 remaining public source names and exact versions to https://api.osv.dev/v1/querybatch with ecosystem Debian:13. Response length matched and no pagination was indicated. 160 unique advisory IDs on 30 sources are potential matches. Source packages can include absent binaries or unreachable paths.
+
+Disposable APT simulation against https://deb.debian.org/debian-security trixie-security main initially failed TLS verification. Retried with Fedora's public CA bundle mounted read-only and retained Debian keyring signature verification. See .local/pg102-sim.err and pg102-sim2.log. APT proposed 11 upgrades without additions or removals. Querying proposed source versions reduced the four corresponding advisory counts from 42 to 15 with no new IDs. This is a version comparison only. It leaves 133 matches across the proposed package set. No database deployment was modified.
+
+Verify package-specific impact and test a new immutable database image against migrations, runtime privileges, collation versions, logical and physical restore, HA and WAL drills. Check existing indexes for collation effects from the glibc update using an isolated copy.

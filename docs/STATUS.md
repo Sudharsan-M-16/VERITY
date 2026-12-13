@@ -1,3 +1,9 @@
+# Database advisory follow-up
+
+Local codex/verity-core from 98c547e. Candidate 59b7160, gate evidence df54363. Resolve this checkpoint with git log -1 --format=%H -- docs/evidence/2026-12-13-postgres-osv.json. No push or hosted dispatch. Through df54363 the scan examined 12 outgoing trees, tip 435 entries with zero pattern findings, plus 352 local document link targets across ten guides. Heuristic coverage only. No running Docker containers on post-gate inspection. [Database findings](design/security-and-boundaries.md#gate-102-database-image) supersede the pending inventory. Original PRD unchanged.
+
+Next evaluate a signed Debian snapshot for the 11 proposed versions listed in docs/evidence/2026-12-13-postgres-osv.json in a disposable derived image. Check collation versions and restoration before any database default change. No production or externally approved release.
+
 # Candidate 59b7160 - 2026-12-13
 
 From clean 98c547e on codex/verity-core. ece87ae identity and Maven, 4dd99bd tenant timing analysis, 9637722 half-rate verification, 59b7160 runtime packages. Exact evidence revision via git log -1 --format=%H -- docs/evidence/2026-12-13-59b7160-local.json. Remote verity/main confirmed 5b315bb. No remote changes. MASTER_PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378 unchanged. [Manifest and commands](RELEASE-CANDIDATE.md), [notice register](design/security-and-boundaries.md#runtime-recheck-on-59b7160), [trial 97](RESEARCH.md#half-rate-check), [owner actions](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update). Prior entries below historical.
