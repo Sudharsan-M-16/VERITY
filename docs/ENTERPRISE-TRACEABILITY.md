@@ -48,3 +48,5 @@ V26/V27/V29 local evidence at [e876d26](RELEASE-CANDIDATE.md#enterprise-storage-
 V21/V22/V27 VERIFIED_LOCALLY for [two-instance gate 96](RELEASE-CANDIDATE.md#two-instance-staging-follow-up) on 98c547e with e876d26 application inputs. Sixteen zero counts, three invalid signed claim cases rejected separately. Maven OSV 79 mapped, zero matches. External assessment pending.
 
 V26 [dependency timing](RESEARCH.md#prerequisite-timing) VERIFIED_LOCALLY for retained trials 88, 89 and 91. Arrival gaps explain both low-rate smaller-tenant tails. No inference of starvation freedom.
+
+V26 [trial 97](RESEARCH.md#half-rate-check) VERIFIED_LOCALLY at 4dd99bd. Half-rate timing prediction held, 3650 completed and eight zero counts. No sustained overload guarantee.

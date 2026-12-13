@@ -372,3 +372,14 @@ wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-bb
 In both low-rate trials 39 of 360 smaller-tenant events exceeded one second from receipt to completion. All 39 already spent over a second awaiting parent arrival. No dominant events exceeded one second. P95 from the later receipt was 101.6 / 98.9 ms (88) and 107.0 / 102.9 ms (89), dominant / smaller. Never-waited p95 was 100.4 / 98.7 and 104.9 / 103.8 ms. Trial 91 had four dominant events over one second, only two explained by parent gaps over a second. No general claim about contention. Preserve original end-to-end numbers.
 
 Prior prediction for a further run with unchanged seed 52, batch 8 and 25/s instead of 50/s: slower batch arrivals should increase smaller-tenant raw p95, while p95 after both receipts should stay below 250 ms. Reject an attribution to prerequisite arrival if long events do not overlap long parent gaps. Keep scheduling unchanged until evidence implicates worker selection.
+
+### Half-rate check
+
+[Trial 97](evidence/2026-12-13-replay-97.json) on clean 4dd99bd, same seed, 8 clients, 2 workers and batches of 8. Configured unique rate 25/s. Both tenant oracles, 3650 receipts, 1000 projections, 200 payouts, 2450 journals and eight SQL checks passed. Ownership and financial digests matched 89. Windows free 11,821,960 KiB before launch. WAL delta 45,321,616 bytes, temp 10,207,232 bytes. Five-second sampled peak pending counts 12 / 10.
+
+Admission was 22.265 / 2.515 events/s. Durable completion 24.728 events/s over 147.609 s. Raw p95 was 445 / 3332 ms versus 279 / 1689 ms in 89. All 39 smaller-tenant events over a second also had parent arrival gaps over a second. Measured after both receipts, p95 was 107 / 106 ms. The predicted direction and 250 ms bound held. The pacer reserves count divided by share seconds per batch, roughly 3.24 s for eight events in the smaller stream versus 1.62 s at 50/s. A prerequisite arriving a batch later can therefore drive the raw tail. Trial 89 used an earlier revision. This supports an input-timing explanation for the observed disparity, without ruling out contention at other loads. No scheduler change. One additional finite observation, no long-run service claim.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.97.0/24 -HttpPort 58399 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 25 -ReplayPercent 0 *> .local/replay-97.log; exit $LASTEXITCODE
+wsl -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-053255333a-workload .local/enterprise-dominant-1k
+```

@@ -51,3 +51,7 @@ Use bench/replay_profile.py and the retained plans to explain why four hash batc
 ## Diagnose a failed acknowledgment
 
 Trace EventController.accept, Receipts.accept and ObservationSpool.observe. Explain how SQLSTATE 57P01 can produce a rollback exception and why changing an event identity on retry risks a second effect. Compare trials 89 and 91. Identify which clocks include backoff and which omit admission waiting. Exercise on a disposable copy of trial 91 evidence by increasing total_attempts without changing any outcomes. Predict the invariant violated in validate_outage before running it. Explain why a per-item batch commit requires different retry accounting. Owner exercise pending.
+
+## Why would fewer arrivals make a tenant look slower?
+
+Trace TenantPacer.offer in bench/multitenant.py, LedgerWorker's WAITING branch and the dependency timestamps in bench/tenant_evidence.py. Using trials 89 and 97, derive the two batch intervals from 360 / 3650 and the configured rates. Predict the effect of moving one required parent into the next batch. Build a tiny two-event simulator, then explain which time a customer sees and which delays a scheduler can affect. Why would subtracting marginal p95 values instead of recomputing each interval be wrong? Owner exercise pending.

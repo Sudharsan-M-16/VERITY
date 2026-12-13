@@ -1,3 +1,7 @@
+# Trial 97 complete
+
+4dd99bd matched trial 89 financial and ownership results. See RESEARCH.md. Next verify runtime USN version matches against the candidate inventory and rerun the staging checks after any image change.
+
 # Tenant timing analysis
 
 From ece87ae using the retained trials. See RESEARCH.md for the next 25/s hypothesis and measure both raw and adjusted p95. Use the trial 89 command with fresh subnet and port 97/58399.
