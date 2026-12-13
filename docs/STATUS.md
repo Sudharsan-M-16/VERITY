@@ -1,3 +1,11 @@
+# Sustained pilot prepared
+
+From 8a8d69a. 40 Python tests passed, including 9 pacing tests. Generated the 10k fixture below. Only the specified two-tenant dominant control shape is admitted at 25?300 events/s. Next run from the clean harness revision after memory check, then recheck the stopped trial via python3 -m bench.tenant_evidence inside Fedora WSL. Require complete progress for both tenants, measure smaller-tenant progress during dominant arrivals, and report tails and backlog separately. No starvation-freedom claim.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-10k -NetworkSubnet 10.96.112.0/24 -HttpPort 58415 -Workers 2 -Clients 8 -WorkerBatch 8 -HttpBatch 8 -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 600 -EventsPerSecond 250 -ReplayPercent 0 *> .local/pilot112.log; exit $LASTEXITCODE
+```
+
 # Outgoing tree checks
 
 Clean baseline 06f2773, changes d954e5e, ed21667 and 89527d9. Use git log -1 --format=%H -- verify/release_tree.py for this increment. Branch codex/verity-core, application 59b7160 unchanged. PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378. Confirmed verity/main 5b315bb and ancestry. No push, hosted work or cost. [Audit](RELEASE-GATES.md#outgoing-tree-inspection). Final V29 still open.

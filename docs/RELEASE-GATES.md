@@ -100,3 +100,5 @@ On ed21667 plus the VerityPostgresIT additions committed with this entry, verity
 ## Outgoing tree inspection
 
 At 89527d9 the expanded verify/release_tree.py scan covered all 16 commits after 5b315bb, including 441 tip entries. Zero findings. The original scanner found eight of 17 synthetic markers. Added environment variants, backups, database headers, JWT forms and literal service credentials. The initial service pattern crossed lines between blank assignments in .env.example. Restricting it to horizontal whitespace and testing both blank values and CRLF credentials fixed that false positive. All 39 Python tests passed. This is a heuristic tree scan, excluding untracked data, commit messages and semantic identification of personal information.
+
+V26 pilot harness from 8a8d69a ? PowerShell parsed and 40 Python tests passed including malformed pilot profiles. Require real database evidence before acceptance.

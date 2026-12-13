@@ -64,3 +64,5 @@ V22/V24/V27 ? VERIFIED_LOCALLY for the [monitoring subset](RELEASE-GATES.md#moni
 V26 ? [NDJSON admission](design/contracts.md#ndjson-acceptance-and-ambiguous-retries) VERIFIED_LOCALLY for the three VerityPostgresIT ndjson cases. EventController validates the request, Receipts commits per row.
 
 V27/V29 ? [repository inspection](RELEASE-GATES.md#outgoing-tree-inspection) VERIFIED_LOCALLY through 89527d9. No hosted enforcement inferred.
+
+V26 ? 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.ps1 and bench/tenant_evidence.py. See STATUS for exact configuration.

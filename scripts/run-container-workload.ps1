@@ -37,8 +37,13 @@ try {
     $manifest = Get-Content "$inputPath/manifest.json" -Raw | ConvertFrom-Json
     $multiTenant = $null -ne $manifest.tenant_topology
     if ($ReplayPercent -and !$EventsPerSecond) { throw 'Replay requires -EventsPerSecond' }
-    if ($EventsPerSecond -and (!$multiTenant -or !$ProfileConcurrent -or $manifest.logical_payments -ne 1000)) {
-        throw 'Rate control requires a concurrent two-tenant 1k profile'
+    if ($EventsPerSecond -and (!$multiTenant -or !$ProfileConcurrent -or $manifest.logical_payments -notin 1000,10000)) {
+        throw 'Rate control requires a concurrent two-tenant 1k or 10k profile'
+    }
+    if ($multiTenant -and $manifest.logical_payments -eq 10000 -and
+        (!$EventsPerSecond -or $EventsPerSecond -gt 300 -or $DatabaseOutage -or $WorkerLoss -or $ReplayPercent -or
+         $manifest.tenant_topology -ne 'dominant')) {
+        throw '10k pilot requires dominant paced control traffic at up to 300 events/s'
     }
     if ($DatabaseOutage -and (!$EventsPerSecond -or $WorkerLoss -or $HttpBatch -ne 1 -or $ReplayPercent)) {
         throw 'Database outage requires paced single-event requests without other faults or duplicates'

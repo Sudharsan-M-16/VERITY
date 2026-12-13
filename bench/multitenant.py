@@ -45,14 +45,27 @@ class TenantPacer:
             self.next_offer = self.clock() + count / self.share
 
 
+def sustained_input(manifest):
+    """Keep the larger pilot restricted to the reviewed generator profile."""
+    return (manifest.get("logical_payments") == 10000
+            and manifest.get("generator_version") == 2
+            and manifest.get("batch_size") == 5
+            and manifest.get("payout_count") == 2000
+            and manifest.get("tenant_topology") == "dominant"
+            and manifest.get("tenant_event_counts") == {"demo-merchant-01": 32900, "demo-merchant-02": 3600}
+            and manifest.get("source_counts") == {"BANK": 2000, "MERCHANT": 10000, "PROCESSOR": 24500})
+
+
 def pacing(manifest, rate):
     if rate is None:
         return {}
     counts = manifest["tenant_event_counts"]
-    if (type(rate) is not int or not 25 <= rate <= 2000 or manifest["logical_payments"] != 1000
+    pilot = sustained_input(manifest)
+    if (type(rate) is not int or not 25 <= rate <= (300 if pilot else 2000)
+            or (not pilot and manifest["logical_payments"] != 1000)
             or len(counts) != 2 or not all(type(n) is int and n > 0 for n in counts.values())
-            or sum(counts.values()) > 10000):
-        raise ValueError("Pacing requires two nonempty tenants at 1k and 25..2000 events/s")
+            or sum(counts.values()) > (36500 if pilot else 10000)):
+        raise ValueError("Expected two tenants at 1k (25..2000/s) or dominant 10k (25..300/s)")
     barrier = threading.Barrier(2)
     return {tenant: TenantPacer(barrier, rate * count / sum(counts.values()))
             for tenant, count in counts.items()}
@@ -163,6 +176,8 @@ def completed_probes(url, tenant, folder, export):
 def execute(args):
     manifest, groups = partition(args.input, args.output)
     pacers = pacing(manifest, args.events_per_second)
+    if sustained_input(manifest) and (not pacers or args.replay_percent or args.database_outage):
+        raise ValueError("10k pilot requires paced control traffic")
     if args.replay_percent and not pacers:
         raise ValueError("Replay requires paced admission")
 

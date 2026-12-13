@@ -1,4 +1,4 @@
-"""Verify scoped progress on a RAM copy of a stopped 1k workload volume in Fedora WSL."""
+"""Verify scoped progress on a RAM copy of a stopped workload volume in Fedora WSL."""
 import argparse
 import csv
 import json
@@ -11,7 +11,7 @@ from bench.enterprise_evidence import digest, read, require, container_samples
 from verify.disk_workload_oracle import digest_workload, actual_digest
 from verify.compare_payments import compare_disk
 from verify.workload_input import verified_rows
-from bench.multitenant import pacing, partition
+from bench.multitenant import pacing, partition, sustained_input
 
 
 def progress(project, seed):
@@ -113,11 +113,11 @@ def progress(project, seed):
     return [json.loads(line) for line in output.splitlines()]
 
 
-def check_transport(stats, percent, batch, samples):
+def check_transport(stats, percent, batch, samples, *, pilot=False):
     require(type(percent) is int and 0 <= percent <= 300 and type(batch) is int and 1 <= batch <= 64,
             "invalid replay settings")
     count = stats["events"]
-    require(type(count) is int and 0 < count <= 10000, "invalid population")
+    require(type(count) is int and 0 < count <= (32900 if pilot and percent == 0 else 10000), "invalid population")
     # Reconstruct request counts independently using cumulative delivery budgets.
     requests = 0
     for start in range(0, count, batch):
@@ -201,8 +201,12 @@ def summarize(run, source):
     config = read(run / "configuration.json")
     report = read(run / "oracle/multi-tenant-report.json")
     manifest = read(source / "manifest.json")
-    require(config["input"] == manifest == report["manifest"] and manifest["logical_payments"] == 1000,
-            "expected matched 1k input manifest")
+    pilot = sustained_input(manifest)
+    require(config["input"] == manifest == report["manifest"] and (manifest["logical_payments"] == 1000 or pilot),
+            "expected matched 1k or sustained input manifest")
+    if pilot:
+        require(config.get("events_per_second") and config.get("replay_percent") == 0
+                and not config.get("worker_loss") and not config.get("database_outage"), "expected paced control")
     require(not config["worktree_dirty"] and config["profile_concurrent"], "require clean concurrent trial")
     for kind in ("event", "label"):
         require(digest(source / (kind + "s.ndjson")) == manifest[kind + "_sha256"], "input digest mismatch")
@@ -225,7 +229,7 @@ def summarize(run, source):
         require(stats.get("target_events_per_second") == expected_rate, "pacing configuration mismatch")
         if pacers and ("replay_percent" in config or "transport" in stats):
             with (run / "oracle" / tenant / "oracle/replay-latency-ns.txt").open(encoding="ascii") as samples:
-                check_transport(stats, config["replay_percent"], config["http_batch"], samples)
+                check_transport(stats, config["replay_percent"], config["http_batch"], samples, pilot=pilot)
             check_measurements(stats, run / "oracle" / tenant / "oracle", row)
             db = row["durable"]
             require(db["conflicts"] == db["conflict_audits"] == 1, "missing conflict or audit")

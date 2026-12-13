@@ -116,6 +116,17 @@ class TenantPacingTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pacing(dict(self.manifest, logical_payments=10000), 100)
 
+    def test_sustained_profile_rejects_changed_populations_and_excess_rate(self):
+        manifest = dict(logical_payments=10000, generator_version=2, batch_size=5, payout_count=2000,
+                        tenant_topology="dominant", tenant_event_counts={"demo-merchant-01": 32900, "demo-merchant-02": 3600},
+                        source_counts={"BANK": 2000, "MERCHANT": 10000, "PROCESSOR": 24500})
+        self.assertAlmostEqual(sum(p.share for p in pacing(manifest, 250).values()), 250)
+        for key in ("generator_version", "batch_size", "payout_count", "tenant_topology", "tenant_event_counts", "source_counts"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                pacing({**manifest, key: 0}, 250)
+        with self.assertRaises(ValueError):
+            pacing(manifest, 301)
+
     def test_batch_size_no_catchup_and_concurrent_reservations(self):
         class Clock:
             now = 0

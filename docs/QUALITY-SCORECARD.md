@@ -74,3 +74,5 @@ V27 [database triage](design/security-and-boundaries.md#gate-102-database-image)
 **VERIFIED_LOCALLY ? batch admission.** [Gate 111](RELEASE-GATES.md#batch-gate-111) covers exact size boundaries and recovery after partial durable acceptance. Connection saturation and sustained backlog limits remain open.
 
 **VERIFIED_LOCALLY ? outgoing tree checks.** [Scanner regression](RELEASE-GATES.md#outgoing-tree-inspection) detects 17 synthetic findings without printing their contents. Repeat at publication and review flagged content privately.
+
+V26 sustained pilot IMPLEMENTED in bench/multitenant.py. The separate manifest constraints preserve the smaller replay envelope.
