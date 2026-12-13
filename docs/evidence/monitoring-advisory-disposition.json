@@ -1,0 +1,659 @@
+{
+  "grafana_12_4_17": {
+    "CVE-2018-18624": {
+      "osv_ids": [
+        "GO-2024-2516"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2018-18624/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "Go advisory additional affected versions specify before v7.0.0. The installed 12.4.17 is later.",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2018-18624",
+      "corroboration": "https://pkg.go.dev/vuln/GO-2024-2516"
+    },
+    "CVE-2019-19499": {
+      "osv_ids": [
+        "GO-2024-2661"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2019-19499/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2019-19499",
+      "cna_version_mentions": [
+        "6.4.3"
+      ]
+    },
+    "CVE-2020-11110": {
+      "osv_ids": [
+        "GO-2024-2523"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2020-11110/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2020-11110",
+      "cna_version_mentions": [
+        "6.7.1"
+      ]
+    },
+    "CVE-2020-12245": {
+      "osv_ids": [
+        "GO-2024-2517"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2020-12245/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2020-12245",
+      "cna_version_mentions": [
+        "6.7.3"
+      ]
+    },
+    "CVE-2020-12458": {
+      "osv_ids": [
+        "GO-2024-2513"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2020-12458/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2020-12458",
+      "cna_version_mentions": [
+        "6.7.3"
+      ]
+    },
+    "CVE-2020-12459": {
+      "osv_ids": [
+        "GO-2024-2519"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2020-12459/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2020-12459",
+      "cna_version_mentions": [
+        "6.3.6"
+      ]
+    },
+    "CVE-2020-13430": {
+      "osv_ids": [
+        "GO-2024-2515"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2020-13430/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2020-13430",
+      "cna_version_mentions": [
+        "7.0.0"
+      ]
+    },
+    "CVE-2020-24303": {
+      "osv_ids": [
+        "GO-2024-2520"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2020-24303/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "published affected interval ends before 12.4.17",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2020-24303",
+      "cna_version_mentions": [
+        "7.1.0"
+      ]
+    },
+    "CVE-2022-31097": {
+      "osv_ids": [
+        "GO-2024-2857"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-31097/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.0.3",
+        ">=8.5.9",
+        ">=8.4.10",
+        ">=8.3.10"
+      ]
+    },
+    "CVE-2022-31107": {
+      "osv_ids": [
+        "GO-2024-2852"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-31107/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.0.3",
+        ">=8.5.9",
+        ">=8.4.10",
+        ">=8.3.10"
+      ]
+    },
+    "CVE-2022-31123": {
+      "osv_ids": [
+        "GO-2024-2855"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-31123/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.1.8",
+        ">=8.5.14"
+      ]
+    },
+    "CVE-2022-31130": {
+      "osv_ids": [
+        "GO-2024-2851"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-31130/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.1.8",
+        ">=8.5.14"
+      ]
+    },
+    "CVE-2022-35957": {
+      "osv_ids": [
+        "GO-2024-2847"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-35957/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.1.6",
+        ">=8.5.13"
+      ]
+    },
+    "CVE-2022-36062": {
+      "osv_ids": [
+        "GO-2024-2854"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-36062/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=8.5.13",
+        ">=9.0.9",
+        ">=9.1.6"
+      ]
+    },
+    "CVE-2022-39201": {
+      "osv_ids": [
+        "GO-2024-2858"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-39201/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.1.8",
+        ">=8.5.14"
+      ]
+    },
+    "CVE-2022-39229": {
+      "osv_ids": [
+        "GO-2024-2848"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-39229/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.1.8",
+        ">=8.5.14"
+      ]
+    },
+    "CVE-2022-39306": {
+      "osv_ids": [
+        "GO-2024-2843"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-39306/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.2.4",
+        ">=8.5.15"
+      ]
+    },
+    "CVE-2022-39307": {
+      "osv_ids": [
+        "GO-2024-2844"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-39307/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.2.4",
+        ">=8.5.15"
+      ]
+    },
+    "CVE-2022-39324": {
+      "osv_ids": [
+        "GO-2024-2867"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-39324/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=8.5.16",
+        ">=9.2.8"
+      ]
+    },
+    "CVE-2022-39328": {
+      "osv_ids": [
+        "GO-2024-2856"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2022-39328/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.2.4"
+      ]
+    },
+    "CVE-2024-10452": {
+      "osv_ids": [
+        "GO-2024-3240"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2024-10452/",
+      "status": "AI_EXECUTABLE",
+      "review": "Vendor does not state an upper bound. The single-organization fixture uses no pending invitations. Version disposition remains open.",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2024-10452"
+    },
+    "CVE-2024-11741": {
+      "osv_ids": [
+        "GO-2025-3438"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2024-11741/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.5.0",
+        ">=11.4.1",
+        ">=11.3.3",
+        ">=11.2.6",
+        ">=11.1.11",
+        ">=11.0.11",
+        ">=10.4.15"
+      ]
+    },
+    "CVE-2024-1313": {
+      "osv_ids": [
+        "GO-2024-2697"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2024-1313/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.5.18",
+        ">=10.0.13",
+        ">=10.1.9",
+        ">=10.2.6",
+        ">=10.3.5"
+      ]
+    },
+    "CVE-2024-1442": {
+      "osv_ids": [
+        "GO-2024-2629"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2024-1442/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=9.5.7",
+        ">=10.0.12",
+        ">=10.1.8",
+        ">=10.2.5",
+        ">=10.3.4"
+      ]
+    },
+    "CVE-2024-6322": {
+      "osv_ids": [
+        "GO-2024-3079"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2024-6322/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 outside the listed affected ranges",
+      "vendor_thresholds": [],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2024-6322",
+      "cna_exclusive_upper_bounds": [
+        "11.1.1",
+        "11.1.3"
+      ]
+    },
+    "CVE-2024-9264": {
+      "osv_ids": [
+        "GO-2024-3215"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2024-9264/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.0.5+security-01",
+        ">=11.0.6+security-01",
+        ">=11.1.6+security-01",
+        ">=11.1.7+security-01",
+        ">=11.2.1+security-01",
+        ">=11.2.2+security-01"
+      ]
+    },
+    "CVE-2025-3260": {
+      "osv_ids": [
+        "GO-2025-3740"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2025-3260/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.6.1+security-01"
+      ]
+    },
+    "CVE-2025-3415": {
+      "osv_ids": [
+        "GO-2025-3814"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2025-3415/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 outside the listed affected ranges",
+      "vendor_thresholds": [
+        ">=10.4.19+security-01",
+        ">=11.2.10+security-01",
+        ">=11.3.7+security-01",
+        ">=11.4.5+security-01",
+        ">=11.5.5+security-01",
+        ">=11.6.2+security-01",
+        ">=12.0.1+security-01"
+      ],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2025-3415",
+      "cna_exclusive_upper_bounds": [
+        "10.4.19+security-01",
+        "11.2.10+security-01",
+        "11.3.7+security-01",
+        "11.4.5+security-01",
+        "11.5.5+security-01",
+        "11.6.2+security-01",
+        "12.0.1+security-01"
+      ]
+    },
+    "CVE-2025-3454": {
+      "osv_ids": [
+        "GO-2025-3742"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2025-3454/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=10.4.17+security-01",
+        ">=11.2.8+security-01",
+        ">=11.3.5+security-01",
+        ">=11.4.3+security-01",
+        ">=11.5.3+security-01",
+        ">=11.6.0+security-01"
+      ]
+    },
+    "CVE-2025-41117": {
+      "osv_ids": [
+        "GO-2026-5332"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2025-41117/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        "<12.2.0",
+        ">=12.2.4+security-01",
+        "<12.3.0",
+        ">=12.3.2+security-01"
+      ]
+    },
+    "CVE-2025-4123": {
+      "osv_ids": [
+        "GO-2025-3704"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2025-4123/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 outside the listed affected ranges",
+      "vendor_thresholds": [
+        ">=10.4.18+security-01",
+        ">=11.2.9+security-01",
+        ">=11.3.6+security-01",
+        ">=11.4.4+security-01",
+        ">=11.5.4+security-01",
+        ">=11.6.1+security-01",
+        ">=12.0.0+security-01"
+      ],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2025-4123",
+      "cna_exclusive_upper_bounds": [
+        "10.4.19",
+        "11.2.10",
+        "11.3.7",
+        "11.4.5",
+        "11.5.5",
+        "11.6.2",
+        "12.0.1"
+      ]
+    },
+    "CVE-2025-6023": {
+      "osv_ids": [
+        "GO-2025-3817"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2025-6023/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 outside the listed affected ranges",
+      "vendor_thresholds": [
+        ">=12.0.2+security-01",
+        ">=11.6.3+security-01",
+        ">=11.5.6+security-01",
+        ">=11.4.6+security-01",
+        ">=11.3.8+security-01"
+      ],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2025-6023",
+      "cna_exclusive_upper_bounds": [
+        "11.3.8+security-01",
+        "11.4.6+security-01",
+        "11.5.6+security-01",
+        "11.6.3+security-01",
+        "12.0.2+security-01"
+      ]
+    },
+    "CVE-2026-10601": {
+      "osv_ids": [
+        "GHSA-9493-h4f5-633x",
+        "GO-2026-6545"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-10601/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.6.15",
+        ">=12.2.9",
+        ">=12.3.7",
+        ">=12.4.4",
+        ">=13.0.2"
+      ]
+    },
+    "CVE-2026-21724": {
+      "osv_ids": [
+        "GO-2026-5219"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-21724/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 outside the listed affected ranges",
+      "vendor_thresholds": [
+        ">=12.3.1",
+        "<12.3.6",
+        ">=12.2.2",
+        "<12.2.8",
+        ">=12.1.5",
+        "<12.1.10",
+        ">=11.6.9",
+        "<11.6.14"
+      ],
+      "cna": "https://www.cve.org/CVERecord?id=CVE-2026-21724",
+      "cna_exclusive_upper_bounds": [
+        "11.6.14",
+        "12.1.10",
+        "12.2.8",
+        "12.3.6"
+      ]
+    },
+    "CVE-2026-21727": {
+      "osv_ids": [
+        "GO-2026-6664"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-21727/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=12.3.3",
+        ">=12.2.4",
+        "<12.3.0",
+        ">=12.1.6",
+        "<12.2.0",
+        ">=12.0.9",
+        "<12.1.0",
+        ">=11.6.11",
+        "<12.0.0"
+      ]
+    },
+    "CVE-2026-27877": {
+      "osv_ids": [
+        "GHSA-3q27-7qjq-p9c5",
+        "GO-2026-5095"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-27877/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        "<9.3.0",
+        ">=11.6.14",
+        "<12.0.0",
+        ">=12.1.10",
+        "<12.2.0",
+        ">=12.2.8",
+        "<12.3.0",
+        ">=12.3.6",
+        "<12.4.0",
+        ">=12.4.2"
+      ]
+    },
+    "CVE-2026-33380": {
+      "osv_ids": [
+        "GO-2026-5409"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-33380/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.6.14+security-04",
+        ">=12.2.8+security-04",
+        ">=12.3.6+security-04",
+        ">=12.4.3+security-02",
+        ">=13.0.1+security-01"
+      ]
+    },
+    "CVE-2026-33381": {
+      "osv_ids": [
+        "GO-2026-5708"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-33381/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.6.14+security-04",
+        ">=12.2.8+security-04",
+        ">=12.3.6+security-04",
+        ">=12.4.3+security-02",
+        ">=13.0.1+security-01"
+      ]
+    },
+    "CVE-2026-42127": {
+      "osv_ids": [
+        "GHSA-3w66-95m3-8jxg",
+        "GO-2026-6541"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-42127/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.6.15",
+        ">=12.2.9",
+        ">=12.3.7",
+        ">=12.4.4",
+        ">=13.0.2"
+      ]
+    },
+    "CVE-2026-42129": {
+      "osv_ids": [
+        "GHSA-f74p-cwhp-x2wx",
+        "GO-2026-6544"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-42129/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=11.6.15",
+        ">=12.2.9",
+        ">=12.3.7",
+        ">=12.4.4",
+        ">=13.0.2"
+      ]
+    },
+    "CVE-2026-9029": {
+      "osv_ids": [
+        "GHSA-9g84-39mm-q4p3",
+        "GO-2026-6542"
+      ],
+      "source": "https://grafana.com/security/security-advisories/cve-2026-9029/",
+      "status": "VERIFIED_COMPLETE",
+      "review": "12.4.17 exceeds applicable published fix threshold",
+      "vendor_thresholds": [
+        ">=12.4.4",
+        ">=13.0.2"
+      ]
+    }
+  },
+  "prometheus_go_1_27_4": {
+    "GO-2026-6859": {
+      "cve": "CVE-2026-97054",
+      "status": "VERIFIED_COMPLETE",
+      "review": "fixed in 1.27.4",
+      "source": "https://pkg.go.dev/vuln/GO-2026-6859"
+    },
+    "GO-2026-7037": {
+      "cve": "CVE-2026-97048",
+      "status": "AI_EXECUTABLE",
+      "review": "version match, symbol reachability and compatible remediation pending",
+      "source": "https://pkg.go.dev/vuln/GO-2026-7037"
+    },
+    "GO-2026-7038": {
+      "cve": "CVE-2026-97050",
+      "status": "AI_EXECUTABLE",
+      "review": "version match, symbol reachability and compatible remediation pending",
+      "source": "https://pkg.go.dev/vuln/GO-2026-7038"
+    },
+    "GO-2026-7039": {
+      "cve": "CVE-2026-97049",
+      "status": "AI_EXECUTABLE",
+      "review": "version match, symbol reachability and compatible remediation pending",
+      "source": "https://pkg.go.dev/vuln/GO-2026-7039"
+    },
+    "GO-2026-7049": {
+      "cve": "CVE-2026-97053",
+      "status": "AI_EXECUTABLE",
+      "review": "version match, symbol reachability and compatible remediation pending",
+      "source": "https://pkg.go.dev/vuln/GO-2026-7049"
+    },
+    "GO-2026-7051": {
+      "cve": "CVE-2026-97044",
+      "status": "AI_EXECUTABLE",
+      "review": "version match, symbol reachability and compatible remediation pending",
+      "source": "https://pkg.go.dev/vuln/GO-2026-7051"
+    },
+    "GO-2026-7052": {
+      "cve": "CVE-2026-97047",
+      "status": "AI_EXECUTABLE",
+      "review": "version match, symbol reachability and compatible remediation pending",
+      "source": "https://pkg.go.dev/vuln/GO-2026-7052"
+    }
+  }
+}

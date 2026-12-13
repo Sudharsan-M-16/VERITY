@@ -6,6 +6,8 @@ Follow a synthetic payment from a merchant order to its processor capture, bank 
 
 ## Local Enterprise qualification
 
+[Candidate 5debe80](docs/RELEASE-CANDIDATE.md) passed real PostgreSQL, browser, identity and same-host recovery tests. [Open qualifications](docs/RESIDUAL-WORK.md) include dependency review, independent reproduction and hosted controls. In [two matched 10,000-payment trials](docs/RESEARCH.md#matched-lower-pace), the lower offered rate finished sooner. The comparison shows how admission pressure affected queue age and tail latency.
+
 The [release manifest](docs/RELEASE-CANDIDATE.md) identifies the image used for browser and identity tests. Read the [storage outage case study](docs/RESEARCH.md#active-storage-outage) to see how a failed JDBC rollback surfaced as a permission error. The [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing) separates time waiting for financial evidence from work after it arrives. The historical 100,000-payment result belongs to `1d6311b`.
 
 ## What to try

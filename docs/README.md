@@ -1,6 +1,8 @@
 # docs/
 
-This directory contains the complete design package for ReconCore. Read these documents in order before writing any code.
+Start with the [current candidate](RELEASE-CANDIDATE.md), [Enterprise requirements](ENTERPRISE_PRD.md), [traceability](ENTERPRISE-TRACEABILITY.md) and [residual register](RESIDUAL-WORK.md). Use the [console guide](design/enterprise-console.md), [runbook](OPERATIONS-RUNBOOK.md) and [reproduction instructions](EXTERNAL-REPRODUCTION.md) for the implemented system.
+
+The original ReconCore design package below records early design intent. Check current decisions and migrations before relying on an interface or table description.
 
 ---
 
@@ -20,6 +22,6 @@ This directory contains the complete design package for ReconCore. Read these do
 
 ---
 
-## The Single Rule
+## Reconciling changes
 
-> If the code disagrees with these documents, **either fix the code or update the document with the rationale written down**. Never silently diverge. The value of this design package comes entirely from it remaining the source of truth.
+Preserve the original master PRD. Record approved scope changes in the decision records and requirements matrix, together with verification evidence.

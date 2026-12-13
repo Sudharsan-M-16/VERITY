@@ -1,3 +1,45 @@
+# VERITY Enterprise local candidate 5debe80
+
+**V29 acceptance remains open.** Application revision `5debe804e09889c3db5d6d0ac41129c817d382c9`, infrastructure and recovery checkpoint `ba84ba759cdda4ca693acc536d665a855921191a`. Resolve the evidence commit with `git log -1 --format=%H -- docs/evidence/5debe80-local.json`. Later documentation commits do not change those binaries. Original PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+
+[Machine-readable verification](evidence/5debe80-local.json) ? [Inventory](evidence/5debe80-bom.json) ? [Recovery](evidence/5debe80-recovery.log) ? [Disposition register](RESIDUAL-WORK.md) ? [Reviewer checklist](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update)
+
+Synthetic INR only. Deployment was local Windows with FedoraLinux-42 WSL and Docker, PostgreSQL 18.7, API and worker services, and an additional API and local OIDC provider for TLS staging. No independent failure domains. The only production-source change since 59b7160 is the investigation console. The 219 inventory entries including 79 hashed JARs were unchanged. Local signature verification used an ephemeral test key.
+
+| Artifact | Identity |
+|---|---|
+| Application | `sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b` |
+| Git build input SHA-256 | `3db87748db4ae77117cf2cfef738d5a5d18fb61e6578e4bac78d60d5f9aaa5f2` |
+| Inventory SHA-256 | `3f678ab2db1729e7a1957cbef79c88c33ca42fd48fa5e1372d5098593e768438` |
+| Database derivative in gates 116?119 | `sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59` |
+| Monitoring | [Gate 110](evidence/2026-12-13-monitoring-images.json) on the preceding app, Compose pins ed21667 |
+
+Build in Fedora WSL from a local checkout with both application commits available. The same-host recovery drill requires Linux Docker and the script version at ba84ba7 or later. Reserve free networks and ports. The build produces local image IDs that may differ on rebuild. Record the actual IDs before testing. The lower-rate experiment belongs to 8b99f0b and the historical 100k result belongs to 1d6311b.
+
+```sh
+sh scripts/build-local-release.sh "$(git rev-parse 59b7160)"
+sh scripts/build-local-release.sh 5debe804e09889c3db5d6d0ac41129c817d382c9
+docker build -t verity-postgres:18.7-u6 infra/postgres
+python3 -u verify/recovery_drill.py 5debe804e09889c3db5d6d0ac41129c817d382c9 verity-local:59b7160 10.96.116.0/24 "$(docker image inspect -f '{{.Id}}' verity-postgres:18.7-u6)"
+```
+
+Use PowerShell 7 with JDK 21, Python 3.12, Node and the [browser prerequisites](design/enterprise-console.md). Run separately and check each native exit before continuing. Use the reviewed local ID from the build manifest in place of the example if rebuilt.
+
+```powershell
+$rev = '5debe804e09889c3db5d6d0ac41129c817d382c9'
+$db = (wsl -d FedoraLinux-42 -- docker image inspect -f '{{.Id}}' verity-postgres:18.7-u6).Trim()
+$release = @{ReleaseRevision=$rev; ReleaseImage='sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b'; DatabaseImage=$db}
+./scripts/verify-local-provenance.ps1 -Revision $rev
+./scripts/verify-local.ps1 -NetworkSubnet 10.96.117.0/24 -DbPort 55617 -HttpPort 58418 -DatabaseImage $db -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+./scripts/verify-console.ps1 @release -NetworkSubnet 10.96.118.0/24 -HttpPort 58419
+./scripts/verify-console.ps1 @release -NetworkSubnet 10.96.119.0/24 -HttpPort 58420 -OidcPort 58421 -PeerPort 58422 -Staging
+./scripts/check-models.ps1
+python -m unittest discover -s verify -p 'test_*.py'
+python verify/release_tree.py HEAD
+```
+
+The earlier reports below are historical.
+
 # Enterprise local qualification candidate 59b7160
 
 Application and image build revision 59b7160e16b663490e330a519c5b75d7b4d9a172 on codex/verity-core. Locate the local evidence revision with git log -1 --format=%H -- docs/evidence/2026-12-13-59b7160-local.json. Original MASTER_PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378. Synthetic INR only. General FX remains offline. V29 open pending remaining assurance, no hosted Enterprise approval. Earlier entries below are historical.

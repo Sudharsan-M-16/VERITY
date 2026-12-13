@@ -1,3 +1,11 @@
+## Qualification checkpoint from 8b99f0b on codex/verity-core
+
+Application 5debe80 and infrastructure ba84ba7. See [candidate](RELEASE-CANDIDATE.md) for artifact identities and [remaining work](RESIDUAL-WORK.md) for acceptance boundaries. Main was 5b315bb at preflight. Compare `git ls-remote verity refs/heads/main` with `git rev-parse HEAD` for publication status. PRD unchanged.
+
+The lower-pace 10k trial, long-history browser correction, recovery sampler and advisory dispositions are recorded below or in the candidate manifest. Python discovery passed 42 tests. Release regression passed 8 unit and 45 integration tests, 32 SQL checks, browser, identity, six models and six negative controls. Recovery separately passed 96 SQL checks. No hosted execution. V29 remains open.
+
+Next implement V24-A against [retention rules](OPERATIONS-RUNBOOK.md#recovery-health-and-retention), then run `python -m unittest discover -s verify -p 'test_*.py'`. Preserve all volumes and archives. Older entries below are historical.
+
 ## Recovery health verified
 
 Gate 116 passed on 5debe80, using the 59b7160 rollback image. Next reconcile the full regression, current inventory and advisory registers.

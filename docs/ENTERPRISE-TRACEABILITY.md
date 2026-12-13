@@ -25,7 +25,7 @@ OMEGA public baseline `3d6fe5f`. The original product specification stays byte-i
 
 V20 passed under the owner-approved scope on December 10, 2026. [Closure evidence](evidence/2026-12-10-enterprise-v20-closure.md) · [Expanded workflow evidence](evidence/2026-12-10-enterprise-v20-expanded.md)
 
-V20 extension on 5fedd4d plus [shortfall console changes](RELEASE-GATES.md#shortfall-reversal-browser-gate) verified in Edge. Manual proposal ID handoff. Recommendation approval and ownership release still need console workflows.
+V20 extension on 5fedd4d plus [shortfall console changes](RELEASE-GATES.md#shortfall-reversal-browser-gate) verified in Edge. Manual proposal ID handoff. The allocation update below subsequently verified recommendation approval and release.
 
 ### Enterprise local candidate 0ac8f83
 
@@ -74,3 +74,5 @@ V26 ? [Matched comparison](../bench/compare_sustained.py) VERIFIED_COMPLETE with
 V20 ? Gate 114 supersedes the earlier approval and release UI gap and fixes long histories. See [case pagination](RELEASE-GATES.md#case-history-pagination).
 
 V23?V24/V27 ? [drill 116](evidence/5debe80-recovery.log) links verify/recovery-health.sql to the same-host primary, replica and rebuilt standby. Host loss remains untested.
+
+V20?V29 current status and original requirements are reconciled in the [residual register](RESIDUAL-WORK.md). [Candidate 5debe80](RELEASE-CANDIDATE.md) supersedes earlier local application revisions without transferring benchmark claims.
