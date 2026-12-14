@@ -4,6 +4,8 @@ const notice = byId("notice");
 const navigation = byId("navigation");
 let session;
 let controller;
+let investigationRead;
+let currentOperation;
 
 function node(tag, text) {
   const element = document.createElement(tag);
@@ -41,7 +43,8 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) 
   if (!response.ok) {
     const message = {400: "Check the submitted values.", 401: "Sign-in failed. Check the credentials.",
       403: "Permission denied for this operation.", 404: "No record found in this tenant.",
-  409: "Evidence or workflow state changed. Reload before trying again.",
+      409: "Evidence or workflow state changed. Reload before trying again.",
+      422: "The request is outside the supported range. Check the values or narrow the scope.",
       503: "The service is unavailable. Try again after recovery."}[response.status];
     throw new Error(message ?? `Request failed (HTTP ${response.status}).`);
   }
@@ -51,13 +54,15 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) 
 
 async function perform(operation, button) {
   const signal = controller.signal;
+  const ticket = Symbol();
+  currentOperation = ticket;
   if (button) button.disabled = true;
   say("Loading…");
   try {
     await operation(signal);
-    if (!signal.aborted && notice.textContent === "Loading…") say("");
+    if (ticket === currentOperation && !signal.aborted && notice.textContent === "Loading…") say("");
   } catch (error) {
-    if (!signal.aborted) say(error.message, true);
+    if (!signal.aborted && error.name !== "AbortError") say(error.message, true);
   } finally {
     if (button) button.disabled = false;
   }
@@ -209,8 +214,20 @@ function lookup(label, path, render = async (result, data) => snapshot(result, l
   }), result);
 }
 
+function inr(minor) {
+  if (minor == null) return "Unknown";
+  const amount = BigInt(minor);
+  const value = amount < 0n ? -amount : amount;
+  return (amount < 0n ? "−" : "") + "₹" + (value / 100n).toLocaleString("en-IN") +
+    "." + String(value % 100n).padStart(2, "0");
+}
+
 function projections(label, route) {
   async function display(target, data, reference) {
+    const amounts = [data.expectedMinor ?? data.expectedNetMinor,
+      data.observedMinor ?? data.observedNetMinor, data.deltaMinor];
+    table("Reconciliation in INR", ["Reference", "Status", "Expected", "Observed", "Observed minus expected"],
+      [[reference, data.status, ...amounts.map(inr)]], target);
     snapshot(target, label, data);
     await pageCollection(target, "Evidence lifecycle", "console/" + route + "/" + encoded(reference) + "/lifecycle",
       "auditId", ["Recorded at", "Occurred at", "Source", "Delivery", "Event", "Action", "Amount (minor)", "Currency", "Receipt"],
@@ -237,6 +254,11 @@ function projections(label, route) {
 }
 
 async function investigation(caseId, signal) {
+  // Keep the previous screen until the selected case is available. A second
+  // selection must cancel the first read, even within the same screen.
+  investigationRead?.abort();
+  investigationRead = new AbortController();
+  signal = AbortSignal.any([signal, investigationRead.signal]);
   const result = node("div");
   // A lookahead distinguishes a complete 25-row history from an older page.
   const route = "cases/" + encoded(caseId);
@@ -347,7 +369,10 @@ function investigationForms(governance, caseId, payment, base, proposals, versio
         ? {noteId: id, decisionVersion: version.version, eventId: values.evidence, note: values.reason}
         : {proposalId: id, expectedVersion: version.version, evidenceEventId: values.evidence, reason: values.reason,
           ...(!payment && {writeOffShortfall: values.disposition === "write-off"})}});
-      if (!next.aborted) await investigation(caseId, next);
+      if (!next.aborted) {
+        await investigation(caseId, next);
+        if (!next.aborted) say((note ? "Note added" : "Proposal submitted") + " for version " + version.version + ".");
+      }
     });
   }
   if (payment) governance.append(record(true));
@@ -540,6 +565,7 @@ const pages = {
     ], "Filter cases", async query => load(query));
     body.append(filter, result);
     function load(query) {
+      investigationRead?.abort();
       result.replaceChildren();
       return pageCollection(result, "Cases", "cases", "caseId", ["Reference", "Scope", "Reason", "Status"], row =>
         [action(row.caseId, signal => investigation(row.caseId, signal)), row.scope, row.reason, row.caseStatus], query);
