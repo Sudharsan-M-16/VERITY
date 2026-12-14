@@ -59,3 +59,7 @@ Trace TenantPacer.offer in bench/multitenant.py, LedgerWorker's WAITING branch a
 ### Defend the saturation trial
 
 Trace the SHARE barrier in scripts/run-container-workload.ps1, then the retry loop in bench/run.py. Derive 3,670 attempts from the [trial](evidence/2026-12-14-pressure-123.json). Explain why HTTP rejection time cannot substitute for successful pool acquisition time. Change one replay count in a private copy and predict which check in bench/tenant_evidence.py fails. Explain why an ownership digest matters even when all journals balance.
+
+### Defend the rebuild
+
+Run verify/rebuild_compare.py as a module following the [candidate procedure](RELEASE-CANDIDATE.md). Explain how identical nested hashes can produce a different Spring Boot artifact. Trace a resource lookup and predict how classpath order could matter even with unique class names. In a disposable copy, change one library byte and show why the verifier must reject the result. Explain which release claims need fresh evidence and why signing with a temporary key cannot authorize deployment.

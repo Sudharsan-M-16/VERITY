@@ -112,3 +112,14 @@ Use `sh scripts/check-alerts.sh` in Fedora WSL with the pinned Prometheus image 
 These warnings do not page external responders. Queue quarantine, delayed work and scrape failure retain their existing rules. Monitor backup and replica readiness separately using the recovery probes above.
 
 [Local recovery drill 128](evidence/2026-12-14-service-pair/recovery.txt) on the fresh derivative exercised missing backup, synchronous wait and return to a healthy sample. Failover through posting took 13.824 seconds. Twelve groups of eight SQL checks passed. [Acquisition sample](evidence/2026-12-14-service-pair/metric-samples.txt) in a separate monitoring smoke recorded 62 acquisitions totaling 0.002687424 seconds (mean 0.04335 ms), maximum 0.578361 ms, zero pending at scrape. These are light-load observations. See [installation and fallback](EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair).
+
+### Monitoring replay for c562bde
+
+Use a fresh subnet, ports and the matching prebuilt images. From the repository root run these commands separately and require exit zero for each.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.142.0/24 -ApiPort 58442 -GrafanaPort 53442 -ApplicationImage sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -GrafanaImage sha256:7581712963cdbe541bc37ccfde0279f04872c5c56a0a2190f165c32536be3eb5
+wsl.exe -d FedoraLinux-42 -- sh scripts/check-alerts.sh
+```
+
+[Trial 142](evidence/c562bde-monitoring.json) verified the running service IDs, 14 queue completions and one adjustment in Prometheus, eight Grafana panels, denied auditor scrape and eight SQL checks. Promtool found eight rules and the fixture passed. On mismatch verify image IDs, scrape health, grants and the configured target before diagnosing backlog. Never copy the credential file into evidence.

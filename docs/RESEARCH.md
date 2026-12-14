@@ -438,3 +438,7 @@ Both tenants matched their original financial and ownership digests, including 2
 ```sh
 python -m bench.compare_sustained docs/evidence/2026-12-13-dominant-10k.json docs/evidence/2026-12-13-dominant-10k-100eps.json
 ```
+
+### Build comparison at c562bde
+
+[Comparison](evidence/c562bde-regression.json) of Maven 3.9.16 and 3.10.3 images found one changed archive member, the ordered library index. All 79 library hashes agreed and the seed 81 smoke matched the earlier canonical financial digest. This small paired correctness check supplies no throughput estimate. No change to tenant scheduling, pacing or durability. Trial 123 and the 1d6311b scale result remain historical.

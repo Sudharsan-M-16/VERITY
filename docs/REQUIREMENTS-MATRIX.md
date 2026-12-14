@@ -43,3 +43,7 @@ Java cases are in [VerityPostgresIT](../src/test/java/com/verity/VerityPostgresI
 [Reproduction and gate results](RELEASE-CANDIDATE.md) cover V20 reversal, V21 two-instance identity, V22 local artifact and policy checks, V27 inventory and V29 local regression. [V25 fixture limits](adr/0014-cross-currency-review.md), [V26 reverse-order results](RESEARCH.md#reverse-order-and-spill-diagnosis) and [external gates](EXTERNAL-REPRODUCTION.md#candidate-evaluation-handoff) remain separately qualified. No hosted or off-host release claim.
 
 [Current Enterprise qualification](RESIDUAL-WORK.md) records V22-D, V25-A, V26-A and V27-A local evidence. [API coverage](API-COVERAGE.md) distinguishes declared responses from dynamic tests. The master PRD remains unchanged.
+
+### Follow-up qualification
+
+[Rebuild evidence](evidence/c562bde-regression.json) supplements the earlier acceptance rows for outage response, identity, route denials and financial restart. The [register](RESIDUAL-WORK.md) controls unverified contract cases and outstanding dependency assessment.

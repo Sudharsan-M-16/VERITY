@@ -1,3 +1,13 @@
+## Local V29 continuation from d923f045adc6829ff7f09c4b8adec9c21daaeaf2
+
+Branch codex/verity-core. Resolve this checkpoint with `git log -1 --format=%H -- docs/STATUS.md`. Published verity/main verified at 95b0fe217d06039aeedec70bf1d1c5210360ea2e. No publication, hosted execution, spending or PRD change. [Build c562bde](RELEASE-CANDIDATE.md) supersedes the prior artifact. Service pair a55b680. Evidence fe2bb44 plus [monitoring](evidence/c562bde-monitoring.json). Java 8 unit and 45 PostgreSQL integration, Python 53, zero failures or skips. Browser and two-node staging passed. 40 zero SQL counts including repeats. Six models, six detected faults, eight policy scenarios, 219 components and ephemeral signature controls passed. Windows available memory reached 566,996 KiB during staging. Million-payment stretch deferred.
+
+Recheck with `python -m verify.api_matrix`, `python -m unittest discover -s verify -p "test_*.py"`, `python -m verify.governance_mutations docs/evidence/2026-12-14-governance` and `python -m verify.outgoing 95b0fe217d06039aeedec70bf1d1c5210360ea2e`. Initial audit through fe2bb44 covered 18 outgoing trees, no pattern findings. Recheck after every commit. See [gate commands](RELEASE-CANDIDATE.md) and [monitoring](OPERATIONS-RUNBOOK.md#monitoring-replay-for-c562bde).
+
+Five [workstreams](RESIDUAL-WORK.md) remain AI_EXECUTABLE. Next run `python -m verify.api_matrix` and extend verify/console-browser.cjs with per-route authorized tenant and invalid pagination assertions against docs/API-COVERAGE.md. Replay browser 140 on a fresh project. V22-A still needs individual Debian path and PGDG common-package review, V22-B Go call paths and plugin activation, V22-C missing dependency provenance, license and bundled-code review. V29-A needs cross-module reconciliation and pending rebuilt-artifact drills. Prior performance and HA evidence remains tied to the recorded revisions.
+
+### Historical checkpoints
+
 ## Local qualification from 95b0fe217d06039aeedec70bf1d1c5210360ea2e
 
 Branch codex/verity-core. No push, hosted workflow, external deployment, spending or PRD changes. Resolve this evidence checkpoint with `git log -1 --format=%H -- docs/STATUS.md`. Release image 5debe80 unchanged. Infrastructure a55b680, browser and formal evidence cf816e1. [Candidate](RELEASE-CANDIDATE.md) and [register](RESIDUAL-WORK.md) supersede older counts. V29 open.

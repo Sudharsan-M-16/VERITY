@@ -72,3 +72,31 @@ class ComponentReviewTest(unittest.TestCase):
         for route in result["routes"]:
             public = route["template"] in ("/actuator/health", "/api/v1/console/login-mode")
             self.assertEqual(route["anonymous"], 200 if public else 401)
+
+    def test_rebuild_consistency(self):
+        import hashlib
+        import re
+        evidence = read("c562bde-regression.json")
+        bom = read("c562bde-bom.json")
+        self.assertEqual(bom["components"], read("5debe80-bom.json")["components"])
+        self.assertEqual(evidence["metadata"], bom["metadata"])
+        self.assertEqual(evidence["jar"]["rebuilt"]["sha256"], bom["metadata"]["component"]["hashes"][0]["content"])
+        digest = hashlib.sha256((BASE / "c562bde-bom.json").read_bytes()).hexdigest()
+        self.assertTrue(any(line.startswith(digest + " ") for line in evidence["policy"]))
+        self.assertEqual(evidence["identity"]["idleDenials"], [401, 401])
+        matrix = (BASE.parent / "API-COVERAGE.md").read_text(encoding="utf-8")
+        routes = re.findall(r"^\| (GET|POST) \| `([^`]+)`", matrix, re.M)
+        self.assertEqual(len(routes), 63)
+        self.assertEqual(routes, [(r["method"], r["template"]) for r in evidence["routes"]])
+        for row in evidence["routes"]:
+            path = row["template"]
+            if path in ("/actuator/health", "/api/v1/console/login-mode"):
+                self.assertEqual(row["anonymous"], 200)
+            else:
+                self.assertEqual((row["anonymous"], row["malformed"]), (401, 401))
+                if path not in ("/api/v1/signed-events", "/api/v1/console/identity"):
+                    self.assertEqual(row["denial"], 403)
+        for run, size in [("regression136", 8), ("browser140", 8), ("staging138", 16)]:
+            checks = evidence["sql"][run]
+            self.assertEqual(len(set(checks)), size)
+            self.assertTrue(all(line.endswith("|0") for line in checks))
