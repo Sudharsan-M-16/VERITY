@@ -18,13 +18,17 @@ param(
     [ValidateRange(0,2147483647)][int]$SmokeSeed = 42,
     [ValidateRange(1,16)][int]$SmokeClients = 1,
     [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
-    [ValidateRange(1,8)][int]$WorkerCount = 2
+    [ValidateRange(1,8)][int]$WorkerCount = 2,
+    [switch]$FinancialFixturesOnly
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/wsl-lifetime.ps1"
 $lifetime = $null
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    if ($FinancialFixturesOnly -and ($UsePackagedBuild -or (Test-Path 'target'))) {
+        throw 'Financial fixtures need a fresh source directory without target. Use a new archive to preserve earlier evidence.'
+    }
     $lifetime = Start-VerityWslLifetime $Distro
     $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
     $run = ".local/$project"
@@ -77,6 +81,8 @@ networks:
         if ($UsePackagedBuild) {
             $jar = Get-FileHash 'target/verity-0.1.0-SNAPSHOT.jar' -Algorithm SHA256
             "Using existing packaged artifact SHA-256 $($jar.Hash)" | Tee-Object -FilePath "$run/package.txt"
+        } elseif ($FinancialFixturesOnly) {
+            & "$PSScriptRoot/verify-financial-fixtures.ps1" -RunDirectory $run
         } else {
             .\mvnw.cmd -B -ntp verify 2>&1 | Tee-Object -FilePath "$run/maven-verify.log"
             if ($LASTEXITCODE) { throw 'Maven verification failed' }
