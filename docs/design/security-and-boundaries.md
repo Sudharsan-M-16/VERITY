@@ -241,3 +241,17 @@ In Fedora WSL with the pinned image already installed, use a new ignored destina
 docker run --pull=never --network none --read-only --cap-drop ALL --entrypoint /bin/cat quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43 /opt/keycloak/lib/lib/main/com.h2database.h2-2.4.240.jar > .local/recheck-h2.jar
 python3 -m verify.identity_coordinates .local/recheck-identity.json .local/recheck-h2.jar
 ```
+
+### Build plugin remediation at 1dc04c9
+
+[Build comparison](../evidence/1dc04c9-build.json) covers 185 distinct successful Maven Central JAR downloads in the c9e123d image build. Maven debug class-realm records independently confirmed all five matches in build plugins. No application code accepts arbitrary build projects. These were affected dependencies on build paths, with no proof that the vulnerable methods ran.
+
+| Plugin | Removed | Replacement | Advisory |
+|---|---|---|---|
+| compiler | Commons IO 2.11.0 | 2.16.1 | [XmlStreamReader](https://github.com/advisories/GHSA-78wr-2p64-hpwj) |
+| compiler | Plexus Utils 4.0.2 | 4.0.3 | [Archive extraction](https://github.com/advisories/GHSA-6fmv-xxpf-w3cw) |
+| resources | Plexus Utils 3.6.0 | 3.6.1 | Same archive advisory |
+| Spring Boot | Plexus Utils 3.5.1 | 3.6.1 | Same archive advisory |
+| Spring Boot | Commons Lang 3.16.0 | 3.18.0 | [Recursion](https://github.com/advisories/GHSA-j288-q9x7-2f5v) |
+
+Overrides affect only Maven plugins. Confirmed patched classpaths and 181 successful download coordinates with zero OSV matches after rebuilding. New builds may return different results. Preserve license and notice files. The cache comparison uses matching paths, without claiming byte identity between host cache and remote builder. In a fresh build capture plain progress in an ignored log including revision and image lines. Run `python -m verify.build_downloads .local/build185.log .local/recheck-build.json` with corresponding Maven cache populated. A cached Docker layer without downloads is insufficient. This scope excludes unprinted downloads, the build OS and dependency behavior specific to hosted runners.
