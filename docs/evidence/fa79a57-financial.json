@@ -1,0 +1,425 @@
+{
+  "scope": "Local synthetic INR business and recovery qualification. No global V29 approval.",
+  "base": "95b0fe217d06039aeedec70bf1d1c5210360ea2e",
+  "master_prd_sha256": "b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378",
+  "owner": {
+    "application": "0b11d3d775b340a517a60f0af9fcb800100391b7",
+    "evidence_blob": "c12aa03b410f1f394de01a14eee42948588073bb",
+    "image": "sha256:c3d4a57eddc2c40d1957357fade3582167ea52a2b6740366df52fdee130f8fa3",
+    "archive_sha256": "afa3df78004c341d552aa5ca53c8567b2af5ec19ddf9a2788e55a308c7b7109d",
+    "bom_sha256": "17f84b6f94f410ff0107243fd6523f8b6c176ca0582643d206a26278c11bb726",
+    "components": 219,
+    "nested_jars": 79,
+    "tests": {
+      "retained_xml": {
+        "java": 8,
+        "postgres": 45
+      },
+      "owner_record": {
+        "python": 84,
+        "node": 6
+      },
+      "total": 143,
+      "failed": 0,
+      "skipped": 0
+    },
+    "owner_record": {
+      "mapped_operations": 63,
+      "policy_scenarios": 8,
+      "governance_mutations": 10,
+      "bounded_models": 6,
+      "formal_faults_detected": 6,
+      "sql_counts": 16,
+      "violations": 0,
+      "seed_81_canonical_sha256": "869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108"
+    },
+    "browser_queues": {
+      "payments": [
+        2,
+        1
+      ],
+      "payouts": [
+        2,
+        1
+      ],
+      "change": "one rejected proposal in each queue",
+      "later_pagination_sample": "empty"
+    },
+    "local_copy_file_counts": {
+      "browser": 17,
+      "integration-tests": 3,
+      "models": 102,
+      "provenance": 4,
+      "unit-tests": 10
+    }
+  },
+  "application": "fa79a57903805060b926f9da59424b091baf7d2f",
+  "infrastructure": "dbb72405a6164b1e4e033ebb43e70819df429c07",
+  "physical_recovery_harness": "a31345523148ab7c6c62387efd163bb096682aa1",
+  "verification": {
+    "financial": "e64869617cfe810835e442fd71925776a167b33e",
+    "browser_and_monitoring": "19c1e34949465d285b0f8ef89422de705c262228",
+    "demo_and_matrix": "1b6b67678e6e55ebe6339fbfb9725adc911338a8",
+    "report_restore": "f570aaa76040bf156f1eac5c9976a42c85e1f81d"
+  },
+  "archive_sha256": "571a9fe6bba9af7613edcb4c9a5e42a0fb484967251614f0a193154055419b4e",
+  "active_images": {
+    "db": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+    "api": "sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03",
+    "migrate": "sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03",
+    "worker": "sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03",
+    "grafana": "sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5",
+    "prometheus": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+  },
+  "portable_postgres": "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+  "jar_comparison": {
+    "comparison": "Uncompressed entry bytes and paths, including resources. ZIP packaging may differ.",
+    "recovery_revision": "1dc04c93800aaf9acc27e25399e3cf56ea79acbc",
+    "report_revision": "897c562f768c8ba19eb8685c511f4237eddf47de",
+    "candidate": {
+      "jar_sha256": "0af3bfd17762cc8f7c7ff530082643e1f018f7edd8227232f708f8c0ee4f3522",
+      "entry_count": 370,
+      "nested_jars": 79,
+      "entries_different_from_candidate": []
+    },
+    "maven": {
+      "jar_sha256": "0c397908a3da5ab042c0e0d50541026f244db445feb04fa5b2621d510ae92d71",
+      "entry_count": 370,
+      "nested_jars": 79,
+      "entries_different_from_candidate": []
+    },
+    "owner": {
+      "jar_sha256": "0e95601bdfff1f136f751a6d8e2900b0dddc56cb1b5631316cba5c906681bf34",
+      "entry_count": 370,
+      "nested_jars": 79,
+      "entries_different_from_candidate": [
+        "BOOT-INF/classes/com/verity/api/IntegrityReportController$Match.class",
+        "BOOT-INF/classes/com/verity/api/IntegrityReportController$Report.class",
+        "BOOT-INF/classes/com/verity/api/IntegrityReportController.class",
+        "BOOT-INF/classes/com/verity/monitoring/QueueMetrics$Sample.class",
+        "BOOT-INF/classes/com/verity/monitoring/QueueMetrics.class",
+        "BOOT-INF/classes/static/console/console.css",
+        "BOOT-INF/classes/static/console/console.js"
+      ]
+    },
+    "recovery": {
+      "jar_sha256": "e30b0606b0465cd4b91cea9ade0c63d7f043357a2a0f54ea85d7ce69f8ebee84",
+      "entry_count": 370,
+      "nested_jars": 79,
+      "entries_different_from_candidate": [
+        "BOOT-INF/classes/com/verity/api/IntegrityReportController$Match.class",
+        "BOOT-INF/classes/com/verity/api/IntegrityReportController$Report.class",
+        "BOOT-INF/classes/com/verity/api/IntegrityReportController.class",
+        "BOOT-INF/classes/com/verity/api/OperatorAdminController.class",
+        "BOOT-INF/classes/com/verity/api/ReconciliationProblems.class",
+        "BOOT-INF/classes/com/verity/monitoring/QueueMetrics$Sample.class",
+        "BOOT-INF/classes/com/verity/monitoring/QueueMetrics.class",
+        "BOOT-INF/classes/static/console/console.css",
+        "BOOT-INF/classes/static/console/console.js"
+      ]
+    },
+    "report": {
+      "jar_sha256": "d14a6225b78fdcc28ad00a2f1bc9f293a7060a4089cc3e81e657f007d114bc20",
+      "entry_count": 370,
+      "nested_jars": 79,
+      "entries_different_from_candidate": [
+        "BOOT-INF/classes/com/verity/monitoring/QueueMetrics$Sample.class",
+        "BOOT-INF/classes/com/verity/monitoring/QueueMetrics.class",
+        "BOOT-INF/classes/static/console/console.js"
+      ]
+    }
+  },
+  "tests": {
+    "scope": "Selected ordinary regressions. No full release or identity gate on this image.",
+    "java": 7,
+    "postgres": 24,
+    "failed": 0,
+    "skipped": 0,
+    "postgres_methods": [
+      "cancellationWaitsForInFlightCompletionAndCannotOverwriteIt",
+      "clientDisconnectAfterSendCanRecoverTheDurableReceipt",
+      "competingWorkersCannotExceedAParentCapture",
+      "concurrentIdenticalEventsHaveOneIdentityAndEffect",
+      "cutoffAndLateEvidenceRetainCaseHistoryAndAmbiguityClearsAllocations",
+      "databaseDisconnectDuringJournalWriteLeavesDurableReceiptAndNoEffect",
+      "distinctEconomicEffectsAndWorkedBalances",
+      "exactReferencesRequireAgreementAndNeverMatchEqualAmountAlone",
+      "explicitSplitAllocatesEachDistinctBankLineOnce",
+      "interruptedRecomputationClaimRecoversWithoutFinancialWrites",
+      "lateParentRefundCapAndLinkedReversals",
+      "launchesPackagedWorkerAndProcessesDurableReceipt",
+      "migratedManualOwnershipIsReleasedAndReacquiredByIndependentWorkers",
+      "ndjsonRetryAfterSecondRowStorageFailurePreservesCommittedPrefix",
+      "paymentCaseHistoryTracksCutoffLateEvidenceAndAmbiguity",
+      "payoutShortfallMatchesHandCalculatedAdjustmentTotals",
+      "populatedV12UpgradePreservesAutomaticOwnershipAndHistory",
+      "processDeathDuringScopedOutcomeLeavesRunForAnotherProcess",
+      "realProcessDeathBeforeCommitRollsBackAndSecondWorkerRecovers",
+      "reportKeepsItsSnapshotWhenARecordedDecisionCommitsMidRequest",
+      "reversedDeliveryIntoSeparateDatabaseConverges",
+      "serializableWorkerRestartsTheWholeBatchAfterSnapshotFailure",
+      "v5UpgradeMaterializesLegacyPaymentEvidenceWithoutChangingReceipts",
+      "workerBatchRollsBackAllEntriesOnNonRetryableJournalFailure"
+    ],
+    "other_checks": {
+      "demo_python": 4,
+      "historical_recovery_evidence_and_health_python": 6,
+      "startup_powershell": 3,
+      "api_operations_mapped": 63
+    }
+  },
+  "smoke": {
+    "manifest": {
+      "seed": 81,
+      "generator_version": 1,
+      "rule_version": 1,
+      "logical_payments": 20,
+      "batch_size": 5,
+      "payout_count": 4,
+      "source_counts": {
+        "BANK": 4,
+        "PROCESSOR": 49,
+        "MERCHANT": 20
+      },
+      "event_sha256": "31b507c27c59ce4546b4f006f90d11f65fda2731130844a88987819d9ca4b09f",
+      "label_sha256": "c659a0e7ef224a3c24cedcb9432162154935f4c727650faee3005a478f9d4d12"
+    },
+    "accepted": 73,
+    "verified_journals": 49,
+    "verified_payouts": 4,
+    "canonical_sha256": "869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108",
+    "receipt_samples": 73,
+    "receipt_latency": {
+      "p50_ms": 79.888,
+      "p95_ms": 100.743,
+      "p99_ms": 225.26
+    },
+    "ingest_seconds": 6.025,
+    "accepted_events_per_second": 12.116,
+    "observed_terminal_seconds": 6.553,
+    "total_verified_seconds": 6.946,
+    "clients": 1,
+    "http_batch_size": 1,
+    "verification_transport": "postgres",
+    "verified_payment_projections": 20,
+    "workers": 2,
+    "worker_batch": 1,
+    "database": {
+      "fsync": "on",
+      "payout_samples": 4,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        51.061499999999995,
+        84.17774999999999,
+        85.71555
+      ],
+      "first_receipt_to_final_decision_ms": [
+        1310.174,
+        1533.41465,
+        1563.71093
+      ]
+    },
+    "storage_outage_http": 503,
+    "outage_code": "STORAGE_UNAVAILABLE",
+    "accepted_run_completed_after_restart": true,
+    "original_receipts_and_effects_preserved": true,
+    "method": "Closed loop. Terminal time includes polling. A smoke measurement only.",
+    "offline_observations": {
+      "directory": "fa79a57-smoke",
+      "replay": "python -m verify.financial_reproduction",
+      "scope": "Synthetic canonical output, payment projections and per-request samples from the PostgreSQL smoke run. Payment and timing line endings normalized to LF. No live server or timer is rerun.",
+      "sha256": {
+        "canonical.json": "c2c5e0fe02246575568bfa42b46f7dc5c663ee56ada38c84963048529de58a48",
+        "payment-projection.ndjson": "2052190c734482091e6f742da362658fde8a05ad6c6e861a1b68220506b0ac0a",
+        "receipt-latency-ns.txt": "c41efc6b008b7f78620b563a22e6c4ccd5aa609bd2488e206c48d6bc7e34ead5"
+      }
+    }
+  },
+  "business": {
+    "viewport": [
+      390,
+      844
+    ],
+    "playwright_core": "1.65.2",
+    "checks": [
+      "PASS 255 receipts and 52 proposals on separate payment and payout decisions",
+      "PASS both collections, exact final pages, keyboard focus, empty filters and delayed responses",
+      "PASS 50 and 51 recorded payment decisions with contiguous ordinals",
+      "PASS both queues from 26 to 25, evidence, review and 10 paise shortfall",
+      "PASS linked compensation, pinned historical CSV and journal continuation",
+      "PASS superseded proposal after 26 decisions and exact one-paise difference above 2^53",
+      "PASS cases, receipt and operator audit, and long payment lifecycle page return",
+      "PASS 291 completed events including linked bank and chargeback reversals",
+      "PASS 128-character allocation generation, replay and approval at 390 px. Edge 159.0.4402.55"
+    ],
+    "historical_csv_changed_response": "withheld, then actual pinned download matched",
+    "before_reversal_minor": {
+      "bank": 4080,
+      "receivable": 500,
+      "shortfall": 10
+    },
+    "after_reversal_minor": {
+      "bank": 4080,
+      "receivable": 510,
+      "shortfall": 0
+    }
+  },
+  "monitoring": {
+    "promtool_rules": 8,
+    "rule_tests": "passed",
+    "observations": [
+      {
+        "phase": "healthy",
+        "panels": 8,
+        "scrape": "1",
+        "snapshot": "1",
+        "done": "291",
+        "adjustments": "1",
+        "firing": 0,
+        "observed_after_seconds": 3.078,
+        "report": {
+          "cutoff": "2026-12-14T17:53:28.688796Z",
+          "csv_sha256": "e3df439ec3556ef0a42f2af17b54fda3029f5cbf22fd1ab76349e6fd4da7fa5e"
+        }
+      },
+      {
+        "phase": "interrupted",
+        "panels": 8,
+        "scrape": "1",
+        "snapshot": "0",
+        "done": "NaN",
+        "adjustments": "NaN",
+        "firing": 1,
+        "observed_after_seconds": 90.781
+      },
+      {
+        "phase": "restored",
+        "panels": 8,
+        "scrape": "1",
+        "snapshot": "1",
+        "done": "291",
+        "adjustments": "1",
+        "firing": 0,
+        "observed_after_seconds": 12.141,
+        "report": {
+          "cutoff": "2026-12-14T17:53:28.688796Z",
+          "csv_sha256": "e3df439ec3556ef0a42f2af17b54fda3029f5cbf22fd1ab76349e6fd4da7fa5e"
+        }
+      }
+    ],
+    "timing": "Poll offsets from each phase, separate from downtime and financial recovery time.",
+    "after_restart": {
+      "source_events": 5,
+      "replay_status": 200,
+      "payment_status": "MATCHED",
+      "payout_status": "MATCHED",
+      "journal_count": 3,
+      "bank_minor": 98000,
+      "fees_minor": 2000,
+      "receivable_minor": 0
+    }
+  },
+  "portable_demo": {
+    "receipts": 14,
+    "original_five_receipts_equal": true,
+    "split": {
+      "unique_candidates": 2,
+      "overlap": true,
+      "approved_movements": 4,
+      "competing_approval": 409,
+      "historical_replay": "STALE",
+      "late_outcome": "AMBIGUOUS"
+    },
+    "shortfall": {
+      "amount_minor": 10,
+      "stale_approval_http": 409,
+      "review_history_entries": 2
+    },
+    "post_restart_lookup_verified": true
+  },
+  "sql": {
+    "fixtures": [
+      "seed_81",
+      "browser_after_restart",
+      "portable_demo_after_restart",
+      "restore_restored",
+      "restore_rollback",
+      "restore_resumed"
+    ],
+    "each": {
+      "unbalanced_journals": 0,
+      "events_without_work": 0,
+      "duplicate_economic_effects": 0,
+      "work_not_done": 0,
+      "cross_payout_reuse": 0,
+      "allocation_projection_disagreements": 0,
+      "posted_without_economic_fact": 0,
+      "payment_case_evidence_disagreements": 0
+    }
+  },
+  "evidence_references": {
+    "financial_project": "verity-check-7355263afe",
+    "browser_project": "verity-business-0d832f8e46",
+    "portable_demo": "verity-demo-wwame0rc",
+    "project_note": "Local fixture references only. Private environment files, logs, backups and per-receipt records omitted.",
+    "report_restore": "verity-report-8d13bc708b"
+  },
+  "logical_restore": {
+    "database": "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+    "archive_sha256": "3542fcbcd7eb61aee6a45afa2f104f3df3417452ccc944b26d21f951c8ce5182",
+    "revisions": [
+      "fa79a57903805060b926f9da59424b091baf7d2f",
+      "0b11d3d775b340a517a60f0af9fcb800100391b7",
+      "fa79a57903805060b926f9da59424b091baf7d2f"
+    ],
+    "images": [
+      "sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03",
+      "sha256:c3d4a57eddc2c40d1957357fade3582167ea52a2b6740366df52fdee130f8fa3",
+      "sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03"
+    ],
+    "tables": 44,
+    "stages": [
+      {
+        "name": "restored",
+        "completed": 14,
+        "journals": 10,
+        "zero_checks": 8
+      },
+      {
+        "name": "rollback",
+        "completed": 18,
+        "journals": 13,
+        "zero_checks": 8
+      },
+      {
+        "name": "resumed",
+        "completed": 22,
+        "journals": 16,
+        "zero_checks": 8
+      }
+    ],
+    "restore_command_seconds": 0.327,
+    "table_manifest_sha256": "9e1c945260b1c5c74def87ed2fdfc91e23e321c54dc18df5e6a209200c5c1fb0",
+    "cutoff": "2026-12-14T18:05:29.539241Z",
+    "csv_sha256": "4ec0e2aa17c9839315202595062cdc6c00d018c5440655b521366f4088cfe945"
+  },
+  "scope_notes": [
+    "Synthetic INR only. Focused selections are not additive to the earlier full run.",
+    "The 291-event Edge fixture uses actual PostgreSQL projections. Its export mismatch case serves the current post-reversal CSV to an older preview, then lets a fresh pinned download complete.",
+    "The logical restore uses an idle 14-event donor on the same physical host. Compare table counts and canonical row hashes before migration and all earlier journals after each application change.",
+    "The 0.327 s interval measures the pg_restore invocation only. Alert observation times include scrape, evaluation and polling delays.",
+    "Owner formal runs and historical pressure, fencing, physical recovery and PITR retain their original revisions. No new production, external, hosted or security assurance."
+  ],
+  "diagnostics": [
+    "Before the report change, the concurrent same-cutoff fixture had no export fingerprint. The corrected case passed.",
+    "The queue staleness test exposed a cached healthy reading after refresh stopped. The corrected gauge expires it at scrape time.",
+    "An early copy lacked a workload SQL helper and an early project name failed the durability guard. The fresh source run used all tracked SQL and the standard launcher.",
+    "The first expanded browser runner waited for Payments on the intake screen. The corrected runner waited for Submit event.",
+    "Windows PowerShell converted a normal Compose progress line into a terminating outer-shell error. The isolated database was stopped. The repeat checked the native exit status under PowerShell 7.",
+    "The API mapping reported three stale report handler line links. Regeneration and the subsequent 63-operation check passed.",
+    "The first logical drill reused a filename for one SQL result and a saved manifest. The corrected drill retained separate files and compared the two manifests again at the end."
+  ]
+}
