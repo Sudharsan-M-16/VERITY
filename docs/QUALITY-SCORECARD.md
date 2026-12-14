@@ -96,3 +96,5 @@ V26-A VERIFIED_LOCALLY at d6a88b6. Stock six-slot saturation, 10 verified storag
 V25-A VERIFIED_LOCALLY at 1bb5c42. Both worked exports passed and all ten reversal, ownership, currency and visibility mutations failed verification as intended. Scope is the exported scenarios. See [candidate](RELEASE-CANDIDATE.md).
 
 V22-D and V27-A VERIFIED_LOCALLY in the [portable fixture](EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair). Both pair smokes passed and all eight local alert rules passed. Recovery readiness uses separate drill probes. Human reproduction, host loss and paging remain outside this result.
+
+V22-A/B partial at d923f04. [Reviewed inventory](evidence/distribution-review.json) includes 147 unresolved Debian rows with source and binary provenance, 6 separate PGDG packages and 68 built-in Grafana manifests. Two offline regression tests passed. Function reachability and complete plugin assessment remain unverified.

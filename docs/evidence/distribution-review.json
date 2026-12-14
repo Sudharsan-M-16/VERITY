@@ -1,0 +1,3943 @@
+{
+  "binary_map": {
+    "acl": [
+      {
+        "linked_from": [],
+        "name": "libacl1:amd64",
+        "version": "2.3.2-2+b1"
+      }
+    ],
+    "adduser": [
+      {
+        "linked_from": [],
+        "name": "adduser",
+        "version": "3.152"
+      }
+    ],
+    "apparmor": [
+      {
+        "linked_from": [],
+        "name": "libapparmor1:amd64",
+        "version": "4.1.0-1"
+      }
+    ],
+    "apt": [
+      {
+        "linked_from": [],
+        "name": "apt",
+        "version": "3.0.4"
+      },
+      {
+        "linked_from": [],
+        "name": "libapt-pkg7.0:amd64",
+        "version": "3.0.4"
+      }
+    ],
+    "attr": [
+      {
+        "linked_from": [],
+        "name": "libattr1:amd64",
+        "version": "1:2.5.2-3"
+      }
+    ],
+    "audit": [
+      {
+        "linked_from": [],
+        "name": "libaudit-common",
+        "version": "1:4.0.2-2+deb13u1"
+      },
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libaudit1:amd64",
+        "version": "1:4.0.2-2+deb13u1"
+      }
+    ],
+    "base-files": [
+      {
+        "linked_from": [],
+        "name": "base-files",
+        "version": "13.8+deb13u8"
+      }
+    ],
+    "base-passwd": [
+      {
+        "linked_from": [],
+        "name": "base-passwd",
+        "version": "3.6.7"
+      }
+    ],
+    "bash": [
+      {
+        "linked_from": [],
+        "name": "bash",
+        "version": "5.2.37-2+b10"
+      }
+    ],
+    "bzip2": [
+      {
+        "linked_from": [],
+        "name": "libbz2-1.0:amd64",
+        "version": "1.0.8-6"
+      }
+    ],
+    "cdebconf": [
+      {
+        "linked_from": [],
+        "name": "libdebconfclient0:amd64",
+        "version": "0.280"
+      }
+    ],
+    "coreutils": [
+      {
+        "linked_from": [],
+        "name": "coreutils",
+        "version": "9.7-3"
+      }
+    ],
+    "cyrus-sasl2": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libsasl2-2:amd64",
+        "version": "2.1.28+dfsg1-9"
+      },
+      {
+        "linked_from": [],
+        "name": "libsasl2-modules-db:amd64",
+        "version": "2.1.28+dfsg1-9"
+      }
+    ],
+    "dash": [
+      {
+        "linked_from": [],
+        "name": "dash",
+        "version": "0.5.12-12"
+      }
+    ],
+    "db5.3": [
+      {
+        "linked_from": [],
+        "name": "libdb5.3t64:amd64",
+        "version": "5.3.28+dfsg2-9"
+      }
+    ],
+    "debconf": [
+      {
+        "linked_from": [],
+        "name": "debconf",
+        "version": "1.5.91"
+      }
+    ],
+    "debian-archive-keyring": [
+      {
+        "linked_from": [],
+        "name": "debian-archive-keyring",
+        "version": "2025.1"
+      }
+    ],
+    "debianutils": [
+      {
+        "linked_from": [],
+        "name": "debianutils",
+        "version": "5.23.2"
+      }
+    ],
+    "diffutils": [
+      {
+        "linked_from": [],
+        "name": "diffutils",
+        "version": "1:3.10-4"
+      }
+    ],
+    "dpkg": [
+      {
+        "linked_from": [],
+        "name": "dpkg",
+        "version": "1.22.22"
+      }
+    ],
+    "e2fsprogs": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libcom-err2:amd64",
+        "version": "1.47.2-3+b12"
+      }
+    ],
+    "findutils": [
+      {
+        "linked_from": [],
+        "name": "findutils",
+        "version": "4.10.0-3"
+      }
+    ],
+    "gcc-14": [
+      {
+        "linked_from": [],
+        "name": "gcc-14-base:amd64",
+        "version": "14.2.0-19"
+      },
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libgcc-s1:amd64",
+        "version": "14.2.0-19"
+      },
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libstdc++6:amd64",
+        "version": "14.2.0-19"
+      }
+    ],
+    "gdbm": [
+      {
+        "linked_from": [],
+        "name": "libgdbm-compat4t64:amd64",
+        "version": "1.24-2"
+      },
+      {
+        "linked_from": [],
+        "name": "libgdbm6t64:amd64",
+        "version": "1.24-2"
+      }
+    ],
+    "glibc": [
+      {
+        "linked_from": [],
+        "name": "libc-bin",
+        "version": "2.41-12+deb13u6"
+      },
+      {
+        "linked_from": [],
+        "name": "libc-l10n",
+        "version": "2.41-12+deb13u6"
+      },
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libc6:amd64",
+        "version": "2.41-12+deb13u6"
+      },
+      {
+        "linked_from": [],
+        "name": "locales",
+        "version": "2.41-12+deb13u6"
+      }
+    ],
+    "gmp": [
+      {
+        "linked_from": [],
+        "name": "libgmp10:amd64",
+        "version": "2:6.3.0+dfsg-3"
+      }
+    ],
+    "gnupg2": [
+      {
+        "linked_from": [],
+        "name": "dirmngr",
+        "version": "2.4.7-21+deb13u1+b5"
+      },
+      {
+        "linked_from": [],
+        "name": "gnupg",
+        "version": "2.4.7-21+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "gnupg-l10n",
+        "version": "2.4.7-21+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "gpg",
+        "version": "2.4.7-21+deb13u1+b5"
+      },
+      {
+        "linked_from": [],
+        "name": "gpg-agent",
+        "version": "2.4.7-21+deb13u1+b5"
+      },
+      {
+        "linked_from": [],
+        "name": "gpgconf",
+        "version": "2.4.7-21+deb13u1+b5"
+      },
+      {
+        "linked_from": [],
+        "name": "gpgsm",
+        "version": "2.4.7-21+deb13u1+b5"
+      }
+    ],
+    "gnutls28": [
+      {
+        "linked_from": [],
+        "name": "libgnutls30t64:amd64",
+        "version": "3.8.9-3+deb13u4"
+      }
+    ],
+    "grep": [
+      {
+        "linked_from": [],
+        "name": "grep",
+        "version": "3.11-4"
+      }
+    ],
+    "gzip": [
+      {
+        "linked_from": [],
+        "name": "gzip",
+        "version": "1.13-1+deb13u1"
+      }
+    ],
+    "hostname": [
+      {
+        "linked_from": [],
+        "name": "hostname",
+        "version": "3.25"
+      }
+    ],
+    "icu": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libicu76:amd64",
+        "version": "76.1-4"
+      }
+    ],
+    "init-system-helpers": [
+      {
+        "linked_from": [],
+        "name": "init-system-helpers",
+        "version": "1.69~deb13u1"
+      }
+    ],
+    "keyutils": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libkeyutils1:amd64",
+        "version": "1.6.3-6"
+      }
+    ],
+    "krb5": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libgssapi-krb5-2:amd64",
+        "version": "1.21.3-5+deb13u2"
+      },
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libk5crypto3:amd64",
+        "version": "1.21.3-5+deb13u2"
+      },
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libkrb5-3:amd64",
+        "version": "1.21.3-5+deb13u2"
+      },
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libkrb5support0:amd64",
+        "version": "1.21.3-5+deb13u2"
+      }
+    ],
+    "less": [
+      {
+        "linked_from": [],
+        "name": "less",
+        "version": "668-1"
+      }
+    ],
+    "libassuan": [
+      {
+        "linked_from": [],
+        "name": "libassuan9:amd64",
+        "version": "3.0.2-2"
+      }
+    ],
+    "libbsd": [
+      {
+        "linked_from": [],
+        "name": "libbsd0:amd64",
+        "version": "0.12.2-2"
+      }
+    ],
+    "libcap-ng": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libcap-ng0:amd64",
+        "version": "0.8.5-4+b1"
+      }
+    ],
+    "libcap2": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libcap2:amd64",
+        "version": "1:2.75-10+deb13u1+b3"
+      }
+    ],
+    "libedit": [
+      {
+        "linked_from": [],
+        "name": "libedit2:amd64",
+        "version": "3.1-20250104-1"
+      }
+    ],
+    "libffi": [
+      {
+        "linked_from": [],
+        "name": "libffi8:amd64",
+        "version": "3.4.8-2"
+      }
+    ],
+    "libgcrypt20": [
+      {
+        "linked_from": [],
+        "name": "libgcrypt20:amd64",
+        "version": "1.11.0-7+deb13u1"
+      }
+    ],
+    "libgpg-error": [
+      {
+        "linked_from": [],
+        "name": "libgpg-error0:amd64",
+        "version": "1.51-4"
+      }
+    ],
+    "libidn2": [
+      {
+        "linked_from": [],
+        "name": "libidn2-0:amd64",
+        "version": "2.3.8-2"
+      }
+    ],
+    "libjson-perl": [
+      {
+        "linked_from": [],
+        "name": "libjson-perl",
+        "version": "4.10000-1"
+      }
+    ],
+    "libksba": [
+      {
+        "linked_from": [],
+        "name": "libksba8:amd64",
+        "version": "1.6.7-2+b1"
+      }
+    ],
+    "libmd": [
+      {
+        "linked_from": [],
+        "name": "libmd0:amd64",
+        "version": "1.1.0-2+b1"
+      }
+    ],
+    "libseccomp": [
+      {
+        "linked_from": [],
+        "name": "libseccomp2:amd64",
+        "version": "2.6.0-2"
+      }
+    ],
+    "libselinux": [
+      {
+        "linked_from": [],
+        "name": "libselinux1:amd64",
+        "version": "3.8.1-1"
+      }
+    ],
+    "libsemanage": [
+      {
+        "linked_from": [],
+        "name": "libsemanage-common",
+        "version": "3.8.1-1"
+      },
+      {
+        "linked_from": [],
+        "name": "libsemanage2:amd64",
+        "version": "3.8.1-1"
+      }
+    ],
+    "libsepol": [
+      {
+        "linked_from": [],
+        "name": "libsepol2:amd64",
+        "version": "3.8.1-1"
+      }
+    ],
+    "libtasn1-6": [
+      {
+        "linked_from": [],
+        "name": "libtasn1-6:amd64",
+        "version": "4.20.0-2+deb13u1"
+      }
+    ],
+    "libtext-charwidth-perl": [
+      {
+        "linked_from": [],
+        "name": "libtext-charwidth-perl:amd64",
+        "version": "0.04-11+b4"
+      }
+    ],
+    "libtext-wrapi18n-perl": [
+      {
+        "linked_from": [],
+        "name": "libtext-wrapi18n-perl",
+        "version": "0.06-10"
+      }
+    ],
+    "libunistring": [
+      {
+        "linked_from": [],
+        "name": "libunistring5:amd64",
+        "version": "1.3-2"
+      }
+    ],
+    "liburing": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "liburing2:amd64",
+        "version": "2.9-1"
+      }
+    ],
+    "libxcrypt": [
+      {
+        "linked_from": [],
+        "name": "libcrypt1:amd64",
+        "version": "1:4.4.38-1"
+      }
+    ],
+    "libxml2": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libxml2:amd64",
+        "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+      }
+    ],
+    "libxslt": [
+      {
+        "linked_from": [],
+        "name": "libxslt1.1:amd64",
+        "version": "1.1.35-1.2+deb13u3"
+      }
+    ],
+    "libzstd": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libzstd1:amd64",
+        "version": "1.5.7+dfsg-1+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "zstd",
+        "version": "1.5.7+dfsg-1+deb13u1"
+      }
+    ],
+    "llvm-toolchain-19": [
+      {
+        "linked_from": [],
+        "name": "libllvm19:amd64",
+        "version": "1:19.1.7-3+b1"
+      }
+    ],
+    "lz4": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres"
+        ],
+        "name": "liblz4-1:amd64",
+        "version": "1.10.0-4"
+      }
+    ],
+    "mawk": [
+      {
+        "linked_from": [],
+        "name": "mawk",
+        "version": "1.3.4.20250131-1"
+      }
+    ],
+    "ncurses": [
+      {
+        "linked_from": [],
+        "name": "libncursesw6:amd64",
+        "version": "6.5+20250216-2"
+      },
+      {
+        "linked_from": [
+          "psql"
+        ],
+        "name": "libtinfo6:amd64",
+        "version": "6.5+20250216-2"
+      },
+      {
+        "linked_from": [],
+        "name": "ncurses-base",
+        "version": "6.5+20250216-2"
+      },
+      {
+        "linked_from": [],
+        "name": "ncurses-bin",
+        "version": "6.5+20250216-2"
+      }
+    ],
+    "netbase": [
+      {
+        "linked_from": [],
+        "name": "netbase",
+        "version": "6.5"
+      }
+    ],
+    "nettle": [
+      {
+        "linked_from": [],
+        "name": "libhogweed6t64:amd64",
+        "version": "3.10.1-1"
+      },
+      {
+        "linked_from": [],
+        "name": "libnettle8t64:amd64",
+        "version": "3.10.1-1"
+      }
+    ],
+    "npth": [
+      {
+        "linked_from": [],
+        "name": "libnpth0t64:amd64",
+        "version": "1.8-3"
+      }
+    ],
+    "nss-wrapper": [
+      {
+        "linked_from": [],
+        "name": "libnss-wrapper:amd64",
+        "version": "1.1.16-1"
+      }
+    ],
+    "numactl": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libnuma1:amd64",
+        "version": "2.0.19-1"
+      }
+    ],
+    "openldap": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libldap2:amd64",
+        "version": "2.6.10+dfsg-1"
+      }
+    ],
+    "openssl": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "libssl3t64:amd64",
+        "version": "3.5.10-1~deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "openssl",
+        "version": "3.5.10-1~deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "openssl-provider-legacy",
+        "version": "3.5.10-1~deb13u1"
+      }
+    ],
+    "p11-kit": [
+      {
+        "linked_from": [],
+        "name": "libp11-kit0:amd64",
+        "version": "0.25.5-3"
+      }
+    ],
+    "pam": [
+      {
+        "linked_from": [],
+        "name": "libpam-modules:amd64",
+        "version": "1.7.0-5"
+      },
+      {
+        "linked_from": [],
+        "name": "libpam-modules-bin",
+        "version": "1.7.0-5"
+      },
+      {
+        "linked_from": [],
+        "name": "libpam-runtime",
+        "version": "1.7.0-5"
+      },
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libpam0g:amd64",
+        "version": "1.7.0-5"
+      }
+    ],
+    "pcre2": [
+      {
+        "linked_from": [],
+        "name": "libpcre2-8-0:amd64",
+        "version": "10.46-1~deb13u3"
+      }
+    ],
+    "perl": [
+      {
+        "linked_from": [],
+        "name": "libperl5.40:amd64",
+        "version": "5.40.1-6+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "perl",
+        "version": "5.40.1-6+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "perl-base",
+        "version": "5.40.1-6+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "perl-modules-5.40",
+        "version": "5.40.1-6+deb13u1"
+      }
+    ],
+    "pinentry": [
+      {
+        "linked_from": [],
+        "name": "pinentry-curses",
+        "version": "1.3.1-2"
+      }
+    ],
+    "procps": [
+      {
+        "linked_from": [],
+        "name": "libproc2-0:amd64",
+        "version": "2:4.0.4-9"
+      },
+      {
+        "linked_from": [],
+        "name": "procps",
+        "version": "2:4.0.4-9"
+      }
+    ],
+    "readline": [
+      {
+        "linked_from": [
+          "psql"
+        ],
+        "name": "libreadline8t64:amd64",
+        "version": "8.2-6"
+      },
+      {
+        "linked_from": [],
+        "name": "readline-common",
+        "version": "8.2-6"
+      }
+    ],
+    "rust-sequoia-sqv": [
+      {
+        "linked_from": [],
+        "name": "sqv",
+        "version": "1.3.0-3+b2"
+      }
+    ],
+    "sed": [
+      {
+        "linked_from": [],
+        "name": "sed",
+        "version": "4.9-2+deb13u1"
+      }
+    ],
+    "sensible-utils": [
+      {
+        "linked_from": [],
+        "name": "sensible-utils",
+        "version": "0.0.25"
+      }
+    ],
+    "shadow": [
+      {
+        "linked_from": [],
+        "name": "login.defs",
+        "version": "1:4.17.4-2+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "passwd",
+        "version": "1:4.17.4-2+deb13u1"
+      }
+    ],
+    "sqlite3": [
+      {
+        "linked_from": [],
+        "name": "libsqlite3-0:amd64",
+        "version": "3.46.1-7+deb13u2"
+      }
+    ],
+    "ssl-cert": [
+      {
+        "linked_from": [],
+        "name": "ssl-cert",
+        "version": "1.1.3"
+      }
+    ],
+    "systemd": [
+      {
+        "linked_from": [],
+        "name": "libsystemd-shared:amd64",
+        "version": "257.13-1~deb13u1"
+      },
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "libsystemd0:amd64",
+        "version": "257.13-1~deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "libudev1:amd64",
+        "version": "257.13-1~deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "systemd",
+        "version": "257.13-1~deb13u1"
+      }
+    ],
+    "sysvinit": [
+      {
+        "linked_from": [],
+        "name": "sysvinit-utils",
+        "version": "3.14-4"
+      }
+    ],
+    "tar": [
+      {
+        "linked_from": [],
+        "name": "tar",
+        "version": "1.35+dfsg-3.1"
+      }
+    ],
+    "tzdata": [
+      {
+        "linked_from": [],
+        "name": "tzdata",
+        "version": "2026f-0+deb13u1"
+      }
+    ],
+    "ucf": [
+      {
+        "linked_from": [],
+        "name": "ucf",
+        "version": "3.0052"
+      }
+    ],
+    "util-linux": [
+      {
+        "linked_from": [],
+        "name": "bsdutils",
+        "version": "1:2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "libblkid1:amd64",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "liblastlog2-2:amd64",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "libmount1:amd64",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "libsmartcols1:amd64",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "libuuid1:amd64",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "login",
+        "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "mount",
+        "version": "2.41.5-0+deb13u1"
+      },
+      {
+        "linked_from": [],
+        "name": "util-linux",
+        "version": "2.41.5-0+deb13u1"
+      }
+    ],
+    "xxhash": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres"
+        ],
+        "name": "libxxhash0:amd64",
+        "version": "0.8.3-2"
+      }
+    ],
+    "xz-utils": [
+      {
+        "linked_from": [
+          "postgres"
+        ],
+        "name": "liblzma5:amd64",
+        "version": "5.8.1-1+deb13u2"
+      },
+      {
+        "linked_from": [],
+        "name": "xz-utils",
+        "version": "5.8.1-1+deb13u2"
+      }
+    ],
+    "z3": [
+      {
+        "linked_from": [],
+        "name": "libz3-4:amd64",
+        "version": "4.13.3-1"
+      }
+    ],
+    "zlib": [
+      {
+        "linked_from": [
+          "pg_basebackup",
+          "pg_dump",
+          "pg_restore",
+          "postgres",
+          "psql"
+        ],
+        "name": "zlib1g:amd64",
+        "version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+      }
+    ]
+  },
+  "common_sid": {
+    "CVE-2016-1255": "178",
+    "CVE-2017-8806": "188",
+    "CVE-2019-3466": "210"
+  },
+  "findings": [
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-54369",
+      "installed": "2.3.2-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.3.2-2"
+      },
+      "next_point_update": false,
+      "reason": "File metadata libraries. No financial API accepts file attributes.",
+      "source": "acl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-54369"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-54370",
+      "installed": "2.3.2-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.3.2-2"
+      },
+      "next_point_update": false,
+      "reason": "File metadata libraries. No financial API accepts file attributes.",
+      "source": "acl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-54370"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2011-3374",
+      "installed": "3.0.4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.0.4",
+        "trixie-security": "3.0.4"
+      },
+      "next_point_update": false,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "apt",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2011-3374"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-54371",
+      "installed": "1:2.5.2-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:2.5.2-3"
+      },
+      "next_point_update": false,
+      "reason": "File metadata libraries. No financial API accepts file attributes.",
+      "source": "attr",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-54371"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0841856-B18BAF",
+      "installed": "5.2.37-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.2.37-2"
+      },
+      "next_point_update": false,
+      "reason": "Shell used by image initialization. No shell input provided through the financial contract.",
+      "source": "bash",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0841856-B18BAF"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-42250",
+      "installed": "1.0.8-6",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.0.8-6"
+      },
+      "next_point_update": false,
+      "reason": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "source": "bzip2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-42250"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2017-18018",
+      "installed": "9.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "9.7-3"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "coreutils",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2017-18018"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-5278",
+      "installed": "9.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "9.7-3"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "coreutils",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-5278"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-56391",
+      "installed": "9.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "9.7-3"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "coreutils",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-56391"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-56392",
+      "installed": "9.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "9.7-3"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "coreutils",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-56392"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-107161",
+      "installed": "2.1.28+dfsg1-9",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.1.28+dfsg1-9"
+      },
+      "next_point_update": true,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "cyrus-sasl2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-107161"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-129483",
+      "installed": "2.1.28+dfsg1-9",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.1.28+dfsg1-9"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "cyrus-sasl2",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-129483"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-102473",
+      "installed": "0.5.12-12",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "0.5.12-12"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "dash",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-102473"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-102474",
+      "installed": "0.5.12-12",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "0.5.12-12"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "dash",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-102474"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-53910",
+      "installed": "1:3.10-4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:3.10-4"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "diffutils",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-53910"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-91094",
+      "installed": "1.22.22",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.22.22"
+      },
+      "next_point_update": true,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "dpkg",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-91094"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-102010",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-102010"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-114690",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-114690"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-114691",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-114691"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-115455",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-115455"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-115456",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-115456"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-125709",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-125709"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-95619",
+      "installed": "14.2.0-19",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "14.2.0-19"
+      },
+      "next_point_update": false,
+      "reason": "Compiler runtimes present. No compiler service in the deployment.",
+      "source": "gcc-14",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-95619"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2010-4756",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2010-4756"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2018-20796",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2018-20796"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2019-1010022",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2019-1010022"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2019-1010023",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2019-1010023"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2019-1010024",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2019-1010024"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2019-1010025",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2019-1010025"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2019-9192",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2019-9192"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-145112",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-145112"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-146837",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-146837"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-146838",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-146838"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-148716",
+      "installed": "2.41-12+deb13u6",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.41-12+deb13u5",
+        "trixie-security": "2.41-12+deb13u6"
+      },
+      "next_point_update": false,
+      "reason": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "source": "glibc",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-148716"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2022-3219",
+      "installed": "2.4.7-21+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.4.7-21+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "gnupg2",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2022-3219"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-68972",
+      "installed": "2.4.7-21+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.4.7-21+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "gnupg2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-68972"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-105712",
+      "installed": "2.4.7-21+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.4.7-21+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "gnupg2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-105712"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-24882",
+      "installed": "2.4.7-21+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.4.7-21+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "gnupg2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-24882"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-57062",
+      "installed": "2.4.7-21+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.4.7-21+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Package installation and signing tools. No runtime package upload or install route.",
+      "source": "gnupg2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-57062"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2011-3389",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2011-3389"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-127039",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": true,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-127039"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-127040",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": true,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-127040"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-127231",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-127231"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-67693",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-67693"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-88647",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-88647"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-88648",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-88648"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-95184",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-95184"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-95210",
+      "installed": "3.8.9-3+deb13u4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.8.9-3+deb13u4",
+        "trixie-security": "3.8.9-3+deb13u4"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "gnutls28",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-95210"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2018-5709",
+      "installed": "1.21.3-5+deb13u2",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "1.21.3-5+deb13u1",
+        "trixie-security": "1.21.3-5+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "krb5",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2018-5709"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2024-26458",
+      "installed": "1.21.3-5+deb13u2",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "1.21.3-5+deb13u1",
+        "trixie-security": "1.21.3-5+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "krb5",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2024-26458"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2024-26461",
+      "installed": "1.21.3-5+deb13u2",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "1.21.3-5+deb13u1",
+        "trixie-security": "1.21.3-5+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "krb5",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2024-26461"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-107708",
+      "installed": "1.21.3-5+deb13u2",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "1.21.3-5+deb13u1",
+        "trixie-security": "1.21.3-5+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "krb5",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-107708"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-107778",
+      "installed": "1.21.3-5+deb13u2",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "1.21.3-5+deb13u1",
+        "trixie-security": "1.21.3-5+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "krb5",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-107778"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2018-6829",
+      "installed": "1.11.0-7+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.11.0-7+deb13u1",
+        "trixie-security": "1.11.0-7+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "libgcrypt20",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2018-6829"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2024-2236",
+      "installed": "1.11.0-7+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.11.0-7+deb13u1",
+        "trixie-security": "1.11.0-7+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "libgcrypt20",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2024-2236"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-402D17",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-402D17"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-414660",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-414660"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-43231F",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-43231F"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-AE2C66",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-AE2C66"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-ED49F3",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-ED49F3"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-F88C7E",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-F88C7E"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-FCA4C0",
+      "installed": "2.6.0-2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.6.0-2"
+      },
+      "next_point_update": false,
+      "reason": "Container syscall policy and host runtime require independent assessment.",
+      "source": "libseccomp",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-FCA4C0"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-11979",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-11979"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137067",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137067"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137068",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137068"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137069",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137069"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137072",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137072"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137073",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137073"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137074",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137074"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137075",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137075"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137082",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137082"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-6653",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-6653"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-74860",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-74860"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-76781",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-76781"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-86138",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-86138"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-86140",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-86140"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-86141",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-86141"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-86142",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-86142"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-86143",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-86143"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-86144",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+        "trixie-security": "2.12.7+dfsg+really2.9.14-2.1+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxml2",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-86144"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2015-9019",
+      "installed": "1.1.35-1.2+deb13u3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.1.35-1.2+deb13u3",
+        "trixie-security": "1.1.35-1.2+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxslt",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2015-9019"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-10911",
+      "installed": "1.1.35-1.2+deb13u3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.1.35-1.2+deb13u3",
+        "trixie-security": "1.1.35-1.2+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxslt",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-10911"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-11731",
+      "installed": "1.1.35-1.2+deb13u3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.1.35-1.2+deb13u3",
+        "trixie-security": "1.1.35-1.2+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "source": "libxslt",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-11731"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2024-7883",
+      "installed": "1:19.1.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:19.1.7-3"
+      },
+      "next_point_update": false,
+      "reason": "PostgreSQL JIT package installed. Runtime loading cannot be excluded by a link inventory.",
+      "source": "llvm-toolchain-19",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2024-7883"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-13573",
+      "installed": "1:19.1.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:19.1.7-3"
+      },
+      "next_point_update": false,
+      "reason": "PostgreSQL JIT package installed. Runtime loading cannot be excluded by a link inventory.",
+      "source": "llvm-toolchain-19",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-13573"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-13574",
+      "installed": "1:19.1.7-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:19.1.7-3"
+      },
+      "next_point_update": false,
+      "reason": "PostgreSQL JIT package installed. Runtime loading cannot be excluded by a link inventory.",
+      "source": "llvm-toolchain-19",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-13574"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-6141",
+      "installed": "6.5+20250216-2",
+      "linkage": [
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "6.5+20250216-2"
+      },
+      "next_point_update": false,
+      "reason": "Terminal and client tools. Include administrator sessions in review.",
+      "source": "ncurses",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-6141"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-69720",
+      "installed": "6.5+20250216-2",
+      "linkage": [
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "6.5+20250216-2"
+      },
+      "next_point_update": false,
+      "reason": "Terminal and client tools. Include administrator sessions in review.",
+      "source": "ncurses",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-69720"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2015-3276",
+      "installed": "2.6.10+dfsg-1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.6.10+dfsg-1"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "openldap",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2015-3276"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2017-14159",
+      "installed": "2.6.10+dfsg-1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.6.10+dfsg-1"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "openldap",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2017-14159"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2017-17740",
+      "installed": "2.6.10+dfsg-1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.6.10+dfsg-1"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "openldap",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2017-17740"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2020-15719",
+      "installed": "2.6.10+dfsg-1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.6.10+dfsg-1"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "openldap",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2020-15719"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-22185",
+      "installed": "2.6.10+dfsg-1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "2.6.10+dfsg-1"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "openldap",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-22185"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-121481",
+      "installed": "3.5.10-1~deb13u1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "3.5.9-1~deb13u1",
+        "trixie-security": "3.5.10-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "openssl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-121481"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-95690",
+      "installed": "3.5.10-1~deb13u1",
+      "linkage": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "listed_versions": {
+        "trixie": "3.5.9-1~deb13u1",
+        "trixie-security": "3.5.10-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "openssl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-95690"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-13757",
+      "installed": "0.25.5-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "0.25.5-3"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "p11-kit",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-13757"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-18938",
+      "installed": "0.25.5-3",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "0.25.5-3"
+      },
+      "next_point_update": false,
+      "reason": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "source": "p11-kit",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-18938"
+    },
+    {
+      "disposition": "INSUFFICIENT_EVIDENCE",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-8941",
+      "installed": "1.7.0-5",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "1.7.0-5"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "pam",
+      "suite": "undetermined",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-8941"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-137898",
+      "installed": "1.7.0-5",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "1.7.0-5"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "pam",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-137898"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-54411",
+      "installed": "1.7.0-5",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "1.7.0-5"
+      },
+      "next_point_update": false,
+      "reason": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "source": "pam",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-54411"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2011-4116",
+      "installed": "5.40.1-6+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.40.1-6+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "source": "perl",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2011-4116"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-148636",
+      "installed": "5.40.1-6+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.40.1-6+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "source": "perl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-148636"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-15534",
+      "installed": "5.40.1-6+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.40.1-6+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "source": "perl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-15534"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-40558",
+      "installed": "5.40.1-6+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.40.1-6+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "source": "perl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-40558"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-82560",
+      "installed": "5.40.1-6+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.40.1-6+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "source": "perl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-82560"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-9538",
+      "installed": "5.40.1-6+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "5.40.1-6+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "source": "perl",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-9538"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2007-5686",
+      "installed": "1:4.17.4-2+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:4.17.4-2",
+        "trixie-security": "1:4.17.4-2+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "shadow",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2007-5686"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2024-56433",
+      "installed": "1:4.17.4-2+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:4.17.4-2",
+        "trixie-security": "1:4.17.4-2+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "shadow",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2024-56433"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0628843-DBAD28",
+      "installed": "1:4.17.4-2+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1:4.17.4-2",
+        "trixie-security": "1:4.17.4-2+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "shadow",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0628843-DBAD28"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2021-45346",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2021-45346"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2025-70873",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2025-70873"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119371",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119371"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119372",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119372"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119373",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119373"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119374",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119374"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119375",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119375"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119376",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119376"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119377",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119377"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119378",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119378"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119379",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119379"
+    },
+    {
+      "disposition": "INSUFFICIENT_EVIDENCE",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119586",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "undetermined",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119586"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-119591",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-119591"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-145576",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-145576"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-145577",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-145577"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-50812",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-50812"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-50813",
+      "installed": "3.46.1-7+deb13u2",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.46.1-7+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "source": "sqlite3",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-50813"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2013-4392",
+      "installed": "257.13-1~deb13u1",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "257.13-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "systemd",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2013-4392"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2023-31437",
+      "installed": "257.13-1~deb13u1",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "257.13-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "systemd",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2023-31437"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2023-31438",
+      "installed": "257.13-1~deb13u1",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "257.13-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "systemd",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2023-31438"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2023-31439",
+      "installed": "257.13-1~deb13u1",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "257.13-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "systemd",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2023-31439"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-15059",
+      "installed": "257.13-1~deb13u1",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "257.13-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "systemd",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-15059"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-16742",
+      "installed": "257.13-1~deb13u1",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "257.13-1~deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "systemd",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-16742"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0517018-A83CE6",
+      "installed": "3.14-4",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "3.14-4"
+      },
+      "next_point_update": false,
+      "reason": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "source": "sysvinit",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0517018-A83CE6"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2005-2541",
+      "installed": "1.35+dfsg-3.1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.35+dfsg-3.1"
+      },
+      "next_point_update": false,
+      "reason": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "source": "tar",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2005-2541"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-18477",
+      "installed": "1.35+dfsg-3.1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.35+dfsg-3.1"
+      },
+      "next_point_update": false,
+      "reason": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "source": "tar",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-18477"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-18508",
+      "installed": "1.35+dfsg-3.1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.35+dfsg-3.1"
+      },
+      "next_point_update": false,
+      "reason": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "source": "tar",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-18508"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-5704",
+      "installed": "1.35+dfsg-3.1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.35+dfsg-3.1"
+      },
+      "next_point_update": false,
+      "reason": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "source": "tar",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-5704"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0290435-0B57B5",
+      "installed": "1.35+dfsg-3.1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "1.35+dfsg-3.1"
+      },
+      "next_point_update": false,
+      "reason": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "source": "tar",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0290435-0B57B5"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2022-0563",
+      "installed": "2.41.5-0+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.41.5-0+deb13u1",
+        "trixie-security": "2.41.5-0+deb13u1"
+      },
+      "next_point_update": false,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "util-linux",
+      "suite": "open",
+      "urgency": "unimportant",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2022-0563"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-3184",
+      "installed": "2.41.5-0+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.41.5-0+deb13u1",
+        "trixie-security": "2.41.5-0+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "util-linux",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-3184"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-76642",
+      "installed": "2.41.5-0+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.41.5-0+deb13u1",
+        "trixie-security": "2.41.5-0+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "util-linux",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-76642"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-78408",
+      "installed": "2.41.5-0+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.41.5-0+deb13u1",
+        "trixie-security": "2.41.5-0+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "util-linux",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-78408"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-78409",
+      "installed": "2.41.5-0+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.41.5-0+deb13u1",
+        "trixie-security": "2.41.5-0+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "util-linux",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-78409"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "CVE-2026-78410",
+      "installed": "2.41.5-0+deb13u1",
+      "linkage": [],
+      "listed_versions": {
+        "trixie": "2.41.5-0+deb13u1",
+        "trixie-security": "2.41.5-0+deb13u1"
+      },
+      "next_point_update": true,
+      "reason": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "source": "util-linux",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/CVE-2026-78410"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-071C74",
+      "installed": "5.8.1-1+deb13u2",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "5.8.1-1+deb13u2",
+        "trixie-security": "5.8.1-1+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Compression tools and libraries. Check archive provenance before restoration.",
+      "source": "xz-utils",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-071C74"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-6EAC3E",
+      "installed": "5.8.1-1+deb13u2",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "5.8.1-1+deb13u2",
+        "trixie-security": "5.8.1-1+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Compression tools and libraries. Check archive provenance before restoration.",
+      "source": "xz-utils",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-6EAC3E"
+    },
+    {
+      "disposition": "NO_TRIXIE_FIX_LISTED",
+      "function_reachability": "UNRESOLVED",
+      "id": "TEMP-0000000-BA0480",
+      "installed": "5.8.1-1+deb13u2",
+      "linkage": [
+        "postgres"
+      ],
+      "listed_versions": {
+        "trixie": "5.8.1-1+deb13u2",
+        "trixie-security": "5.8.1-1+deb13u2"
+      },
+      "next_point_update": false,
+      "reason": "Compression tools and libraries. Check archive provenance before restoration.",
+      "source": "xz-utils",
+      "suite": "open",
+      "urgency": "not yet assigned",
+      "vendor": "https://security-tracker.debian.org/tracker/TEMP-0000000-BA0480"
+    }
+  ],
+  "fixed_by_branch": {
+    "18": {
+      "CVE-2025-12817": "18.1",
+      "CVE-2025-12818": "18.1",
+      "CVE-2026-116303": "18.7",
+      "CVE-2026-116304": "18.7",
+      "CVE-2026-116306": "18.7",
+      "CVE-2026-116307": "18.7",
+      "CVE-2026-116308": "18.7",
+      "CVE-2026-116309": "18.7",
+      "CVE-2026-116310": "18.7",
+      "CVE-2026-116311": "18.7",
+      "CVE-2026-116312": "18.7",
+      "CVE-2026-116313": "18.7",
+      "CVE-2026-116314": "18.7",
+      "CVE-2026-116315": "18.7",
+      "CVE-2026-116316": "18.7",
+      "CVE-2026-116317": "18.7",
+      "CVE-2026-116318": "18.7",
+      "CVE-2026-116319": "18.7",
+      "CVE-2026-116320": "18.7",
+      "CVE-2026-116321": "18.7",
+      "CVE-2026-116322": "18.7",
+      "CVE-2026-116323": "18.7",
+      "CVE-2026-116325": "18.7",
+      "CVE-2026-116326": "18.7",
+      "CVE-2026-116327": "18.7",
+      "CVE-2026-116328": "18.7",
+      "CVE-2026-116329": "18.7",
+      "CVE-2026-116330": "18.7",
+      "CVE-2026-116331": "18.7",
+      "CVE-2026-116332": "18.7",
+      "CVE-2026-116333": "18.7",
+      "CVE-2026-116335": "18.7",
+      "CVE-2026-116336": "18.7",
+      "CVE-2026-120139": "18.7",
+      "CVE-2026-120141": "18.7",
+      "CVE-2026-120142": "18.7",
+      "CVE-2026-120143": "18.7",
+      "CVE-2026-120144": "18.7",
+      "CVE-2026-120145": "18.7",
+      "CVE-2026-120146": "18.7",
+      "CVE-2026-120147": "18.7",
+      "CVE-2026-120148": "18.7",
+      "CVE-2026-120149": "18.7",
+      "CVE-2026-120150": "18.7",
+      "CVE-2026-120151": "18.7",
+      "CVE-2026-120152": "18.7",
+      "CVE-2026-120153": "18.7",
+      "CVE-2026-120154": "18.7",
+      "CVE-2026-14661": "18.7",
+      "CVE-2026-14662": "18.6",
+      "CVE-2026-14663": "18.6",
+      "CVE-2026-14664": "18.6",
+      "CVE-2026-14666": "18.6",
+      "CVE-2026-14668": "18.6",
+      "CVE-2026-14669": "18.6",
+      "CVE-2026-14670": "18.6",
+      "CVE-2026-14671": "18.6",
+      "CVE-2026-14672": "18.6",
+      "CVE-2026-14673": "18.6",
+      "CVE-2026-14676": "18.6",
+      "CVE-2026-14677": "18.6",
+      "CVE-2026-14678": "18.6",
+      "CVE-2026-14679": "18.6",
+      "CVE-2026-14680": "18.6",
+      "CVE-2026-14681": "18.6",
+      "CVE-2026-15741": "18.6",
+      "CVE-2026-15742": "18.6",
+      "CVE-2026-16237": "18.7",
+      "CVE-2026-16238": "18.6",
+      "CVE-2026-16239": "18.6",
+      "CVE-2026-16240": "18.7",
+      "CVE-2026-16241": "18.6",
+      "CVE-2026-18024": "18.6",
+      "CVE-2026-18408": "18.6",
+      "CVE-2026-18447": "18.7",
+      "CVE-2026-19385": "18.6",
+      "CVE-2026-2003": "18.2",
+      "CVE-2026-2004": "18.2",
+      "CVE-2026-2005": "18.2",
+      "CVE-2026-2006": "18.2",
+      "CVE-2026-2007": "18.2",
+      "CVE-2026-6460": "18.7",
+      "CVE-2026-6464": "18.6",
+      "CVE-2026-6467": "18.7",
+      "CVE-2026-6469": "18.6",
+      "CVE-2026-6470": "18.6",
+      "CVE-2026-6471": "18.6",
+      "CVE-2026-6472": "18.4",
+      "CVE-2026-6473": "18.4",
+      "CVE-2026-6474": "18.4",
+      "CVE-2026-6475": "18.4",
+      "CVE-2026-6476": "18.4",
+      "CVE-2026-6477": "18.4",
+      "CVE-2026-6478": "18.4",
+      "CVE-2026-6479": "18.4",
+      "CVE-2026-6575": "18.4",
+      "CVE-2026-6637": "18.4",
+      "CVE-2026-6638": "18.4"
+    },
+    "19": {}
+  },
+  "grafana_plugin_manifests": [
+    "/usr/share/grafana/public/app/plugins/datasource/alertmanager/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/azuremonitor/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/azuremonitor/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/cloud-monitoring/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/cloud-monitoring/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/cloudwatch/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/dashboard/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/elasticsearch/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/elasticsearch/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana-postgresql-datasource/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana-postgresql-datasource/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana-pyroscope-datasource/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana-pyroscope-datasource/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana-testdata-datasource/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana-testdata-datasource/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/grafana/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/graphite/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/graphite/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/influxdb/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/jaeger/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/jaeger/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/loki/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/loki/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/mixed/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/mssql/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/mssql/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/mysql/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/mysql/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/opentsdb/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/opentsdb/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/parca/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/parca/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/prometheus/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/tempo/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/tempo/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/zipkin/dist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/datasource/zipkin/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/alertlist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/annolist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/barchart/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/bargauge/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/candlestick/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/canvas/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/dashlist/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/datagrid/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/debug/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/flamegraph/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/gauge/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/geomap/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/gettingstarted/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/heatmap/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/histogram/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/live/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/logs/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/logstable/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/news/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/nodeGraph/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/piechart/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/stat/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/state-timeline/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/status-history/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/table/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/text/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/timeseries/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/traces/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/trend/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/welcome/plugin.json",
+    "/usr/share/grafana/public/app/plugins/panel/xychart/plugin.json"
+  ],
+  "inputs": {
+    "18": {
+      "sha256": "7292293047ed43c0575beeae3ce4d0a01c602badb322299028dae1efe8fac4d8",
+      "url": "https://www.postgresql.org/support/security/18/"
+    },
+    "19": {
+      "sha256": "406720ea5ba3a9c170b56b24053a4fdc8dc3080e74621f5b93f444c081995c7f",
+      "url": "https://www.postgresql.org/support/security/19/"
+    },
+    "deb": {
+      "sha256": "09ba2d6f86fb662a4e350f4bdfa918665bc8a96e154b534cf86d26374bbcdb59",
+      "url": "https://security-tracker.debian.org/tracker/data/json"
+    }
+  },
+  "missing_tracker_sources": [
+    "cdebconf",
+    "debconf",
+    "debian-archive-keyring",
+    "debianutils",
+    "gdbm",
+    "hostname",
+    "init-system-helpers",
+    "keyutils",
+    "libassuan",
+    "libcap-ng",
+    "libedit",
+    "libgpg-error",
+    "libjson-perl",
+    "libmd",
+    "libselinux",
+    "libsemanage",
+    "libtext-charwidth-perl",
+    "libtext-wrapi18n-perl",
+    "libunistring",
+    "liburing",
+    "mawk",
+    "netbase",
+    "npth",
+    "nss-wrapper",
+    "numactl",
+    "readline",
+    "rust-sequoia-sqv",
+    "ssl-cert",
+    "tzdata",
+    "ucf",
+    "xxhash",
+    "z3"
+  ],
+  "pgdg": [
+    {
+      "linked_from": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "psql"
+      ],
+      "name": "libpq5:amd64",
+      "revision": "19.0-2.pgdg13+1",
+      "source": "postgresql-19",
+      "status": "NO_BRANCH_ENTRIES",
+      "version": "19.0-2.pgdg13+1"
+    },
+    {
+      "linked_from": [],
+      "name": "postgresql-18",
+      "revision": "18.7-1.pgdg13+5",
+      "source": "postgresql-18",
+      "status": "AT_OR_ABOVE_LISTED_FIXES",
+      "version": "18.7-1.pgdg13+5"
+    },
+    {
+      "linked_from": [],
+      "name": "postgresql-18-jit",
+      "revision": "18.7-1.pgdg13+5",
+      "source": "postgresql-18",
+      "status": "AT_OR_ABOVE_LISTED_FIXES",
+      "version": "18.7-1.pgdg13+5"
+    },
+    {
+      "linked_from": [],
+      "name": "postgresql-client-18",
+      "revision": "18.7-1.pgdg13+5",
+      "source": "postgresql-18",
+      "status": "AT_OR_ABOVE_LISTED_FIXES",
+      "version": "18.7-1.pgdg13+5"
+    },
+    {
+      "linked_from": [],
+      "name": "postgresql-client-common",
+      "reference": "Debian sid fixed thresholds only. PGDG packaging equivalence unverified.",
+      "revision": "297.pgdg13+1",
+      "source": "postgresql-common",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "version": "297.pgdg13+1"
+    },
+    {
+      "linked_from": [],
+      "name": "postgresql-common",
+      "reference": "Debian sid fixed thresholds only. PGDG packaging equivalence unverified.",
+      "revision": "297.pgdg13+1",
+      "source": "postgresql-common",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "version": "297.pgdg13+1"
+    }
+  ],
+  "scope": "No upstream affected lower bound inferred. Linkage is from ldd for five executables only. Absent linkage does not exclude modules, scripts or tools. No runtime reachability claim."
+}
