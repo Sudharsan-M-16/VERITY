@@ -8,6 +8,7 @@ param(
     [switch]$ProfileConcurrent,
     [switch]$WorkerLoss,
     [switch]$DatabaseOutage,
+    [switch]$PoolPressure,
     [ValidateRange(25,2000)][Nullable[int]]$EventsPerSecond,
     [ValidateRange(0,300)][int]$ReplayPercent = 0,
     [switch]$ProgressProbe,
@@ -45,7 +46,10 @@ try {
          $manifest.tenant_topology -ne 'dominant')) {
         throw '10k pilot requires dominant paced control traffic at up to 300 events/s'
     }
-    if ($DatabaseOutage -and (!$EventsPerSecond -or $WorkerLoss -or $HttpBatch -ne 1 -or $ReplayPercent)) {
+    if ($PoolPressure -and ($DatabaseOutage -or $Clients -ne 8 -or $manifest.logical_payments -ne 1000)) {
+        throw 'Pool pressure requires an isolated eight-client 1k trial'
+    }
+    if (($DatabaseOutage -or $PoolPressure) -and (!$EventsPerSecond -or $WorkerLoss -or $HttpBatch -ne 1 -or $ReplayPercent)) {
         throw 'Database outage requires paced single-event requests without other faults or duplicates'
     }
     if ($ProgressProbe -and $multiTenant) { throw 'Probe experiment requires single-tenant workload' }
@@ -75,6 +79,16 @@ try {
                                   'VERITY_WORKER_REWRITE_BATCHED_INSERTS')) -join ':'
     $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
     $composeFiles = @('-f','compose.yml')
+    if ($PoolPressure) {
+        @"
+services:
+  api:
+    environment:
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "2"
+      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: "500"
+"@ | Set-Content "$run/pressure.yml"
+        $composeFiles += @('-f',"$run/pressure.yml")
+    }
     if ($NetworkSubnet) {
         @"
 networks:
@@ -108,7 +122,7 @@ services:
     [pscustomobject]@{ project=$project; input=$manifest; http_batch=$HttpBatch; worker_batch=$WorkerBatch
         workers=$Workers; clients=$Clients; worker_isolation=$Isolation; claim_layout=$ClaimLayout; worker_poll_ms=$WorkerPollMs
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
-        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss; database_outage=[bool]$DatabaseOutage
+        profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss; database_outage=[bool]$DatabaseOutage; pool_pressure=[bool]$PoolPressure
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
         events_per_second=$EventsPerSecond
         replay_percent=$ReplayPercent
@@ -136,7 +150,7 @@ services:
         if ($EventsPerSecond) { $admissionArgs += @('--events-per-second',"$EventsPerSecond") }
         if ($ReplayPercent) { $admissionArgs += @('--replay-percent',"$ReplayPercent") }
         if ($ProgressProbe) { $admissionArgs += '--progress-probe' }
-        if ($DatabaseOutage) { $admissionArgs += '--database-outage' }
+        if ($DatabaseOutage -or $PoolPressure) { $admissionArgs += '--database-outage' }
         if ($RecoveryReplay) { $admissionArgs += '--resume' }
         if ($CompletionTimeoutSeconds) { $admissionArgs += @('--completion-timeout',"$CompletionTimeoutSeconds") }
         if (!$ProfileDrain) {
@@ -155,8 +169,8 @@ services:
                 if ($LASTEXITCODE) { throw 'Could not initialize concurrent profile' }
                 Export-WorkloadSql 'verify/drain-counters.sql' | Set-Content "$run/drain-before.json"
             }
-            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds,([bool]$WorkerLoss),([bool]$DatabaseOutage) -ScriptBlock {
-                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval,$InjectLoss,$Outage)
+            $gate = Start-Job -ArgumentList (Get-Location).Path,$Distro,$project,$run,$Workers,$wslRoot,($composeFiles -join '|'),([bool]$ProfileDrain),$ProfileIntervalSeconds,([bool]$WorkerLoss),([bool]$DatabaseOutage),([bool]$PoolPressure) -ScriptBlock {
+                param($Root,$Dist,$ProjectName,$Output,$WorkerTotal,$LinuxRoot,$FileList,$WaitForAdmission,$Interval,$InjectLoss,$Outage,$Pressure)
                 $ErrorActionPreference='Stop'
                 Set-Location -LiteralPath $Root
                 $files = $FileList -split '\|'
@@ -178,13 +192,23 @@ services:
                 while ($true) {
                     $sample = Get-Content verify/profile-snapshot.sql -Raw | Sql
                     $sample | Add-Content "$Output/drain-samples.ndjson"
-                    if ($Outage -and ($sample | ConvertFrom-Json).queue.DONE -gt 300) {
+                    if (($Outage -or $Pressure) -and ($sample | ConvertFrom-Json).queue.DONE -gt 300) {
                         if ($ProjectName -notmatch '^verity-check-[a-f0-9]{10}$') { throw 'Unknown fixture' }
                         $info = (wsl -d $Dist -- docker inspect $container | ConvertFrom-Json)[0]
                         if ($LASTEXITCODE -or !$info.State.Running -or
                             $info.Config.Labels.'com.docker.compose.project' -ne $ProjectName -or
                             $info.Config.Labels.'com.docker.compose.service' -ne 'db') {
                             throw 'Refusing to interrupt an unverified database'
+                        }
+                        if ($Pressure) {
+                            # Bounded write barrier in the disposable fixture. Ordinary reads stay available.
+                            $blocked = "BEGIN; SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='6s'; LOCK TABLE source_events IN SHARE MODE; SELECT pg_sleep(2); SELECT count(*) FROM pg_locks WHERE relation='source_events'::regclass AND mode='RowExclusiveLock' AND NOT granted; SELECT pg_sleep(2); ROLLBACK;" | Sql
+                            $waiting = @($blocked | Where-Object { $_ -match '^[0-9]+$' })
+                            if ($waiting.Count -ne 1 -or $waiting[0] -ne '2') { throw 'API pool saturation not observed' }
+                            @{victim=$container; blocked=[int]$waiting[0]; pool=2; timeout_ms=500; before=($sample | ConvertFrom-Json).queue} |
+                                ConvertTo-Json | Set-Content "$Output/pool-pressure.json"
+                            $Pressure = $false
+                            continue
                         }
                         $timer = [Diagnostics.Stopwatch]::StartNew()
                         try {
@@ -260,6 +284,7 @@ services:
         if ($collectProfile) {
             if ($gate.State -eq 'Failed') { Receive-Job $gate -Keep -ErrorAction Stop }
             Stop-Job $gate
+            if ($PoolPressure -and !(Test-Path "$run/pool-pressure.json")) { throw "Missing pressure sample" }
             if ($DatabaseOutage -and !(Test-Path "$run/database-outage.json")) { throw 'Missing database interruption' }
             if ($WorkerLoss -and !(Test-Path "$run/worker-loss.json")) { throw 'Required interruption did not occur' }
             if (!(Test-Path "$run/drain-before.json") -or !(Test-Path "$run/drain-samples.ndjson")) {

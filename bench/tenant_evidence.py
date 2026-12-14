@@ -190,6 +190,18 @@ def validate_outage(config, outage, tenants):
     require(outage["victim"] == config["project"] + "-db-1" and outage["state"] == "exited:0"
             and outage["ready_s"] >= outage["stopped_s"] + 7 > 7
             and outage["before"]["DONE"] > 300, "database outage not confirmed")
+    validate_retries(tenants)
+
+
+def validate_pressure(config, pressure, tenants):
+    require(not config.get("database_outage") and not config.get("worker_loss")
+            and pressure["victim"] == config["project"] + "-db-1"
+            and pressure["blocked"] == pressure["pool"] == 2 and pressure["timeout_ms"] == 500
+            and pressure["before"]["DONE"] > 300, "pool pressure not confirmed")
+    validate_retries(tenants)
+
+
+def validate_retries(tenants):
     for stats in tenants.values():
         obs = stats["outage"]
         require(stats["accepted"] == stats["transport"]["unique_accepted"]
@@ -256,6 +268,9 @@ def summarize(run, source):
     if config.get("database_outage"):
         report["database_outage"] = read(run / "database-outage.json")
         validate_outage(config, report["database_outage"], report["tenants"])
+    if config.get("pool_pressure"):
+        report["pool_pressure"] = read(run / "pool-pressure.json")
+        validate_pressure(config, report["pool_pressure"], report["tenants"])
     observed = container_samples(run, config)
     require({"api-1", "db-1", "worker-1"} <= observed.keys(), "missing container evidence")
     elapsed = max(row["last_done_s"] for row in rows)
