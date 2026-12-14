@@ -88,3 +88,7 @@ V22-D and V27-A map scripts/build-service-pair.sh, scripts/verify-observability.
 V20-A pairs the static [API matrix](API-COVERAGE.md) with [dynamic access results](evidence/route-session-checks.json) from verify/console-browser.cjs and verify/operator-oidc-browser.cjs. The remaining gap is explicit in the register.
 
 V22-C ties verify/identity_inventory.py, verify/action_inventory.py, verify/local_toolchain.py and verify/component_review.py to [individual dispositions](evidence/component-dispositions.json). verify/test_component_review.py checks the frozen origins and version exclusions.
+
+## Rebuild evidence
+
+V20-A and V29-A map to [63 routes, session checks and regression](evidence/c562bde-regression.json). V22-A through C map to the [distribution review](evidence/distribution-review.json), [monitoring refresh](evidence/monitoring-refresh.json), [component dispositions](evidence/component-dispositions.json) and [wrapper pin](evidence/maven-3.10.3-toolchain.json). Scope limits remain in the [register](RESIDUAL-WORK.md).

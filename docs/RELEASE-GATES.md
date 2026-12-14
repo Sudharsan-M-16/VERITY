@@ -126,3 +126,7 @@ V27-A local rule fixture passed with eight rules on the pinned Prometheus image 
 V22-D and V27-A [local evidence](evidence/2026-12-14-service-pair/) includes fresh and fallback service IDs, package checksums, successful scrape and same-host recovery. V22 advisory coverage remains open.
 
 V20-A gates 134 and 135 passed on 5debe80 and the service-pair database. [Output](evidence/route-session-checks.json) includes 24 zero SQL counts. Stage 134 changed only one isolated session's timestamps to simulate 901 seconds of inactivity after verifying the configured 900-second interval. Both nodes returned HTTP 401 with independent cookie snapshots. This was not a 15-minute wall-clock soak. Gate 135 verified access at all 63 declared operations. Two are intentionally public in the fixture, one requires producer signing and one accepts all authenticated roles. All 59 remaining operations also denied a disallowed role. These tests use synthetic absent IDs and empty JSON, so they do not establish business validation or ownership on every route.
+
+## Rebuild c562bde
+
+See [gate commands and results](RELEASE-CANDIDATE.md#v29-decision-for-build-c562bde). Browser and identity qualify the rebuilt image within the recorded fixture. Deployment approval remains withheld pending [residual review](RESIDUAL-WORK.md).

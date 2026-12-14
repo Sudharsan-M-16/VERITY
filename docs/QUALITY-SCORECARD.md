@@ -100,3 +100,7 @@ V22-D and V27-A VERIFIED_LOCALLY in the [portable fixture](EXTERNAL-REPRODUCTION
 V22-A/B partial at d923f04. [Reviewed inventory](evidence/distribution-review.json) includes 147 unresolved Debian rows with source and binary provenance, 6 separate PGDG packages and 68 built-in Grafana manifests. Two offline regression tests passed. Function reachability and complete plugin assessment remain unverified.
 
 V22-C partial. [Toolchain and identity review](design/security-and-boundaries.md#toolchain-and-identity-review) records 599 queries and 21 associations including one affected version in both Maven and Keycloak. Version evidence does not establish call-path reachability. V20-A access checks and simulated expiry passed with 24 zero SQL results.
+
+## Rebuild c562bde
+
+VERIFIED_COMPLETE within [recorded regression](evidence/c562bde-regression.json) for the INR restart smoke, credential encoding, idle expiry and package consistency. Five broader workstreams remain AI_EXECUTABLE. See [register](RESIDUAL-WORK.md) for acceptance conditions and [security record](design/security-and-boundaries.md) for omissions.

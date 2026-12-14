@@ -89,6 +89,10 @@ async function main() {
           assert.equal(row.denial, 403, method + " " + template);
         }
       }
+      if (anonymous === 401 || anonymous === 403) {
+        row.malformed = await send({Authorization: "Basic !!!"});
+        assert.equal(row.malformed, 401, method + " " + template + " invalid encoding");
+      }
       checks.push(row);
     }
     await fs.writeFile(path.join(evidence, "route-checks.json"), JSON.stringify(checks, null, 2));

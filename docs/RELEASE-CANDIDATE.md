@@ -1,3 +1,31 @@
+## V29 decision for build c562bde
+
+**Open.** Build revision `c562bde245b452cac729c389105601f32b953547` uses Maven 3.10.3. Application sources remain identical to 5debe80. Service infrastructure checkpoint `a55b680f8aae783d7994e0456ffe642ed527198f` remains unchanged. Resolve evidence with `git log -1 --format=%H -- docs/evidence/c562bde-regression.json`. Master PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Supported scope remains synthetic INR on the local PostgreSQL topology.
+
+[Run extracts](evidence/c562bde-regression.json) include image, JAR and build archive digests. [BOM](evidence/c562bde-bom.json) SHA-256 `baca3267de31e3c5a07fbc96b49aa71c0f78f8ff19207410ca741ea59371b5be`. All 219 component records equal the prior BOM. Only the classpath order index changed among 331 JAR entries. No duplicate class paths excluding module descriptors across 79 nested libraries. Ordering can affect resource lookup. Retain 5debe80 as the previous qualified reference while the [open gates](RESIDUAL-WORK.md) remain.
+
+Regression 136 passed eight unit and 45 integration tests, including populated migrations. Restart and storage smoke returned temporary 503, preserved scoped work and matched the previous 73-event financial digest. Browser 140 passed governance and keyboard checks, 61 malformed credential denials, 59 wrong-role denials and two anonymous public routes. Attempt 137 timed out because the edited test had a misencoded UTF-8 heading separator. Restoring the original heading bytes fixed the harness. Staging 138 passed shared sessions, idle expiry, MFA, revocation and key rotation. SQL counts were 8 + 8 + 16 with zero violations, including repeats. Formal and provenance 139 passed six models, six expected counterexamples, eight policy fixtures, repeatable inventory, ephemeral signature and two rejection controls. All final wrappers exited zero. Ten governance mutations detected against **earlier** exports. Requalify recovery, pressure, installation and monitoring with the rebuilt artifact before transferring those claims.
+
+### Reproduce c562bde on the local fixture
+
+Use JDK 21, PowerShell 7, FedoraLinux-42 and the [local service pair prerequisites](EXTERNAL-REPRODUCTION.md). Preserve retained projects. Verify free subnets and ports, memory and immutable service IDs. These are recorded local image IDs. For a separate build record its own ID and archive SHA before substituting the inspected ID. Run each gate separately and reassess resources between runs.
+
+```powershell
+wsl.exe -d FedoraLinux-42 -- sh scripts/build-local-release.sh c562bde
+if ($LASTEXITCODE) { throw "Build failed" }
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local.ps1 -NetworkSubnet 10.96.136.0/24 -DbPort 55636 -HttpPort 58436 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+if ($LASTEXITCODE) { throw "Gate failed" }
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.140.0/24 -HttpPort 58441 -ReleaseRevision c562bde245b452cac729c389105601f32b953547 -ReleaseImage sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+if ($LASTEXITCODE) { throw "Gate failed" }
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.138.0/24 -HttpPort 58438 -OidcPort 58439 -PeerPort 58440 -Staging -ReleaseRevision c562bde245b452cac729c389105601f32b953547 -ReleaseImage sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+if ($LASTEXITCODE) { throw "Gate failed" }
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/check-models.ps1
+if($LASTEXITCODE){exit 1}
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local-provenance.ps1 -Revision c562bde245b452cac729c389105601f32b953547
+if ($LASTEXITCODE) { throw "Gate failed" }
+```
+Replace the local PowerShell path with pwsh if necessary. To compare JARs copy /app/app.jar from each stopped image container to separate local paths and run `python -m verify.rebuild_compare OLD.jar NEW.jar`.
+
 ## Local follow-up to 5debe80
 
 Production source unchanged. Test revision 1bb5c420c915c5af2d2b8763cdb7a3d41f4ae8b4 used JDK 21 and the local PostgreSQL derivative below. Regression 124 passed 8 unit and 45 PostgreSQL tests with zero failures or skips. Wrapper exit 0, outage 503, durable scoped-run restart and stable receipt replay. Smoke seed 81 verified 73 events, 20 payment projections, 49 journals and four payouts. Canonical SHA-256 `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108`. All eight SQL violation counts were zero.
