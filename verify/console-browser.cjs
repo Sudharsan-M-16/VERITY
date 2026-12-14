@@ -661,6 +661,24 @@ async function main() {
       reference, payout, alloc, receipt: orderId, run: recovered.runId, release: releaseId,
       reversal: reversal.draft.proposalId, recommendation: unique.recommendationId
     }, rows => fs.writeFile(path.join(evidence, "tenant-reads.json"), JSON.stringify(rows, null, 2)));
+    // Quiescent synthetic fixture. Compare full rows, including ownership and review links.
+    const protectedTables = [
+      "source_events", "economic_facts", "journals", "journal_lines", "payout_movement_ownership",
+      "payment_case_proposals", "payment_case_reviews", "payment_investigation_notes", "payout_policies",
+      "payout_release_proposals", "payout_allocation_releases", "payout_recommendations",
+      "payout_recommendation_approvals", "payout_resolution_proposals", "payout_resolution_reviews",
+      "shortfall_reversal_proposals", "shortfall_reversal_approvals", "reconciliation_runs", "redrive_requests",
+      "provisioned_source_keys", "source_key_rewraps"
+    ];
+    const snapshot = () => postgres(protectedTables.map(name =>
+      `SELECT '${name}',count(*),md5(string_agg(to_jsonb(t)::text, ',' ORDER BY to_jsonb(t)::text)) FROM ${name} t`
+    ).join(" UNION ALL ") + " ORDER BY 1");
+    const beforeWrites = snapshot();
+    assert.equal(beforeWrites.split("\n").length, protectedTables.length);
+    await require("./write-boundaries.cjs")(context, auth, base,
+      rows => fs.writeFile(path.join(evidence, "write-boundaries.json"), JSON.stringify(rows, null, 2)));
+    assert.equal(snapshot(), beforeWrites);
+    observed.unchangedTables = protectedTables.length;
     observed.caseHistory = [24, 25, 26];
     assert.deepEqual(errors, []);
     Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 5,

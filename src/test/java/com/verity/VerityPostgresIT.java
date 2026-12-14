@@ -350,6 +350,10 @@ class VerityPostgresIT {
                     .isEqualTo(SCHEMA_VERSION - 13);
             body = JSON.createObjectNode().put("kind", "payment").put("reference", "run-pay")
                     .put("asOf", reportCutoff(application.getBean(JdbcTemplate.class))).toString();
+            // Missing required headers must fail binding before a durable run or redrive.
+            assertThat(requestAt(localPort, "POST", collection, analyst, body, null).statusCode()).isEqualTo(400);
+            assertThat(requestAt(localPort, "POST", collection + "/" + UUID.randomUUID() + "/redrive",
+                    "administrator:" + ADMIN_PASSWORD, null, null).statusCode()).isEqualTo(400);
             try (var pool = Executors.newFixedThreadPool(2)) {
                 var gate = new CountDownLatch(1);
                 java.util.concurrent.Callable<HttpResponse<String>> submit = () -> {
