@@ -1,3 +1,18 @@
+## Qualification checkpoint after f426a8d
+
+Start 8da788345574f3a86f0d827eb0b83904d8b42824. Branch codex/verity-core, published verity/main 95b0fe217d06039aeedec70bf1d1c5210360ea2e. Candidate and service pins below. Recovery harness a313455. Release exports 23ba0d4, additional pagination 4d3ad8d, identity assessment f426a8d. Preserve all prior images and volumes. Local only.
+
+Python 74, Java unit 8, PostgreSQL 45, Node pagination 6 passed, no failure or skip. Both governance exports and ten mutation controls passed. [Pressure and recovery](RESEARCH.md#89dbb39-recovery-and-pressure-harness-a313455), [manifest](RELEASE-CANDIDATE.md), [image limitations](design/security-and-boundaries.md) and [register](RESIDUAL-WORK.md). V29 remains open. Five workstreams contain unfinished tasks. The earlier continuation commands are historical. For populated approval and key pages, trial 171 needed two visible proposal records, 175 caught a UTF-8 edit error, 176 and 172 passed with the correct exact heading and 24 zero-violation SQL checks. Windows available memory reached 970,480 KiB during staging. Recheck headroom. Use fresh resources.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.176.0/24 -HttpPort 58476 -ReleaseRevision 89dbb39551211d5c6b99b4054922266e779512c7 -ReleaseImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.172.0/24 -HttpPort 58472 -OidcPort 58473 -PeerPort 58474 -Staging -ReleaseRevision 89dbb39551211d5c6b99b4054922266e779512c7 -ReleaseImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+python -m verify.governance_mutations docs/evidence/2026-12-14-governance
+python -m verify.outgoing 95b0fe217d06039aeedec70bf1d1c5210360ea2e
+```
+
+Next V20-A test authenticated malformed writes and missing Idempotency-Key at ScopedRunController. Check that request binding fails before durable effects. Keep the expanded browser fixture. Rerun only impacted gates.
+
 ## V29 continuation from 8da7883 on codex/verity-core
 
 Local candidate 89dbb39551211d5c6b99b4054922266e779512c7 on infrastructure dbb72405a6164b1e4e033ebb43e70819df429c07. Keep c562bde for rollback. Entries below for earlier builds are historical. No publication or hosted execution.

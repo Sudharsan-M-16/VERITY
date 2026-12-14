@@ -132,3 +132,7 @@ V20-A gates 134 and 135 passed on 5debe80 and the service-pair database. [Output
 See [gate commands and results](RELEASE-CANDIDATE.md#v29-decision-for-build-c562bde). Browser and identity qualify the rebuilt image within the recorded fixture. Deployment approval remains withheld pending [residual review](RESIDUAL-WORK.md).
 
 The pagination extension must produce nine live rows before its acceptance. Use [the continuation command](STATUS.md). A green Node harness test alone cannot satisfy this condition.
+
+### Local checkpoint 89dbb39
+
+See [candidate](RELEASE-CANDIDATE.md), [expanded browser and identity](evidence/89dbb39-pagination.json) and [remaining gates](RESIDUAL-WORK.md). Automated checks passed in their stated configurations. V29 release approval is withheld pending remaining local work. External review, off-host restore, hosted protection and trusted signing remain separate.
