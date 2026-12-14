@@ -73,6 +73,21 @@ class ComponentReviewTest(unittest.TestCase):
             public = route["template"] in ("/actuator/health", "/api/v1/console/login-mode")
             self.assertEqual(route["anonymous"], 200 if public else 401)
 
+    def test_debian_sources_match_database_image_inventory(self):
+        import hashlib
+        inventory = (BASE / "2026-12-14-service-pair/postgres.tsv").read_bytes()
+        cross = read("debian-crosscheck.json")
+        self.assertEqual(cross["inventory_sha256"], hashlib.sha256(inventory).hexdigest())
+        expected = {(name, revision) for line in inventory.decode().splitlines()
+                    for _, _, name, revision in [line.split("\t")] if "pgdg" not in revision}
+        rows = [row for batch in cross["batches"] for row in batch["rows"]]
+        self.assertCountEqual(expected, [(r["name"], r["version"]) for r in rows])
+        tracker = read("distribution-review.json")
+        self.assertCountEqual(tracker["missing_tracker_sources"], [r["name"] for r in rows if r["tracker_absent"]])
+        self.assertCountEqual([(f["source"], "DEBIAN-" + f["id"]) for f in tracker["findings"]
+                               if f["id"].startswith("CVE-")],
+                              [(r["name"], advisory) for r in rows for advisory in r["matches"]])
+
     def test_signed_pgdg_records(self):
         import hashlib
         from verify.pgdg_review import checked, FINGERPRINT
