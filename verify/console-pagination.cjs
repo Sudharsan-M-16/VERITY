@@ -23,6 +23,11 @@ module.exports = async function paginationChecks(context, auth, base, reference,
           const rows = await response.json();
           assert.ok(Array.isArray(rows), resource);
           return rows;
+        } else if (expected === 400) {
+          const problem = await response.json();
+          assert.equal(problem.status, 400);
+          assert.equal(problem.detail, "Invalid reconciliation request");
+          assert.ok(!("trace" in problem) && !("exception" in problem));
         }
       } finally {
         await response.dispose();

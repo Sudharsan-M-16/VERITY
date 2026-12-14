@@ -20,7 +20,8 @@ async function exercise(fault) {
     }
     if (foreign && fault !== "leak") rows = [];
     return {status: () => invalid && fault !== "typed" ? 400 : 200,
-      json: async () => rows, dispose: async () => { disposed++; }};
+      json: async () => invalid ? {status: 400, detail: "Invalid reconciliation request",
+        ...(fault === "trace" && {trace: "fixture"})} : rows, dispose: async () => { disposed++; }};
   }}};
   try {
     return await pagination(context, user => ({user}), "https://fixture.invalid", "fixture", "payout");
@@ -35,6 +36,6 @@ test("all pagination probes and disposal", async () => {
   assert.equal(evidence.filter(r => r.foreignEmpty).length, 6);
   assert.equal(evidence.filter(r => r.invalidCursor).length, 6);
 });
-for (const fault of ["lower", "repeat", "leak", "typed"]) {
+for (const fault of ["lower", "repeat", "leak", "typed", "trace"]) {
   test("reject " + fault, () => assert.rejects(exercise(fault), assert.AssertionError));
 }
