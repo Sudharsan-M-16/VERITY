@@ -201,19 +201,32 @@ chown postgres postgresql.auto.conf standby.pass standby.signal""", f"{primary}:
     print("synchronous standby streaming")
 
 
-def promote(interrupt=False):
+def require_fence():
     primary = project + "-primary"
     if (docker("inspect", "-f", "{{.State.Running}}", primary) != "false" or
             project in json.loads(docker("inspect", "-f", "{{json .NetworkSettings.Networks}}", primary))):
         raise RuntimeError("former primary not fenced")
+
+
+def promote(interrupt=False):
+    require_fence()
     # A controller that lost the acknowledgement must inspect the node before retrying.
     if sql("replica", "select pg_is_in_recovery()") == "t":
-        assert sql("replica", "select pg_promote(false)") == "t"
+        try:
+            assert sql("replica", "select pg_promote(false)") == "t"
+        except RuntimeError as exc:
+            # An earlier asynchronous request can complete between the two connections.
+            # Only the retry may observe this race. Never absorb a transport failure.
+            if (interrupt or str(exc).partition("\n")[0] != "ERROR:  recovery is not in progress"
+                    or sql("replica", "select pg_is_in_recovery()") != "f"):
+                raise
+            print("observed concurrent promotion completion on retry")
         if interrupt:
             os._exit(75)  # Lose the controller before checking the result.
     wait_for(lambda: sql("replica", "select pg_is_in_recovery()") == "f", "promotion")
     wait_for(lambda: sql("replica", "select timeline_id from pg_control_checkpoint()") == "2",
              "post-promotion checkpoint on timeline 2")
+    require_fence()
 
 
 def eligible_writer(node, system_id):
