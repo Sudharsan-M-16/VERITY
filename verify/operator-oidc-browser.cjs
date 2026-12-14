@@ -257,6 +257,8 @@ async function main() {
     await rotation.getByLabel("Producer key (base64)").fill(keys[1].toString("base64"));
     await rotation.getByRole("button", {name: "Create replacement"}).click();
     await admin.page.getByRole("cell", {name: "replacement-console-bank", exact: true}).waitFor();
+    await require("./operator-boundaries.cjs")(admin, analyst, foreign, subject, base, peer,
+      rows => fs.writeFile(path.join(evidence, "operator-boundaries.json"), JSON.stringify(rows, null, 2)));
     async function keyPage(query) {
       const response = await admin.context.request.get(base + "/api/v1/console/admin/signing-keys?" + query);
       try {

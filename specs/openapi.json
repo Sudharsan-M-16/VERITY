@@ -29,15 +29,15 @@
           {"name":"after","in":"query","schema":{"type":"string","format":"uuid"}},
           {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100}}
         ],
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Operator grants and revocation status"},"403":{"description":"Administrator required"}}
+        "responses":{"400":{"description":"Invalid cursor or limit"},"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Operator grants and revocation status"},"403":{"description":"Administrator required"}}
       },
       "post": {
         "summary": "Grant access to an existing identity provider subject",
         "requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object",
-          "required":["subject","role"],"properties":{"subject":{"type":"string","maxLength":255},
+          "additionalProperties":false,"required":["subject","role"],"properties":{"subject":{"type":"string","maxLength":255},
           "role":{"type":"string","enum":["ANALYST","REVIEWER","AUDITOR"]}}}}}},
         "responses":{"400":{"description": "Invalid request input"},"401":{"description":"Authentication required or invalid credentials"},"201":{"description":"Granted"},"403":{"description":"Administrator or CSRF check failed"},
-          "409":{"description":"Issuer and subject already assigned"}}
+          "413":{"description":"Grant exceeds 4096 bytes"},"409":{"description":"Issuer and subject already assigned"}}
       }
     },
     "/api/v1/admin/operators/{id}/revoke": {

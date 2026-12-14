@@ -8,9 +8,9 @@ The access column follows the first matching literal HTTP method rule in ApiSecu
 | GET | `/actuator/health` | [Actuator](../src/main/resources/application.yml) | permitAll | 200, 503 |
 | GET | `/api/v1/admin/dead-letter` | [DeadLetterController:25](../src/main/java/com/verity/api/DeadLetterController.java#L25) | ADMIN | 200, 400, 401, 403 |
 | POST | `/api/v1/admin/dead-letter/{eventId}/redrive` | [DeadLetterController:31](../src/main/java/com/verity/api/DeadLetterController.java#L31) | ADMIN | 200, 202, 400, 401, 403, 404, 409 |
-| GET | `/api/v1/admin/operators` | [OperatorAdminController:20](../src/main/java/com/verity/api/OperatorAdminController.java#L20) | ADMIN | 200, 401, 403 |
-| POST | `/api/v1/admin/operators` | [OperatorAdminController:26](../src/main/java/com/verity/api/OperatorAdminController.java#L26) | ADMIN | 201, 400, 401, 403, 409 |
-| POST | `/api/v1/admin/operators/{id}/revoke` | [OperatorAdminController:33](../src/main/java/com/verity/api/OperatorAdminController.java#L33) | ADMIN | 204, 400, 401, 403, 404 |
+| GET | `/api/v1/admin/operators` | [OperatorAdminController:30](../src/main/java/com/verity/api/OperatorAdminController.java#L30) | ADMIN | 200, 400, 401, 403 |
+| POST | `/api/v1/admin/operators` | [OperatorAdminController:36](../src/main/java/com/verity/api/OperatorAdminController.java#L36) | ADMIN | 201, 400, 401, 403, 409, 413 |
+| POST | `/api/v1/admin/operators/{id}/revoke` | [OperatorAdminController:61](../src/main/java/com/verity/api/OperatorAdminController.java#L61) | ADMIN | 204, 400, 401, 403, 404 |
 | POST | `/api/v1/admin/signing-keys/{key}/revoke` | [SignedIngestController:49](../src/main/java/com/verity/api/SignedIngestController.java#L49) | ADMIN | 204, 401, 403, 404 |
 | POST | `/api/v1/admin/source-keys` | [SignedIngestController:55](../src/main/java/com/verity/api/SignedIngestController.java#L55) | ADMIN | 201, 400, 401, 403, 409, 503 |
 | POST | `/api/v1/admin/source-keys/rewrap` | [SignedIngestController:72](../src/main/java/com/verity/api/SignedIngestController.java#L72) | ADMIN | 200, 401, 403, 409, 503 |
