@@ -1,3 +1,30 @@
+## 1dc04c9 local qualification
+
+Use the prerequisite setup below. Recorded local commands require Fedora WSL Docker, JDK 21, the seed 52 fixture and retained immutable images. Substitute inspected IDs for independent rebuilds and report differences. Reserve free networks and ports. Run sequentially, checking each exit. Substitute the new workload directory for collection. Start only the disposable console database from the new browser run for the final restore command and stop that same source afterwards. Use the matching container name. Never restore over a retained source.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+wsl.exe -d FedoraLinux-42 -- sh scripts/build-local-release.sh 1dc04c93800aaf9acc27e25399e3cf56ea79acbc
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local.ps1 -NetworkSubnet 10.96.186.0/24 -DbPort 55686 -HttpPort 58486 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local-provenance.ps1 -Revision 1dc04c93800aaf9acc27e25399e3cf56ea79acbc
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.188.0/24 -HttpPort 58488 -ReleaseRevision 1dc04c93800aaf9acc27e25399e3cf56ea79acbc -ReleaseImage sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.189.0/24 -HttpPort 58502 -OidcPort 58503 -PeerPort 58504 -Staging -ReleaseRevision 1dc04c93800aaf9acc27e25399e3cf56ea79acbc -ReleaseImage sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/check-models.ps1
+wsl.exe -d FedoraLinux-42 -- python3 -u verify/recovery_drill.py 1dc04c93800aaf9acc27e25399e3cf56ea79acbc sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55 10.96.191.0/24 sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.190.0/24 -HttpPort 58490 -Workers 2 -Clients 16 -WorkerBatch 8 -HttpBatch 1 -PoolPressure -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 50 -ReplayPercent 0 -ReleaseRevision 1dc04c93800aaf9acc27e25399e3cf56ea79acbc -ReleaseImage sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+wsl.exe -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-4c4789cc0b-workload .local/enterprise-dominant-1k
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.193.0/24 -ApiPort 58493 -GrafanaPort 53193 -ApplicationImage sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443 -DatabaseImage sha256:7fba35fb105d2e0124f0cc0a8e413794ca7bb626a2db688c5c053c046d5e1642 -GrafanaImage sha256:1d085cd22dc2165426e2f444c8be6149f4d45e5fa6d06b27d931227494d15c1d
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.194.0/24 -ApiPort 58494 -GrafanaPort 53194 -ApplicationImage sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443 -DatabaseImage sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59 -GrafanaImage sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-postgres-restore.ps1 -Container verity-console-dd9091a914-db-1 -OffCluster -NetworkSubnet 10.96.192.0/24 -HttpPort 58492 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -ApplicationImage sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443
+python -m unittest discover -s verify -p "test_*.py"
+python -m verify.api_matrix
+python -m verify.governance_mutations docs/evidence/2026-12-14-governance
+node --test verify/test-console-pagination.cjs
+```
+
+Compare to [expected results](RELEASE-CANDIDATE.md). Independent reproduction remains pending.
+
 # External reproduction
 
 ### Reviewer tasks for tenant scheduling and policy usability

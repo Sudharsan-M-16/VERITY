@@ -96,3 +96,7 @@ V20-A and V29-A map to [63 routes, session checks and regression](evidence/c562b
 V20-A binds the 63 routes to recorded HTTP access responses in verify/test_component_review.py. The new verify/console-pagination.cjs probe has separate harness controls and awaits the [real deployment gate](STATUS.md). V22-A and C provenance deltas are indexed in [security](design/security-and-boundaries.md).
 
 V20-A connects ApiInputProblems and verify/tenant-reads.cjs to [trial 160](evidence/89dbb39-browser.json). V24 and V26-A connect verify/recovery_drill.py and bench/tenant_evidence.py to [trial 166](evidence/89dbb39-recovery.txt) and [trial 165](evidence/89dbb39-pressure.json). verify/test_release_recovery.py checks both release generations. V22-A/B use verify/test_image_scope.py for evidence boundaries.
+
+### 1dc04c9 update
+
+V20-A links ApiInputProblems, VerityPostgresIT and verify/write-boundaries.cjs to [24 rejections and 21 unchanged table snapshots](evidence/1dc04c9-regression.json). V22-C links pom.xml and verify/build_downloads.py to [five removed versions](evidence/1dc04c9-build.json). V23 through V27 and V29 evidence is indexed by the [candidate manifest](RELEASE-CANDIDATE.md).

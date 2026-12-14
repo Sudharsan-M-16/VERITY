@@ -1,3 +1,11 @@
+## Local checkpoint after e8bc0c1
+
+Start 8da788345574f3a86f0d827eb0b83904d8b42824. Branch codex/verity-core. Published verity/main 95b0fe217d06039aeedec70bf1d1c5210360ea2e. [Candidate 1dc04c9](RELEASE-CANDIDATE.md) supersedes earlier checkpoints below. V29 open. No publication. Resolve the checkpoint commit with `git log -1 --format=%H -- docs/STATUS.md`. Original PRD SHA-256 b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378.
+
+Authenticated POST probes caught missing run and redrive headers returning 403 at 89dbb39. Fixed in c9e123d. Five affected Maven plugin versions were replaced at 1dc04c9. [Build review](design/security-and-boundaries.md#build-plugin-remediation-at-1dc04c9). Browser and identity passed. The sequential runner stopped with code 31 before models when only 1,627,144 KiB were available. The lowest observed staging sample was 712,248 KiB. Fresh preflight found 16 logical CPUs, 8,958,208 KiB Windows available, 170 GB free on C, 15,038 MiB WSL available, 798 GiB WSL disk free. Resumed at models and completed remaining drills separately. Do not start the million-payment run.
+
+[Five open workstreams](RESIDUAL-WORK.md). Next test OIDC-only operator list, grant and revoke invalid UUIDs, malformed bodies and duplicate grants with active CSRF using verify/operator-oidc-browser.cjs. Assert grant state unchanged. Run `python -m verify.api_matrix` then the staging command in [reproduction](EXTERNAL-REPRODUCTION.md) with fresh ports and headroom. No need to repeat unchanged pressure or recovery tests for harness-only changes.
+
 ## Qualification checkpoint after f426a8d
 
 Start 8da788345574f3a86f0d827eb0b83904d8b42824. Branch codex/verity-core, published verity/main 95b0fe217d06039aeedec70bf1d1c5210360ea2e. Candidate and service pins below. Recovery harness a313455. Release exports 23ba0d4, additional pagination 4d3ad8d, identity assessment f426a8d. Preserve all prior images and volumes. Local only.

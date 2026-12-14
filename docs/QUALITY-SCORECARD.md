@@ -110,3 +110,7 @@ At the STATUS continuation after ffdca2c, 57 Python and five offline Node checks
 ### Candidate 89dbb39
 
 VERIFIED_LOCALLY for [API pagination](evidence/89dbb39-pagination.json), [restart, identity, formal checks and inventory](evidence/89dbb39-regression.json), [pressure](evidence/89dbb39-pressure.json), [same-host recovery](evidence/89dbb39-recovery.txt), [logical restore](evidence/89dbb39-restore.json) and [monitoring](evidence/89dbb39-monitoring.json). See [procedures](STATUS.md), [runbook](OPERATIONS-RUNBOOK.md) and [limitations](RESIDUAL-WORK.md). Two approvals per queue and three overlapping signing keys exercised populated continuations. The two additional browser/staging suites contribute 24 zero counts beyond the first 160. Accessibility checks remain automated. V22 advisory coverage and comprehensive V20/V29 review remain incomplete.
+
+### 1dc04c9 review
+
+VERIFIED_LOCALLY for [the recorded suites](RELEASE-CANDIDATE.md) and [build remediation](evidence/1dc04c9-build.json). verify/test_candidate_1dc04c9.py checks artifact identities and outcomes. [Five workstreams](RESIDUAL-WORK.md) still require evidence. No hosted or human assessment inferred.
