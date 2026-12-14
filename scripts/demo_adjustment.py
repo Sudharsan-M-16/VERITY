@@ -102,6 +102,7 @@ def run(url):
     require(len(history) == 2 and history[0]["verdict"] is None and history[1]["verdict"] == "APPROVED",
             "Review history is incomplete")
     print(json.dumps({"payout": ref, "duplicate_receipt": replay["eventId"], "stale_approval_http": 409,
+                      "approved_proposal_id": current["proposalId"], "bank_receipt": receipts[-1],
                       "adjustment_journal_id": journal["journalId"], "amount_minor": 10,
                       "review_history_entries": len(history)}, indent=2))
 

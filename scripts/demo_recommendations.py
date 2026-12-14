@@ -53,7 +53,10 @@ def run(url):
     require(result["outcome"]["status"] == "AMBIGUOUS" and not result["outcome"]["candidates"],
             "Ambiguous alternatives must abstain")
     require(call(url, "auditor", approval_path) == approval, "Late evidence changed approved ownership")
-    print(json.dumps({"payout": ref, "unique_candidates": 2, "overlap": True,
+    print(json.dumps({"payout": ref, "approved_recommendation_id": first["recommendationId"],
+                      "ambiguous_recommendation_id": result["recommendationId"],
+                      "declaration_receipt": receipts[1], "late_bank_receipt": late_id,
+                      "unique_candidates": 2, "overlap": True,
                       "approved_movements": len(approval["movements"]), "competing_approval": 409,
                       "historical_replay": "STALE", "late_outcome": "AMBIGUOUS"}, indent=2))
 
