@@ -1,0 +1,424 @@
+{
+  "checked": "2026-12-14T07:28:11.379462+00:00",
+  "sources": {
+    "https://cveawg.mitre.org/api/cve/CVE-2024-10452": "74a8efc1539be3ca5279fedf3ab415c385804c85da438fb08a987211eefa40cf",
+    "https://api.github.com/advisories/GHSA-66c4-2g2v-54qw": "c252a9def2e1bd168333bd0fba25cc21f9ddf0fa8d8930710853379db8348fc9",
+    "https://api.osv.dev/v1/vulns/GO-2024-3240": "22d1df4097393f3b8f57919dbee3fb67a571d9e6622535e9bfabe651b5fb7d15",
+    "https://api.github.com/repos/prometheus/prometheus/releases/latest": "478b1d8d3ce93d7c875d775d8792776e6afe55d2a2862e6232ba4a680a267b5b",
+    "https://api.osv.dev/v1/vulns/GO-2026-6859": "894b562e3d4d9e96b6e123dbd996716d528bc568c870ebcabfe6a95c237230ae",
+    "https://api.osv.dev/v1/vulns/GO-2026-7037": "db6a085eb3bbc1d3719b526c246e7514a3243241bde0c0074144858e3d7b22be",
+    "https://api.osv.dev/v1/vulns/GO-2026-7038": "6ae273d83089abf831f6bc181b3c72a8b2230175acbaf1e85e6933322c178d72",
+    "https://api.osv.dev/v1/vulns/GO-2026-7039": "4bd04960fbdb0527f25794d607369755fb7b8dff3cd97631037f2a157071f506",
+    "https://api.osv.dev/v1/vulns/GO-2026-7049": "d79ddd9c7e69653e4f02cfc1c40356e3b85e6e0b536c6b994773ae1811b43f1f",
+    "https://api.osv.dev/v1/vulns/GO-2026-7051": "f2ed6d5e0f9ae8bb486ab727e2826a5a5662130b6c754aa5355f93f80ea37ba7",
+    "https://api.osv.dev/v1/vulns/GO-2026-7052": "27e8ac6c768d1f4957b2ad846faf24d8307049a754cae8a27d9997f221d608a2"
+  },
+  "grafana": {
+    "cna": [
+      {
+        "defaultStatus": "unaffected",
+        "product": "Grafana",
+        "vendor": "Grafana",
+        "versions": [
+          {
+            "status": "affected",
+            "version": "10.4.0"
+          }
+        ]
+      }
+    ],
+    "reviewed": [
+      {
+        "package": {
+          "ecosystem": "go",
+          "name": "github.com/grafana/grafana"
+        },
+        "vulnerable_version_range": "<= 10.4.0",
+        "first_patched_version": null,
+        "vulnerable_functions": []
+      }
+    ],
+    "go_ranges": [
+      [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0"
+            }
+          ]
+        }
+      ]
+    ],
+    "result": "VERSION_EXCLUDED_12.4.17"
+  },
+  "prometheus": {
+    "upstream_latest": "v3.17.0",
+    "matches": {
+      "GO-2026-6859": {
+        "summary": "HTTP/1 server crash due to MaxBytesReader header race in net/http",
+        "aliases": [
+          "BIT-golang-2026-97054",
+          "CVE-2026-97054"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.26.11"
+                  },
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.4"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "net/http"
+            ]
+          }
+        ]
+      },
+      "GO-2026-7037": {
+        "summary": "Excessive allocations in media type parsing in net/http, net/http/httputil, and mime/multipart",
+        "aliases": [
+          "CVE-2026-97048"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.26.12"
+                  },
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "mime/multipart",
+              "net/http",
+              "net/http/httputil"
+            ]
+          }
+        ]
+      },
+      "GO-2026-7038": {
+        "summary": "Excessive memory consumption from unused JSON errors in decoding in encoding/json",
+        "aliases": [
+          "CVE-2026-97050"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "encoding/json"
+            ]
+          },
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "encoding/json/v2"
+            ]
+          }
+        ]
+      },
+      "GO-2026-7039": {
+        "summary": "Small field names can pin large Content-Disposition headers in memory in mime/multipart",
+        "aliases": [
+          "CVE-2026-97049"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.26.12"
+                  },
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "mime/multipart"
+            ]
+          }
+        ]
+      },
+      "GO-2026-7049": {
+        "summary": "HTTPS proxy HTTP/2 connection pooled under target authority in net/http",
+        "aliases": [
+          "CVE-2026-97053"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.26.12"
+                  },
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "net/http"
+            ]
+          }
+        ]
+      },
+      "GO-2026-7051": {
+        "summary": "Excessive CPU consumption in IDNA processing in net/http",
+        "aliases": [
+          "CVE-2026-97044"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.26.12"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "net/http",
+              "net/http/internal/httpcommon"
+            ]
+          },
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "net/http",
+              "net/http/internal/http2",
+              "net/http/internal/httpcommon"
+            ]
+          },
+          {
+            "package": {
+              "name": "golang.org/x/net",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/golang.org/x/net"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "0.64.0"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "golang.org/x/net/idna"
+            ]
+          }
+        ]
+      },
+      "GO-2026-7052": {
+        "summary": "Excessive CPU usage in ReverseProxy when forwarding many trailers in net/http/httputil",
+        "aliases": [
+          "CVE-2026-97047"
+        ],
+        "packages": [
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.26.12"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "net/http",
+              "net/http/httputil"
+            ]
+          },
+          {
+            "package": {
+              "name": "stdlib",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/stdlib"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "1.27.0-0"
+                  },
+                  {
+                    "fixed": "1.27.5"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "net/http/httputil",
+              "net/http/internal/http2"
+            ]
+          },
+          {
+            "package": {
+              "name": "golang.org/x/net",
+              "ecosystem": "Go",
+              "purl": "pkg:golang/golang.org/x/net"
+            },
+            "ranges": [
+              {
+                "type": "SEMVER",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "0.64.0"
+                  }
+                ]
+              }
+            ],
+            "imports": [
+              "golang.org/x/net/http2"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

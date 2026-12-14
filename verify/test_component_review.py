@@ -53,6 +53,16 @@ class ComponentReviewTest(unittest.TestCase):
         self.assertFalse(any(r["advisories"] for r in results))
         self.assertEqual([v for _, name, v in coords if name == "com.google.guava:guava"], ["33.8.0-jre"])
 
+    def test_monitoring_ranges(self):
+        from verify.monitoring_refresh import assess
+        report = read("monitoring-refresh.json")
+        grafana = report["grafana"]
+        self.assertEqual(assess(grafana["cna"], grafana["reviewed"]), grafana["result"])
+        with self.assertRaises(ValueError):
+            assess([dict(grafana["cna"][0], defaultStatus="unknown")], grafana["reviewed"])
+        self.assertEqual(set(report["prometheus"]["matches"]),
+                         set(read("monitoring-advisory-disposition.json")["prometheus_go_1_27_4"]))
+
     def test_route_matrix_and_idle_expiry(self):
         result = read("route-session-checks.json")
         self.assertEqual(result["oidc-browser"]["idleDenials"], [401, 401])

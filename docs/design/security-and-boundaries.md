@@ -181,3 +181,20 @@ Reproduce from the root with the pinned tools installed. In Fedora WSL supply th
 ### Maven build remediation
 
 The 599-query register captures Maven 3.9.16. For [GHSA-xxph-c9ww-hj94](https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94), Maven 3.10.3 replaces Guava 33.6.0-jre with 33.8.0-jre. Keycloak remains affected at version level. Both Maven archives matched SHA-512 from Apache downloads and Maven Central before pinning SHA-256. Download apache-maven-3.10.3-bin.{zip,tar.gz} from the wrapper URL directory as .local/maven-3.10.3.{zip,tar.gz}. Run `./mvnw.cmd -B clean package` with JDK 21 then `python -m verify.local_toolchain .local/build.json`. [51 runtime JARs](../evidence/maven-3.10.3-toolchain.json) matched extracted wrapper files. [46 coordinates](../evidence/maven-3.10.3-osv.json) returned no OSV matches. AOP Alliance, ASM, Guice classes, javax.inject and jspecify lacked embedded coordinates. Build plugins remain separate. The first PowerShell run stopped at Mockito stderr under Stop. Clean direct and wrapper builds then exited zero, eight tests each. All 79 nested libraries matched 5debe80 in the direct build.
+
+### Monitoring advisory reconciliation
+
+[Refresh](../evidence/monitoring-refresh.json) with `python -m verify.monitoring_refresh .local/monitoring.json`. For CVE-2024-10452 the [vendor CNA](https://www.cve.org/CVERecord?id=CVE-2024-10452) explicitly defaults to unaffected outside 10.4.0. [Reviewed GitHub range](https://github.com/advisories/GHSA-66c4-2g2v-54qw) ends at 10.4.0. Both exclude 12.4.17 even though GO-2024-3240 has no upper bound. This supersedes the old invitation row only. The 68 built-in plugin manifests establish presence, not activation or independent plugin assurance.
+
+The latest upstream Prometheus release returned by GitHub was the pinned v3.17.0. [Symbol evidence](../evidence/prometheus-go-names.json) and refreshed ranges leave six Go 1.27.4 matches open pending a supported build with the 1.27.5 fixes. GO-2026-6859 stays fixed. In [Compose](../../compose.observability.yml) Prometheus has no host port. The [scrape](../../infra/monitoring/prometheus.yml) uses one static HTTP target. These observations limit exposure only within that fixture.
+
+| Go ID suffix | Scope and disposition |
+|---|---|
+| 7037 | HTTP media parsing. HTTP serving and scraping active. Affected parser use uncertain. |
+| 7038 | JSON decode. API and integration paths require call-site review. |
+| 7039 | Multipart retention. No multipart upload in configured scrape. Other handlers unverified. |
+| 7049 | HTTPS proxy reuse. No HTTPS proxy on the configured static HTTP scrape. Verify effective proxy settings before deployment. |
+| 7051 | IDNA CPU cost. Static ASCII scrape hostname. Caller-controlled host handling remains uncertain. |
+| 7052 | Reverse proxy trailer handling. No forwarding rule in this fixture. Other linked proxy paths unverified. |
+
+Recheck versions, call paths, plugin enablement and the monitoring smoke before promotion. Do not replace the Go toolchain inside a compiled release image.
