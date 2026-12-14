@@ -12,6 +12,43 @@ const operators = JSON.parse(process.env.VERITY_FIXTURE_OIDC_USERS);
 const payment = "oidc-payment";
 const pay = "/api/v1/payments/" + payment;
 
+// Simulate elapsed idle time for one test session, without shortening the configured timeout.
+async function verifyIdleExpiry(context) {
+  const project = process.env.VERITY_CONSOLE_TEST_PROJECT;
+  const db = process.env.VERITY_CONSOLE_TEST_CONTAINER;
+  assert.match(project, /^verity-console-[a-f0-9]{10}$/);
+  assert.equal(db, project + "-db-1");
+  const docker = (args, input) => require("node:child_process").execFileSync("wsl",
+    ["-d", process.env.VERITY_CONSOLE_TEST_DISTRO, "--", "docker", ...args],
+    {encoding: "utf8", input, timeout: 30000, stdio: ["pipe", "pipe", "pipe"]}).trim();
+  assert.equal(docker(["inspect", "--format", '{{index .Config.Labels "com.docker.compose.project"}}', db]), project);
+  const identity = "/api/v1/console/identity";
+  const snapshot = await context.storageState();
+  const cookie = snapshot.cookies.find(c => c.name === "JSESSIONID");
+  const id = Buffer.from(cookie.value, "base64").toString("ascii");
+  assert.ok(/^[0-9a-f-]{36}$/.test(id), "Unexpected session format");
+  const clients = await Promise.all([base, peer].map(baseURL =>
+    request.newContext({baseURL, storageState: snapshot, ignoreHTTPSErrors: true})));
+  try {
+    for (const client of clients) assert.equal((await client.get(identity)).status(), 200);
+    const sql = "WITH changed AS (UPDATE spring_session SET creation_time=creation_time-901000, " +
+      "last_access_time=last_access_time-901000, expiry_time=expiry_time-901000 " +
+      "WHERE session_id='" + id + "' AND max_inactive_interval=900 " +
+      "AND expiry_time-last_access_time=900000 RETURNING 1) SELECT count(*) FROM changed;";
+    assert.equal(docker(["exec", "-i", db, "psql", "-XAtq", "-v", "ON_ERROR_STOP=1",
+      "-U", "verity_bootstrap", "-d", "verity"], sql), "1");
+    const statuses = [];
+    for (const client of clients) {
+      const response = await client.get(identity, {maxRedirects: 0});
+      assert.ok([401, 403].includes(response.status()), "Expired session must be denied");
+      statuses.push(response.status());
+    }
+    return statuses;
+  } finally {
+    await Promise.all(clients.map(c => c.dispose()));
+  }
+}
+
 async function main() {
   const ca = peer ? await fs.readFile(path.join(evidence, "https.pem")) : undefined;
   async function verifyTls(url) {
@@ -266,7 +303,8 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, 200));
     }
     assert.equal(replacementStatus, "DONE");
-    const result = {oidcCodePkce: true, approved: true, makerDenied: 403, foreignDenied: 404, missingCsrfDenied: 403,
+    const idleDenials = peer ? await verifyIdleExpiry(admin.context) : undefined;
+    const result = {idleDenials, oidcCodePkce: true, approved: true, makerDenied: 403, foreignDenied: 404, missingCsrfDenied: 403,
       ungrantedDenied: true, logoutVerified: true, grantAndRevocation: true, managedKeyOverlap: true, retiredKeyDenied: 401,
       ...(peer && {mfa: true, certificateVerified: true, sharedSession: true, rewrapped: 2})};
     await fs.writeFile(path.join(evidence, "oidc-browser.json"), JSON.stringify(result, null, 2));

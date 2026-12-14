@@ -54,6 +54,44 @@ async function main() {
     const unauthenticated = await context.request.get(base + "/api/v1/cases");
     assert.ok([401, 403].includes(unauthenticated.status()));
     const ingestor = "Basic " + Buffer.from("ingestor:" + process.env.VERITY_INGEST_PASSWORD).toString("base64");
+    // Check only the documented fixture operations on the isolated local project.
+    const matrix = await fs.readFile(path.resolve("docs/API-COVERAGE.md"), "utf8");
+    const routes = matrix.split("\n").filter(line => /^\| (GET|POST) /.test(line));
+    assert.equal(routes.length, 63);
+    const probeId = "00000000-0000-4000-8000-000000000001";
+    const analystAuth = "Basic " + Buffer.from("analyst:" + process.env.VERITY_ANALYST_PASSWORD).toString("base64");
+    const checks = [];
+    for (const line of routes) {
+      const [, method, raw, , roles] = line.split("|").map(field => field.trim());
+      const template = raw.slice(1, -1);
+      assert.ok(template.startsWith("/api/v1/") || template === "/actuator/health");
+      const target = template.replace("{collection}", "payments").replace(/\{[^}]+\}/g, probeId);
+      const send = async headers => {
+        const response = await context.request.fetch(base + target, {
+          method, headers, maxRedirects: 0, ...(method === "POST" && {data: {}})
+        });
+        const code = response.status();
+        await response.dispose();
+        return code;
+      };
+      const anonymous = await send({});
+      const row = {method, template, anonymous};
+      if (["/actuator/health", "/api/v1/console/login-mode"].includes(template)) {
+        assert.equal(anonymous, 200, template);
+      } else if (template === "/api/v1/signed-events") {
+        assert.equal(anonymous, 401, template);
+      } else {
+        assert.ok([401, 403].includes(anonymous), method + " " + template + " anonymous " + anonymous);
+        if (template !== "/api/v1/console/identity") {
+          row.deniedRole = roles.includes("INGESTOR") ? "ANALYST" : "INGESTOR";
+          assert.ok(!roles.includes(row.deniedRole));
+          row.denial = await send({Authorization: row.deniedRole === "ANALYST" ? analystAuth : ingestor});
+          assert.equal(row.denial, 403, method + " " + template);
+        }
+      }
+      checks.push(row);
+    }
+    await fs.writeFile(path.join(evidence, "route-checks.json"), JSON.stringify(checks, null, 2));
     const originTest = {schemaVersion: 1, tenantId: "demo-merchant-01", source: "MERCHANT",
       sourceEventId: "origin-check", sourceRecordId: "origin-check", eventType: "ORDER_CREATED",
       paymentRef: "origin-check", orderRef: "origin-check", amountMinor: 90,

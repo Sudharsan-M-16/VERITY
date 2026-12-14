@@ -1,0 +1,549 @@
+{
+  "oidc-browser": {
+    "idleDenials": [
+      401,
+      401
+    ],
+    "oidcCodePkce": true,
+    "approved": true,
+    "makerDenied": 403,
+    "foreignDenied": 404,
+    "missingCsrfDenied": 403,
+    "ungrantedDenied": true,
+    "logoutVerified": true,
+    "grantAndRevocation": true,
+    "managedKeyOverlap": true,
+    "retiredKeyDenied": 401,
+    "mfa": true,
+    "certificateVerified": true,
+    "sharedSession": true,
+    "rewrapped": 2,
+    "images": [
+      "migrate|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b",
+      "api|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b",
+      "worker|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b",
+      "api-peer|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b"
+    ],
+    "invariants": {
+      "oidc-invariants.txt": [
+        "oidc_review_and_distinct_actors|0",
+        "fixture_journal|0",
+        "managed_keys_and_lineage|0",
+        "managed_key_retired|0",
+        "one_operator_revocation|0",
+        "rejected_delivery_not_persisted|0"
+      ],
+      "rewrap-invariants.txt": [
+        "rewrap_audited|0",
+        "old_ciphertext_remaining|0"
+      ],
+      "sql-invariants.txt": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ]
+    }
+  },
+  "browser": {
+    "keyboardRecovery": true,
+    "allocation": {
+      "unique": "70600dde-c3ef-4e2a-8c5b-ad3fdbe72262",
+      "releaseId": "4e951462-6d05-45c0-bb0d-ed81f16d6f50",
+      "stale": 409,
+      "ambiguous": 409,
+      "competing": 409,
+      "history": [
+        "MANUAL",
+        "RELEASED",
+        "AUTOMATIC"
+      ],
+      "ownershipOnlyDigest": "c1dbf1afd42ff447c4fbaf4d1dd334c0"
+    },
+    "caseHistory": [
+      24,
+      25,
+      26
+    ],
+    "orderId": "a2a93bfa-0430-4fc9-a3b8-5bb596769248",
+    "captureId": "ebaa00ec-c4f2-4848-a7f3-9841eb083cfd",
+    "proposalId": "8cbabc44-666d-4bcd-b196-5570b8c33f13",
+    "journalCount": 5,
+    "reversalOf": "5af858a2-3402-4dea-8511-d972691d5e49",
+    "reportBeforeReversal": true,
+    "reversalMakerDenied": 403,
+    "reversalForeignLookup": 404,
+    "approvalRetry": 200,
+    "afterReversal": {
+      "receivableMinor": 100,
+      "bankMinor": 90,
+      "writeOffMinor": 0
+    },
+    "receivableMinor": 90,
+    "bankMinor": 90,
+    "writeOffMinor": 10,
+    "discrepancyMinor": 10,
+    "makerReview": 403,
+    "foreignLookup": 404,
+    "browserWriteDenials": 5,
+    "csvVerified": true,
+    "publishedPolicy": 2,
+    "recoveredRun": "d696bb49-5d62-4309-8af4-64b8e3dd16fc",
+    "images": [
+      "migrate|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b",
+      "api|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b",
+      "worker|sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b"
+    ],
+    "invariants": {
+      "sql-invariants.txt": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "template": "/actuator/health",
+      "anonymous": 200
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/admin/dead-letter",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/dead-letter/{eventId}/redrive",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/admin/operators",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/operators",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/operators/{id}/revoke",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/signing-keys/{key}/revoke",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/source-keys",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/source-keys/rewrap",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/source-keys/{key}/rotate",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/cases",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/cases/{ref}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/admin/principals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/admin/queue",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/admin/signing-keys",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/audit",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/identity",
+      "anonymous": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/login-mode",
+      "anonymous": 200
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/operator-audit",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payment-approvals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payments",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payout-approvals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payouts",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/{collection}/{reference}/lifecycle",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/events",
+      "anonymous": 401,
+      "deniedRole": "ANALYST",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/events/batch",
+      "anonymous": 401,
+      "deniedRole": "ANALYST",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/events/{id}",
+      "anonymous": 401,
+      "deniedRole": "ANALYST",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/ledger/accounts",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/ledger/accounts/{id}/balance",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/ledger/journals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/matches",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payments/{ref}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payments/{ref}/investigation/notes",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payments/{ref}/investigation/notes",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payments/{ref}/investigation/proposals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payments/{ref}/investigation/proposals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payments/{ref}/investigation/proposals/{id}/review",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/allocation-releases",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/allocation-releases/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/allocation-releases/{id}/approve",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/recommendations",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}/approval",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}/approval",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}/replay",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/resolutions",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/resolutions",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/resolutions/{id}/review",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/shortfall-reversals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/shortfall-reversals/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/shortfall-reversals/{id}/approve",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/payout-policies",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/payout-policies/preview",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reconciliation/payout-policies/{version}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reconciliation/payout-replay",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/runs",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reconciliation/runs/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/runs/{id}/cancel",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/runs/{id}/redrive",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reports/integrity",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reports/integrity.csv",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/signed-events",
+      "anonymous": 401
+    }
+  ]
+}

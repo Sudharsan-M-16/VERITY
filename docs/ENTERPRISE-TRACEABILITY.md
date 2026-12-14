@@ -84,3 +84,5 @@ V26-A connects scripts/run-container-workload.ps1 -PoolPressure to bench/tenant_
 V25-A at 1bb5c42 uses VerityPostgresIT exports and verify/governance_mutations.py. V20-A [controller coverage](API-COVERAGE.md) is static. Check it with python -m verify.api_matrix.
 
 V22-D and V27-A map scripts/build-service-pair.sh, scripts/verify-observability.ps1, scripts/check-alerts.sh and verify/recovery_drill.py to the [local qualification record](RELEASE-CANDIDATE.md#fresh-derivative-evidence).
+
+V20-A pairs the static [API matrix](API-COVERAGE.md) with [dynamic access results](evidence/route-session-checks.json) from verify/console-browser.cjs and verify/operator-oidc-browser.cjs. The remaining gap is explicit in the register.
