@@ -1,6 +1,6 @@
 # Integrity reporting
 
-The auditor can read `/api/v1/reports/integrity` or download `/api/v1/reports/integrity.csv`. Both use one read-only REPEATABLE READ transaction. Optional `asOf` defaults to the server clock. All money uses exact minor units grouped by currency.
+The auditor can read `/api/v1/reports/integrity` or download `/api/v1/reports/integrity.csv`. Each request uses its own read-only REPEATABLE READ transaction. In fa79a57 the JSON response includes `csvSha256`, the SHA-256 of the UTF-8 CSV bytes produced from those materialized totals. Supply the returned `asOf` when requesting CSV and compare the raw download before converting line endings. If another transaction commits qualifying evidence between the reads, the result can change despite the same cutoff. The console withholds that file and requests another preview. This fingerprint checks correspondence between two views. It supplies no independent attestation. Optional `asOf` defaults to the server clock. All money uses exact minor units grouped by currency.
 
 Receipt counts use server receipt time. Historical processing uses the last qualifying audit transition at the cutoff. Payout aggregates use the last recorded decision at that cutoff. Ledger totals require the journal to be both effective and posted by the cutoff. For example, a backdated capture that posts tomorrow contributes nothing to today's historical report.
 

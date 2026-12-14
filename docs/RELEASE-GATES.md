@@ -1,5 +1,16 @@
 # Release gates
 
+## Financial qualification on fa79a57
+
+The [manifest](RELEASE-CANDIDATE.md) records the tested image, verification tree and local decision. The [reproduction procedure](EXTERNAL-REPRODUCTION.md) separates four checks so a reviewer can distinguish new observations from archived results.
+
+1. From the full evidence tree, run `python -m verify.financial_reproduction` without Docker. Require exact inputs, allocations, balances, projections, receipt samples and the recorded digest. This checks synthetic exports against the oracle.
+2. Use a fresh archive for `-FinancialFixturesOnly -Durability -DatabaseVerify`. Require all 24 named database methods, positive unit counts, zero skips, exact seed 81 state and eight zero counts. The original full launcher remains mandatory for a combined release.
+3. Run the business browser and monitoring fixture. Require the same cutoff and CSV fingerprint across restart, the unavailable snapshot alert during interruption, successful new posting and all eight SQL results.
+4. Run the portable demo and its logical rollback drill on separate fresh projects. Require identical table manifests before application startup, original receipts and historical totals throughout, and new matching financial effects through both transitions.
+
+**Global gate pending.** Reconcile the [excluded conditions](RESIDUAL-WORK.md) first. Then run the combined release procedures with the final artifacts, including full suites, identity staging, dependency review, image inventory, signing, exposure review and any recovery checks invalidated by a change. Each native command must succeed. A failed, skipped or missing required check keeps its gate open. Historical hosted and production limitations remain.
+
 ## December 12 Enterprise requalification
 
 From 927090a with policy preview and harness changes, using PowerShell 7 and the local Windows Java 21 toolchain. [Tenant results](RESEARCH.md) and stricter oracle checks were committed in c67b072. Windows logs under .local stay untracked.

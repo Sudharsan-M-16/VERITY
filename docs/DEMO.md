@@ -1,10 +1,94 @@
 # VERITY technical demo
 
-1. **0:00–1:00, receive and replay.** Start the [local Compose demo](../README.md#local-compose-demo) before the walkthrough and run its three synthetic adapters. The capture is 100,000 paise, the fee is 2,000 paise, and the bank confirms 98,000 paise. Show zero processor receivable and the replay's original receipt.
-2. **1:00–2:00, allocate.** Set the disposable analyst and reviewer credentials, then run `python scripts/demo_recommendations.py`. Inspect the four owned movements, the rejected competing approval, and the unchanged approval after late evidence makes the suggestion stale. Replay the original evidence.
-3. **2:00–3:10, approve and inspect.** Run `python scripts/demo_adjustment.py` for a separate shortfall. Show the stale proposal rejected, the fresh reviewer approval, and the 10-minor-unit compensating journal linked to its evidence.
-4. **3:10–4:15, recover.** In a disposable deployment run the [Java and PostgreSQL gate](STATUS.md). Show the pre-commit worker termination, recovery of the durable receipt and post-commit replay. Compare it with the model's deliberately partial approval. [Regression](evidence/2026-12-04-v11-adjustment-regression.txt) · [Shortfall model](evidence/2026-12-04-shortfall-tlc.txt)
-5. **4:15–5:00, interpret measurements.** Show the matched digest and eight zero-count SQL checks in the [OMEGA 100k report](evidence/2026-12-08-v17-100k.md). Explain the difference between HTTP admission, recorded work completion, and payout latency. Point to the [separate-cluster restore](evidence/2026-12-08-off-cluster-restore.md) for preserved receipt and approval history.
+## Walkthrough setup
+
+Use a fresh Fedora WSL Bash session at the repository root. This example uses the checked-in portable PostgreSQL image and the loopback console on a single host. Leave this shell open. Prepare the images before presenting. If the application image already matches the revision, skip its build. Image IDs can differ across local builds. Compare the recorded ID to the one in use and retain the new build manifest.
+
+```bash
+set -euo pipefail
+revision=fa79a57903805060b926f9da59424b091baf7d2f
+if ! docker image inspect "verity-local:${revision:0:7}" >/dev/null 2>&1; then
+  sh scripts/build-local-release.sh "$revision"
+fi
+db=postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+docker image inspect "$db" >/dev/null 2>&1 || docker pull "$db"
+free -m
+df -h /
+docker ps
+docker network ls
+for network in $(docker network ls -q); do
+  docker network inspect --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}} {{end}}' "$network"
+done
+ss -Hltn sport = :58541
+```
+
+Check physical memory and free disk in Windows too. Choose a free port and a non-overlapping subnet before proceeding. Enter each of the seven disposable values at its terminal prompt. Use distinct values that you can re-enter for this project. The `AUDIT` value is for the local `auditor` walkthrough. The demonstration uses the normal synthetic compatibility profile in a fresh shell. The commands below leave the repository's existing `.env` alone.
+
+```bash
+for role in BOOTSTRAP MIGRATION DB INGEST AUDIT ANALYST REVIEWER; do
+  IFS= read -rs -p "Local $role password " value </dev/tty
+  printf '\n'
+  test -n "$value"
+  export "VERITY_${role}_PASSWORD=$value"
+done
+unset value
+image=$(docker image inspect --format '{{.Id}}' "verity-local:${revision:0:7}")
+test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" = "$revision"
+mkdir -p .local
+run=$(mktemp -d .local/verity-demo-XXXXXXXX)
+project=$(basename "$run" | tr '[:upper:]' '[:lower:]')
+export VERITY_CONSOLE_ENABLED=true VERITY_HTTP_PORT=58541
+url=http://127.0.0.1:$VERITY_HTTP_PORT
+cat > "$run/release.yml" <<EOF
+services:
+  api: &app {image: '$image', pull_policy: never}
+  worker: *app
+  migrate: *app
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.97.12.0/24
+EOF
+verity_demo() {
+  docker compose -p "$project" --env-file /dev/null -f compose.yml -f "$run/release.yml" "$@"
+}
+printf '%s\n' "$run" "$project" "$url/console/index.html"
+verity_demo config --quiet
+verity_demo up -d --wait --no-build --pull never
+python3 simulator/golden.py "$run/golden"
+python3 scripts/demo.py "$run/golden" --url "$url" | tee "$run/first.json"
+```
+
+This uses the same image for migration, the API and the worker. Save the printed run directory and project name. Keep the generated files private. The [recorded demo](evidence/fa79a57-financial.json) used generated local values. Its first five events and three journal entries refer only to the golden example. The following commands create separate payouts. Run each once for the 14-event restore drill.
+
+```bash
+python3 scripts/demo_recommendations.py --url "$url" | tee "$run/split.json"
+python3 scripts/demo_adjustment.py --url "$url" | tee "$run/shortfall.json"
+```
+
+## Five-minute walkthrough
+
+1. **Receive and replay, minute 1.** Open the printed console URL. As `auditor`, find `demo-pay` in Payments and `demo-batch` in Payouts. Compare the original receipt IDs in `first.json` to the evidence lifecycle. An exact replay returns HTTP 200 with the original ID. Both projections should say MATCHED.
+2. **Trace the money, minute 2.** In Ledger, identify the 100,000 paise capture, 2,000 fee and 98,000 bank credit by their receipt IDs. The three entries bring this payout's processor receivable to zero. The account balance in the console includes the other fixtures too.
+3. **Inspect a split, minute 3.** In Allocations enter `payout` from `split.json` as Lookup payout and `approved_recommendation_id` as Record ID. Approval history shows four movements. The competing approval returned 409. Replay the original recommendation, now stale, then use `ambiguous_recommendation_id` to see why a later 100 paise line competes with 40 + 60. The system abstains.
+4. **Understand a shortfall, minute 4.** Find the payout in `shortfall.json` using Investigations and Manually resolved. Check the 100 expected, 90 received, stale proposal and independent approval. The journal identified by `adjustment_journal_id` debits shortfall expense by 10 and credits receivable by 10. Inspect the statement receipt and the approval reason.
+5. **Pin the evidence, minute 5.** Open Reports, run a report, note its server cutoff and download the CSV. Compare the bank and receivable rows with the journal history. Show the [restart observations](evidence/fa79a57-financial.json) and the [historical 100k result](RESEARCH.md#enterprise-100k-qualification--2026-12-12) separately.
+
+## Stop and resume the same demo
+
+```bash
+verity_demo stop
+verity_demo start db
+verity_demo start api worker
+python3 scripts/demo.py "$run/golden" --url "$url" | tee "$run/restarted.json"
+cmp "$run/first.json" "$run/restarted.json"
+verity_demo stop
+```
+
+A silent `cmp` and exit status zero confirm identical receipt IDs, replay status and financial totals. The original project, volume and files remain. In a new shell, re-enter the same values, set `run`, `project`, `VERITY_HTTP_PORT`, `VERITY_CONSOLE_ENABLED` and `url` as before, and redefine `verity_demo` using the retained `release.yml`. Start the existing services. Do not create another project to resume this database.
+
+For a failed startup, inspect `verity_demo ps -a` and `verity_demo logs --tail 40 db migrate api worker` locally. Check the chosen port, project, image and migration exit first. The demo polls readiness for up to two minutes before sending any events. Retry the same golden files after recovery. Each of the other two commands deliberately creates a new payout. Keep a stopped, unmodified 14-event demo for the [restore exercise](EXTERNAL-REPRODUCTION.md#restore-and-roll-back-the-walkthrough). Use a separate fresh project for the optional manual changes below.
 
 ### Reverse a synthetic shortfall
 
@@ -23,7 +107,7 @@ Pre-stage the synthetic fixture and reserve separate roles. The automated harnes
 | Minutes | Demonstration | Evidence to inspect |
 | --- | --- | --- |
 | 0 to 5 | Follow the five-minute payment and settlement story above. | Show the accepted receipt and duplicate ID, fee and bank lines. |
-| 5 to 10 | Open verify/operator-oidc-browser.cjs beside the identity results. Trace secure login, shared session, tenant denial, grant removal and logout. | Identify where the second API rejects access. Keep secrets off screen. |
+| 5 to 10 | Trace an accepted receipt from Intake to its payment evidence lifecycle and journal. Then compare the two runs of the golden demo. | Explain which transaction commits before HTTP 202, how the worker claims work, and why HTTP 200 on replay contains the same ID. |
 | 10 to 17 | Trace the console actions in verify/console-browser.cjs for discrepancy evidence, a unique recommendation, ambiguity, independent approval, competing approval, release and reacquisition. | Compare the three historical ownership states and the unchanged journal digest. |
 | 17 to 21 | Follow the shortfall correction, ledger and historical reporting steps. | Locate the link from compensation to the original journal and show both report cutoffs. |
 | 21 to 26 | Use the queue dashboard, storage incident and recovery checks. | Explain why a missing response cannot authorize a new event identity. Separate stopped database readiness from a successful financial retry. |

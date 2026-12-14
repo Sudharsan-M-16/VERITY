@@ -1,3 +1,50 @@
+# Local financial candidate
+
+**Decision — scoped non-security checks passed. V29 acceptance and publication are withheld.** This candidate covers synthetic INR on one host. The [open conditions](RESIDUAL-WORK.md) still require dedicated assessments, a combined release regression and external participation.
+
+| Identity | Revision or SHA-256 |
+|---|---|
+| Cached public baseline, `verity/main` | `95b0fe217d06039aeedec70bf1d1c5210360ea2e` |
+| Owner-tested application and local starting point | `0b11d3d775b340a517a60f0af9fcb800100391b7` |
+| Application, including rebuilt console and queue gauges | `fa79a57903805060b926f9da59424b091baf7d2f` |
+| Deployment definitions | `dbb72405a6164b1e4e033ebb43e70819df429c07` |
+| Earlier physical recovery harness | `a31345523148ab7c6c62387efd163bb096682aa1` |
+| Verification tree through report restore | `f570aaa76040bf156f1eac5c9976a42c85e1f81d` |
+| [Evidence and offline reproduction](evidence/fa79a57-financial.json) | `89362ac5a02f8582d63cc50314dacca0534f1d1e` |
+| Original [master PRD](MASTER_PRD.md) | `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` |
+| Build input archive | `571a9fe6bba9af7613edcb4c9a5e42a0fb484967251614f0a193154055419b4e` |
+| Running API, worker and migration image | `sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03` |
+| Container JAR | `0af3bfd17762cc8f7c7ff530082643e1f018f7edd8227232f708f8c0ee4f3522` |
+| Fresh host JAR | `0c397908a3da5ab042c0e0d50541026f244db445feb04fa5b2621d510ae92d71` |
+
+The host and container JARs have 370 identical uncompressed entries, including 79 nested JARs. The archive bytes differ. The [record](evidence/fa79a57-financial.json) lists every entry changed from the owner's image and the earlier recovery image, plus service IDs and exact harness revisions. Use `git log -1 --format=%H -- docs/STATUS.md` to resolve the documentation checkpoint. Check the actual running IDs on each reproduction.
+
+### What was executed
+
+| Gate on fa79a57 | Result |
+|---|---|
+| [Selected ordinary regressions](EXTERNAL-REPRODUCTION.md#scoped-financial-regression) | 7 Java unit, 24 real PostgreSQL integration and 10 focused Python tests passed. Zero failures or skips in that selection. Three PowerShell startup fixtures passed separately. The [63-operation matrix](API-COVERAGE.md) matches routes and source references. |
+| Ledger and restart | Upgrades from populated V5, V12 and V17, exact references, late evidence, split ownership, serializable retry, rollback, competing workers, receipt replay and interrupted reconciliation passed. During the storage stop a retry returned HTTP 503. The accepted run finished after recovery. |
+| [Independent comparison](../verify/financial_reproduction.py) | Seed 81 matched 73 events, 20 payments, four payouts and 49 journals. The only discrepancy was 150 paise on `bench-81-1`. The same amount remained receivable. |
+| [Edge, API and PostgreSQL](../verify/business-console.cjs) | At 390 × 844, both 26-item review inboxes reduced to 25. Keyboard paging, delayed selections, 26 decisions, exact INR beyond the safe integer range, the 128-character allocation reference, linked write-off compensation, bank and chargeback reversals and report refresh passed. |
+| [Operations](OPERATIONS-RUNBOOK.md#prometheus-triage) | Eight alert rules and local fixtures passed. The eight dashboard panels returned data. A database stop made the queue unavailable, triggered the alert and cleared after restart. The original 291 completions and report digest agreed. Five new events produced three journals. |
+| [Portable installation](DEMO.md#walkthrough-setup) and [logical restore](EXTERNAL-REPRODUCTION.md#restore-and-roll-back-the-walkthrough) | A new project using pinned PostgreSQL retained 14 events. After restore, 44 table counts and row digests matched. Rollback to 0b11d3d and return to fa79a57 preserved existing journals, report totals and receipt IDs while growing to 22 completions and 16 journals. No schema downgrade. |
+| SQL checks | Eight invariant queries returned zero at each of six observations across the smoke, monitored browser, portable demo and three restore stages. These 48 results reuse the same eight checks. |
+
+### Reproduction check
+
+Running [the offline procedure](EXTERNAL-REPRODUCTION.md#offline-financial-check) from a complete archive of `89362ac` on Windows Python 3.12.4 and Fedora WSL Python 3.13.13 returned the same recorded digest. Both runs used the same physical machine. The API matrix and 10 selected Python checks also passed from that archive on Windows. Repeat runs count once. The source archive used for the separate Maven build lacks the historical documents required for the Python checks.
+
+### Evidence boundaries
+
+The owner recorded 143 passing tests on **0b11d3d** (8 Java unit, 45 PostgreSQL, 84 Python and 6 Node), 16 zero counts, 10 detected governance mutations, 8 policy scenarios, six bounded models and six named faults. Local Maven XML confirmed the Java counts. Browser, model and provenance copies matched the retained originals. Python and Node totals follow the owner's record. Both approval queues had two proposals before one review each, even though a later page observation found them empty. The owner BOM contains 219 components. The new artifact needs its own full release and provenance checks. The private manual note remains separate. No total here adds different runs or historical tests together.
+
+The worker, matching, schema migrations and bundled libraries are unchanged from the [earlier pressure and recovery build](RESEARCH.md#1dc04c9-local-results). Those records support the unchanged mechanisms. They do not measure performance, fencing, physical backup or cross-timeline PITR on fa79a57. No formal protocol changed. The [100k benchmark](RESEARCH.md#enterprise-100k-qualification--2026-12-12) remains specific to 1d6311b. The new smoke and restore do not establish sustained service levels or off-host recovery.
+
+## Historical decisions
+
+Revisions, commands, limitations and publication statements below apply to their named builds.
+
 ## Decision for 1dc04c93800aaf9acc27e25399e3cf56ea79acbc
 
 **V29 remains open.** Local synthetic INR only. Infrastructure dbb72405a6164b1e4e033ebb43e70819df429c07, recovery harness a31345523148ab7c6c62387efd163bb096682aa1. Evidence e8bc0c14127a40f65e0f6a3d47804357718673f1. Application image `sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443`, archive SHA-256 `6a49dade2f987aab7aae5c2de6d356d8735af9feb27aa72e5e2d126a817f8cac`. [BOM](evidence/1dc04c9-bom.json) SHA-256 70b1c418c33b16c0722d29defe146975a5bd276d8044782ea3005f7b4745d506. All 219 components match c562bde, including 79 nested JARs. Ephemeral signature verified and tampering and wrong signer rejected.

@@ -1,6 +1,6 @@
 # Run the Enterprise console locally
 
-Use Windows PowerShell, Fedora WSL with Docker Compose, Node.js, and Microsoft Edge. From the repository root, run the disposable browser gate.
+Use PowerShell 7, Fedora WSL with Docker Compose, Node.js and Microsoft Edge. For ordinary business workflows on fa79a57 follow the [pinned browser and monitoring fixture](../EXTERNAL-REPRODUCTION.md#business-browser-and-monitoring) after installing the dependency below. The second command is the separate full console gate.
 
 ```powershell
 npm install --prefix .local/v20-browser --no-audit --no-fund playwright-core@1.65.2
@@ -9,9 +9,9 @@ npm install --prefix .local/v20-browser --no-audit --no-fund playwright-core@1.6
 
 Choose an unused subnet and loopback port when needed. The script generates credentials and starts a separate Compose project. It tests the console, checks SQL invariants, saves evidence under `.local`, and stops the project.
 
-For interactive use, use the [local Compose demo](../../README.md#local-compose-demo). Put `VERITY_CONSOLE_ENABLED=true` in the untracked local Compose environment before starting the project. Set distinct local passwords for `ingestor`, `auditor`, `analyst`, and `reviewer` using the names in `.env.example`. Open `http://127.0.0.1:8080/console/index.html`. Use synthetic data. The console accepts the OMEGA single-event JSON contract when compatibility ingestion is enabled.
+Follow the [interactive demo](../DEMO.md#walkthrough-setup) for the exact environment, port and startup commands. The example enables the opt-in console on port 58541. The Compose default, if no port is supplied, is 8080. Use the printed URL. Use synthetic data. The console accepts the OMEGA single-event JSON contract when compatibility ingestion is enabled.
 
-The console stores its Basic authorization value in page memory. Signing out clears the value and displayed data. Reloading requires another sign-in. Explicit authorization headers, same-origin requests, the content security policy, and text-only rendering limit exposure. The current credentials are for a loopback demonstration. OIDC, browser session lifecycle, and live identity management belong to V21. Report downloads pin the server's cutoff and use a separate snapshot for CSV.
+The console stores its Basic authorization value in page memory. Signing out clears the value and displayed data. Reloading requires another sign-in. Explicit authorization headers, same-origin requests, the content security policy, and text-only rendering limit exposure. The current credentials are for a loopback demonstration. OIDC, browser session lifecycle, and live identity management belong to V21. Report downloads pin the server cutoff. The browser checks the CSV bytes against the preview fingerprint and asks for a refresh if an intervening commit changed them. Payment and payout details show exact INR and the signed difference. Evidence and journal columns marked minor remain in paise. Use the receipt and recorded timestamps to explain late evidence.
 
 The administrator can inspect configured local accounts, check the tenant's queue, and revoke an existing signing key. Key inventory returns the key ID, source, and revocation status. Configure new key IDs and overlapping rotations through the existing protected startup configuration. [Signed source configuration](../adr/0013-signed-ingestion.md)
 

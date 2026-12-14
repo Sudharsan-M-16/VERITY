@@ -6,11 +6,18 @@ Follow a synthetic payment from a merchant order to its processor capture, bank 
 
 ## Local Enterprise qualification
 
-The [connection-pressure trial](docs/RESEARCH.md#bounded-connection-pressure-at-d6a88b6) verified 3,650 events and 2,450 journals after ten temporary admission failures. Explore the [HTTP matrix](docs/API-COVERAGE.md) or [rebuild the patched database and Grafana images](docs/EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair).
+From the repository root run `python -m verify.financial_reproduction` with Python 3.12 or newer. This [offline check](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) explains a ₹1.50 open receivable by reproducing 49 journal entries and comparing all 20 payment projections with a recorded PostgreSQL run.
 
-[Candidate 5debe80](docs/RELEASE-CANDIDATE.md) passed real PostgreSQL, browser, identity and same-host recovery tests. [Open qualifications](docs/RESIDUAL-WORK.md) include dependency review, independent reproduction and hosted controls. In [two matched 10,000-payment trials](docs/RESEARCH.md#matched-lower-pace), the lower offered rate finished sooner. The comparison shows how admission pressure affected queue age and tail latency.
+**The scoped financial checks passed on [fa79a57](docs/RELEASE-CANDIDATE.md). Full V29 acceptance remains open.** Try the [14-event walkthrough](docs/DEMO.md#walkthrough-setup) to see a matched payment, a split settlement, an ambiguous recommendation and a shortfall. The example uses synthetic INR on one host.
 
-The [release manifest](docs/RELEASE-CANDIDATE.md) identifies the image used for browser and identity tests. Read the [storage outage case study](docs/RESEARCH.md#active-storage-outage) to see how a failed JDBC rollback surfaced as a permission error. The [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing) separates time waiting for financial evidence from work after it arrives. The historical 100,000-payment result belongs to `1d6311b`.
+| Question | Evidence |
+|---|---|
+| Can an operator trust the amount and export on screen? | [Edge and PostgreSQL](docs/evidence/fa79a57-financial.json) showed a one-paise difference beyond JavaScript's safe integer range, took both review queues from 26 to 25, and withheld a CSV whose totals differed from the preview. |
+| Does committed work survive interruption? | [Financial fixtures](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) passed 7 unit and 24 integration tests. The independent oracle matched 49 journals for 73 receipts, 20 payments and four payouts. |
+| Can we roll back a populated application? | [Restore exercise](docs/EXTERNAL-REPRODUCTION.md#restore-and-roll-back-the-walkthrough) compared 44 tables, then posted through both application versions without changing earlier journals. |
+| Where are the limits? | [Open assessments](docs/RESIDUAL-WORK.md) include identity and dependency assurance, independent reproduction and off-host recovery. [Historical capacity](#verified-workloads) belongs to its own builds. |
+
+Explore the [63-operation HTTP matrix](docs/API-COVERAGE.md), [storage outage case study](docs/RESEARCH.md#active-storage-outage) and [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing).
 
 ## What to try
 
@@ -47,24 +54,13 @@ For current behavior see [source contracts](docs/design/contracts.md), [operator
 
 ## Local verification on Windows
 
-Use Java 21, Fedora WSL with Docker Compose, and Python 3.12 or newer. This starts a uniquely named PostgreSQL project on Windows loopback, generates credentials, runs the Maven tests, exercises database restart, and stops the disposable database. The test volume and logs are retained.
+Use PowerShell 7, Java 21, Python 3.12 or newer and Docker Compose in Fedora WSL. The [scoped financial regression](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) runs from a fresh archive to preserve earlier Maven reports. It checks populated migrations, competing workers, interrupted reconciliation, exact financial results and restart. The [business browser run](docs/EXTERNAL-REPRODUCTION.md#business-browser-and-monitoring) adds Edge, Node.js and the provisioned dashboard.
 
-```powershell
-.\scripts\verify-local.ps1 -Distro FedoraLinux-42 -DbPort 55432 -Durability
-```
-
-If a separate disposable PostgreSQL project is already running, set `VERITY_IT_ADMIN_JDBC_URL` to its `postgres` database. Supply `VERITY_BOOTSTRAP_PASSWORD`, `VERITY_MIGRATION_PASSWORD`, and `VERITY_DB_PASSWORD` and run `sh mvnw -B -ntp verify` on Linux or `mvnw.cmd -B -ntp verify` on Windows. The integration suite reports skips when the admin URL is absent. With the URL set, the suite creates a fresh test database.
+The existing full local integration entry point is `pwsh -NoProfile -File scripts/verify-local.ps1 -Distro FedoraLinux-42 -DbPort 55432 -Durability`. Use it only for a full regression in a separate checkout. A direct Maven invocation without the integration database URL can report skipped tests. Always read the counts and native exit code.
 
 ## Local Compose demo
 
-Create a local `.env` from `.env.example` with distinct nonempty passwords for the required roles, then export the ingestion and audit passwords to the shell executing the Python demo. Compose keeps PostgreSQL on its internal network and publishes the API on host loopback. Use a fresh project for the worked example.
-
-```sh
-docker compose -p verity-demo up -d --build
-python3 simulator/golden.py .local/golden
-python3 scripts/demo.py .local/golden
-docker compose -p verity-demo stop
-```
+Open [Walkthrough setup](docs/DEMO.md#walkthrough-setup) in Fedora WSL. The commands select one committed app image for migration, API and worker, start a fresh loopback project and post the three source formats. Open the printed console URL and follow [the five-minute tour](docs/DEMO.md#five-minute-walkthrough). Finish with [stop and resume](docs/DEMO.md#stop-and-resume-the-same-demo) to compare receipt IDs on the same volume.
 
 ## Enterprise operations console
 
@@ -82,12 +78,12 @@ The [accounting policy](docs/adr/0008-confirmed-payout-shortfall.md) explains th
 
 V13 adds [maker-checker approval and exclusive payout movement ownership](docs/design/recommendations.md). A reviewer can approve an exact split when all scoped evidence agrees. PostgreSQL rejects competing claims, and a repeated approval returns the original result. The [technical interview guide](learning/VERITY-INTERVIEW-GUIDE.md) contains a walkthrough and 75 exercises with separate model answers.
 
-For a short walkthrough, follow the [technical demo](docs/DEMO.md). GitHub verification uses manual dispatch. Run the local command above for CI-equivalent checks without dispatching a hosted run.
+The [release gates](docs/RELEASE-GATES.md) distinguish focused local checks from complete regression and hosted verification. Publication and hosted execution each require owner authorization.
 
 ## Verified workloads
 
 On Enterprise revision `1d6311b`, the [100,000-payment trial](docs/RESEARCH.md#enterprise-100k-qualification--2026-12-12) verified 365,000 completed receipts, 20,000 payouts and 245,000 journals. Admission averaged 1,455.985 events/s, while durable completion averaged 228.961 events/s. The p95 time from last payout receipt to final decision was 1,285.192 seconds. This was one synthetic workload with substantial backlog. [Paced tenant experiments](docs/RESEARCH.md#paced-tenant-trials) measure how that distinction affects smaller tenants and recovery after worker loss.
 
-OMEGA independently verified the application at 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. The later disk-backed admission and observed-state collector passed at 10,000 payments and in a separate two-tenant regression. See the [100k application benchmark](docs/evidence/2026-12-08-v17-100k.md), [collector evidence](docs/evidence/2026-12-08-bounded-collection.md), and [release manifest](docs/RELEASE-CANDIDATE.md).
+The separate historical OMEGA workload used an independent software oracle at 100,000 synthetic payments across 365,000 source events, 20,000 payouts, and 245,000 journals. The later disk-backed admission and observed-state collector passed at 10,000 payments and in a separate two-tenant regression. See the [100k application benchmark](docs/evidence/2026-12-08-v17-100k.md), [collector evidence](docs/evidence/2026-12-08-bounded-collection.md), and [release manifest](docs/RELEASE-CANDIDATE.md).
 
 The [research report](docs/RESEARCH.md) documents the backlog experiment, allocation and execution guarantees, and the limits of the measurements. [Portfolio claims](docs/CLAIMS.md) link each claim to its evidence.

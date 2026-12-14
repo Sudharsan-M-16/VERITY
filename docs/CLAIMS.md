@@ -1,5 +1,13 @@
 # Verified portfolio claims
 
+### Local financial evidence
+
+- On [fa79a57](evidence/fa79a57-financial.json), checked 20 synthetic INR payments, four payouts and 49 journals against an independent software oracle. The 150-paise discrepancy remains visible in both the payout and the ledger. [Replay the comparison offline](EXTERNAL-REPRODUCTION.md).
+- Exercised two populated review inboxes in Edge, historical CSV consistency through a reversal, and database interruption with queue alert and recovery. A separate same-host restore compared 44 tables and preserved the original journal history across application rollback and return. [Exact scope and limits](RELEASE-CANDIDATE.md)
+- The owner’s 143-test regression belongs to 0b11d3d. The rebuilt application has a focused financial regression. Neither establishes independent assurance or production adoption.
+
+### Historical experiments
+
 Enterprise revision 1d6311b [processed 365,000 events across 100,000 synthetic payments](RESEARCH.md) on one Windows/WSL host. The independent disk oracle matched 245,000 journals and 20,000 payouts. All 100,000 payment projections matched and eight SQL checks returned zero violations. Admission averaged 1,455.985 events/s and recorded completion averaged 228.961 events/s. Payout p95 from last receipt was 1,285.192 s. One profiled trial establishes neither production capacity nor a speedup over OMEGA.
 
 On local PostgreSQL 18.7, five Enterprise 1k trials checked balanced and 90/10 tenant workloads with one or two workers, including forced loss of a worker in a backlog. [Run 58](RESEARCH.md#worker-interruption-under-backlog) completed all 3,650 events, with 1,000 independently compared payments, 200 payouts, 2,450 journals and eight zero-count SQL checks. These observations do not establish a fairness bound. [Release verification](RELEASE-GATES.md) includes 49 Java tests, two browser fixtures and six bounded TLC models with mutation detection. FX remains offline review arithmetic only.
@@ -41,9 +49,9 @@ OMEGA is published on GitHub at `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a`. It c
 - Verified controlled release of manual payout ownership with preserved historical evidence, competing-review rejection and rollback after session termination. Independently verified an exact compensating shortfall reversal linked to the original journal. [V15 checkpoint](STATUS.md)
 - Verified migration of pre-existing manual ownership and safe automatic reacquisition with two independent worker processes. An independent fixture checked unchanged release journals and ownership across three cutoffs. [Checkpoint](STATUS.md)
 - Verified source- and tenant-scoped HMAC intake with concurrent nonce protection, rotation and persistent revocation. The INR-only boundary rejects authenticated unsupported currency before posting. [V16 evidence](STATUS.md)
-- Independently verified 10,000 payments on the current governance and signing build, covering 36,500 receipts, 2,000 payouts and 24,500 journals. A disk-backed expected-state oracle reproduced the canonical digest. [Evidence](evidence/2026-12-07-v17-10k.md)
-- Independently verified 100,000 payments, 365,000 new source receipts and 245,000 journals on the governance and signing build. The bounded verifier matched the historical canonical digest using a sampled 28.5 MB peak working set. [V17 100k evidence](evidence/2026-12-08-v17-100k.md)
-- Verified balanced and dominant two-tenant workloads on the current build using independent tenant results and eight PostgreSQL checks. A counterbalanced claim test measured lower claim SQL time for keyed and higher durable event throughput for joined at the tested scale. [Tenant trial](evidence/2026-12-08-v17-tenant-topology.md) · [Claim comparison](evidence/2026-12-08-v17-claim-control.md)
+- The independent software oracle verified 10,000 payments at V17 `a15250b`, covering 36,500 receipts, 2,000 payouts and 24,500 journals. A disk-backed expected-state oracle reproduced the canonical digest. [Evidence](evidence/2026-12-07-v17-10k.md)
+- Verified 100,000 payments, 365,000 new source receipts and 245,000 journals at V17 `346ead5`. The bounded verifier matched the historical canonical digest using a sampled 28.5 MB peak working set. [V17 100k evidence](evidence/2026-12-08-v17-100k.md)
+- Verified balanced and dominant two-tenant workloads at V17 `9fae181` using independent tenant results and eight PostgreSQL checks. A counterbalanced claim test measured lower claim SQL time for keyed and higher durable event throughput for joined at the tested scale. [Tenant trial](evidence/2026-12-08-v17-tenant-topology.md) · [Claim comparison](evidence/2026-12-08-v17-claim-control.md)
 
 ### Enterprise application 0ac8f83
 

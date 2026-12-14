@@ -1,6 +1,30 @@
 
 # Learning checkpoint
 
+## Explain the local candidate from receipt to report
+
+Start at the repository root. Run `python -m verify.financial_reproduction`, then open the [synthetic observations](evidence/fa79a57-smoke/canonical.json). The command recreates inputs and expected postings without a running database. The [live demonstration](DEMO.md) uses a separate dataset. Keep its balances separate.
+
+**Worked example.** A capture creates a receivable. A fee debits expense, a refund debits sales returns and a bank settlement debits cash. Each of those three credits the receivable. In seed 81 the processor owes 1,101,039 paise for `bench-81-1` and the bank records 1,100,889. Observed minus expected is −150. The payout stays `AMOUNT_MISMATCH`, with no allocation, and the remaining asset is ₹1.50. Across all 49 journals, debit-positive balances in paise are
+
+```text
+4,739,515 bank + 150 receivable + 99,987 fees + 160,226 sales returns
+− 4,999,878 sales revenue = 0
+```
+
+A balanced ledger and an unresolved settlement can coexist. In the separate 10-paise walkthrough a reviewed write-off debits `SETTLEMENT_SHORTFALL_EXPENSE` and credits `PROCESSOR_RECEIVABLE`. Compensation links a new journal to the original and swaps those sides. The original remains part of an earlier report.
+
+| Owner exercise | Where to trace | Interview prompt |
+|---|---|---|
+| Trace one event until it appears in the ledger. Draw the two commits and mark a possible lost HTTP reply. | [Receipts.accept](../src/main/java/com/verity/ingestion/Receipts.java) and [LedgerWorker](../src/main/java/com/verity/ledger/LedgerWorker.java) | Which identifier survives delivery retry? Why is a second guard needed for the economic effect? |
+| Sketch two workers competing for a tenant. Predict visibility after a failed journal insert. | [PostingPolicy](../src/main/java/com/verity/ledger/PostingPolicy.java), [worker transaction](../src/main/java/com/verity/ledger/LedgerWorker.java) and [SQL checks](../verify/invariants.sql) | Which changes roll back together? Where can unrelated tenants make progress? |
+| Compute one payout from its source events by hand. Write a small independent sum in integer paise. | [Decisions](../src/main/java/com/verity/matching/Decisions.java) and [the reference comparison](../verify/financial_reproduction.py) | How could equal totals conceal the wrong movement owner? When should matching abstain? |
+| Follow an older report preview across a later commit. Explain why the browser requests a refresh. | [Report controller](../src/main/java/com/verity/api/IntegrityReportController.java) and [reporting contract](design/integrity-reporting.md) | Why does a repeatable-read transaction alone fail to pin two HTTP requests? |
+| Compare the interrupted and restored monitoring samples. Identify the first proof of new financial work. | [QueueMetrics](../src/main/java/com/verity/monitoring/QueueMetrics.java), [drill evidence](evidence/fa79a57-financial.json) and [runbook](OPERATIONS-RUNBOOK.md) | How can a successful scrape show unknown queue depth? Which recovery interval excludes application startup? |
+| Recalculate the receipt p95 rank for 73 samples. Compare it with the payout p95 clock. | [Trial definitions](RESEARCH.md#financial-smoke-on-fa79a57) and [bounded protocols](../verify/formal/README.md) | Why can neither a finite load test nor these bounded models guarantee starvation freedom? |
+
+Record your predictions, observations and one remaining uncertainty per exercise. Use the [interview guide](../learning/VERITY-INTERVIEW-GUIDE.md) for a second pass without notes. No owner performance has been assessed.
+
 ## Defend the six bounded protocols
 
 The [retained run at 02475ae](evidence/2026-12-12-allocation-rc.json) gives the distinct state counts below. With Java 21 and the [pinned TLC jar](../verify/formal/README.md), run `./scripts/check-models.ps1` in PowerShell 7 from the repository root. The [runner](../scripts/check-models.ps1) requires exit 0 for each base model and exit 12 **with the named invariant** for its faulty configuration. A tool crash is a failed experiment.

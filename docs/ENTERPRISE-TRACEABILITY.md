@@ -2,6 +2,22 @@
 
 OMEGA public baseline `3d6fe5f`. The original product specification stays byte-identical. This matrix covers the enterprise delta. [Enterprise requirements](ENTERPRISE_PRD.md)
 
+## Financial review on fa79a57
+
+For the latest [business evidence](evidence/fa79a57-financial.json), use the [scoped gate commands](EXTERNAL-REPRODUCTION.md). The table connects the original [requirements](REQUIREMENTS-MATRIX.md) to actual decisions across modules. Historical identity, deployment and research rows below keep their original test scope.
+
+| Requirement | Implementation boundary | Check and result |
+|---|---|---|
+| G1, G3 · receipt and replay | `EventCodec` normalizes the payload. [Receipts.accept](../src/main/java/com/verity/ingestion/Receipts.java) persists input, work and audit together. `LedgerWorker.process` separates source delivery identity from the economic record. | Concurrent delivery, lost response, repeated demo and storage outage checks preserved IDs and effects. The duplicate response referred to the original event. |
+| G2, G3 · journal and recovery | [LedgerWorker](../src/main/java/com/verity/ledger/LedgerWorker.java) claims rows, takes a tenant lock and writes posting and projection inside the work transaction. [V2](../src/main/resources/db/migration/V2__ingestion_and_ledger.sql) checks balance at commit. | The selected integration suite exercised late parents, competing refunds, a disconnected writer, worker death, whole-batch rollback and serializable retry. The [SQL verifier](../verify/invariants.sql) checks the source and related record of bank and chargeback reversals. |
+| V20, V25 · resolution and ownership | `Decisions`, `SubsetRecommendation`, `PayoutRecommendations`, `PayoutReleases`, `PayoutResolutions` and `ShortfallReversals` use versioned evidence and retained movement history. V13 and V18 govern allocation. V19 adds linked compensation. | The split demo reserved four movements. A competing approval returned 409 and late evidence produced ambiguity. A populated V17 migration exercised release and reacquisition. The browser matched both journal directions for the 10-paise reversal. The prior [governance oracle](evidence/2026-12-14-governance/) checks three ownership cutoffs. |
+| V20 · operators, decisions and evidence | [Console](../src/main/resources/static/console/console.js) and [scoped runs](../src/main/java/com/verity/api/ScopedRuns.java) distinguish recorded review from recomputation. | The browser traversed 50 and 51 outcomes by ordinal, both approval inboxes, lifecycle and audit lists. Delayed selections were discarded. The real database tests recovered interrupted review and recomputation. |
+| V20 · financial reports | [IntegrityReportController](../src/main/java/com/verity/api/IntegrityReportController.java) computes a CSV fingerprint inside the materialized report. JSON and CSV can see different committed rows at one cutoff. | A concurrent PostgreSQL case checked the two snapshots. A separate browser case withheld a mismatched download and accepted the refreshed export. An idle restart preserved the same cutoff and fingerprint. |
+| V23, V24, V27 · stable operations | `QueueMetrics`, the Prometheus rules, [startup guard](../scripts/verify-local.ps1) and [restore drill](../verify/report_restore.py) | Stalled samples expired. A live stop showed unknown counts and a firing alert. The restored cluster matched all 44 table digests and kept earlier journals after each version change. Fencing and PITR measurements remain historical. |
+| V26, V28, V29 · evidence | [Fresh workload and observed state](../verify/financial_reproduction.py), [demo](DEMO.md) and [release decision](RELEASE-CANDIDATE.md) | The recorded seed reproduced offline from a complete archive. The 100k result remains at 1d6311b. Human reproduction, technical defence, separate security assessments and final integrated acceptance remain open. |
+
+## Historical milestone evidence
+
 | Requirement | Implementation | Evidence or gap |
 | --- | --- | --- |
 | V20 Browser sign-in, current identity, scope | Opt-in same-origin console and server-derived demo identity | Playwright gate covers sign-in, rejected credentials, maker authorization and foreign-tenant denial. OIDC is V21. |
@@ -57,13 +73,13 @@ V26 [trial 97](RESEARCH.md#half-rate-check) VERIFIED_LOCALLY at 4dd99bd. Half-ra
 
 V27 [database triage](design/security-and-boundaries.md#gate-102-database-image) on gate 102. 95 source versions queried, 160 potential matches. Eleven simulated updates remain uninstalled. PGDG and remediation open.
 
-V22?V24 / V27 ? VERIFIED_LOCALLY for [database candidate compatibility](design/security-and-boundaries.md#gate-103-database-candidate) only. See infra/postgres/Dockerfile, verify/postgres_compat.py and verify/recovery_drill.py. Off-host recovery and trusted distribution remain BLOCKED.
+V22–V24 and V27 were VERIFIED_LOCALLY for [database candidate compatibility](design/security-and-boundaries.md#gate-103-database-candidate) only. See infra/postgres/Dockerfile, verify/postgres_compat.py and verify/recovery_drill.py. Off-host recovery and trusted distribution remain BLOCKED.
 
-V22/V24/V27 ? VERIFIED_LOCALLY for the [monitoring subset](RELEASE-GATES.md#monitoring-regression) via scripts/verify-observability.ps1 and infra/monitoring/alerts.test.yml. Pending Go and Grafana applicability review.
+V22, V24 and V27 were VERIFIED_LOCALLY for the [monitoring subset](RELEASE-GATES.md#monitoring-regression) via scripts/verify-observability.ps1 and infra/monitoring/alerts.test.yml. Pending Go and Grafana applicability review.
 
 V26 - [NDJSON admission](design/contracts.md#ndjson-acceptance-and-ambiguous-retries) VERIFIED_LOCALLY for the three VerityPostgresIT ndjson cases. EventController validates the request, Receipts commits per row.
 
-V27/V29 ? [repository inspection](RELEASE-GATES.md#outgoing-tree-inspection) VERIFIED_LOCALLY through 89527d9. No hosted enforcement inferred.
+V27 and V29 [repository inspection](RELEASE-GATES.md#outgoing-tree-inspection) VERIFIED_LOCALLY through 89527d9. No hosted enforcement inferred.
 
 V26 - 10k dominant paced control IMPLEMENTED via scripts/run-container-workload.ps1 and bench/tenant_evidence.py. See STATUS for exact configuration.
 
@@ -75,7 +91,7 @@ V20 - Gate 114 supersedes the earlier approval and release UI gap and fixes long
 
 V23-V24/V27 - [drill 116](evidence/5debe80-recovery.log) links verify/recovery-health.sql to the same-host primary, replica and rebuilt standby. Host loss remains untested.
 
-V20?V29 current status and original requirements are reconciled in the [residual register](RESIDUAL-WORK.md). [Candidate 5debe80](RELEASE-CANDIDATE.md) supersedes earlier local application revisions without transferring benchmark claims.
+V20–V29 status and original requirements are reconciled in the [residual register](RESIDUAL-WORK.md). [Candidate 5debe80](RELEASE-CANDIDATE.md) supersedes earlier local application revisions without transferring benchmark claims.
 
 V24-A links the [read-only retention check](../verify/retention.py) to [positive and refusal fixtures](../verify/test_retention.py). The runbook documents its dependency on complete operator attestations.
 

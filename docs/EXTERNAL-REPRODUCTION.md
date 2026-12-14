@@ -1,3 +1,92 @@
+# Reproduce the scoped local candidate
+
+Use a local checkout containing evidence commit `89362ac5a02f8582d63cc50314dacca0534f1d1e` and the documentation checkpoint. The public baseline alone lacks these files. Run in the repository root. Record the result of `git rev-parse HEAD` and compare the [application and harness identities](RELEASE-CANDIDATE.md) before using the results. The application archive is built from `fa79a57903805060b926f9da59424b091baf7d2f`. Leave prior reports, databases and volumes intact.
+
+## Offline financial check
+
+From the complete checkout run `python -m verify.financial_reproduction` with Python 3.12 or newer. No server or installed packages are required. The checker regenerates seed 81, verifies both input hashes, applies the independent disk oracle, checks the [observed projections and journal lines](evidence/fa79a57-smoke/), sums both sides of each posting and recomputes the three receipt percentiles. Expect 20 payments, 49 journals, four payouts, a single −150 paise difference and a +150 paise processor receivable. This compares retained data. A fresh service test follows separately.
+
+## Environment and resource check
+
+The observed toolchain was a Windows PowerShell host with PowerShell 7.4.13 for scripts, Java 21.0.13, Windows Python 3.12.4, Node 24.15.0, Playwright Core 1.65.2, Edge 159.0.4402.55 and FedoraLinux-42 WSL with Python 3.13.13, Docker 29.5.3 and Compose 5.1.4. These are tested versions. Check disk and memory on **both** sides before each run. The VHD uses the host drive. Allow for the JAR, Docker layers, WAL, archives and the outputs you retain. Do not run the browser stack and a separate database drill together.
+
+```powershell
+git status -sb
+git rev-parse HEAD
+(Get-FileHash docs/MASTER_PRD.md -Algorithm SHA256).Hash
+(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory
+(Get-PSDrive C).Free
+Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 58533,58535,58536,53076,58541,58542
+wsl -d FedoraLinux-42 -- free -m
+wsl -d FedoraLinux-42 -- df -h /
+wsl -d FedoraLinux-42 -- docker ps
+wsl -d FedoraLinux-42 -- docker network ls
+wsl -d FedoraLinux-42 -- ss -Hltn
+```
+
+Inspect the listed network ranges before reserving subnets, including networks of stopped projects. Adjust the examples if occupied. A failure to start WSL, a busy host or an unexpected image is an incomplete run. Keep the original evidence directory and choose a fresh project on retry. Stop on the first unsuccessful native exit. Use the [portable walkthrough](DEMO.md#walkthrough-setup) for the default database. The following two checks instead used local derivative images from the [service-pair procedure](#rebuild-the-patched-service-pair). Do not assume those IDs exist on another machine. Record and validate the IDs produced there.
+
+## Scoped financial regression
+
+In PowerShell 7, set `JAVA_HOME` and put the JDK's bin directory on PATH. Run the PowerShell examples in a PowerShell 7 terminal. On this host start one from the repository root using `& .\.local\v22-pwsh-native\pwsh.exe -NoProfile` if `pwsh` is absent from PATH. The examples launch child scripts with that terminal’s executable. Windows PowerShell 5 can treat Docker progress on stderr as a terminating error during redirected output. The wrapper needs the usual Maven cache or network to download its declared artifacts. The archive excludes the local evidence and preserves existing Maven XML. Do not reuse an old `target`.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$checkout = 'f570aaa76040bf156f1eac5c9976a42c85e1f81d'
+$db = 'sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97'
+$dir = ".local/financial-$([guid]::NewGuid().ToString('N'))"
+New-Item -ItemType Directory -Path $dir | Out-Null
+git archive --format=tar -o "$dir/source.tar" $checkout .mvn mvnw mvnw.cmd pom.xml src compose.yml scripts infra simulator verify bench
+tar -xf "$dir/source.tar" -C $dir
+& "$PSHOME/pwsh.exe" -NoProfile -File "$dir/scripts/verify-local.ps1" -FinancialFixturesOnly -Durability -DatabaseVerify -SmokePayments 20 -SmokeSeed 81 -DbPort 58533 -HttpPort 58535 -NetworkSubnet 10.97.10.0/24 -DatabaseImage $db
+```
+
+Expect 7 unit and 24 PostgreSQL cases, no skips, HTTP 503 during storage loss, a completed scoped run, stable receipt IDs, 73 accepted events, 49 journals, four payouts, 20 payment projections and eight zero counts. Check `$dir/.local/verity-check-*/scope.txt` and `durability.log`. Stay in the original full checkout. Recompute the financial digest directly from the saved workload and canonical state. The historical recovery checks require the full documentation and `compose.yml`.
+
+```powershell
+$evidence = Get-Item "$dir/.local/verity-check-*-durability"
+python -m verify.disk_workload_oracle "$($evidence.FullName)/workload" "$($evidence.FullName)/oracle/report.json"
+python -m unittest verify.test_demo verify.test_recovery_health verify.test_candidate_1dc04c9.CandidateTest.test_physical_recovery_preserves_posting_and_failure_evidence verify.test_candidate_1dc04c9.CandidateTest.test_logical_recovery_has_the_recorded_source_and_populated_governance verify.test_candidate_1dc04c9.CandidateTest.test_recovery_and_pressure
+& "$PSHOME/pwsh.exe" -NoProfile -File verify/test-local-startup.ps1
+python -m verify.api_matrix
+```
+
+Expected canonical SHA-256 is `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108`. It covers the normalized financial state, so hashing the formatted JSON file directly gives a different value. The recovery evidence tests read historical artifacts. They do not rerun physical recovery. The separate full Maven gate still uses `verify-local.ps1` without either `-FinancialFixturesOnly` or `-UsePackagedBuild`.
+
+## Business browser and monitoring
+
+Build once with `sh scripts/build-local-release.sh fa79a57903805060b926f9da59424b091baf7d2f` in Fedora WSL if the candidate is absent. Prepare the pinned browser dependency from [the console guide](design/enterprise-console.md) and the local monitoring images. The harness never pulls missing images. The IDs below are from the measured run. For a new build, use the ID from its build manifest after checking the revision label and recording the change. Record both derivative IDs from the service-pair build in the same way. A different artifact needs a new result. Run from the verification checkout in PowerShell 7.
+
+```powershell
+$revision = 'fa79a57903805060b926f9da59424b091baf7d2f'
+$image = 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03'
+$db = 'sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97'
+$grafana = 'sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5'
+& "$PSHOME/pwsh.exe" -NoProfile -File scripts/verify-business-console.ps1 -ReleaseRevision $revision -ReleaseImage $image -DatabaseImage $db -NetworkSubnet 10.97.11.0/24 -HttpPort 58536 -GrafanaPort 53076 -GrafanaImage $grafana
+```
+
+Check `browser.log`, `images.txt`, the three `queue-*.json` files, `after-restart.json` and `sql-invariants.txt` under the printed directory. Expect two 26-item review queues, 291 completed receipts before interruption, the same report checksum after recovery, five new source events and eight zero counts. Allow up to three minutes per monitoring observation. Omitting both Grafana arguments exercises the console only. A successful console run alone cannot qualify monitoring.
+
+## Restore and roll back the walkthrough
+
+First complete [the 14-event demo](DEMO.md#walkthrough-setup) including stop and resume. Keep the stopped, disposable demonstration and its original directory. Run in Fedora WSL with the saved `run` path, both app tags and an unused port and subnet. These commands are only for this synthetic, quiescent fixture. Use the [full backup procedure](OPERATIONS-RUNBOOK.md#backup-and-restore) for broader recovery checks.
+
+```bash
+current=fa79a57903805060b926f9da59424b091baf7d2f
+previous=0b11d3d775b340a517a60f0af9fcb800100391b7
+if ! docker image inspect "verity-local:${previous:0:7}" >/dev/null 2>&1; then
+  sh scripts/build-local-release.sh "$previous"
+fi
+python3 -m verify.report_restore "$run" --current "$current" --previous "$previous" --port 58542 --subnet 10.97.14.0/24
+```
+
+The drill starts the designated demo database alone, reads it and stops it. It checks a custom dump on transfer to an empty same-image cluster, restores in a single transaction and compares all 44 public tables. The retained versions run sequentially. Expect 14, 18 and 22 completed receipts and 10, 13 and 16 journals. Check `original.txt` against `restored.txt`, three `sql-*.txt` files and `result.json`. An orphan-container notice refers to previous stopped stages of this same project. Keep them. After a failure inspect only the printed project's services and logs. Never apply a schema downgrade. No source writes or database replacement are needed.
+
+## How to interpret older commands
+
+The remaining sections preserve older release procedures, independent review worksheets and owner actions. Each profile requires its own prerequisites and authorization. Do not combine the older and current results into a single pass count.
+
 ## 1dc04c9 local qualification
 
 Use the prerequisite setup below. Recorded local commands require Fedora WSL Docker, JDK 21, the seed 52 fixture and retained immutable images. Substitute inspected IDs for independent rebuilds and report differences. Reserve free networks and ports. Run sequentially, checking each exit. Substitute the new workload directory for collection. Start only the disposable console database from the new browser run for the final restore command and stop that same source afterwards. Use the matching container name. Never restore over a retained source.

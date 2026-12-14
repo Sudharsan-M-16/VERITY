@@ -1,5 +1,19 @@
 # Requirements matrix
 
+## Enterprise reconciliation with the original scope
+
+The V13 table below is the original baseline. Use the [current trace](ENTERPRISE-TRACEABILITY.md#financial-review-on-fa79a57) and [open conditions](RESIDUAL-WORK.md) to interpret its remaining-work column.
+
+| Baseline requirement | Current evidence and disposition |
+|---|---|
+| G1–G3, I1–I12, M1–M3 | VERIFIED_LOCALLY within synthetic INR. The [fa79a57 record](evidence/fa79a57-financial.json) covers receipt persistence, exact postings, financial rollback, cutoff consistency, ambiguous split matching and linked reversals. [Worked governance](evidence/2026-12-14-governance/) separately covers the V13 manual ownership gap, release and automatic reacquisition. A workload digest alone cannot validate those manual transitions. |
+| M0, M4–M6 | VERIFIED_LOCALLY for the [named checks](RELEASE-CANDIDATE.md). Retain the six [bounded protocols](../verify/formal/README.md) and six deliberate faults at their tested revisions. Broker adoption and the optional million-payment trial remain DEFERRED_WITH_TECHNICAL_JUSTIFICATION. |
+| G8 | The [worked walkthrough](DEMO.md) and [learning materials](LEARNING.md) are available. EXTERNAL_HUMAN_VALIDATION_REQUIRED for independent installation, usability and owner defence. |
+| Currency extensions | OUTSIDE_AUTHORIZED_SCOPE for live non-INR accounting. The [offline FX policy](adr/0014-cross-currency-review.md) and arithmetic examples do not enable posting. |
+| Security, release and hosting | Outstanding under [V20-A, V22 and V29-A](RESIDUAL-WORK.md#program-requirements). No assurance was added by the financial review. |
+
+## V13 baseline
+
 Baseline is V13 `f9772f6`. IDs refer to MASTER_PRD sections and named requirements. Rows group related requirements with common evidence. Verification applies to the stated fixture scope.
 
 | Requirement | Priority | State | Implementation, tests and evidence | Remaining work / done criterion |

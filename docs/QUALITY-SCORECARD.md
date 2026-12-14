@@ -1,5 +1,21 @@
 # Evidence scorecard
 
+## Financial engineering review on fa79a57
+
+Read the [revision and artifact manifest](RELEASE-CANDIDATE.md) with the [machine-readable observations](evidence/fa79a57-financial.json). These are acceptance results for one local application and two named PostgreSQL images. Each row retains the limitation shown.
+
+| Requirement and acceptance test | Implementation and procedure | Result and disposition |
+|---|---|---|
+| Exact INR and unambiguous ownership | [LedgerWorker](../src/main/java/com/verity/ledger/LedgerWorker.java), [invariants](../verify/invariants.sql), [replay](../verify/financial_reproduction.py) | VERIFIED_LOCALLY. The expected and observed digests matched. The 150-paise residual reconciled. Six SQL observations each returned eight zero counts. Manual ownership transitions have separate PostgreSQL and V25-A fixtures. |
+| Transactions, queues and recovery | [Selected integration cases](../scripts/verify-financial-fixtures.ps1) and [restart](../scripts/verify-durability.ps1) | VERIFIED_LOCALLY. 7 unit and 24 PostgreSQL tests passed without skips. Pre-commit worker death, database disconnect, accepted-run recovery and competing workers passed. Retry during outage returned 503. |
+| Product and accessibility | [Browser checks](../verify/business-console.cjs) and [API matrix](API-COVERAGE.md) | VERIFIED_LOCALLY. Selected Edge workflows passed, including keyboard paging, review evidence and delayed responses. Mapping 63 operations is a static check. Human evaluation and protected-operation tests remain separate. |
+| Alert quality | [QueueMetrics](../src/main/java/com/verity/monitoring/QueueMetrics.java) and [three observations](../verify/queue_observation.py) | VERIFIED_LOCALLY. Eight rules validated. Queue readings became unknown during storage loss and recovered to 291. No production availability or incident delivery evidence. |
+| Installation, rollback and reproducibility | [Demo](DEMO.md) and [walkthrough restore](EXTERNAL-REPRODUCTION.md#restore-and-roll-back-the-walkthrough) | VERIFIED_LOCALLY. Fresh project and compatible version transitions matched 44 tables and all prior journals. Physically independent recovery remains RESOURCE_BLOCKED. |
+| Performance and research | [Measured limits](RESEARCH.md#financial-smoke-on-fa79a57) | VERIFIED_LOCALLY for the tiny single-client smoke only. Historical comparisons retain their actual revisions. The optional million-payment run remains deferred. |
+| Release and independent assurance | [Program requirements](RESIDUAL-WORK.md#program-requirements) | The full V29 decision is withheld. Owner evidence on 0b11d3d is distinct. Automated reproduction, documentation and local tests do not constitute independent acceptance. |
+
+## Earlier scorecards
+
 ### Enterprise qualification
 
 Status applies only to the acceptance check in each row. Historical baselines below retain their original scope. No numerical rating is inferred.
@@ -67,17 +83,17 @@ V26 [trial 97](RESEARCH.md#half-rate-check) VERIFIED_LOCALLY at 4dd99bd. Half-ra
 
 V27 [database triage](design/security-and-boundaries.md#gate-102-database-image) on gate 102. 95 source versions queried, 160 potential matches. Eleven simulated updates remain uninstalled. PGDG and remediation open.
 
-**VERIFIED_LOCALLY ? database package compatibility.** [Gates 103?106](RELEASE-GATES.md#database-package-regression-13-december-2026) exercised the 18.7 derivative against 59b7160, preserving financial fingerprints, index checks and recovery. Supply-chain disposition remains open for the 133 matches and PGDG exclusions.
+**Database package compatibility — VERIFIED_LOCALLY.** [Gates 103–106](RELEASE-GATES.md#database-package-regression-13-december-2026) exercised the 18.7 derivative against 59b7160, preserving financial fingerprints, index checks and recovery. Supply-chain disposition remains open for the 133 matches and PGDG exclusions.
 
-**VERIFIED_LOCALLY ? monitoring integration.** [Gate 110](design/security-and-boundaries.md#monitoring-image-review) verifies dashboard provisioning and scrape authorization against 59b7160. Coverage excludes sustained availability, notification routing and complete dependency assurance.
+**Monitoring integration — VERIFIED_LOCALLY.** [Gate 110](design/security-and-boundaries.md#monitoring-image-review) verifies dashboard provisioning and scrape authorization against 59b7160. Coverage excludes sustained availability, notification routing and complete dependency assurance.
 
-**VERIFIED_LOCALLY ? batch admission.** [Gate 111](RELEASE-GATES.md#batch-gate-111) covers exact size boundaries and recovery after partial durable acceptance. Connection saturation and sustained backlog limits remain open.
+**Batch admission — VERIFIED_LOCALLY.** [Gate 111](RELEASE-GATES.md#batch-gate-111) covers exact size boundaries and recovery after partial durable acceptance. Connection saturation and sustained backlog limits remain open.
 
-**VERIFIED_LOCALLY ? outgoing tree checks.** [Scanner regression](RELEASE-GATES.md#outgoing-tree-inspection) detects 17 synthetic findings without printing their contents. Repeat at publication and review flagged content privately.
+**Outgoing tree checks — VERIFIED_LOCALLY.** [Scanner regression](RELEASE-GATES.md#outgoing-tree-inspection) detects 17 synthetic findings without printing their contents. Repeat at publication and review flagged content privately.
 
 V26 sustained pilot IMPLEMENTED in bench/multitenant.py. The separate manifest constraints preserve the smaller replay envelope.
 
-**VERIFIED_LOCALLY ? finite overload and drainage.** [Trial 112](RESEARCH.md#sustained-dominant-workload-at-10k) completed 36,500 events with both tenants advancing, but a 212 s drain limits capacity claims. A matched lower-rate run and admission policy evaluation remain open.
+**Finite overload and drainage — VERIFIED_LOCALLY.** [Trial 112](RESEARCH.md#sustained-dominant-workload-at-10k) completed 36,500 events with both tenants advancing, but a 212 s drain limits capacity claims. A matched lower-rate run and admission policy evaluation remain open.
 
 V26 VERIFIED_LOCALLY for [two 10k targets](RESEARCH.md#matched-lower-pace) with identical tenant outcomes. The lower target avoided a long drain in one run. No scheduler change.
 

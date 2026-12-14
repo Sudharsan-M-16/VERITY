@@ -1,3 +1,19 @@
+## Financial smoke on fa79a57
+
+Can the rebuilt application recover its financial state and reproduce the known seed 81 result? The [local observation](evidence/fa79a57-financial.json) used 20 synthetic payments, five per payout. A single closed-loop client sent one event per request. Two workers used a batch size of one. PostgreSQL 18.7 used READ COMMITTED, fsync and synchronous commit. The [input generator and independent replay](../verify/financial_reproduction.py) bind the comparison to the input and label hashes.
+
+| Clock or result | Observation | Interpretation |
+|---|---|---|
+| HTTP admission | 73 events in 6.025 s, 12.116/s | The client waited for each response before sending the next event. |
+| Receipt latency | p50 79.888 ms, p95 100.743 ms, p99 225.260 ms | Nearest ranks from 73 [individual observations](evidence/fa79a57-smoke/receipt-latency-ns.txt). At this size p99 is the maximum. |
+| Terminal state and verification | Terminal observed at 6.553 s, comparison complete at 6.946 s | Measured from the same start. The terminal observation includes polling delay. |
+| Payout decision | p95 1,533.415 ms after first receipt, 84.178 ms after last receipt | [PostgreSQL interpolation](../verify/workload-metrics.sql) over just four payouts. The earlier clock includes time waiting for later source evidence. |
+| Expected and observed state | 20 payment projections, 49 journals, four payouts | The 150-paise deficit on `bench-81-1` accounts for all outstanding processor receivables. |
+
+The storage interruption returned HTTP 503. Original receipts and effects were preserved and the accepted reconciliation run finished on recovery. Run `python -m verify.financial_reproduction` to reconstruct the independent expectation and compare the retained PostgreSQL observations. It recomputes the receipt percentiles offline. It cannot reproduce elapsed times, a live outage or the separate [browser and restore trials](RELEASE-CANDIDATE.md#what-was-executed).
+
+This is one correctness sample. Its client concurrency, batches, workload size and polling make a speed comparison with the historical [Enterprise 100k trial](#enterprise-100k-qualification--2026-12-12) inappropriate. The million-payment stretch run remains deferred pending headroom for the host, WSL memory, WAL, temporary files, verification spools and run time.
+
 ## Bounded connection pressure at d6a88b6
 
 [Trial 123](evidence/2026-12-14-pressure-123.json) used seed 52, 1,000 payments and a 50 unique-event/s target. The first attempt (11d8b98) failed at startup with sealed Hikari configuration when overriding the pool. At 88e729b six writers blocked, but the five-second HTTP deadline expired during the six-second barrier and an open input generator caused Windows cleanup failure. d6a88b6 closes the generator and gives fault requests a bounded 12-second deadline. The final trial kept the application defaults. No acceptance or worker transaction changed.
