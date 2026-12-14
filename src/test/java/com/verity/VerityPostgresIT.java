@@ -330,6 +330,14 @@ class VerityPostgresIT {
             assertThat(JSON.readTree(later.body()).path("payouts").get(0).path("expectedMinor").asLong()).isEqualTo(100);
             assertThat(JSON.readTree(later.body()).path("balances").values())
                     .extracting(row -> row.path("balanceMinor").asLong()).containsExactly(25L, 25L);
+            // A fixed timestamp alone cannot pin the data seen before a concurrent commit.
+            var csv = requestAt(port, "GET", path.replace("integrity?", "integrity.csv?"), auditor, null, null);
+            assertThat(csv.statusCode()).as(csv.body()).isEqualTo(200);
+            var digest = java.security.MessageDigest.getInstance("SHA-256").digest(csv.body().getBytes(StandardCharsets.UTF_8));
+            String earlierDigest = JSON.readTree(earlier.body()).path("csvSha256").asString();
+            assertThat(earlierDigest).matches("[a-f0-9]{64}");
+            assertThat(JSON.readTree(later.body()).path("csvSha256").asString())
+                    .isEqualTo(java.util.HexFormat.of().formatHex(digest)).isNotEqualTo(earlierDigest);
         }
     }
 
@@ -1431,11 +1439,15 @@ class VerityPostgresIT {
         assertThat(balance("rev-payout", "BANK_CASH")).isEqualByComparingTo("0");
         assertThat(balance("rev-payout", "CHARGEBACK_EXPENSE")).isEqualByComparingTo("0");
         assertThat(balance("rev-payout", "SALES_RETURNS")).isEqualByComparingTo("200");
-        assertThat(jdbc.queryForObject("""
-                SELECT count(*) FROM journals reversal JOIN journals original
+        assertThat(jdbc.queryForList("""
+                SELECT reversal.economic_effect_key || ' -> ' || original.economic_effect_key
+                FROM journals reversal JOIN journals original
                   ON reversal.tenant_id=original.tenant_id AND reversal.reversal_of=original.journal_id
-                WHERE original.economic_effect_key IN ('BANK:BANK_SETTLEMENT:rev-bank','PROCESSOR:CHARGEBACK_DEBIT:cb-1')
-                """, Long.class)).isEqualTo(2);
+                WHERE reversal.tenant_id=? AND original.economic_effect_key IN
+                    ('BANK:BANK_SETTLEMENT:rev-bank','PROCESSOR:CHARGEBACK_DEBIT:cb-1')
+                """, String.class, TENANT)).containsExactlyInAnyOrder(
+                        "BANK:BANK_REVERSAL:rev-bank-back -> BANK:BANK_SETTLEMENT:rev-bank",
+                        "PROCESSOR:CHARGEBACK_REVERSAL:cb-2 -> PROCESSOR:CHARGEBACK_DEBIT:cb-1");
     }
 
     @Test

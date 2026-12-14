@@ -362,7 +362,7 @@
     "/api/v1/reports/integrity": {
       "get": {
         "summary": "Read a tenant-scoped integrity snapshot",
-        "description": "Auditor only. As of the evidence cutoff, returns source processing counts, payout totals grouped by currency and status, posted balances and adjustments.",
+        "description": "Auditor only. As of the evidence cutoff, returns source processing counts, payout totals grouped by currency and status, posted balances and adjustments. csvSha256 is the lowercase SHA-256 of the exact UTF-8 CSV for the returned snapshot. Compare it with the downloaded bytes before using an export.",
         "parameters": [{"name":"asOf","in":"query","schema":{"type":"string","format":"date-time"}}],
         "responses": {"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Integrity snapshot"},"400":{"description":"Invalid cutoff"},"403":{"description":"Forbidden"}}
       }
@@ -370,6 +370,7 @@
     "/api/v1/reports/integrity.csv": {
       "get": {
         "summary": "Export the aggregate integrity snapshot as CSV",
+        "description": "Use the JSON report's asOf value. Each request takes a separate snapshot. An intervening commit can change rows at the same cutoff. If the CSV differs from csvSha256, refresh and review the report.",
         "parameters": [{"name":"asOf","in":"query","schema":{"type":"string","format":"date-time"}}],
         "responses": {"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Aggregate CSV","content":{"text/csv":{"schema":{"type":"string"}}}},"400":{"description":"Invalid cutoff"},"403":{"description":"Forbidden"}}
       }

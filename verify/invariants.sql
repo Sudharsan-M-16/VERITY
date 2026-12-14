@@ -62,8 +62,21 @@ WHERE r.maker<>s.created_by OR r.maker=r.reviewer
             WHERE (h.tenant_id,h.payout_ref,h.recommendation_id)=(r.tenant_id,r.payout_ref,r.recommendation_id)
             ORDER BY h.event_id)
 ) failed;
+-- A reversal must reference the journal of the specific parent named on the
+-- source receipt. Two balanced journals with interchanged parents are wrong.
 SELECT 'posted_without_economic_fact',count(*) FROM journals j LEFT JOIN economic_facts f USING (tenant_id,event_id)
-WHERE (j.event_id IS NOT NULL AND f.event_id IS NULL) OR (
+WHERE (j.event_id IS NOT NULL AND (f.event_id IS NULL OR
+    CASE WHEN f.event_type IN ('BANK_REVERSAL','CHARGEBACK_REVERSAL') THEN NOT EXISTS (
+        SELECT 1 FROM source_events e
+        JOIN economic_facts parent ON (parent.tenant_id,parent.source,parent.source_record_id)
+            =(e.tenant_id,e.source,e.related_record_ref)
+          AND parent.event_type=CASE e.event_type
+              WHEN 'BANK_REVERSAL' THEN 'BANK_SETTLEMENT'
+              WHEN 'CHARGEBACK_REVERSAL' THEN 'CHARGEBACK_DEBIT' END
+        JOIN journals original ON (original.tenant_id,original.event_id)=(parent.tenant_id,parent.event_id)
+        WHERE (e.tenant_id,e.event_id)=(j.tenant_id,j.event_id)
+          AND original.journal_id=j.reversal_of AND original.currency=j.currency
+    ) ELSE j.reversal_of IS NOT NULL END)) OR (
     j.adjustment_id IS NOT NULL AND NOT EXISTS (
         SELECT 1 FROM payout_shortfall_adjustments a
         JOIN payout_resolution_reviews r USING (tenant_id,proposal_id)

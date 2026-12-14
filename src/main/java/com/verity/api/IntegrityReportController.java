@@ -1,9 +1,15 @@
 package com.verity.api;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,7 +39,21 @@ class IntegrityReportController {
 
     record Report(OffsetDateTime asOf, List<Map<String, Object>> sources,
                   List<Map<String, Object>> payouts, List<Map<String, Object>> balances,
-                  List<Map<String, Object>> adjustments) {}
+                  List<Map<String, Object>> adjustments) {
+        // A later request can see additional commits even at the same asOf.
+        // Fingerprint the bounded CSV represented by these exact, materialized rows.
+        @JsonProperty("csvSha256")
+        public String csvSha256() {
+            var text = new StringWriter();
+            writeCsv(new PrintWriter(text), this);
+            try {
+                var bytes = text.toString().getBytes(StandardCharsets.UTF_8);
+                return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+            } catch (NoSuchAlgorithmException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }
+    }
     record Match(String payoutRef, Long decisionId, OffsetDateTime decidedAt, String currency, List<UUID> eventIds,
                  String ownership, UUID recommendationId) {}
 
@@ -93,7 +113,10 @@ class IntegrityReportController {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("text/csv");
         response.setHeader("Content-Disposition", "attachment; filename=verity-integrity.csv");
-        var output = response.getWriter();
+        writeCsv(response.getWriter(), report);
+    }
+
+    private static void writeCsv(PrintWriter output, Report report) {
         output.print("asOf,section,dimension,currency,metric,value\r\n");
         write(output, report.asOf(), "source", "source", report.sources());
         write(output, report.asOf(), "payout", "status", report.payouts());
