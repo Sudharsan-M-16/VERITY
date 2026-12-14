@@ -1,0 +1,689 @@
+{
+  "edge": {
+    "executable": "16a60fd58dc3af1437acd28130f0b14e5bdeffb270ab2bebf2be5b40cdf7ff43",
+    "version": "159.0.4402.55"
+  },
+  "java": {
+    "executable": "780196e053dbbcedd94682aa755d6af037a8fe844ae7e687f4ec10c109cbbcd0",
+    "license": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+    "release": {
+      "IMPLEMENTOR": "\"Eclipse Adoptium\"",
+      "JAVA_RUNTIME_VERSION": "\"21.0.13.1+2-LTS\"",
+      "JAVA_VERSION": "\"21.0.13.1\""
+    }
+  },
+  "maven": {
+    "archives": {
+      "tar.gz": "80ffca22aed9e8b9713a232f3394fd81d7f20322df75efdb2b047dbd3e3a23bb",
+      "zip": "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce"
+    },
+    "libraries": {
+      "boot/plexus-classworlds-2.11.0.jar": {
+        "maven": [
+          {
+            "artifactId": "plexus-classworlds",
+            "groupId": "org.codehaus.plexus",
+            "version": "2.11.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "8971f135490070bc5fde7413fcc8db7c997fda4bebfb5c31185900d66edcbbb2"
+      },
+      "lib/aopalliance-1.0.jar": {
+        "maven": [],
+        "notices": {},
+        "sha256": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08"
+      },
+      "lib/asm-9.9.1.jar": {
+        "maven": [],
+        "notices": {},
+        "sha256": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd"
+      },
+      "lib/commons-cli-1.11.0.jar": {
+        "maven": [
+          {
+            "artifactId": "commons-cli",
+            "groupId": "commons-cli",
+            "version": "1.11.0"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE.txt": "1026f64d432cae95d3ab3a850b8e273bef961682c8259e914ca406e5f9c35b09",
+          "META-INF/NOTICE.txt": "51a5abdfc537ff4f07081271ba2938e5146f630c293e22ccd7fa178a32212f02"
+        },
+        "sha256": "8f7f8605d68e15bf32db61ec94eac6fdafc51b1bdbe1e0e0802b57d23f387792"
+      },
+      "lib/commons-codec-1.21.0.jar": {
+        "maven": [
+          {
+            "artifactId": "commons-codec",
+            "groupId": "commons-codec",
+            "version": "1.21.0"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE.txt": "b1d2870f1a00e4d7f56576e5f0870cba109e041f8af66866cf5b499478e654e7",
+          "META-INF/NOTICE.txt": "d82503df1b65173afe535a2f753d27c25377f7f6e9d0b19b4665af617df14750"
+        },
+        "sha256": "4da851cb6abfb98bfe9eb77c5e5fc47f5414fa28b94e21b7fd9a646705dc167f"
+      },
+      "lib/error_prone_annotations-2.41.0.jar": {
+        "maven": [
+          {
+            "artifactId": "error_prone_annotations",
+            "groupId": "com.google.errorprone",
+            "version": "2.41.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+      },
+      "lib/failureaccess-1.0.3.jar": {
+        "maven": [
+          {
+            "artifactId": "failureaccess",
+            "groupId": "com.google.guava",
+            "version": "1.0.3"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+      },
+      "lib/gson-2.13.2.jar": {
+        "maven": [
+          {
+            "artifactId": "gson",
+            "groupId": "com.google.code.gson",
+            "version": "2.13.2"
+          }
+        ],
+        "notices": {},
+        "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
+      },
+      "lib/guava-33.6.0-jre.jar": {
+        "maven": [
+          {
+            "artifactId": "guava",
+            "groupId": "com.google.guava",
+            "version": "33.6.0-jre"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "sha256": "dc573e1fca4fd5454f4a5fd3d7da2df03002876a4175bafc14a95980dd7713b3"
+      },
+      "lib/guice-5.1.0-classes.jar": {
+        "maven": [],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "7e7f20226f26a1c2693c5422fc14c1c961d2b56c928d60ac881ab5ad4735025f"
+        },
+        "sha256": "142ad4475e19524d2fe3ac995b3f7cbc962fc726f2edb9dbdccc61feab9b2bf9"
+      },
+      "lib/httpclient-4.5.14.jar": {
+        "maven": [
+          {
+            "artifactId": "httpclient",
+            "groupId": "org.apache.httpcomponents",
+            "version": "4.5.14"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "f5783fbb52e5fcfb26b6916ce3bb9c717d22759b030cee6deaa03145f1f8d819"
+        },
+        "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+      },
+      "lib/httpcore-4.4.16.jar": {
+        "maven": [
+          {
+            "artifactId": "httpcore",
+            "groupId": "org.apache.httpcomponents",
+            "version": "4.4.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "a8ff0d486f1bdd29331e0e244f96245354779ef818ec25ecd60545ad335b68da"
+        },
+        "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+      },
+      "lib/jansi-2.4.3.jar": {
+        "maven": [
+          {
+            "artifactId": "jansi",
+            "groupId": "org.fusesource.jansi",
+            "version": "2.4.3"
+          }
+        ],
+        "notices": {},
+        "sha256": "ec168cf31c4c3849348dfff7a04e90170615f7784f1255ee6747b98a854c04c5"
+      },
+      "lib/javax.annotation-api-1.3.2.jar": {
+        "maven": [
+          {
+            "artifactId": "javax.annotation-api",
+            "groupId": "javax.annotation",
+            "version": "1.3.2"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE.txt": "a4c80869daf4350b6773bd5e6ee1d0a6cc52b63db3a3d2dc20961b0cdd272a5c"
+        },
+        "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
+      },
+      "lib/javax.inject-1.jar": {
+        "maven": [],
+        "notices": {},
+        "sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff"
+      },
+      "lib/jcl-over-slf4j-1.7.36.jar": {
+        "maven": [
+          {
+            "artifactId": "jcl-over-slf4j",
+            "groupId": "org.slf4j",
+            "version": "1.7.36"
+          }
+        ],
+        "notices": {},
+        "sha256": "ab57ca8fd223772c17365d121f59e94ecbf0ae59d08c03a3cb5b81071c019195"
+      },
+      "lib/jspecify-1.0.0.jar": {
+        "maven": [],
+        "notices": {},
+        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+      },
+      "lib/maven-artifact-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-artifact",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "31be9ee92ec5e7816b8c5f0b8324890be657810b4497b29ae35b1e1c7852d097"
+        },
+        "sha256": "54cc1c1ef932e3d4a903352111b42b4d3c3ed8e7a1d0de73b625309d9c3ad3e8"
+      },
+      "lib/maven-builder-support-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-builder-support",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "defb52f4417346dcf425a3f204020e478b94480a8210f6a56469e2eb48a5acd7"
+        },
+        "sha256": "02972384eae3495801565fd27abb84cfd75a8e6d2cbb1ae0c556752ebc2b1cde"
+      },
+      "lib/maven-compat-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-compat",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "62bad2b029b4435183f3e8b0443903f322365b10bea78dfaf4b915f5cff7a0db"
+        },
+        "sha256": "69ea74479f87457d29bfdecf11e1470ad95300b06be16f4c8ddcf5bd3627f4dc"
+      },
+      "lib/maven-core-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-core",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "28605677c6f879cf57b6bee3ff036bb42b70aace38be0bf7839d3a37a1554c02"
+        },
+        "sha256": "5d45c72e3dbfab8b68d15ad4f12777b7d9b5fe4d4adc99c3bd51fb9641fab009"
+      },
+      "lib/maven-embedder-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-embedder",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "45572c49e6a0d30d103349bc038aebf76608a49ac73eea3a7d67e2cb912a4d2e"
+        },
+        "sha256": "a99aaac6ecb1b98d0f3b3ba18c16a122fc503412222055639a3eb4cbe458313b"
+      },
+      "lib/maven-model-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-model",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "998489073acc293f77709d6fc93a9cfce5c38580b2bc3cce23e09382a2da8b23"
+        },
+        "sha256": "f59d86a507c241bf17bbf050050d1b8b9c0d34d5010a7e2386c3cab7c83b93de"
+      },
+      "lib/maven-model-builder-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-model-builder",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "6623556e8ed29bbf1b0aec5bddc3b80351a8aeca89a9841c468e1cfeacf3d542"
+        },
+        "sha256": "002be86d1f53b36f559a0786034a17598d71087f1935f205a1f9e51d4dd124b3"
+      },
+      "lib/maven-plugin-api-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-plugin-api",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "80f2f5f12b296c6382f9f06c78bd97cc790d87dda55f1bfa480df932c38dfffb"
+        },
+        "sha256": "37cb5e483e23327cf4ba18f920b45e000d20eec0428a086a5c1bd6bbdecf088c"
+      },
+      "lib/maven-repository-metadata-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-repository-metadata",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "56e2eaaf98b59d03b6174bd69e711444b4348c8b6488666cdb351d83117c7f88"
+        },
+        "sha256": "bc3dd413b89a16b695f35a5d0496b58ea2787c30b7b6062c130d24d6d764720f"
+      },
+      "lib/maven-resolver-api-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-api",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "6e15450c1b62263a9d69b17dfda2da954b111574bd391b5f0ffd1fc6780029e9"
+        },
+        "sha256": "a895d222283666a7320ddc76615e2e93a41fabd93ce9a6bf9ddee39272bb87b4"
+      },
+      "lib/maven-resolver-connector-basic-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-connector-basic",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "218266e61fa7bc44ccb758a899a18460c4700e2c1c52985de8167919a87132ea"
+        },
+        "sha256": "3bd98e3a426f9adcae39e3786db229e2be77e08a743ecd9be15c5ed77be3a625"
+      },
+      "lib/maven-resolver-impl-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-impl",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "8e67504dc783f825fec9f109e8aa192d30da75d940d42f9bc14f3ed192b200a1"
+        },
+        "sha256": "295d48ea2a8bb3aef51888967f105fb6251997d111f13c32d28919fd9b1c951e"
+      },
+      "lib/maven-resolver-named-locks-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-named-locks",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "dd05cd6b7b024023d8a5551d782bf043a3e735dbc82551ec87e387c5db785b85"
+        },
+        "sha256": "b39ecd4da98fdac5068e6f5d16910a71f4e4d48e95e17d107f6603e18f2b3fdf"
+      },
+      "lib/maven-resolver-provider-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-provider",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "2a35eeb966a16daaff0b3ca5341e2e9a1abf1d6a343df34b2b602bf01eb1bab3"
+        },
+        "sha256": "72a2d6aad3708e2c708b659b292ae9587a4d170ec88f48466290318730221118"
+      },
+      "lib/maven-resolver-spi-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-spi",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "aa64944d36d3c1a3ab7bca98a524e6e1519c835ec5fe8584be82b9aac0f91ae8"
+        },
+        "sha256": "1cab02f45bc58d5f4d8e084eaf032f13ea1a5fc9021d8bd74f8360ebb6593e5a"
+      },
+      "lib/maven-resolver-transport-file-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-transport-file",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "998ecc03ca11a1659be53f0fc655b5753e9e7c0e59f0aafe358c28af83caa222"
+        },
+        "sha256": "3988261bd31e2e79eda802b3971992fce44756b0029557a05c7b871d3c3ddef7"
+      },
+      "lib/maven-resolver-transport-http-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-transport-http",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "a3110de601ef24a05b353fce5d0793e16e2d43661d9a5f6c3709cebe587f205c"
+        },
+        "sha256": "723f3d9d717a693d0aac589e266b995f76e9c63edd48ecc8a0cf9e86a77e459c"
+      },
+      "lib/maven-resolver-transport-wagon-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-transport-wagon",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "e895861ded9feba7feed2d42fa870a133f004495ecc60100d8c44024d4335933"
+        },
+        "sha256": "ddf1c8744f7ef50d8ab78526611b690ab1da0e9ad8d99f72d9dbe1b259aa9a8b"
+      },
+      "lib/maven-resolver-util-1.9.27.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-resolver-util",
+            "groupId": "org.apache.maven.resolver",
+            "version": "1.9.27"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "58f4cdc004bd37917196e35a54278a9622a8cd3f2dee761e8ff5410e67276314"
+        },
+        "sha256": "74a12548f0d6aad13c728666288c1e81201c24bd05bb4e4ec8c1558517b379a7"
+      },
+      "lib/maven-settings-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-settings",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "384ce0fba8bfa11b3e6339a15d89f5cb50ba8563751132cf2617c6a0cd035630"
+        },
+        "sha256": "322ae5b23f4b7b6ce7896bd33a793143dbbbbcc16c4475e2d7eebbd8f755da92"
+      },
+      "lib/maven-settings-builder-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-settings-builder",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "e84ace342f6af7917321f8552cd9b1e0e5489fdf087486f9af3a2bd4ba248475"
+        },
+        "sha256": "226f1cbb0b4d414eff773fb151a8977837c98073e14d5963794e6cf464e6adbb"
+      },
+      "lib/maven-shared-utils-3.4.2.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-shared-utils",
+            "groupId": "org.apache.maven.shared",
+            "version": "3.4.2"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "c53634c960163f00ba0b0147cc3dee5caf0e6a47bc9909a2fe94b7adcf5d983e"
+        },
+        "sha256": "b613357e1bad4dfc1dead801691c9460f9585fe7c6b466bc25186212d7d18487"
+      },
+      "lib/maven-slf4j-provider-3.9.16.jar": {
+        "maven": [
+          {
+            "artifactId": "maven-slf4j-provider",
+            "groupId": "org.apache.maven",
+            "version": "3.9.16"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "7f035c27140a861eb02e4302fb1cbebf9e0a69a7b9b02a6640c74e4bed8a4bbd"
+        },
+        "sha256": "a435cb0fdfc9c906bdc1ef72f043f59fef23dfd0db5beb5dd1e17a0a07f99d52"
+      },
+      "lib/org.eclipse.sisu.inject-1.0.0.jar": {
+        "maven": [
+          {
+            "artifactId": "org.eclipse.sisu.inject",
+            "groupId": "org.eclipse.sisu",
+            "version": "1.0.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "3ab8d7bfe68f3b6ec95c1a0a47e628edbc9d76e90634cb0a0ba121fbb11b8e42"
+      },
+      "lib/org.eclipse.sisu.plexus-1.0.0.jar": {
+        "maven": [
+          {
+            "artifactId": "org.eclipse.sisu.plexus",
+            "groupId": "org.eclipse.sisu",
+            "version": "1.0.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "865b5300034fc08c790215d7d97f141914c932191bef9338a7dcef589f7536e9"
+      },
+      "lib/plexus-cipher-2.0.jar": {
+        "maven": [
+          {
+            "artifactId": "plexus-cipher",
+            "groupId": "org.codehaus.plexus",
+            "version": "2.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "9a7f1b5c5a9effd61eadfd8731452a2f76a8e79111fac391ef75ea801bea203a"
+      },
+      "lib/plexus-component-annotations-2.2.0.jar": {
+        "maven": [
+          {
+            "artifactId": "plexus-component-annotations",
+            "groupId": "org.codehaus.plexus",
+            "version": "2.2.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "50edb93c73786e62822b4fe1336e22880fdf147191373cf5c911370e16748fcf"
+      },
+      "lib/plexus-interpolation-1.29.jar": {
+        "maven": [
+          {
+            "artifactId": "plexus-interpolation",
+            "groupId": "org.codehaus.plexus",
+            "version": "1.29"
+          }
+        ],
+        "notices": {},
+        "sha256": "088d444dbcedfb384630d8686697ece3c401d6f33c8f8b3aa7259ea1c6996878"
+      },
+      "lib/plexus-sec-dispatcher-2.0.jar": {
+        "maven": [
+          {
+            "artifactId": "plexus-sec-dispatcher",
+            "groupId": "org.codehaus.plexus",
+            "version": "2.0"
+          }
+        ],
+        "notices": {},
+        "sha256": "873139960c4c780176dda580b003a2c4bf82188bdce5bb99234e224ef7acfceb"
+      },
+      "lib/plexus-utils-3.6.1.jar": {
+        "maven": [
+          {
+            "artifactId": "plexus-utils",
+            "groupId": "org.codehaus.plexus",
+            "version": "3.6.1"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "d478d95476787007320df9dafb15c932849281e2ace56e2aacdac475d29470d7"
+        },
+        "sha256": "05a63effd67e2d6b9d610cc82e2bd7473289d34802e57a529b28110f28af5679"
+      },
+      "lib/slf4j-api-1.7.36.jar": {
+        "maven": [
+          {
+            "artifactId": "slf4j-api",
+            "groupId": "org.slf4j",
+            "version": "1.7.36"
+          }
+        ],
+        "notices": {},
+        "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+      },
+      "lib/wagon-file-3.5.3.jar": {
+        "maven": [
+          {
+            "artifactId": "wagon-file",
+            "groupId": "org.apache.maven.wagon",
+            "version": "3.5.3"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "381734fed65d4b355e0ebb572cba17e2e6747de32c6129c6f5406bcee60ac9b1"
+        },
+        "sha256": "afc9216fa97b78dad227b4a8d4d67b9897bf113a57f80598d62993841113e103"
+      },
+      "lib/wagon-http-3.5.3.jar": {
+        "maven": [
+          {
+            "artifactId": "wagon-http",
+            "groupId": "org.apache.maven.wagon",
+            "version": "3.5.3"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "0eb902826db7210ed96bbf9808a08a3636cbbdd36898f0cd252d424291f1d8cb"
+        },
+        "sha256": "d2b6e48c9fcbe579e1858c622d14464011ff265fa6e28e794004a6882154a509"
+      },
+      "lib/wagon-http-shared-3.5.3.jar": {
+        "maven": [
+          {
+            "artifactId": "wagon-http-shared",
+            "groupId": "org.apache.maven.wagon",
+            "version": "3.5.3"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "16abe9cdbc59746a930d6688af0d76618918b62b33afa6ad912dde95b45406c2"
+        },
+        "sha256": "8e7da766f55164fde8779aaaa125832506c2848cab4876b5305138873e28037f"
+      },
+      "lib/wagon-provider-api-3.5.3.jar": {
+        "maven": [
+          {
+            "artifactId": "wagon-provider-api",
+            "groupId": "org.apache.maven.wagon",
+            "version": "3.5.3"
+          }
+        ],
+        "notices": {
+          "META-INF/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "META-INF/NOTICE": "995da8ed64bf0bca61cbc03b8b6c06d9888e42c099908c41ed50efeaae4e2e13"
+        },
+        "sha256": "5e72000338945ed3e96f8e4f578d1d0672e1af7e19c0e9014197ae5b31af3ef4"
+      }
+    },
+    "notices": {
+      "LICENSE": "f414d4d8d468fb5bfd42bb8157c8bdca72255264e13060fb4ce2669b960fe12b",
+      "NOTICE": "9739dd84556b9458e60c049a24f4c78f3146b0d57cddaf5b4fbfb2f71da259eb"
+    },
+    "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip"
+  },
+  "node": {
+    "executable": "3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5",
+    "version": "v24.15.0"
+  },
+  "playwright": {
+    "entry": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b",
+    "license": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+    "version": "1.65.2"
+  },
+  "python": {
+    "executable": "fd5c46d73d29ba21b04c844bbaf9096066136526911230645a2a040d23fb612b",
+    "static_imports_for_review": [],
+    "version": "3.12.4"
+  }
+}

@@ -1,0 +1,445 @@
+[
+  {
+    "id": "GHSA-xxph-c9ww-hj94",
+    "cve": "CVE-2026-102554",
+    "source": "https://github.com/advisories/GHSA-xxph-c9ww-hj94",
+    "name": "com.google.guava:guava",
+    "version": "33.6.0-jre",
+    "origins": [
+      "Maven distro",
+      "identity"
+    ],
+    "ranges": [
+      ">= 4.0, <= 33.7.1-jre"
+    ],
+    "first_patched": [
+      "33.7.2-android"
+    ],
+    "status": "AFFECTED_VERSION",
+    "context": "JAR present in identity image and Maven distribution. Deserialization path unverified. Await compatible vendor image."
+  },
+  {
+    "id": "GHSA-8hxp-qmph-w5gq",
+    "cve": "CVE-2025-9162",
+    "source": "https://github.com/advisories/GHSA-8hxp-qmph-w5gq",
+    "name": "org.keycloak:keycloak-model-storage-services",
+    "version": "26.8.2",
+    "origins": [
+      "identity"
+    ],
+    "ranges": [
+      "< 26.2.9",
+      ">= 26.3.0, < 26.3.4"
+    ],
+    "first_patched": [
+      null,
+      "26.3.4"
+    ],
+    "status": "VERSION_EXCLUDED",
+    "context": "26.8.2 is above both bounded advisory ranges."
+  },
+  {
+    "id": "GHSA-jgwc-jh89-rpgq",
+    "cve": "CVE-2024-9666",
+    "source": "https://github.com/advisories/GHSA-jgwc-jh89-rpgq",
+    "name": "org.keycloak:keycloak-quarkus-server",
+    "version": "26.8.2",
+    "origins": [
+      "identity"
+    ],
+    "ranges": [
+      "< 24.0.9",
+      ">= 25.0.0, < 26.0.6"
+    ],
+    "first_patched": [
+      null,
+      "26.0.6"
+    ],
+    "status": "VERSION_EXCLUDED",
+    "context": "26.8.2 is above both bounded advisory ranges."
+  },
+  {
+    "id": "GHSA-4jq2-8v3c-97w8",
+    "cve": "CVE-2026-119280",
+    "source": "https://github.com/advisories/GHSA-4jq2-8v3c-97w8",
+    "name": "org.mariadb.jdbc:mariadb-java-client",
+    "version": "3.5.10",
+    "origins": [
+      "identity"
+    ],
+    "ranges": [
+      ">= 3.0.0, < 3.3.7",
+      ">= 3.4.0, < 3.4.5",
+      ">= 3.5.0, < 3.5.11"
+    ],
+    "first_patched": [
+      "3.3.7",
+      "3.4.5",
+      "3.5.11"
+    ],
+    "status": "CONFIGURATION_EXCLUDED",
+    "context": "Bundled affected version. Staging uses start-dev with no MariaDB datasource. Reassess before any datasource change. Do not replace the vendor JAR in isolation."
+  },
+  {
+    "id": "GHSA-fhx5-2xqw-2cgm",
+    "cve": "CVE-2026-119210",
+    "source": "https://github.com/advisories/GHSA-fhx5-2xqw-2cgm",
+    "name": "org.mariadb.jdbc:mariadb-java-client",
+    "version": "3.5.10",
+    "origins": [
+      "identity"
+    ],
+    "ranges": [
+      ">= 3.0.0, < 3.3.7",
+      ">= 3.4.0, < 3.4.5",
+      ">= 3.5.0, < 3.5.11"
+    ],
+    "first_patched": [
+      "3.3.7",
+      "3.4.5",
+      "3.5.11"
+    ],
+    "status": "CONFIGURATION_EXCLUDED",
+    "context": "Bundled affected version. Staging uses start-dev with no MariaDB datasource. Reassess before any datasource change. Do not replace the vendor JAR in isolation."
+  },
+  {
+    "id": "GHSA-grfq-r75j-rw9x",
+    "cve": "CVE-2026-119281",
+    "source": "https://github.com/advisories/GHSA-grfq-r75j-rw9x",
+    "name": "org.mariadb.jdbc:mariadb-java-client",
+    "version": "3.5.10",
+    "origins": [
+      "identity"
+    ],
+    "ranges": [
+      ">= 3.0.0, < 3.3.7",
+      ">= 3.4.0, < 3.4.5",
+      ">= 3.5.0, < 3.5.11"
+    ],
+    "first_patched": [
+      "3.3.7",
+      "3.4.5",
+      "3.5.11"
+    ],
+    "status": "CONFIGURATION_EXCLUDED",
+    "context": "Bundled affected version. Staging uses start-dev with no MariaDB datasource. Reassess before any datasource change. Do not replace the vendor JAR in isolation."
+  },
+  {
+    "id": "GHSA-h599-m3w5-9m7x",
+    "cve": "CVE-2026-119276",
+    "source": "https://github.com/advisories/GHSA-h599-m3w5-9m7x",
+    "name": "org.mariadb.jdbc:mariadb-java-client",
+    "version": "3.5.10",
+    "origins": [
+      "identity"
+    ],
+    "ranges": [
+      ">= 3.0.0, < 3.3.7",
+      ">= 3.4.0, < 3.4.5",
+      ">= 3.5.0, < 3.5.11"
+    ],
+    "first_patched": [
+      "3.3.7",
+      "3.4.5",
+      "3.5.11"
+    ],
+    "status": "CONFIGURATION_EXCLUDED",
+    "context": "Bundled affected version. Staging uses start-dev with no MariaDB datasource. Reassess before any datasource change. Do not replace the vendor JAR in isolation."
+  },
+  {
+    "id": "GHSA-7cfw-w2rf-f3jc",
+    "cve": "CVE-2026-141469",
+    "source": "https://github.com/advisories/GHSA-7cfw-w2rf-f3jc",
+    "name": "fast-xml-parser",
+    "version": "5.12.0",
+    "origins": [
+      "actions/setup-java lock"
+    ],
+    "ranges": [
+      "<= 5.12.0"
+    ],
+    "first_patched": [
+      "5.12.1"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-c859-jr93-m5j4",
+    "cve": "CVE-2026-140006",
+    "source": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+    "name": "minimatch",
+    "version": "10.2.6",
+    "origins": [
+      "actions/setup-java lock"
+    ],
+    "ranges": [
+      ">= 7.4.0, <= 11.0.7"
+    ],
+    "first_patched": [
+      "11.0.8"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-g3hv-75wg-m249",
+    "cve": "CVE-2026-118764",
+    "source": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+    "name": "minimatch",
+    "version": "10.2.6",
+    "origins": [
+      "actions/setup-java lock"
+    ],
+    "ranges": [
+      ">= 7.0.0, < 11.0.1"
+    ],
+    "first_patched": [
+      "11.0.1"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-2m5v-pch6-74hx",
+    "cve": "CVE-2026-109383",
+    "source": "https://github.com/advisories/GHSA-2m5v-pch6-74hx",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 4.0.0, < 6.29.1",
+      ">= 7.0.0, < 7.30.1",
+      ">= 8.0.0, < 8.12.2"
+    ],
+    "first_patched": [
+      "6.29.1",
+      "7.30.1",
+      "8.12.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-3wwx-pv8p-q78v",
+    "cve": "CVE-2026-85024",
+    "source": "https://github.com/advisories/GHSA-3wwx-pv8p-q78v",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 6.25.0, < 6.28.1",
+      ">= 7.28.0, < 7.29.1",
+      ">= 8.1.0, < 8.10.2"
+    ],
+    "first_patched": [
+      "6.28.1",
+      "7.29.1",
+      "8.10.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-4qv8-2p9j-2685",
+    "cve": "CVE-2026-109924",
+    "source": "https://github.com/advisories/GHSA-4qv8-2p9j-2685",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 6.5.0, < 6.29.1",
+      ">= 7.0.0, < 7.30.1",
+      ">= 8.0.0, < 8.12.2"
+    ],
+    "first_patched": [
+      "6.29.1",
+      "7.30.1",
+      "8.12.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-8xcm-r25x-g524",
+    "cve": "CVE-2026-16728",
+    "source": "https://github.com/advisories/GHSA-8xcm-r25x-g524",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      "< 6.28.0",
+      ">= 7.0.0, < 7.29.0",
+      ">= 8.0.0, < 8.9.0"
+    ],
+    "first_patched": [
+      "6.28.0",
+      "7.29.0",
+      "8.9.0"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-9fm3-97px-rjf6",
+    "cve": "CVE-2026-109932",
+    "source": "https://github.com/advisories/GHSA-9fm3-97px-rjf6",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 5.15.0, < 6.29.1",
+      ">= 7.0.0, < 7.30.1",
+      ">= 8.0.0, < 8.12.2"
+    ],
+    "first_patched": [
+      "6.29.1",
+      "7.30.1",
+      "8.12.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-m8rv-5g2x-5cg5",
+    "cve": "CVE-2026-15157",
+    "source": "https://github.com/advisories/GHSA-m8rv-5g2x-5cg5",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      "< 6.28.0",
+      ">= 7.0.0, < 7.29.0",
+      ">= 8.0.0, < 8.9.0"
+    ],
+    "first_patched": [
+      "6.28.0",
+      "7.29.0",
+      "8.9.0"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-qrxm-fqhp-jwvm",
+    "cve": "CVE-2026-87018",
+    "source": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 4.2.1, < 6.29.1",
+      ">= 7.0.0, < 7.30.1",
+      ">= 8.0.0, < 8.12.2"
+    ],
+    "first_patched": [
+      "6.29.1",
+      "7.30.1",
+      "8.12.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-r53p-7pc4-xj5r",
+    "cve": "CVE-2026-18540",
+    "source": "https://github.com/advisories/GHSA-r53p-7pc4-xj5r",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      "< 6.28.1",
+      ">= 7.0.0, < 7.29.1",
+      ">= 8.0.0, < 8.10.2"
+    ],
+    "first_patched": [
+      "6.28.1",
+      "7.29.1",
+      "8.10.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-rfgv-xxqx-mfg5",
+    "cve": "CVE-2026-19534",
+    "source": "https://github.com/advisories/GHSA-rfgv-xxqx-mfg5",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 6.7.0, < 6.28.1",
+      ">= 7.0.0, < 7.29.1",
+      ">= 8.0.0, < 8.10.2"
+    ],
+    "first_patched": [
+      "6.28.1",
+      "7.29.1",
+      "8.10.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-v3r7-h72x-cjcm",
+    "cve": "CVE-2026-16729",
+    "source": "https://github.com/advisories/GHSA-v3r7-h72x-cjcm",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      "< 6.28.0",
+      ">= 7.0.0, < 7.29.0",
+      ">= 8.0.0, < 8.9.0"
+    ],
+    "first_patched": [
+      "6.28.0",
+      "7.29.0",
+      "8.9.0"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  },
+  {
+    "id": "GHSA-xjj6-f33q-929c",
+    "cve": "CVE-2026-109869",
+    "source": "https://github.com/advisories/GHSA-xjj6-f33q-929c",
+    "name": "undici",
+    "version": "6.27.0",
+    "origins": [
+      "actions/checkout lock"
+    ],
+    "ranges": [
+      ">= 6.23.0, < 6.29.1",
+      ">= 7.18.0, < 7.30.1",
+      ">= 8.0.0, < 8.12.2"
+    ],
+    "first_patched": [
+      "6.29.1",
+      "7.30.1",
+      "8.12.2"
+    ],
+    "status": "LOCK_MATCH_ONLY",
+    "context": "Non-development dependency in the pinned action lock. Bundled code path and runner reachability not established. Reassess before dispatch."
+  }
+]

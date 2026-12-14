@@ -1,0 +1,5470 @@
+{
+  "checked": "2026-12-14T07:17:42.400322+00:00",
+  "source": "https://api.osv.dev/v1/querybatch",
+  "batches": [
+    {
+      "response_sha256": "46031a0ea8c48f3314dfe3db6ac49275a7c800c395abe488f8fb186b0c00ecf7",
+      "records": [
+        {
+          "ecosystem": "GitHub Actions",
+          "name": "actions/checkout",
+          "version": "7.0.1",
+          "origins": [
+            "workflow comment"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "GitHub Actions",
+          "name": "actions/setup-java",
+          "version": "6.3.0",
+          "origins": [
+            "workflow comment"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "ch.qos.logback:logback-classic",
+          "version": "1.5.38",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "ch.qos.logback:logback-core",
+          "version": "1.5.38",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.apicatalog:titanium-json-ld",
+          "version": "1.3.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.core:jackson-annotations",
+          "version": "2.21",
+          "origins": [
+            "application",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.core:jackson-core",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.core:jackson-databind",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.dataformat:jackson-dataformat-cbor",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.datatype:jackson-datatype-jdk8",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-base",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-yaml-provider",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.module:jackson-module-jakarta-xmlbind-annotations",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml.jackson.module:jackson-module-parameter-names",
+          "version": "2.21.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.fasterxml:classmate",
+          "version": "1.7.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.github.hypfvieh:dbus-java-core",
+          "version": "5.2.0",
+          "origins": [
+            "embedded",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.github.hypfvieh:dbus-java-transport-native-unixsocket",
+          "version": "5.2.0",
+          "origins": [
+            "embedded",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.github.stephenc.jcip:jcip-annotations",
+          "version": "1.0-1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.github.ua-parser:uap-java",
+          "version": "1.6.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.api.grpc:proto-google-common-protos",
+          "version": "2.71.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.code.gson:gson",
+          "version": "2.13.2",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.code.gson:gson",
+          "version": "2.14.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.errorprone:error_prone_annotations",
+          "version": "2.41.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.errorprone:error_prone_annotations",
+          "version": "2.49.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.guava:failureaccess",
+          "version": "1.0.3",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.guava:guava",
+          "version": "33.6.0-jre",
+          "origins": [
+            "Maven distro",
+            "identity"
+          ],
+          "advisories": [
+            "GHSA-xxph-c9ww-hj94"
+          ]
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.zxing:core",
+          "version": "3.4.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.google.zxing:javase",
+          "version": "3.4.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.googlecode.owasp-java-html-sanitizer:java10-shim",
+          "version": "20260101.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.googlecode.owasp-java-html-sanitizer:java8-shim",
+          "version": "20260101.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer",
+          "version": "20260101.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.microsoft.sqlserver:mssql-jdbc",
+          "version": "13.4.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.nimbusds:content-type",
+          "version": "2.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.nimbusds:lang-tag",
+          "version": "1.7",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.nimbusds:nimbus-jose-jwt",
+          "version": "10.9.1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.nimbusds:oauth2-oidc-sdk",
+          "version": "11.38.2",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.opencsv:opencsv",
+          "version": "5.11.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.sun.istack:istack-commons-runtime",
+          "version": "3.0.10",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.sun.xml.messaging.saaj:saaj-impl",
+          "version": "2.0.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "com.zaxxer:HikariCP",
+          "version": "7.0.2",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "commons-cli:commons-cli",
+          "version": "1.11.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "commons-codec:commons-codec",
+          "version": "1.21.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "commons-codec:commons-codec",
+          "version": "1.22.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "commons-io:commons-io",
+          "version": "2.22.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "commons-logging:commons-logging",
+          "version": "1.3.6",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.agroal:agroal-api",
+          "version": "3.2.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.agroal:agroal-narayana",
+          "version": "3.2.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.agroal:agroal-pool",
+          "version": "3.2.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.micrometer:micrometer-commons",
+          "version": "1.17.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.micrometer:micrometer-core",
+          "version": "1.17.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.micrometer:micrometer-jakarta9",
+          "version": "1.17.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.micrometer:micrometer-observation",
+          "version": "1.17.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.micrometer:micrometer-registry-prometheus",
+          "version": "1.17.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-buffer",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-codec",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-codec-dns",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-codec-haproxy",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-codec-http",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-codec-http2",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-codec-socks",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-common",
+          "version": "4.1.139.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-handler",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-handler-proxy",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-resolver",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-resolver-dns",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-tcnative-classes",
+          "version": "2.0.84.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-transport",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-transport-classes-epoll",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-transport-native-epoll",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.netty:netty-transport-native-unix-common",
+          "version": "4.1.139.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:prometheus-metrics-config",
+          "version": "1.7.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:prometheus-metrics-core",
+          "version": "1.7.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:prometheus-metrics-exposition-formats",
+          "version": "1.7.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:prometheus-metrics-exposition-textformats",
+          "version": "1.7.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:prometheus-metrics-model",
+          "version": "1.7.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:prometheus-metrics-tracer-common",
+          "version": "1.7.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:simpleclient",
+          "version": "0.16.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:simpleclient_common",
+          "version": "0.16.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:simpleclient_tracer_common",
+          "version": "0.16.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:simpleclient_tracer_otel",
+          "version": "0.16.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.prometheus:simpleclient_tracer_otel_agent",
+          "version": "0.16.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.arc:arc",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.arc:arc-processor",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.gizmo:gizmo",
+          "version": "1.10.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.gizmo:gizmo2",
+          "version": "2.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.http:quarkus-http-core",
+          "version": "5.5.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.http:quarkus-http-http-core",
+          "version": "5.5.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.http:quarkus-http-servlet",
+          "version": "5.5.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive-common-processor",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive-common-types",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive-jackson",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive-processor",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.resteasy.reactive:resteasy-reactive-vertx",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.security:quarkus-security",
+          "version": "2.3.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus.vertx.utils:quarkus-vertx-utils",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-agroal",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        }
+      ]
+    },
+    {
+      "response_sha256": "944db654f4a1bde30f0266bfad6de1f77f99d4db288b2d45764262cb91b25686",
+      "records": [
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-agroal-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-agroal-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-arc",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-arc-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-arc-test-supplement",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-arc-test-supplement-decorator",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-assistant-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-assistant-dev",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-avro-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-bootstrap-app-model",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-bootstrap-core",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-bootstrap-json",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-bootstrap-runner",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-builder",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-caffeine",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-caffeine-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-class-change-agent",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-classloader-commons",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-core",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-core-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-credentials",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-credentials-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-datasource",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-datasource-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-datasource-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-datasource-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-development-mode-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-devservices",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-devui-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-fs-util",
+          "version": "1.4.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-grpc-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-grpc-common-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-hibernate-orm",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-hibernate-orm-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-hibernate-orm-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-hibernate-validator",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-hibernate-validator-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-hibernate-validator-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jackson",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jackson-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jackson-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jaxrs-spi-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-h2",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-h2-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-mariadb",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-mariadb-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-mssql",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-mssql-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-mysql",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-mysql-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-oracle",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-oracle-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-postgresql",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jdbc-postgresql-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jsonp",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-jsonp-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-kubernetes-service-binding-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-kubernetes-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-logging-json",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-logging-json-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-micrometer",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-micrometer-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-micrometer-opentelemetry",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-micrometer-opentelemetry-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-micrometer-registry-prometheus",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-micrometer-registry-prometheus-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-mutiny",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-mutiny-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-narayana-jta",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-narayana-jta-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-netty",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-netty-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-opentelemetry",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-opentelemetry-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-panache-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-panache-common-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-panache-hibernate-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-panache-hibernate-common-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-reactive-datasource-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-common-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-jackson",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-jackson-common",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-jackson-common-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-jackson-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-server-spi-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-rest-spi-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-resteasy-common-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-resteasy-server-common-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-security-runtime-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-security-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-context-propagation",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-context-propagation-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-context-propagation-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-health",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-health-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-health-dev",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-health-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        }
+      ]
+    },
+    {
+      "response_sha256": "944db654f4a1bde30f0266bfad6de1f77f99d4db288b2d45764262cb91b25686",
+      "records": [
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-openapi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-openapi-common-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-openapi-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-openapi-dev",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-smallrye-openapi-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-swagger-ui",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-swagger-ui-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-tls-registry",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-tls-registry-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-tls-registry-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-tls-registry-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-transaction-annotations",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-undertow-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-value-registry",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx-http",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx-http-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx-http-deployment-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-vertx-latebound-mdc-provider",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-virtual-threads",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-virtual-threads-deployment",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.quarkus:quarkus-websockets-next-spi",
+          "version": "3.40.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.certs:smallrye-private-key-pem-parser",
+          "version": "0.9.4",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.classfile:jdk-classfile-backport",
+          "version": "26",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-annotation",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-classloader",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-constraint",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-cpu",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-expression",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-function",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-io",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-net",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-os",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-process",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-ref",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-resource",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-search",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.common:smallrye-common-vertx-context",
+          "version": "2.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.config:smallrye-config",
+          "version": "3.17.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.config:smallrye-config-common",
+          "version": "3.17.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.config:smallrye-config-core",
+          "version": "3.17.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.config:smallrye-config-source-keystore",
+          "version": "3.17.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.config:smallrye-config-validator",
+          "version": "3.17.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:mutiny",
+          "version": "3.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:mutiny-smallrye-context-propagation",
+          "version": "3.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:mutiny-zero-flow-adapters",
+          "version": "1.2.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-auth-common",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-bridge-common",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-core",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-runtime",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-uri-template",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-web",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-mutiny-vertx-web-common",
+          "version": "3.23.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-reactive-converter-api",
+          "version": "3.0.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye.reactive:smallrye-reactive-converter-mutiny",
+          "version": "3.0.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:jandex",
+          "version": "3.6.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:jandex-gizmo2",
+          "version": "3.6.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-context-propagation",
+          "version": "2.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-context-propagation-api",
+          "version": "2.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-context-propagation-jta",
+          "version": "2.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-context-propagation-storage",
+          "version": "2.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-fault-tolerance-vertx",
+          "version": "6.11.4",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-health",
+          "version": "4.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-health-api",
+          "version": "4.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-health-provided-checks",
+          "version": "4.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-health-ui",
+          "version": "4.3.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-open-api-core",
+          "version": "4.3.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-open-api-jaxrs",
+          "version": "4.3.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-open-api-model",
+          "version": "4.3.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-open-api-spring",
+          "version": "4.3.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-open-api-ui",
+          "version": "4.3.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.smallrye:smallrye-open-api-vertx",
+          "version": "4.3.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-auth-common",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-bridge-common",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-codegen",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-core",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-grpc",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-grpc-client",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-grpc-common",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-grpc-server",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-uri-template",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-web",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-web-client",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "io.vertx:vertx-web-common",
+          "version": "4.5.35",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.activation:jakarta.activation-api",
+          "version": "2.1.4",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.annotation:jakarta.annotation-api",
+          "version": "3.0.0",
+          "origins": [
+            "application",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.el:jakarta.el-api",
+          "version": "6.0.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.enterprise:jakarta.enterprise.cdi-api",
+          "version": "4.1.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.enterprise:jakarta.enterprise.lang-model",
+          "version": "4.1.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.inject:jakarta.inject-api",
+          "version": "2.0.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.interceptor:jakarta.interceptor-api",
+          "version": "2.2.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.json:jakarta.json-api",
+          "version": "2.1.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.mail:jakarta.mail-api",
+          "version": "2.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.persistence:jakarta.persistence-api",
+          "version": "3.2.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.resource:jakarta.resource-api",
+          "version": "2.1.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.servlet:jakarta.servlet-api",
+          "version": "6.0.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.transaction:jakarta.transaction-api",
+          "version": "2.0.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.validation:jakarta.validation-api",
+          "version": "3.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        }
+      ]
+    },
+    {
+      "response_sha256": "944db654f4a1bde30f0266bfad6de1f77f99d4db288b2d45764262cb91b25686",
+      "records": [
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.ws.rs:jakarta.ws.rs-api",
+          "version": "3.1.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.xml.bind:jakarta.xml.bind-api",
+          "version": "4.0.5",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "jakarta.xml.soap:jakarta.xml.soap-api",
+          "version": "3.0.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "javax.annotation:javax.annotation-api",
+          "version": "1.3.2",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "javax.cache:cache-api",
+          "version": "1.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "net.bytebuddy:byte-buddy",
+          "version": "1.18.8",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "net.bytebuddy:byte-buddy-agent",
+          "version": "1.18.8",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "net.minidev:accessors-smart",
+          "version": "2.6.1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "net.minidev:json-smart",
+          "version": "2.6.1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.aesh:aesh",
+          "version": "3.18.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.aesh:readline",
+          "version": "3.18.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.aesh:readline-api",
+          "version": "3.18.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.aesh:terminal-api",
+          "version": "3.18.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.aesh:terminal-detect",
+          "version": "3.18.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.aesh:terminal-tty",
+          "version": "3.18.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.antlr:antlr4-runtime",
+          "version": "4.13.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.commons:commons-collections4",
+          "version": "4.5.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.commons:commons-compress",
+          "version": "1.28.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.commons:commons-lang3",
+          "version": "3.20.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.httpcomponents:httpclient",
+          "version": "4.5.14",
+          "origins": [
+            "Maven distro",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.httpcomponents:httpcore",
+          "version": "4.4.16",
+          "origins": [
+            "Maven distro",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.logging.log4j:log4j-api",
+          "version": "2.25.5",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.logging.log4j:log4j-to-slf4j",
+          "version": "2.25.5",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-api",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-connector-basic",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-impl",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-named-locks",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-spi",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-transport-file",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-transport-http",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-transport-wagon",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.resolver:maven-resolver-util",
+          "version": "1.9.27",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.shared:maven-shared-utils",
+          "version": "3.4.2",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.wagon:wagon-file",
+          "version": "3.5.3",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.wagon:wagon-http",
+          "version": "3.5.3",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.wagon:wagon-http-shared",
+          "version": "3.5.3",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven.wagon:wagon-provider-api",
+          "version": "3.5.3",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-artifact",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-builder-support",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-compat",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-core",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-embedder",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-model",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-model-builder",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-plugin-api",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-repository-metadata",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-resolver-provider",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-settings",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-settings-builder",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.maven:maven-slf4j-provider",
+          "version": "3.9.16",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.santuario:xmlsec",
+          "version": "3.0.6",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.tomcat.embed:tomcat-embed-core",
+          "version": "11.0.27",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.tomcat.embed:tomcat-embed-el",
+          "version": "11.0.27",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.apache.tomcat.embed:tomcat-embed-websocket",
+          "version": "11.0.27",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.checkerframework:checker-qual",
+          "version": "3.55.1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.codehaus.plexus:plexus-cipher",
+          "version": "2.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.codehaus.plexus:plexus-classworlds",
+          "version": "2.11.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.codehaus.plexus:plexus-component-annotations",
+          "version": "2.2.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.codehaus.plexus:plexus-interpolation",
+          "version": "1.29",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.codehaus.plexus:plexus-sec-dispatcher",
+          "version": "2.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.codehaus.plexus:plexus-utils",
+          "version": "3.6.1",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.crac:crac",
+          "version": "1.5.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:angus-activation",
+          "version": "2.0.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:angus-core",
+          "version": "2.0.5",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:angus-mail",
+          "version": "2.0.5",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:imap",
+          "version": "2.0.5",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:logging-mailhandler",
+          "version": "2.0.5",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:pop3",
+          "version": "2.0.5",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.angus:smtp",
+          "version": "2.0.5",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.microprofile.config:microprofile-config-api",
+          "version": "3.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.microprofile.context-propagation:microprofile-context-propagation-api",
+          "version": "1.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.microprofile.health:microprofile-health-api",
+          "version": "4.0.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.microprofile.openapi:microprofile-openapi-api",
+          "version": "4.1.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.parsson:parsson",
+          "version": "1.1.9",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.sisu:org.eclipse.sisu.inject",
+          "version": "1.0.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.eclipse.sisu:org.eclipse.sisu.plexus",
+          "version": "1.0.0",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.flywaydb:flyway-core",
+          "version": "12.4.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.flywaydb:flyway-database-postgresql",
+          "version": "12.4.0",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.fusesource.jansi:jansi",
+          "version": "2.4.3",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.glassfish.expressly:expressly",
+          "version": "6.0.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.glassfish.jaxb:jaxb-core",
+          "version": "4.0.9",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.glassfish.jaxb:jaxb-runtime",
+          "version": "4.0.9",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.glassfish.jaxb:txw2",
+          "version": "4.0.9",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.hdrhistogram:HdrHistogram",
+          "version": "2.2.2",
+          "origins": [
+            "application",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.hibernate.validator:hibernate-validator",
+          "version": "9.1.5.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan.protostream:protostream",
+          "version": "6.0.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan.protostream:protostream-types",
+          "version": "6.0.7",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-api",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-cachestore-remote",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-client-hotrod",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-commons",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-core",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-counter-api",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.infinispan:infinispan-multimap",
+          "version": "16.0.15",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.logging:commons-logging-jboss-logging",
+          "version": "2.0.0.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.logging:jboss-logging",
+          "version": "3.6.3.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.logmanager:jboss-logmanager",
+          "version": "3.2.2.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.arjunacore:arjuna",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.arjunacore:txoj",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.jta:cdi",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        }
+      ]
+    },
+    {
+      "response_sha256": "a1833e361c610c3b0ea60c3fab58c9b3edd44d7b9eecc137bcb7d62d95a7c702",
+      "records": [
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.jta:jdbc",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.jta:jms",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.jta:jta",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.jta:narayana-jta",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana.jts:narayana-jts-integration",
+          "version": "7.3.4.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.narayana:common",
+          "version": "7.3.4.Final",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.slf4j:slf4j-jboss-logmanager",
+          "version": "2.0.2.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss.threads:jboss-threads",
+          "version": "3.9.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jboss:jboss-transaction-spi",
+          "version": "8.0.0.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jctools:jctools-core",
+          "version": "4.0.5",
+          "origins": [
+            "embedded",
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jgroups:jgroups",
+          "version": "5.5.5.Final",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jspecify:jspecify",
+          "version": "1.0.1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.jvnet.staxex:stax-ex",
+          "version": "2.0.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-account-ui",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-admin-ui",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-admin-v2-api",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-admin-v2-services",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-authz-policy-common",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-authzen-services",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-common",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-config-api",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-core",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-crypto-default",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-crypto-fips1402",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-ipatuura-federation",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-kerberos-federation",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-ldap-federation",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-model-infinispan",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-model-jpa",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-model-storage",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-model-storage-private",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-model-storage-services",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": [
+            "GHSA-8hxp-qmph-w5gq"
+          ]
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-quarkus-server",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": [
+            "GHSA-jgwc-jh89-rpgq"
+          ]
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-quarkus-server-app",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-quarkus-server-deployment",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-rest-admin-ui-ext",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-saml-core",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-saml-core-public",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-scim-core",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-scim-model",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-scim-services",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-server-spi",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-server-spi-private",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-services",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-ssf-core",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-ssf-services",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-ssf-transmitter",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-sssd-federation",
+          "version": "26.8.2",
+          "origins": [
+            "embedded"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-themes",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.keycloak:keycloak-themes-vendor",
+          "version": "26.8.2",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.latencyutils:LatencyUtils",
+          "version": "2.0.3",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.locationtech.jts:jts-core",
+          "version": "1.19.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.mariadb.jdbc:mariadb-java-client",
+          "version": "3.5.10",
+          "origins": [
+            "identity"
+          ],
+          "advisories": [
+            "GHSA-4jq2-8v3c-97w8",
+            "GHSA-fhx5-2xqw-2cgm",
+            "GHSA-grfq-r75j-rw9x",
+            "GHSA-h599-m3w5-9m7x"
+          ]
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.osgi:org.osgi.service.component.annotations",
+          "version": "1.5.1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.osgi:osgi.annotation",
+          "version": "8.1.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.ow2.asm:asm",
+          "version": "9.11.1",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.postgresql:postgresql",
+          "version": "42.7.14",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.slf4j:jcl-over-slf4j",
+          "version": "1.7.36",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.slf4j:jul-to-slf4j",
+          "version": "2.0.20",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.slf4j:slf4j-api",
+          "version": "1.7.36",
+          "origins": [
+            "Maven distro"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.slf4j:slf4j-api",
+          "version": "2.0.18",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.slf4j:slf4j-api",
+          "version": "2.0.20",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.snakeyaml:snakeyaml-engine",
+          "version": "2.6",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-actuator",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-actuator-autoconfigure",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-autoconfigure",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-flyway",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-health",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-http-converter",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-jackson",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-jarmode-tools",
+          "version": "4.1.3",
+          "origins": [
+            "filename inference"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-jdbc",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-micrometer-metrics",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-micrometer-observation",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-persistence",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-security",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-servlet",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-sql",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-tomcat",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-transaction",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-web-server",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.boot:spring-boot-webmvc",
+          "version": "4.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-config",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-core",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-crypto",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-oauth2-client",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-oauth2-core",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-oauth2-jose",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.security:spring-security-web",
+          "version": "7.1.3",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.session:spring-session-core",
+          "version": "4.1.2",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework.session:spring-session-jdbc",
+          "version": "4.1.2",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-aop",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-beans",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-context",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-core",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-expression",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-jdbc",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-tx",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-web",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        }
+      ]
+    },
+    {
+      "response_sha256": "161c48354fe3e4d0fe8d3463611c6e668610a478c3dca34b89cc65bc306aa879",
+      "records": [
+        {
+          "ecosystem": "Maven",
+          "name": "org.springframework:spring-webmvc",
+          "version": "7.0.11",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.common:wildfly-common",
+          "version": "1.5.4.Final-format-001",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-asn1",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-auth",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-auth-server",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-base",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-credential",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-http",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-keystore",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-mechanism",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-mechanism-digest",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-mechanism-gssapi",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-mechanism-oauth2",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-mechanism-scram",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-password-impl",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-permission",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-provider-util",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-digest",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-external",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-gs2",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-gssapi",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-oauth2",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-plain",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-sasl-scram",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-security-manager-action",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-ssl",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-util",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-x500",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-x500-cert",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.wildfly.security:wildfly-elytron-x500-cert-util",
+          "version": "2.9.2.SP1",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.yaml:snakeyaml",
+          "version": "2.0",
+          "origins": [
+            "identity"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "org.yaml:snakeyaml",
+          "version": "2.6",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "tools.jackson.core:jackson-core",
+          "version": "3.1.8",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "Maven",
+          "name": "tools.jackson.core:jackson-databind",
+          "version": "3.1.8",
+          "origins": [
+            "application"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/cache",
+          "version": "6.3.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/core",
+          "version": "3.0.1",
+          "origins": [
+            "actions/checkout lock",
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/exec",
+          "version": "3.0.0",
+          "origins": [
+            "actions/checkout lock",
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/github",
+          "version": "9.1.1",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/glob",
+          "version": "0.7.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/http-client",
+          "version": "3.0.2",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/http-client",
+          "version": "4.0.1",
+          "origins": [
+            "actions/checkout lock",
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/io",
+          "version": "3.0.2",
+          "origins": [
+            "actions/checkout lock",
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@actions/tool-cache",
+          "version": "4.0.0",
+          "origins": [
+            "actions/checkout lock",
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/abort-controller",
+          "version": "2.2.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-auth",
+          "version": "1.11.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-client",
+          "version": "1.11.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-http-compat",
+          "version": "2.5.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-lro",
+          "version": "2.7.2",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-paging",
+          "version": "1.7.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-rest-pipeline",
+          "version": "1.23.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-rest-pipeline",
+          "version": "1.25.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-tracing",
+          "version": "1.4.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-util",
+          "version": "1.14.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/core-xml",
+          "version": "1.6.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/logger",
+          "version": "1.4.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/storage-blob",
+          "version": "12.31.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@azure/storage-common",
+          "version": "12.5.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@nodable/entities",
+          "version": "3.1.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/auth-token",
+          "version": "6.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/core",
+          "version": "7.0.6",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/endpoint",
+          "version": "11.0.3",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/graphql",
+          "version": "9.0.3",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/openapi-types",
+          "version": "27.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/plugin-paginate-rest",
+          "version": "14.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/plugin-rest-endpoint-methods",
+          "version": "17.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/request",
+          "version": "10.0.10",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/request-error",
+          "version": "7.1.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@octokit/types",
+          "version": "16.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@protobuf-ts/runtime",
+          "version": "2.11.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@protobuf-ts/runtime-rpc",
+          "version": "2.11.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "@typespec/ts-http-runtime",
+          "version": "0.3.9",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "agent-base",
+          "version": "7.1.4",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "anynum",
+          "version": "1.0.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "balanced-match",
+          "version": "4.0.4",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "before-after-hook",
+          "version": "4.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "brace-expansion",
+          "version": "5.0.12",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "content-type",
+          "version": "2.0.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "debug",
+          "version": "4.4.3",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "events",
+          "version": "3.3.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "fast-xml-builder",
+          "version": "1.3.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "fast-xml-parser",
+          "version": "5.12.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": [
+            "GHSA-7cfw-w2rf-f3jc"
+          ]
+        },
+        {
+          "ecosystem": "npm",
+          "name": "http-proxy-agent",
+          "version": "7.0.2",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "https-proxy-agent",
+          "version": "7.0.6",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "is-unsafe",
+          "version": "2.0.3",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "json-with-bigint",
+          "version": "3.5.8",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "minimatch",
+          "version": "10.2.6",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": [
+            "GHSA-c859-jr93-m5j4",
+            "GHSA-g3hv-75wg-m249"
+          ]
+        },
+        {
+          "ecosystem": "npm",
+          "name": "ms",
+          "version": "2.1.3",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "path-expression-matcher",
+          "version": "1.6.2",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "playwright-core",
+          "version": "1.65.2",
+          "origins": [
+            "local browser adapter"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "semver",
+          "version": "7.8.4",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "semver",
+          "version": "7.8.5",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "strnum",
+          "version": "2.5.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "tslib",
+          "version": "2.8.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "tunnel",
+          "version": "0.0.6",
+          "origins": [
+            "actions/checkout lock",
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "undici",
+          "version": "6.27.0",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": [
+            "GHSA-2m5v-pch6-74hx",
+            "GHSA-3wwx-pv8p-q78v",
+            "GHSA-4qv8-2p9j-2685",
+            "GHSA-8xcm-r25x-g524",
+            "GHSA-9fm3-97px-rjf6",
+            "GHSA-m8rv-5g2x-5cg5",
+            "GHSA-qrxm-fqhp-jwvm",
+            "GHSA-r53p-7pc4-xj5r",
+            "GHSA-rfgv-xxqx-mfg5",
+            "GHSA-v3r7-h72x-cjcm",
+            "GHSA-xjj6-f33q-929c"
+          ]
+        },
+        {
+          "ecosystem": "npm",
+          "name": "undici",
+          "version": "6.29.1",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "universal-user-agent",
+          "version": "7.0.3",
+          "origins": [
+            "actions/checkout lock"
+          ],
+          "advisories": []
+        },
+        {
+          "ecosystem": "npm",
+          "name": "xml-naming",
+          "version": "0.3.0",
+          "origins": [
+            "actions/setup-java lock"
+          ],
+          "advisories": []
+        }
+      ]
+    }
+  ]
+}
