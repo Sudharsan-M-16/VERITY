@@ -131,6 +131,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     new_receipts = 0
     replayed_receipts = 0
 
+    failure_ms = []
     failures = []
     recovered = []
 
@@ -144,6 +145,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
         offered = time.perf_counter_ns()
         retries = 0
         while True:
+            started = time.perf_counter_ns()
             try:
                 if http_batch == 1:
                     status, receipt = request(url, "events", ingestor, payloads[0])
@@ -161,6 +163,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                     if database_outage and error.code == 503 and retries < 6:
                         retry = json.load(error).get("code") == "STORAGE_UNAVAILABLE"
                         if retry:
+                            failure_ms.append((time.perf_counter_ns() - started) / 1e6)
                             failures.append(time.time_ns())
                 if not retry:
                     raise
@@ -260,7 +263,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     if database_outage:
         if not failures or not recovered or retries_total != len(failures):
             raise RuntimeError("Outage did not exercise storage rejection and recovery")
-        report["outage"] = dict(storage_503=len(failures), verified_retries=len(recovered),
+        report["outage"] = dict(storage_503=len(failures), rejected_request_ms=sorted(failure_ms), verified_retries=len(recovered),
                                 total_attempts=new_receipts + len(failures) + len(recovered),
                                 first_503_ns=min(failures), last_503_ns=max(failures),
                                 first_verified_retry_ns=min(recovered), last_verified_retry_ns=max(recovered))

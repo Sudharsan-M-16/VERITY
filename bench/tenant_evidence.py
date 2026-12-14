@@ -196,7 +196,7 @@ def validate_outage(config, outage, tenants):
 def validate_pressure(config, pressure, tenants):
     require(not config.get("database_outage") and not config.get("worker_loss")
             and pressure["victim"] == config["project"] + "-db-1"
-            and pressure["blocked"] == pressure["pool"] == 2 and pressure["timeout_ms"] == 500
+            and pressure["blocked"] == pressure["pool"] == 6 and pressure["timeout_ms"] == 3000
             and pressure["before"]["DONE"] > 300, "pool pressure not confirmed")
     validate_retries(tenants)
 

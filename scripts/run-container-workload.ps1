@@ -46,8 +46,8 @@ try {
          $manifest.tenant_topology -ne 'dominant')) {
         throw '10k pilot requires dominant paced control traffic at up to 300 events/s'
     }
-    if ($PoolPressure -and ($DatabaseOutage -or $Clients -ne 8 -or $manifest.logical_payments -ne 1000)) {
-        throw 'Pool pressure requires an isolated eight-client 1k trial'
+    if ($PoolPressure -and ($DatabaseOutage -or $Clients -ne 16 -or $manifest.logical_payments -ne 1000)) {
+        throw 'Pool pressure requires an isolated sixteen-client 1k trial'
     }
     if (($DatabaseOutage -or $PoolPressure) -and (!$EventsPerSecond -or $WorkerLoss -or $HttpBatch -ne 1 -or $ReplayPercent)) {
         throw 'Database outage requires paced single-event requests without other faults or duplicates'
@@ -79,16 +79,6 @@ try {
                                   'VERITY_WORKER_REWRITE_BATCHED_INSERTS')) -join ':'
     $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
     $composeFiles = @('-f','compose.yml')
-    if ($PoolPressure) {
-        @"
-services:
-  api:
-    environment:
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "2"
-      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: "500"
-"@ | Set-Content "$run/pressure.yml"
-        $composeFiles += @('-f',"$run/pressure.yml")
-    }
     if ($NetworkSubnet) {
         @"
 networks:
@@ -202,10 +192,10 @@ services:
                         }
                         if ($Pressure) {
                             # Bounded write barrier in the disposable fixture. Ordinary reads stay available.
-                            $blocked = "BEGIN; SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='6s'; LOCK TABLE source_events IN SHARE MODE; SELECT pg_sleep(2); SELECT count(*) FROM pg_locks WHERE relation='source_events'::regclass AND mode='RowExclusiveLock' AND NOT granted; SELECT pg_sleep(2); ROLLBACK;" | Sql
+                            $blocked = "BEGIN; SET LOCAL lock_timeout='2s'; SET LOCAL statement_timeout='6s'; LOCK TABLE source_events IN SHARE MODE; SELECT pg_sleep(3); SELECT count(*) FROM pg_locks WHERE relation='source_events'::regclass AND mode='RowExclusiveLock' AND NOT granted; SELECT pg_sleep(3); ROLLBACK;" | Sql
                             $waiting = @($blocked | Where-Object { $_ -match '^[0-9]+$' })
-                            if ($waiting.Count -ne 1 -or $waiting[0] -ne '2') { throw 'API pool saturation not observed' }
-                            @{victim=$container; blocked=[int]$waiting[0]; pool=2; timeout_ms=500; before=($sample | ConvertFrom-Json).queue} |
+                            if ($waiting.Count -ne 1 -or $waiting[0] -ne '6') { throw 'API pool saturation not observed' }
+                            @{victim=$container; blocked=[int]$waiting[0]; pool=6; timeout_ms=3000; before=($sample | ConvertFrom-Json).queue} |
                                 ConvertTo-Json | Set-Content "$Output/pool-pressure.json"
                             $Pressure = $false
                             continue
