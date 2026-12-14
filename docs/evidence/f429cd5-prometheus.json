@@ -1,0 +1,98 @@
+{
+  "revision": "09044a3c117f4690a75518ae0ef591a9c7181939",
+  "build": "3.17.0",
+  "go": "1.27.4",
+  "binary_sha256": "5c1b9190ffd8ef8f094d47237699886995c3783fd14db1bb93c3092394b998ca",
+  "source_files": {
+    "web/api/v1/api.go": {
+      "sha256": "bed62a187d6ee5ef604a2efb178cecef097df002afdd05efa1cf6931c580b66f",
+      "references": {
+        "FormValue(": [
+          465,
+          634,
+          666,
+          667,
+          673,
+          694,
+          716,
+          724,
+          740,
+          749,
+          760,
+          777,
+          788,
+          795,
+          804,
+          859,
+          928,
+          1039,
+          1066,
+          1067,
+          1081,
+          1087,
+          1091,
+          1099,
+          1131,
+          1132,
+          1210,
+          1214,
+          1218,
+          1226,
+          1266,
+          1267,
+          1275,
+          1295,
+          1317,
+          1326,
+          1355,
+          1410,
+          1502,
+          1625,
+          1826,
+          1942,
+          1949,
+          1960,
+          2019,
+          2023,
+          2134,
+          2141,
+          2148,
+          2553,
+          2599,
+          2778,
+          2779,
+          2929,
+          2944
+        ],
+        "json.Unmarshal(": [
+          2028
+        ],
+        "ReverseProxy": [],
+        "ParseMultipartForm(": [],
+        "client.Do(": []
+      }
+    },
+    "web/web.go": {
+      "sha256": "04fffb94e4a82cd593def78bc66abe9dc61b13fcb1a03d18ef84028938cc49a2",
+      "references": {
+        "FormValue(": [],
+        "json.Unmarshal(": [],
+        "ReverseProxy": [],
+        "ParseMultipartForm(": [],
+        "client.Do(": []
+      }
+    },
+    "scrape/scrape.go": {
+      "sha256": "fe23ed30f0c3649f43c98feb3146ec82be26d4487e8e5609d1a06c91295092fb",
+      "references": {
+        "FormValue(": [],
+        "json.Unmarshal(": [],
+        "ReverseProxy": [],
+        "ParseMultipartForm(": [],
+        "client.Do(": [
+          871
+        ]
+      }
+    }
+  }
+}

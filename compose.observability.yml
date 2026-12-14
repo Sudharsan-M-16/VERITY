@@ -18,6 +18,9 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${VERITY_GRAFANA_PASSWORD:?required}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - ./infra/monitoring/datasource.yml:/etc/grafana/provisioning/datasources/verity.yml:ro

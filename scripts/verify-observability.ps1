@@ -123,7 +123,35 @@ networks:
         }
         if (!$scraped) { throw "Prometheus did not expose fourteen DONE events and one adjustment. $lastProbe. See $run" }
         $data | ConvertTo-Json -Depth 12 | Set-Content "$run/prometheus-result.json"
+        # Record only public component metadata. Never persist Grafana settings or credentials.
+        $plugins = foreach ($core in 1,0) {
+            $listed = Invoke-RestMethod "$grafana/api/plugins?core=$core" -Headers $admin -TimeoutSec 10
+            foreach ($plugin in $listed) {
+                if (!$plugin.id -or $plugin.enabled -isnot [bool]) { throw 'Invalid plugin inventory response' }
+                [pscustomobject]@{ id=$plugin.id; type=$plugin.type; core=[bool]$core
+                    enabled=$plugin.enabled; version=$plugin.info.version; signature=$plugin.signature }
+            }
+        }
+        if (!$plugins -or ($plugins | Group-Object id | Where-Object Count -ne 1)) {
+            throw 'Empty or overlapping plugin inventory'
+        }
+        $plugins | Sort-Object id | ConvertTo-Json | Set-Content "$run/plugins.json"
+        $enabled = @($plugins | Where-Object { $_.core -and $_.enabled } | ForEach-Object { $_.id })
+        if ($plugins | Where-Object { !$_.core }) {
+            throw 'Non-core Grafana plugin present. Review its provenance before qualification.'
+        }
+        $sources = Invoke-RestMethod "$grafana/api/datasources" -Headers $admin -TimeoutSec 10
+        if ($sources.Count -ne 1 -or $sources[0].type -cne 'prometheus' -or
+            $sources[0].uid -cne 'verity-prometheus' -or $sources[0].url.TrimEnd('/') -cne 'http://prometheus:9090') {
+            throw 'Unexpected monitoring datasource'
+        }
         $dashboard = Invoke-RestMethod "$grafana/api/dashboards/uid/verity-operations" -Headers $admin
+        foreach ($panel in $dashboard.dashboard.panels) {
+            if ($panel.type -cnotin $enabled -or $panel.datasource.type -cnotin $enabled -or
+                    $panel.datasource.uid -cne 'verity-prometheus') {
+                throw 'Panel has an unexpected datasource or plugin'
+            }
+        }
         if ($dashboard.dashboard.panels.Count -ne 8) { throw 'Grafana dashboard did not provision correctly' }
         $monitor = Basic 'monitor' $env:VERITY_MONITOR_PASSWORD
         $metrics = Invoke-WebRequest "$api/actuator/prometheus" -Headers $monitor
