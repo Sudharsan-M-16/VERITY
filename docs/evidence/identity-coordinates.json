@@ -1,0 +1,988 @@
+{
+  "image": "quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43",
+  "checked": "2026-12-14T14:01:00.356835+00:00",
+  "rows": [
+    {
+      "path": "lib/lib/deployment/org.graalvm.sdk.nativeimage-25.0.4.1.jar",
+      "sha256": "41d06072cede6c94485b23674b732d3b35aa3298119bfeef7c9064aeed858818",
+      "url": "https://repo.maven.apache.org/maven2/org/graalvm/sdk/nativeimage/25.0.4.1/nativeimage-25.0.4.1.jar",
+      "status": "MATCH",
+      "name": "org.graalvm.sdk:nativeimage",
+      "version": "25.0.4.1",
+      "pom_sha256": "18bae6bd3c6f287f56cf208135a99c2405abfaaecc36e0b07b23e4f7d8fa8dd9",
+      "direct_licenses": [
+        "Universal Permissive License, Version 1.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/deployment/org.graalvm.sdk.word-25.0.4.1.jar",
+      "sha256": "2f79df7f43d9dc47aead237e0028842a2b6f50debcaee4f239482eb3ab9c2492",
+      "url": "https://repo.maven.apache.org/maven2/org/graalvm/sdk/word/25.0.4.1/word-25.0.4.1.jar",
+      "status": "MATCH",
+      "name": "org.graalvm.sdk:word",
+      "version": "25.0.4.1",
+      "pom_sha256": "610e8d42419988a1718bd83c765df669fe2f89886b67de62c1140ea61bf9209e",
+      "direct_licenses": [
+        "Universal Permissive License, Version 1.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.github.ben-manes.caffeine.caffeine-3.2.4.jar",
+      "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224",
+      "url": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/caffeine/3.2.4/caffeine-3.2.4.jar",
+      "status": "MATCH",
+      "name": "com.github.ben-manes.caffeine:caffeine",
+      "version": "3.2.4",
+      "pom_sha256": "624ec9fc538e1a618964dfa9f8cf9344435607c58e45a818378e7a643d4e09b3",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.github.ben-manes.caffeine.jcache-3.2.4.jar",
+      "sha256": "4413eb044d9f37f89aa1067295e10041721d5b8ec79ded16480d36573efb415a",
+      "url": "https://repo.maven.apache.org/maven2/com/github/ben-manes/caffeine/jcache/3.2.4/jcache-3.2.4.jar",
+      "status": "MATCH",
+      "name": "com.github.ben-manes.caffeine:jcache",
+      "version": "3.2.4",
+      "pom_sha256": "b02e8ffb2820487d18697f95bef3ca2a1ffadd0b9116f6c8a0c4f5bb1146c3ac",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.google.protobuf.protobuf-java-4.35.0.jar",
+      "sha256": "400621a8f0aac52fab7ec88f492edd356f5a4355caa8f92028f217a8b5e4ac3b",
+      "url": "https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/4.35.0/protobuf-java-4.35.0.jar",
+      "status": "MATCH",
+      "name": "com.google.protobuf:protobuf-java",
+      "version": "4.35.0",
+      "pom_sha256": "252d59c1ad0ed9091286bf2a1c71c8bcf5d3b465113d270783a5274fb1186231",
+      "direct_licenses": [],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.h2database.h2-2.4.240.jar",
+      "sha256": "b5226b45e9a457b648986e1b248ded80e0a2d13dea63eb250901a287f30ab91f",
+      "url": "https://repo.maven.apache.org/maven2/com/h2database/h2/2.4.240/h2-2.4.240.jar",
+      "status": "HASH_MISMATCH",
+      "central_sha256": "29b70e427cc1c40cdc376283adbb0cc62853073797bb5fe5761f81fe73d57ce0",
+      "comparison": {
+        "matching_classes": 1066,
+        "differences": [
+          "META-INF/MANIFEST.MF",
+          "META-INF/native-image/reflect-config.json"
+        ],
+        "central_osv_sha256": "a0460b2895f6918d679db4ec8ceaa94dc85b501d9060c02839d05e919aac5e31",
+        "central_hits": []
+      }
+    },
+    {
+      "path": "lib/lib/main/com.mysql.mysql-connector-j-9.7.0.jar",
+      "sha256": "0353648eaa1c91e0f4020c959abf756bc866ffd583df22ae6b6f6e0cbd43eb44",
+      "url": "https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar",
+      "status": "MATCH",
+      "name": "com.mysql:mysql-connector-j",
+      "version": "9.7.0",
+      "pom_sha256": "aa6a26e1327f24a4d012a02e7849bf1832fb8bbd041bd0b8031156fd328fe4fe",
+      "direct_licenses": [
+        "The GNU General Public License, v2 with Universal FOSS Exception, v1.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.typesafe.config-1.4.7.jar",
+      "sha256": "85ae590d22465136e8776bf692d89b81486556bacd2c48aa0281f0c9c54fc044",
+      "url": "https://repo.maven.apache.org/maven2/com/typesafe/config/1.4.7/config-1.4.7.jar",
+      "status": "MATCH",
+      "name": "com.typesafe:config",
+      "version": "1.4.7",
+      "pom_sha256": "6964886140ac4573930ab0c881ef421d614d76092225473d4d5c0059be2e2bb1",
+      "direct_licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.webauthn4j.webauthn4j-core-0.30.3.RELEASE.jar",
+      "sha256": "22630b3a6d8d73483461e7eb10cef306f01ae9b8f4360bf77652db4f3c543e99",
+      "url": "https://repo.maven.apache.org/maven2/com/webauthn4j/webauthn4j-core/0.30.3.RELEASE/webauthn4j-core-0.30.3.RELEASE.jar",
+      "status": "MATCH",
+      "name": "com.webauthn4j:webauthn4j-core",
+      "version": "0.30.3.RELEASE",
+      "pom_sha256": "3bb7a2d4f9593789786d0e418ff21a628590e808a3296c550c8c1c6d2f8e1cf6",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/com.webauthn4j.webauthn4j-util-0.30.3.RELEASE.jar",
+      "sha256": "21720b52cca6fa0c5ccf5ace9d9061cc1ae7130ec169ed81cffa0def7ce4b6d2",
+      "url": "https://repo.maven.apache.org/maven2/com/webauthn4j/webauthn4j-util/0.30.3.RELEASE/webauthn4j-util-0.30.3.RELEASE.jar",
+      "status": "MATCH",
+      "name": "com.webauthn4j:webauthn4j-util",
+      "version": "0.30.3.RELEASE",
+      "pom_sha256": "d8c95c95f2d7ac8877bcef20ffe81cd96d4ce72791a5b077f039c90f9fadc691",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/info.picocli.picocli-4.7.7.jar",
+      "sha256": "f86e30fffd10d2b13b8caa8d4b237a7ee61f2ffccf5b1941de718b765d235bf8",
+      "url": "https://repo.maven.apache.org/maven2/info/picocli/picocli/4.7.7/picocli-4.7.7.jar",
+      "status": "MATCH",
+      "name": "info.picocli:picocli",
+      "version": "4.7.7",
+      "pom_sha256": "1b18d363134df66631d2b9f7475068d734225ba389cdf9082a1bd8bda90d57d3",
+      "direct_licenses": [
+        "The Apache Software License, version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-api-1.81.0.jar",
+      "sha256": "3e6a659ba3edcdac730c857b27725e2e4d985c2241055e8326eb4fe0f9573d53",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-api/1.81.0/grpc-api-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-api",
+      "version": "1.81.0",
+      "pom_sha256": "2d023f8d66113ca664916ccc816edf36a7d1ec2b70258da2a0413d39e5a69c6c",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-context-1.81.0.jar",
+      "sha256": "05de695306f90ded01d41b083b7500eb13dc53763097ac8c5b0264842df06679",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-context/1.81.0/grpc-context-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-context",
+      "version": "1.81.0",
+      "pom_sha256": "9479eccbba26ce345aa6a2fbc37f9fd0d862c72072022a85a8be4e075a7e07a6",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-core-1.81.0.jar",
+      "sha256": "3ffe1a91dedf0603269ce597469bf82f93477b12968a9e0d80fbd407e5ba6e99",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.81.0/grpc-core-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-core",
+      "version": "1.81.0",
+      "pom_sha256": "0f6d5cce5505d66428398544fb5d49ee80922ac0256ecc82fe25c9a9772540e6",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-netty-1.81.0.jar",
+      "sha256": "d76542efc61631ff23dcf0790edfe5bb02eea286d4f974a80f3d2be38cb90cd0",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.81.0/grpc-netty-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-netty",
+      "version": "1.81.0",
+      "pom_sha256": "4e77a9a6bdf401a0288a5e75394e9f37308cc744b9899c7a6260e277b2759115",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-protobuf-1.81.0.jar",
+      "sha256": "d274af74b76a7846194e0279708d48900c19070f069241a4034bacd42918df1d",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.81.0/grpc-protobuf-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-protobuf",
+      "version": "1.81.0",
+      "pom_sha256": "5d22d4230b7e02fbc1cbe00500bf9820f8eb93fbcd6fee7ea40aaff540c8e39e",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-protobuf-lite-1.81.0.jar",
+      "sha256": "1bf6294b09925cc6aa82b1fd8750650010e45e0c88972670bdc3135c74aaab4c",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf-lite/1.81.0/grpc-protobuf-lite-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-protobuf-lite",
+      "version": "1.81.0",
+      "pom_sha256": "63351218adc1508c2852c768da10fc5926b893470ee19ecc495ecb9c393bdea4",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-stub-1.81.0.jar",
+      "sha256": "963e75cc63c3659ee8e4cb956436cefdd511761f4e85a674caeeb3052744e39d",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.81.0/grpc-stub-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-stub",
+      "version": "1.81.0",
+      "pom_sha256": "3d4b0371b3bba374ca59dc54934f025ebd2bb16b241a735ebf5e0899bccc463f",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.grpc.grpc-util-1.81.0.jar",
+      "sha256": "5ef3f554329ebc18b7ca65de15289acf723a26b8c0bd4e502f41e41abe5a347f",
+      "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-util/1.81.0/grpc-util-1.81.0.jar",
+      "status": "MATCH",
+      "name": "io.grpc:grpc-util",
+      "version": "1.81.0",
+      "pom_sha256": "46ef13b34cf3a834ac4f687665568409c1e9c81154b2485bda0bcaac1617ce4e",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.micrometer.micrometer-commons-1.17.1.jar",
+      "sha256": "f2cee6ef046e72eec8128474c7f58c6217173b45ae373c30de0289f2a56ab0fd",
+      "url": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.17.1/micrometer-commons-1.17.1.jar",
+      "status": "MATCH",
+      "name": "io.micrometer:micrometer-commons",
+      "version": "1.17.1",
+      "pom_sha256": "fbe9f83528b2779be9db1a1fb37e41684de24835af6558aaf25d73723d41da5f",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.micrometer.micrometer-core-1.17.1.jar",
+      "sha256": "9ca47dfa831409b40253c8dc98c17b9d3e050ebbde4d1543c5521dca2b95ad56",
+      "url": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-core/1.17.1/micrometer-core-1.17.1.jar",
+      "status": "MATCH",
+      "name": "io.micrometer:micrometer-core",
+      "version": "1.17.1",
+      "pom_sha256": "f4d9d9500382022c56f3f7ef9470eb4edf2a5b90e06a21212115e49a4db602af",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.micrometer.micrometer-observation-1.17.1.jar",
+      "sha256": "eb34f0cd84a879393ae5c21160fc06385ccdc74f36a4d1e31b199f59acfdaf71",
+      "url": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.17.1/micrometer-observation-1.17.1.jar",
+      "status": "MATCH",
+      "name": "io.micrometer:micrometer-observation",
+      "version": "1.17.1",
+      "pom_sha256": "af6167ebad3cf1c2eef590a5e567d5342245b8aa2b0ded93ca04fffc466225cc",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.micrometer.micrometer-registry-prometheus-simpleclient-1.17.1.jar",
+      "sha256": "06cb870d217e1a65cd42d4f98f23eea4fd5d32d35f75f5f48b27484747626daa",
+      "url": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-registry-prometheus-simpleclient/1.17.1/micrometer-registry-prometheus-simpleclient-1.17.1.jar",
+      "status": "MATCH",
+      "name": "io.micrometer:micrometer-registry-prometheus-simpleclient",
+      "version": "1.17.1",
+      "pom_sha256": "9bc8a1fcf9d01cf90047275e360ba155782a4c4d1037c2df7be6f50cb775fe04",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-apache-httpclient-4.3-2.28.1-alpha.jar",
+      "sha256": "bdb0e24c2c346f3101f3b9b7bd6919343876ad627903e0642cf3a3dca3f4bde2",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-apache-httpclient-4.3/2.28.1-alpha/opentelemetry-apache-httpclient-4.3-2.28.1-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-apache-httpclient-4.3",
+      "version": "2.28.1-alpha",
+      "pom_sha256": "67f851516ed42c7a6dd28056780dd21fdaf668fea0e60678a6b57210e1c67fc4",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-instrumentation-annotations-2.28.1.jar",
+      "sha256": "76f3be2f490cf846c4a0fae03e5ec21fbcdc6d5617c54b1e0b4f8c8768f0cea4",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-instrumentation-annotations/2.28.1/opentelemetry-instrumentation-annotations-2.28.1.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations",
+      "version": "2.28.1",
+      "pom_sha256": "7ce13c935562d8a0b9325e103d346a0ea906fd91dac546f0bd6000f1f1d95173",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-instrumentation-annotations-support-2.28.1-alpha.jar",
+      "sha256": "725a6f9c201fc3f30c09bc84416501378908d764b88ca84a4e5caacb118e9bc2",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-instrumentation-annotations-support/2.28.1-alpha/opentelemetry-instrumentation-annotations-support-2.28.1-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations-support",
+      "version": "2.28.1-alpha",
+      "pom_sha256": "bd3e18114b587853c2bd5537c609bfc992d0252a25680680bd041570f7dbb413",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-instrumentation-api-2.28.1.jar",
+      "sha256": "f4f82a26dc391cd8b9db32046aa6fe01e2d53d9f1f31fc7c7f47ee21b77f2a62",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-instrumentation-api/2.28.1/opentelemetry-instrumentation-api-2.28.1.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-api",
+      "version": "2.28.1",
+      "pom_sha256": "5c606787c764ed0aef4bdbe829f26c6d3a53be40e9b5661c85c5a9af3c31d26b",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-instrumentation-api-incubator-2.28.1-alpha.jar",
+      "sha256": "78ad66aba5c5de53634205775bd44095e17232cf2b247622d0a9e6bf20293f1c",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-instrumentation-api-incubator/2.28.1-alpha/opentelemetry-instrumentation-api-incubator-2.28.1-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-instrumentation-api-incubator",
+      "version": "2.28.1-alpha",
+      "pom_sha256": "ea7df311e7a1af467192c4ef665b1912464c6949bf9305d4891bc60de6c3ab6c",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-jdbc-2.28.1-alpha.jar",
+      "sha256": "7b03a3edbe77f93f5b5e762e62c6f54ecc2c92c4e02bbcb481f830bc6acda805",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-jdbc/2.28.1-alpha/opentelemetry-jdbc-2.28.1-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-jdbc",
+      "version": "2.28.1-alpha",
+      "pom_sha256": "d92166703a73c12d7380512a381232001b4a746375b2651927d088cf89902bb0",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-micrometer-1.5-2.28.1-alpha.jar",
+      "sha256": "2772e49ec885c8d7ac159b84ace43e64a5b97cc0f2211c15a9b1a4dd2708f606",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-micrometer-1.5/2.28.1-alpha/opentelemetry-micrometer-1.5-2.28.1-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-micrometer-1.5",
+      "version": "2.28.1-alpha",
+      "pom_sha256": "0a886ddff8c435b7f4812be6fdf5d62809884e1b253b70dd37f2400e073fab32",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.instrumentation.opentelemetry-runtime-telemetry-2.28.1-alpha.jar",
+      "sha256": "98254e3b412e8fdf72e6fc3b631d6eef31ad01739422d82e8b1573e3694e57a2",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/instrumentation/opentelemetry-runtime-telemetry/2.28.1-alpha/opentelemetry-runtime-telemetry-2.28.1-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry",
+      "version": "2.28.1-alpha",
+      "pom_sha256": "63c727ac49db4e56e2fe2a02588b3fe68c6da5caa420b309ddec47b4581b7a73",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-api-1.62.0.jar",
+      "sha256": "d58143928c049233653e6bf1282ff8a767ebdd5e6a82b3f336158c30e40b431d",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-api/1.62.0/opentelemetry-api-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-api",
+      "version": "1.62.0",
+      "pom_sha256": "6d69339f6ac9afe87be1e018597bf088b9fe53194de7bd30c69a4d905954004a",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": [
+        "GHSA-ccrj-gw8r-854m"
+      ]
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-api-incubator-1.62.0-alpha.jar",
+      "sha256": "6b8dbe21aea973896555c65e94de694ff73f788bdf47c712f8b2267a57b5d0d8",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-api-incubator/1.62.0-alpha/opentelemetry-api-incubator-1.62.0-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-api-incubator",
+      "version": "1.62.0-alpha",
+      "pom_sha256": "3214a6e3217986e52f6e1f48cd24471e58d1722e091f62777ca2b2415a659325",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-common-1.62.0.jar",
+      "sha256": "d6310bebde67d65c1519696728d8604005315ed08ab14071956fc0826fd71815",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-common/1.62.0/opentelemetry-common-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-common",
+      "version": "1.62.0",
+      "pom_sha256": "b8cc3e8e671f7e8e3c52837eb00b71d4b891be4f49c78043e7146865e0a66600",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-context-1.62.0.jar",
+      "sha256": "8ec86c3609222b9b6307bf40154c1f1c288d1f18ada0155409e7797adbdbe517",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-context/1.62.0/opentelemetry-context-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-context",
+      "version": "1.62.0",
+      "pom_sha256": "c37a9d7e220a2747c91bdaaa9648c8998315f2829d4aa01ef411fe1227d196ba",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-exporter-common-1.62.0.jar",
+      "sha256": "50f84b5b58048f69bd684ec874413944209995e01c177200555c151dabfe1ec9",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-exporter-common/1.62.0/opentelemetry-exporter-common-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-exporter-common",
+      "version": "1.62.0",
+      "pom_sha256": "11a37162886ef902e03c0d676f6d2a76283c18decb85b6f4e67f30eb648a6967",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-exporter-otlp-1.62.0.jar",
+      "sha256": "59df47fdc4bef6866ed39eb6a04892c68e28d7938eaeaa21801ac5dd2dcb0d65",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-exporter-otlp/1.62.0/opentelemetry-exporter-otlp-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-exporter-otlp",
+      "version": "1.62.0",
+      "pom_sha256": "0f34debd061f5bb71bbc4a9f1bd08b7edb671db81902375ed70f7fbdb3751b2f",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-exporter-otlp-common-1.62.0.jar",
+      "sha256": "79eaaaf044df15209ee1461b668f7c93547734a793d6cf6ad5e57290d3f8c0ea",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-exporter-otlp-common/1.62.0/opentelemetry-exporter-otlp-common-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-exporter-otlp-common",
+      "version": "1.62.0",
+      "pom_sha256": "4fdc493859fe57bc678ceb459dde532adf4b2a84c8f6eeb1301b4c22f9f3cb22",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-1.62.0.jar",
+      "sha256": "99d421ea0e5a1ca8e45cb67f1d5db7f0e8a718dd55eeb86c1323597e1f10aed3",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk/1.62.0/opentelemetry-sdk-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk",
+      "version": "1.62.0",
+      "pom_sha256": "868ccd347afd902dce8f2fd0b729540dcd9dc471463d924e5812c984b4463767",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-common-1.62.0.jar",
+      "sha256": "bf9d13df9a50e49a5db664ba8ebfad79f73f03219d2ac6f6709d432f6896eba0",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-common/1.62.0/opentelemetry-sdk-common-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk-common",
+      "version": "1.62.0",
+      "pom_sha256": "51022bc77fed54d166f6a7f29ec9e235cadd341cccb70b390cd0534a2607d9d5",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-extension-autoconfigure-1.62.0.jar",
+      "sha256": "4165984bdc3261486918a55815ae57d5e75ba08730d1e1ccf97908720659b619",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure/1.62.0/opentelemetry-sdk-extension-autoconfigure-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure",
+      "version": "1.62.0",
+      "pom_sha256": "7d31d96cedd11309f0b7918c1a3dacb3a192ec4cc493ca9ad2875e6e151c5311",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-extension-autoconfigure-spi-1.62.0.jar",
+      "sha256": "220c22bcf420faae59b7225c789f572eaa22e7af2304d55508aaf2a3efcfecf8",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure-spi/1.62.0/opentelemetry-sdk-extension-autoconfigure-spi-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi",
+      "version": "1.62.0",
+      "pom_sha256": "97086d950590f90995a5fa9a2eabff89b6369c1cb9c12d8fa4e833779d03816a",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-logs-1.62.0.jar",
+      "sha256": "51c94329bc8e335ed79027d29d49c075c11b91b39e48679edf590e784a392406",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-logs/1.62.0/opentelemetry-sdk-logs-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk-logs",
+      "version": "1.62.0",
+      "pom_sha256": "7ebb00daf414332e8d52c19ca96356a878956d3072d40c504af0455ff968acda",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-metrics-1.62.0.jar",
+      "sha256": "50b057fbf063f6801f623212f4b51b6a3fefc77837314a1316b2f54894c8b5d4",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-metrics/1.62.0/opentelemetry-sdk-metrics-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk-metrics",
+      "version": "1.62.0",
+      "pom_sha256": "d30113f1da2db379c3b6efd15df164d76c564e9a4e68c36518dbbc485b12250d",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.opentelemetry-sdk-trace-1.62.0.jar",
+      "sha256": "fb6c0953b229a6da1db813135ae11a621bf9da56b7356c1e93049ed4b088c232",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/opentelemetry-sdk-trace/1.62.0/opentelemetry-sdk-trace-1.62.0.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry:opentelemetry-sdk-trace",
+      "version": "1.62.0",
+      "pom_sha256": "8f6f114878b36090c65b10bfe575d9e84890fd35da33840d746a38bfbc93b931",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.semconv.opentelemetry-semconv-1.41.1.jar",
+      "sha256": "636ad7dac093d22fb84bf8d928ef836694f2d63c92d72b3df21b86002e8becef",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/semconv/opentelemetry-semconv/1.41.1/opentelemetry-semconv-1.41.1.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.semconv:opentelemetry-semconv",
+      "version": "1.41.1",
+      "pom_sha256": "9f86b14641b264fc54b7483243e9195ea4d7fd0a795676af20dc330ad37c39de",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.opentelemetry.semconv.opentelemetry-semconv-incubating-1.40.0-alpha.jar",
+      "sha256": "b73e725e970e3120670d3e64b8ff058fba495b0e8040b259b50dd38e030380e4",
+      "url": "https://repo.maven.apache.org/maven2/io/opentelemetry/semconv/opentelemetry-semconv-incubating/1.40.0-alpha/opentelemetry-semconv-incubating-1.40.0-alpha.jar",
+      "status": "MATCH",
+      "name": "io.opentelemetry.semconv:opentelemetry-semconv-incubating",
+      "version": "1.40.0-alpha",
+      "pom_sha256": "ab56de85b82d462ddc4f4bcf742460f12f3112957161cfa90d76b8b093409987",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.perfmark.perfmark-api-0.27.0.jar",
+      "sha256": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6",
+      "url": "https://repo.maven.apache.org/maven2/io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.jar",
+      "status": "MATCH",
+      "name": "io.perfmark:perfmark-api",
+      "version": "0.27.0",
+      "pom_sha256": "22c175c2c1823667630c84e73225767f5970492d8e6cbffb81a6575dba472d26",
+      "direct_licenses": [
+        "Apache 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.reactivex.rxjava3.rxjava-3.1.12.jar",
+      "sha256": "1808a433ef55dcc2965523e512ab914a5d0d727228a2683ed7559d7cccf44e37",
+      "url": "https://repo.maven.apache.org/maven2/io/reactivex/rxjava3/rxjava/3.1.12/rxjava-3.1.12.jar",
+      "status": "MATCH",
+      "name": "io.reactivex.rxjava3:rxjava",
+      "version": "3.1.12",
+      "pom_sha256": "72126bafb80a12c7b558524d091923e69612383c4741acb7e00c35c9b0546b34",
+      "direct_licenses": [
+        "The Apache Software License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/io.setl.rdf-urdna-1.1.jar",
+      "sha256": "c57a2ae551bd301f84faf1010251d96510a40e2b00d883e86cdd2d0dfa6f01ae",
+      "url": "https://repo.maven.apache.org/maven2/io/setl/rdf-urdna/1.1/rdf-urdna-1.1.jar",
+      "status": "MATCH",
+      "name": "io.setl:rdf-urdna",
+      "version": "1.1",
+      "pom_sha256": "03d36dbbb3feeb51c9862a0383a1bf24c9ef23fdcc33e21a3e2de203113f385d",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/net.java.dev.jna.jna-5.8.0.jar",
+      "sha256": "930273cc1c492f25661ea62413a6da3fd7f6e01bf1c4dcc0817fc8696a7b07ac",
+      "url": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.8.0/jna-5.8.0.jar",
+      "status": "MATCH",
+      "name": "net.java.dev.jna:jna",
+      "version": "5.8.0",
+      "pom_sha256": "5e53d8e637f93b83014e2302fb7e63fd7b83ab000a7f794aa340020ffb880d4a",
+      "direct_licenses": [
+        "LGPL, version 2.1",
+        "Apache License v2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.bouncycastle.bcpkix-jdk18on-1.86.jar",
+      "sha256": "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7",
+      "url": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.86/bcpkix-jdk18on-1.86.jar",
+      "status": "MATCH",
+      "name": "org.bouncycastle:bcpkix-jdk18on",
+      "version": "1.86",
+      "pom_sha256": "44989844fb17b39eb08eabeaf81e1fd16ac50c994d5c02119f891220c3ac5878",
+      "direct_licenses": [
+        "Bouncy Castle Licence"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.bouncycastle.bcprov-jdk18on-1.86.jar",
+      "sha256": "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",
+      "url": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.86/bcprov-jdk18on-1.86.jar",
+      "status": "MATCH",
+      "name": "org.bouncycastle:bcprov-jdk18on",
+      "version": "1.86",
+      "pom_sha256": "970b70cb75a184639b6fb9ba3c465aca6a4e1a5f3fff4d65ce8574b2fd79ef38",
+      "direct_licenses": [
+        "Bouncy Castle Licence"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.bouncycastle.bcutil-jdk18on-1.86.jar",
+      "sha256": "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f",
+      "url": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcutil-jdk18on/1.86/bcutil-jdk18on-1.86.jar",
+      "status": "MATCH",
+      "name": "org.bouncycastle:bcutil-jdk18on",
+      "version": "1.86",
+      "pom_sha256": "2209b3e5d1eb2bb3c593b824c1b8f142b05dea8e9df7400b0f33f2b91a0741fa",
+      "direct_licenses": [
+        "Bouncy Castle Licence"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.freemarker.freemarker-2.3.35.jar",
+      "sha256": "0fac87dddd78f1223139e8ef88e819c7f483c0a3835cdf5982ad5e4576d1d896",
+      "url": "https://repo.maven.apache.org/maven2/org/freemarker/freemarker/2.3.35/freemarker-2.3.35.jar",
+      "status": "MATCH",
+      "name": "org.freemarker:freemarker",
+      "version": "2.3.35",
+      "pom_sha256": "f6fdf883234817798790ecd924fc0d05c0c3e20151c9fdbc70194a5dc1bf3636",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.hibernate.models.hibernate-models-1.1.2.jar",
+      "sha256": "d683d70e2592b23c5f2fbc3510d2e087aa61f2ac399a9090b941a1a42d3f3a98",
+      "url": "https://repo.maven.apache.org/maven2/org/hibernate/models/hibernate-models/1.1.2/hibernate-models-1.1.2.jar",
+      "status": "MATCH",
+      "name": "org.hibernate.models:hibernate-models",
+      "version": "1.1.2",
+      "pom_sha256": "8a8be4db17088fefd00bc8f91f06de442ba47ba2761ab0c5a3a8d900cbd3c180",
+      "direct_licenses": [
+        "Apache License Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.hibernate.orm.hibernate-community-dialects-7.4.9.Final.jar",
+      "sha256": "f7b117dbdb0233736fb8efe6d4372f496b8ae0ff9052c4635c1a2d6aaf37c494",
+      "url": "https://repo.maven.apache.org/maven2/org/hibernate/orm/hibernate-community-dialects/7.4.9.Final/hibernate-community-dialects-7.4.9.Final.jar",
+      "status": "MATCH",
+      "name": "org.hibernate.orm:hibernate-community-dialects",
+      "version": "7.4.9.Final",
+      "pom_sha256": "bc0d226413e46dbfd7f1bfef328b4ed265879696670f403ac8219de427c999af",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.hibernate.orm.hibernate-core-7.4.9.Final.jar",
+      "sha256": "0e460f689c4c642c040182a844ad844316775198f330b9888db392de32f3b520",
+      "url": "https://repo.maven.apache.org/maven2/org/hibernate/orm/hibernate-core/7.4.9.Final/hibernate-core-7.4.9.Final.jar",
+      "status": "MATCH",
+      "name": "org.hibernate.orm:hibernate-core",
+      "version": "7.4.9.Final",
+      "pom_sha256": "e65bbc1701bbc4423b3191e6710df6fd05988e5cb370ed11076e5794eedefdda",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.hibernate.orm.hibernate-graalvm-7.4.9.Final.jar",
+      "sha256": "c59749b711ce13a26c032ca8920330641b141e017a452f93ac02dd242ea62289",
+      "url": "https://repo.maven.apache.org/maven2/org/hibernate/orm/hibernate-graalvm/7.4.9.Final/hibernate-graalvm-7.4.9.Final.jar",
+      "status": "MATCH",
+      "name": "org.hibernate.orm:hibernate-graalvm",
+      "version": "7.4.9.Final",
+      "pom_sha256": "12be382c0c28e8c0d9e4a44c5e10651cb938ef3fb06b7ca78e056535c29b03c5",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.hibernate.orm.hibernate-jcache-7.4.9.Final.jar",
+      "sha256": "afe1f701b7f946df679a2aeed3f7eab6347864263a72ce0cac95396c800ca592",
+      "url": "https://repo.maven.apache.org/maven2/org/hibernate/orm/hibernate-jcache/7.4.9.Final/hibernate-jcache-7.4.9.Final.jar",
+      "status": "MATCH",
+      "name": "org.hibernate.orm:hibernate-jcache",
+      "version": "7.4.9.Final",
+      "pom_sha256": "5147f1b57ff09685d81ab5d24c6a823882ac778d70d21f95d8d2270713a65c63",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.jspecify.jspecify-1.0.0.jar",
+      "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+      "url": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+      "status": "MATCH",
+      "name": "org.jspecify:jspecify",
+      "version": "1.0.0",
+      "pom_sha256": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.liquibase.liquibase-core-4.33.0.jar",
+      "sha256": "729691fdd26761f6264e4332a6a657e907c626863da8b4a0bf3bd22dbeebdc6b",
+      "url": "https://repo.maven.apache.org/maven2/org/liquibase/liquibase-core/4.33.0/liquibase-core-4.33.0.jar",
+      "status": "MATCH",
+      "name": "org.liquibase:liquibase-core",
+      "version": "4.33.0",
+      "pom_sha256": "d2184e4217ac8271b505a6b1aeb8b3167bed075581234b108ab8ab2889add4aa",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.openjdk.nashorn.nashorn-core-15.4.jar",
+      "sha256": "6f816e84dfd63a81d4eaa7829c08337bbaff3ec683ff3bf6bbd90d017a00dc6f",
+      "url": "https://repo.maven.apache.org/maven2/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar",
+      "status": "MATCH",
+      "name": "org.openjdk.nashorn:nashorn-core",
+      "version": "15.4",
+      "pom_sha256": "69a9f7b9e47eccf47bbcee721ad4fb039ca7d9b650174e6d8602aadb77e5ac23",
+      "direct_licenses": [
+        "GPL v2 with the Classpath exception"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.osgi.org.osgi.namespace.extender-1.0.1.jar",
+      "sha256": "93d798bde7fa760961408c8a10a965ca7ba1dbf98a3a706c86d8290f528ad519",
+      "url": "https://repo.maven.apache.org/maven2/org/osgi/org.osgi.namespace.extender/1.0.1/org.osgi.namespace.extender-1.0.1.jar",
+      "status": "MATCH",
+      "name": "org.osgi:org.osgi.namespace.extender",
+      "version": "1.0.1",
+      "pom_sha256": "5ef72894a9a31ad4226c61dc4a105f9b75672d3d41ce3aca5e89a7d691e00283",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.osgi.org.osgi.util.function-1.0.0.jar",
+      "sha256": "4ff9329012c01a0c69c05721a6bd0b910d40a0d32108284e59c1a6215cee7a43",
+      "url": "https://repo.maven.apache.org/maven2/org/osgi/org.osgi.util.function/1.0.0/org.osgi.util.function-1.0.0.jar",
+      "status": "MATCH",
+      "name": "org.osgi:org.osgi.util.function",
+      "version": "1.0.0",
+      "pom_sha256": "feb30379e8de70d802b735aac3c15abde3ffb38a4fee7d829ea15039f6a6b0f2",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.osgi.org.osgi.util.promise-1.0.0.jar",
+      "sha256": "7d619c925716f21ae17654529543d00ea56810784040f6ed8c6d6f901526ee67",
+      "url": "https://repo.maven.apache.org/maven2/org/osgi/org.osgi.util.promise/1.0.0/org.osgi.util.promise-1.0.0.jar",
+      "status": "MATCH",
+      "name": "org.osgi:org.osgi.util.promise",
+      "version": "1.0.0",
+      "pom_sha256": "b4d70a94ad2a062baae6558d1cd1b684bd7a23c137222e6d0e4aef4e6550f245",
+      "direct_licenses": [
+        "Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.ow2.asm.asm-9.10.1.jar",
+      "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+      "status": "MATCH",
+      "name": "org.ow2.asm:asm",
+      "version": "9.10.1",
+      "pom_sha256": "e1b1c3832ca3ac0a9e563c405f4c760118b5556a4920daee14058886197e094d",
+      "direct_licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.ow2.asm.asm-analysis-9.10.1.jar",
+      "sha256": "dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+      "status": "MATCH",
+      "name": "org.ow2.asm:asm-analysis",
+      "version": "9.10.1",
+      "pom_sha256": "534fbb85f643c2330691e92652ec40dd497b4f279ef13d829d85858905d33ba3",
+      "direct_licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.ow2.asm.asm-commons-9.10.1.jar",
+      "sha256": "6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+      "status": "MATCH",
+      "name": "org.ow2.asm:asm-commons",
+      "version": "9.10.1",
+      "pom_sha256": "ceb2c43f3a273db88af8652d89ed6312f3e91a1a1e0ffc6f7823169278cf795c",
+      "direct_licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.ow2.asm.asm-tree-9.10.1.jar",
+      "sha256": "3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+      "status": "MATCH",
+      "name": "org.ow2.asm:asm-tree",
+      "version": "9.10.1",
+      "pom_sha256": "963eebdea6e2e1ff25c9068b64a238e1585c99f8acd455595ac159a7f52b6c41",
+      "direct_licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.ow2.asm.asm-util-9.10.1.jar",
+      "sha256": "1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c",
+      "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+      "status": "MATCH",
+      "name": "org.ow2.asm:asm-util",
+      "version": "9.10.1",
+      "pom_sha256": "fcea2bad7868ed18949a2e71c40cf26de1516d16440e63f585c3e05d285c0d2b",
+      "direct_licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.postgresql.postgresql-42.7.13.jar",
+      "sha256": "6e0e4cc2d8cae902084f8a2b18728b073a6fd9d1f87c9d8bff8f298c18185b93",
+      "url": "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.13/postgresql-42.7.13.jar",
+      "status": "MATCH",
+      "name": "org.postgresql:postgresql",
+      "version": "42.7.13",
+      "pom_sha256": "3957417ecaee342521b61310fdc21bd37fcb8bba3f7547ece9b78fd03cd53f26",
+      "direct_licenses": [
+        "BSD-2-Clause"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.reactivestreams.reactive-streams-1.0.4.jar",
+      "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+      "url": "https://repo.maven.apache.org/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+      "status": "MATCH",
+      "name": "org.reactivestreams:reactive-streams",
+      "version": "1.0.4",
+      "pom_sha256": "54ba23d87a2d438540c99ef8794a0856fc573a256b498678283c3c67ef18ada8",
+      "direct_licenses": [
+        "MIT-0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/lib/main/org.twitter4j.twitter4j-core-4.1.2.jar",
+      "sha256": "72602281c06d97e92c63ce84bd93d007642fa0bff852f63df12fd123b990b1f2",
+      "url": "https://repo.maven.apache.org/maven2/org/twitter4j/twitter4j-core/4.1.2/twitter4j-core-4.1.2.jar",
+      "status": "MATCH",
+      "name": "org.twitter4j:twitter4j-core",
+      "version": "4.1.2",
+      "pom_sha256": "56184132943af3bdc114f21173b89e69c8ccaa58f6181a3fbd1d60f7126ba346",
+      "direct_licenses": [
+        "The Apache License, Version 2.0"
+      ],
+      "advisories": []
+    },
+    {
+      "path": "lib/quarkus-run.jar",
+      "sha256": "913201b80ff399909a07cfd06fef15d8a86c7e182cd3cd8da5df663af7b0d8ae",
+      "status": "NO_COORDINATE"
+    },
+    {
+      "path": "lib/quarkus/generated-bytecode.jar",
+      "sha256": "16b1719f2540016d719a0693638108e58dfee3fa13c3b46d2db3dca5b57a5ff0",
+      "status": "NO_COORDINATE"
+    },
+    {
+      "path": "lib/quarkus/transformed-bytecode.jar",
+      "sha256": "e370cee01e24b9224ba377dc73428313bdfd270b42f7bcd314dfafb0ec4f8bf3",
+      "status": "NO_COORDINATE"
+    }
+  ],
+  "osv_sha256": "4ac75d76534b65e286006cd927c55a972cce637ac2db34f793249e13b247e274"
+}
