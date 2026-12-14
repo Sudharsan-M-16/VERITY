@@ -94,3 +94,5 @@ V22-C partial at application 5debe80. [Nested library inventory](evidence/5debe8
 V26-A VERIFIED_LOCALLY at d6a88b6. Stock six-slot saturation, 10 verified storage retries, all 3,650 events drained and eight zero-violation checks. [Limits](RESEARCH.md#bounded-connection-pressure-at-d6a88b6).
 
 V25-A VERIFIED_LOCALLY at 1bb5c42. Both worked exports passed and all ten reversal, ownership, currency and visibility mutations failed verification as intended. Scope is the exported scenarios. See [candidate](RELEASE-CANDIDATE.md).
+
+V22-D and V27-A VERIFIED_LOCALLY in the [portable fixture](EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair). Both pair smokes passed and all eight local alert rules passed. Recovery readiness uses separate drill probes. Human reproduction, host loss and paging remain outside this result.

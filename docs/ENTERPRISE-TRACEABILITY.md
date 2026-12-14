@@ -82,3 +82,5 @@ V24-A links the [read-only retention check](../verify/retention.py) to [positive
 V26-A connects scripts/run-container-workload.ps1 -PoolPressure to bench/tenant_evidence.py and verify/test_tenant_pacing.py. The [trial](evidence/2026-12-14-pressure-123.json) retains both tenant digests and timings.
 
 V25-A at 1bb5c42 uses VerityPostgresIT exports and verify/governance_mutations.py. V20-A [controller coverage](API-COVERAGE.md) is static. Check it with python -m verify.api_matrix.
+
+V22-D and V27-A map scripts/build-service-pair.sh, scripts/verify-observability.ps1, scripts/check-alerts.sh and verify/recovery_drill.py to the [local qualification record](RELEASE-CANDIDATE.md#fresh-derivative-evidence).

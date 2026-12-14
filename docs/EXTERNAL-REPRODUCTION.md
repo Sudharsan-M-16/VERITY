@@ -72,3 +72,27 @@ An external reviewer should record the revision, command, environment, counts, c
 3. Check workflow triggers, runner, quota and spending limits. Require separate authorization for publication and hosted execution. If authorized and permitted by protections, use only a fast-forward to main through verity or the required reviewed merge process. Compare the resulting SHA with a separate git ls-remote lookup. Do not bypass reviews. Keep execution local whenever incremental cost is uncertain.
 4. For an authorized approval rehearsal, dispatch release.yml on protected main. Capture URL, exact SHA, reviewer, job exits, artifacts and elapsed time. It records approval only. Deployment requires separate authorization, a trusted signer, protected credentials, independent signature verification and the [rollback procedure](design/enterprise-staging.md).
 5. Assign independent people to the engineering, accounting, security and usability worksheets above. Schedule an independent host and record the restore result. The owner demonstrates a failure diagnosis and defends the transaction boundaries without assistance. None of these steps is attested by this checklist.
+
+## Rebuild the patched service pair
+
+Use a clean LF checkout, Linux amd64, Fedora WSL with Docker BuildKit, network access to the pinned registries and signed apt repositories, and the release application built per [candidate](RELEASE-CANDIDATE.md). The wrappers require PowerShell 7. Do not use a retained cluster. Run the following from the repository root in WSL.
+
+```sh
+sh scripts/build-service-pair.sh
+sh scripts/check-alerts.sh
+```
+
+Keep the printed .local/service-pair directory. Both builds use --pull and --no-cache. Base manifests use SHA-256 and apt verifies signed release metadata. The database uses live Debian security with exact pins, so missing packages must stop the build. Grafana uses the dated Ubuntu snapshot. Review changes to base digest, keyrings, repository date and full package lists before changing the [expected inventories](evidence/2026-12-14-service-pair/). Columns are binary, binary version, source and source version. A new local Docker ID can differ even for an identical list. Do not trust a checksum shipped alongside a directory from an unknown party. Review the source revision first.
+
+In PowerShell replace the directory and reviewed application image ID with the local results. Use unused ports. Check each exit.
+
+```powershell
+$pair='.local/service-pair.vko6CYTF'
+$db=(Get-Content "$pair/postgres.id" -Raw).Trim()
+$grafana=(Get-Content "$pair/grafana.id" -Raw).Trim()
+pwsh -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.127.0/24 -ApiPort 58427 -GrafanaPort 53427 -ApplicationImage sha256:da2b4c9cbf4f0e841825d455de80bdfd23b91405bcc53f49490dfb278286f54b -DatabaseImage $db -GrafanaImage $grafana
+```
+
+The wrapper pins each image by ID, uses never-pull for these services, checks actual running identities and stops the isolated project. Expect 14 completions, one adjustment, eight panels, auditor denial and eight zero SQL counts. Inspect images.txt, metric-samples.txt and sql-invariants.txt locally. Keep monitor-password private. A missing required series or changed image identity fails the fixture.
+
+Build the 59b7160 rollback image too before running the recovery command from the candidate document with the newly inspected database ID. Use an unused recovery subnet. For service rollback rerun the smoke on a fresh project using the previously reviewed pair of IDs. For populated recovery first fence writers, preserve the original data and verify a compatible restore on an isolated volume with receipt and posting checks. Never point a downgraded image at a retained volume. Neither script publishes images. Redistribution needs license and notice review.

@@ -122,3 +122,5 @@ V26-A passed the bounded stock-pool fault and stopped-database recheck at d6a88b
 V25-A passed both fixture checks and ten mutation checks on 1bb5c42. Reproduction is in [candidate](RELEASE-CANDIDATE.md). Run the independent verifier only on fresh exports or the preserved pair.
 
 V27-A local rule fixture passed with eight rules on the pinned Prometheus image using `sh scripts/check-alerts.sh`. Live observation of all alert inputs remains open.
+
+V22-D and V27-A [local evidence](evidence/2026-12-14-service-pair/) includes fresh and fallback service IDs, package checksums, successful scrape and same-host recovery. V22 advisory coverage remains open.

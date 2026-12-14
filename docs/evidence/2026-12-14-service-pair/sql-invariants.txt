@@ -1,0 +1,8 @@
+unbalanced_journals|0
+events_without_work|0
+duplicate_economic_effects|0
+work_not_done|0
+cross_payout_reuse|0
+allocation_projection_disagreements|0
+posted_without_economic_fact|0
+payment_case_evidence_disagreements|0

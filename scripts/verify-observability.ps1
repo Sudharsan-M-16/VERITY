@@ -127,9 +127,17 @@ networks:
         if ($dashboard.dashboard.panels.Count -ne 8) { throw 'Grafana dashboard did not provision correctly' }
         $monitor = Basic 'monitor' $env:VERITY_MONITOR_PASSWORD
         $metrics = Invoke-WebRequest "$api/actuator/prometheus" -Headers $monitor
-        $metrics.Content -split "\n" |
-            Where-Object { $_ -match '^(verity_|hikaricp_connections_active)' } |
-            Set-Content "$run/metric-samples.txt"
+        $samples = @($metrics.Content -split "\n" |
+            Where-Object { $_ -match '^(verity_|hikaricp_connections_|http_server_requests_seconds_count\{.*uri="/api/v1/events")' })
+        foreach ($series in @('hikaricp_connections_pending','hikaricp_connections_acquire_seconds_count',
+                'hikaricp_connections_acquire_seconds_sum','http_server_requests_seconds_count',
+                'verity_queue_items','verity_payout_decision_records')) {
+            if (!($samples -match "^$series(\{| )")) { throw "Missing live metric $series" }
+        }
+        if ($samples -match '(?i)(tenant|eventId|paymentRef|payoutRef|principal|username|email)=|demo-merchant-|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-') {
+            throw 'Unexpected identity in metric sample'
+        }
+        $samples | Set-Content "$run/metric-samples.txt"
         "PASS: fourteen queue completions and one adjustment reached Prometheus, Grafana loaded eight panels, and auditor scraping was denied."
         "Evidence: $run"
     } finally {

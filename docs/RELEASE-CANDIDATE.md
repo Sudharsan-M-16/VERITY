@@ -184,3 +184,9 @@ The verified release candidate is `5d0088a86f076b77992667782a0167a3e44c853c`. Th
 ## Local infrastructure addendum
 
 Application 59b7160 and evidence df54363 remain the app baseline. [Database recovery](evidence/2026-12-13-postgres-candidate.json) and [monitoring regression](evidence/2026-12-13-monitoring-images.json) are separate infrastructure results. Gate 110 used both local derivatives. Stock Compose uses upstream database and Grafana images. [Residual risks](design/security-and-boundaries.md#monitoring-image-review) remain open. V29 is not signed off.
+
+## Fresh derivative evidence
+
+[Service pair 126 through 129](evidence/2026-12-14-service-pair/) uses application 5debe80, recovery protocol ba84ba7 and alert rules e331e33. Both patched images rebuilt without build cache at 69bde65. Their 148 PostgreSQL and 115 Grafana packages are recorded with source versions. Additional comparisons against the preserved lists were checked separately after rebuilding. The extracted inventory lists match, swapping them fails comparison. The first ad hoc shell comparison returned exit 1. The explicit directory checksum and comparison commands then exited 0.
+
+The fresh pair and previous pair each passed separate monitoring smokes with eight zero SQL counts, 14 completions, one adjustment and eight dashboard panels. [Application rollback and recovery](evidence/2026-12-14-service-pair/recovery.txt) used the fresh PostgreSQL ID. No database downgrade. For each local image ID use the corresponding images.txt or fallback-images.txt. See [reproduction](EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair).
