@@ -35,3 +35,9 @@ Use the [original scope](MASTER_PRD.md), [baseline controls](REQUIREMENTS-MATRIX
 | V29-A | AI_EXECUTABLE | Finish cross-module semantic review, reconcile outstanding work and freeze only after applicable local gates pass. Rebuild fe2bb44 evidence covers c562bde. Repeat the remaining pressure, installation, rollback and recovery checks with the rebuilt artifact. Publication of a checkpoint does not confer acceptance. |
 
 Use the acceptance conditions above to update a row only when its evidence changes. Hosted validation, independent attestation and production use are separate from local execution.
+
+### Follow-up to 8da7883
+
+[Trial 143 and 144](evidence/f429cd5-browser.json) resolve the V20-A pagination harness item. An authorized overflow was mapped to 403 on c562bde. At f429cd5 the console controller participates in the existing problem handler. Nine overflow denials, six malformed cursors, six continuations and six foreign empty pages passed alongside 63 route access checks and eight SQL counts. Approval queues were empty and keys had one row. Larger populations and remaining contract cases are open.
+
+[Drill 146](evidence/f429cd5-recovery.txt) requalifies same-host V23 and physical V24 on the successor with rollback to c562bde. The prior failed controller interleaving is retained. Unknown errors, continued recovery and a missing fence fail closed. Logical restore and physical host loss are separate gates.

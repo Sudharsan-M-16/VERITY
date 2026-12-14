@@ -1,6 +1,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$InputDirectory,
+    [ValidatePattern('^[a-f0-9]{40}$')][string]$ReleaseRevision,
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$ReleaseImage,
+    [ValidatePattern('^sha256:[a-f0-9]{64}$')][string]$DatabaseImage,
     [string]$Distro = 'FedoraLinux-42',
     [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$HttpPort = 58087,
@@ -31,6 +34,11 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 $sampler = $null
 $gate = $null
 try {
+    if ($ReleaseRevision -or $ReleaseImage -or $DatabaseImage) {
+        if (!$ReleaseRevision -or !$ReleaseImage -or !$DatabaseImage -or $ProfileDrain) {
+            throw 'Pinned concurrent runs require release revision, application ID and database ID, without drain profiling'
+        }
+    }
     $lifetime = Start-VerityWslLifetime $Distro
     if ($ProfileDrain -and $ProfileConcurrent) { throw 'Choose one profiling mode' }
     $collectProfile = $ProfileDrain -or $ProfileConcurrent
@@ -79,6 +87,19 @@ try {
                                   'VERITY_WORKER_REWRITE_BATCHED_INSERTS')) -join ':'
     $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
     $composeFiles = @('-f','compose.yml')
+    if ($ReleaseRevision) {
+        $info = (wsl -d $Distro -- docker image inspect $ReleaseImage | ConvertFrom-Json)[0]
+        if ($LASTEXITCODE -or $info.Id -cne $ReleaseImage -or
+                $info.Config.Labels.'org.opencontainers.image.revision' -cne $ReleaseRevision) { throw 'Workload release label mismatch' }
+        $dbId = wsl -d $Distro -- docker image inspect --format '{{.Id}}' $DatabaseImage
+        if ($LASTEXITCODE -or $dbId -cne $DatabaseImage) { throw 'Workload database image mismatch' }
+        'services:' | Set-Content "$run/release.yml"
+        foreach ($service in @('db','migrate','api','worker')) {
+            $id = if ($service -eq 'db') { $DatabaseImage } else { $ReleaseImage }
+            "  ${service}: {image: '$id', pull_policy: never}" | Add-Content "$run/release.yml"
+        }
+        $composeFiles += @('-f',"$run/release.yml")
+    }
     if ($NetworkSubnet) {
         @"
 networks:
@@ -123,7 +144,18 @@ services:
     "Evidence: $run"
     $url = "http://127.0.0.1:$HttpPort"
     try {
-        if ($ProfileDrain) {
+        if ($ReleaseRevision) {
+            Invoke-WorkloadCompose up -d --no-build --pull never --wait --scale "worker=$Workers" *> "$run/compose.log"
+            $services = @('db','migrate','api') + @(1..$Workers | ForEach-Object { "worker-$_" })
+            foreach ($service in $services) {
+                $suffix = if ($service.StartsWith('worker-')) { $service } else { "$service-1" }
+                $expected = if ($service -eq 'db') { $DatabaseImage } else { $ReleaseImage }
+                $actual = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-$suffix"
+                if ($LASTEXITCODE -or $actual -cne $expected) { throw "Workload image mismatch for $service" }
+                "$suffix|$actual" | Add-Content "$run/release-images.txt"
+            }
+            $ReleaseRevision | Set-Content "$run/release-revision.txt"
+        } elseif ($ProfileDrain) {
             Invoke-WorkloadCompose build worker *> "$run/compose.log"
             Invoke-WorkloadCompose up -d --build --wait api *>> "$run/compose.log"
         } else {
