@@ -66,10 +66,9 @@ networks:
     }
     $env:VERITY_IT_ADMIN_JDBC_URL = "jdbc:postgresql://127.0.0.1:$DbPort/postgres"
     $env:VERITY_JDBC_URL = "jdbc:postgresql://127.0.0.1:$DbPort/verity"
-    $started = $false
+    $primaryFailure = $null
     try {
         Invoke-DbCompose up -d --wait db
-        $started = $true
         if ($DatabaseImage) {
             $actualDb = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-db-1"
             if ($LASTEXITCODE -or $actualDb -cne $DatabaseImage) { throw 'Database image mismatch' }
@@ -89,9 +88,19 @@ networks:
             & "$PSScriptRoot/verify-durability.ps1" -Project $project -Distro $Distro -ComposeOverride $override -HttpPort $HttpPort -SmokePayments $SmokePayments -SmokeSeed $SmokeSeed -SmokeClients $SmokeClients -WorkerCount $WorkerCount -ProfileRun:$ProfileRun -HttpBatch $HttpBatch -WorkerBatch $WorkerBatch -DatabaseVerify:$DatabaseVerify -InputDirectory $InputDirectory @timeoutOption |
                 Tee-Object -FilePath "$run/durability.log"
         }
+    } catch {
+        $primaryFailure = $_
+        throw
     } finally {
-        if ($started -and !$KeepRunning) {
-            Invoke-DbCompose stop db
+        # A failing --wait can leave a running database behind. Stop only the
+        # database of this invocation's unique project. Retain the volume.
+        if (!$KeepRunning) {
+            try {
+                Invoke-DbCompose stop db
+            } catch {
+                if (!$primaryFailure) { throw }
+                Write-Warning "Also failed to stop the disposable database for $project. Check that project before reusing port $DbPort."
+            }
         }
     }
 } finally {

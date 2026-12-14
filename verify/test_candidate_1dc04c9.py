@@ -66,3 +66,46 @@ class CandidateTest(unittest.TestCase):
             checks.append(profile["invariants"])
         self.assertEqual([len(set(rows)) for rows in checks], [8, 8, 16, 8, 8, 8, 8])
         self.assertTrue(all(s.endswith("|0") for rows in checks for s in rows))
+
+    def test_physical_recovery_preserves_posting_and_failure_evidence(self):
+        lines = (BASE / "1dc04c9-recovery.txt").read_text(encoding="utf8").splitlines()
+        pins = json.loads(lines[0])
+        previous = json.loads((BASE / "c562bde-bom.json").read_bytes())["metadata"]
+        self.assertEqual(pins["revision"], self.report["metadata"]["component"]["version"])
+        self.assertEqual(pins["rollback"], dict((p["name"], p["value"]) for p in previous["properties"])["verity:image"])
+        self.assertNotEqual(pins["rollback"], pins["image"])
+        # Require the successful writes after both recoveries, not just a count of SQL runs.
+        for line in ("restored verified receipts and journals 3 minor 1007 SQL 8/8",
+                     "PASS partition alone insufficient for promotion",
+                     "PASS resumed after promotion controller exit",
+                     "PASS synchronous commit waited for replacement standby restart",
+                     "rebuilt verified receipts and journals 6 minor 1072 SQL 8/8",
+                     "PASS stale timeline 1 copy refused writer eligibility",
+                     "PASS rejected missing 00000002.history",
+                     "PASS rejected missing 000000020000000000000008",
+                     "PASS rejected truncated 000000020000000000000008",
+                     "clock verified receipts and journals 5 minor 1041 SQL 8/8",
+                     "child verified receipts and journals 6 minor 1052 SQL 8/8",
+                     "PASS damaged physical backup rejected"):
+            self.assertIn(line, lines)
+        self.assertEqual([line.split()[1] for line in lines if line.startswith("PITR ")], ["1", "2", "2"])
+
+    def test_logical_recovery_has_the_recorded_source_and_populated_governance(self):
+        restore = read("restore")
+        self.assertIs(restore["offCluster"], True)
+        self.assertEqual(restore["applicationHealth"], "UP")
+        self.assertEqual(restore["source"], self.report["browser188"]["project"] + "-db-1")
+        self.assertNotEqual(restore["source"], restore["restoredContainer"])
+        self.assertEqual(restore["sourceDatabase"], restore["restoredDatabase"])
+        self.assertEqual(len(restore["tables"]), 44)
+        counts = {row["relation"]: row["rows"] for row in restore["tables"]}
+        self.assertEqual(len(counts), 44)
+        self.assertEqual(counts["source_events"], counts["work_items"])
+        self.assertEqual(counts["journals"], 40)
+        self.assertEqual(counts["journal_lines"], 2 * counts["journals"])
+        for name in ("source_events", "payment_case_reviews", "payout_resolution_reviews",
+                     "payout_recommendation_approvals", "payout_allocation_releases",
+                     "payout_shortfall_adjustments", "shortfall_reversal_approvals", "reconciliation_run_outcomes"):
+            self.assertGreater(counts[name], 0, name)
+        for row in restore["tables"]:
+            self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$")
