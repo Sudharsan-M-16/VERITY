@@ -1,10 +1,13 @@
 package com.verity.monitoring;
 
+import io.micrometer.core.instrument.Clock;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.ToDoubleFunction;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
@@ -17,43 +20,60 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "verity.monitoring.enabled", havingValue = "true")
 class QueueMetrics {
     private record Sample(Map<String, Long> counts, Map<String, Long> outcomes, double oldest, double retries,
-                          double median, double p95, int up) {}
-    private final AtomicReference<Sample> sample =
-            new AtomicReference<>(new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0));
+                          double median, double p95, long startedAt) {}
+    private static final Sample UNAVAILABLE =
+            new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0);
+    private volatile Sample sample = UNAVAILABLE;
     private final JdbcTemplate jdbc;
+    private final Clock clock;
+    private final long staleAfterNanos;
 
-    QueueMetrics(JdbcTemplate jdbc, MeterRegistry registry) {
+    QueueMetrics(JdbcTemplate jdbc, MeterRegistry registry,
+                 @Value("${verity.monitoring.refresh-ms:15000}") Duration interval) {
         this.jdbc = jdbc;
+        this.clock = registry.config().clock();
+        this.staleAfterNanos = Math.max(Duration.ofMinutes(1).toNanos(), interval.multipliedBy(4).toNanos());
         for (String state : new String[] {"READY", "WAITING", "RETRY", "DONE", "QUARANTINED"}) {
-            Gauge.builder("verity.queue.items", sample,
-                    s -> s.get().up() == 0 ? Double.NaN : s.get().counts().getOrDefault(state, 0L))
+            gauge("verity.queue.items",
+                    s -> s == UNAVAILABLE ? Double.NaN : s.counts().getOrDefault(state, 0L))
                     .tag("state", state).register(registry);
         }
-        Gauge.builder("verity.queue.oldest.ready.seconds", sample, s -> s.get().oldest()).register(registry);
-        Gauge.builder("verity.worker.retry.records", sample, s -> s.get().retries()).register(registry);
-        Gauge.builder("verity.worker.receipt.to.done.seconds", sample, s -> s.get().median())
+        gauge("verity.queue.oldest.ready.seconds", s -> s.oldest()).register(registry);
+        gauge("verity.worker.retry.records", s -> s.retries()).register(registry);
+        gauge("verity.worker.receipt.to.done.seconds", s -> s.median())
                 .tag("quantile", "0.50").register(registry);
-        Gauge.builder("verity.worker.receipt.to.done.seconds", sample, s -> s.get().p95())
+        gauge("verity.worker.receipt.to.done.seconds", s -> s.p95())
                 .tag("quantile", "0.95").register(registry);
-        Gauge.builder("verity.queue.snapshot.up", sample, s -> s.get().up()).register(registry);
+        gauge("verity.queue.snapshot.up", s -> s == UNAVAILABLE ? 0 : 1).register(registry);
         for (String verdict : new String[] {"APPROVED", "REJECTED"}) {
-            Gauge.builder("verity.payout.review.records", sample, s -> outcome(s.get(), "review:" + verdict))
+            gauge("verity.payout.review.records", s -> outcome(s, "review:" + verdict))
                     .tag("verdict", verdict).register(registry);
         }
         for (String status : new String[] {"PENDING", "MATCHED", "AMOUNT_MISMATCH", "MISSING_BANK",
                 "AMBIGUOUS", "INVALID_LIFECYCLE", "ECONOMIC_CONFLICT"}) {
-            Gauge.builder("verity.payout.decision.records", sample, s -> outcome(s.get(), "payout:" + status))
+            gauge("verity.payout.decision.records", s -> outcome(s, "payout:" + status))
                     .tag("status", status).register(registry);
         }
-        Gauge.builder("verity.payout.adjustment.records", sample, s -> outcome(s.get(), "adjustment")).register(registry);
+        gauge("verity.payout.adjustment.records", s -> outcome(s, "adjustment")).register(registry);
+    }
+
+    // Check age on scrape, independently of the scheduled thread. A blocked
+    // query cannot invalidate its own previous successful reading.
+    private Gauge.Builder<QueueMetrics> gauge(String name, ToDoubleFunction<Sample> read) {
+        return Gauge.builder(name, this, metrics -> {
+            Sample last = metrics.sample;
+            boolean expired = metrics.clock.monotonicTime() - last.startedAt() >= metrics.staleAfterNanos;
+            return read.applyAsDouble(expired ? UNAVAILABLE : last);
+        });
     }
 
     private static double outcome(Sample value, String key) {
-        return value.up() == 0 ? Double.NaN : value.outcomes().getOrDefault(key, 0L);
+        return value == UNAVAILABLE ? Double.NaN : value.outcomes().getOrDefault(key, 0L);
     }
 
     @Scheduled(fixedDelayString = "${verity.monitoring.refresh-ms:15000}")
     void refresh() {
+        long startedAt = clock.monotonicTime();
         try {
             var counts = new HashMap<String, Long>();
             jdbc.query("SELECT status,count(*) FROM work_items GROUP BY status",
@@ -82,9 +102,10 @@ class QueueMetrics {
                     UNION ALL SELECT 'adjustment',count(*) FROM payout_shortfall_adjustments
                     """, (org.springframework.jdbc.core.RowCallbackHandler) rs ->
                     outcomes.put(rs.getString(1), rs.getLong(2)));
-            sample.set(new Sample(Map.copyOf(counts), Map.copyOf(outcomes), oldest, retries, latency[0], latency[1], 1));
+            sample = new Sample(Map.copyOf(counts), Map.copyOf(outcomes), oldest, retries,
+                    latency[0], latency[1], startedAt);
         } catch (DataAccessException failure) {
-            sample.set(new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0));
+            sample = UNAVAILABLE;
         }
     }
 }
