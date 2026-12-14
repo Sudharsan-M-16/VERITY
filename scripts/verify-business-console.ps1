@@ -95,7 +95,10 @@ networks:
                 "$service|$image" | Add-Content "$run/images.txt"
             }
             function Confirm-QueueObservation([string]$Phase) {
-                python -m verify.queue_observation $GrafanaPort $Phase | Tee-Object "$run/queue-$Phase.json"
+                $prior = @()
+                if ($Phase -eq 'restored') { $prior = @('--prior', "$run/queue-healthy.json") }
+                python -m verify.queue_observation $GrafanaPort $Phase --api-port $HttpPort @prior |
+                    Tee-Object "$run/queue-$Phase.json"
                 if ($LASTEXITCODE) { throw "Missing $Phase queue observation" }
             }
             Confirm-QueueObservation 'healthy'

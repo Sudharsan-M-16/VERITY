@@ -314,13 +314,100 @@ async function exportReport(page, before) {
   await button("Reports").click();
   await label("Cutoff (ISO 8601, optional)").fill(before.asOf);
   await button("Run report").click();
+  // Exercise the UI's snapshot comparison with two actual reports. The first
+  // response is the current, post-reversal CSV for a pre-reversal preview.
+  const downloads = [];
+  const record = file => downloads.push(file);
+  page.on("download", record);
+  const csv = base + "/api/v1/reports/integrity.csv";
+  await page.route(csv + "?*", async route => {
+    const response = await route.fetch({url: csv});
+    assert.equal(response.status(), 200);
+    await route.fulfill({response});
+  }, {times: 1});
+  await button("Download CSV").click();
+  await page.getByText("The report changed before export.", {exact: false}).waitFor();
+  assert.equal(downloads.length, 0);
+  await button("Run report").click();
   const download = page.waitForEvent("download");
   await button("Download CSV").click();
   const file = await download;
+  page.off("download", record);
+  assert.equal(downloads.length, 1);
   const bytes = await require("node:fs/promises").readFile(await file.path());
   assert.equal(createHash("sha256").update(bytes).digest("hex"), before.csvSha256);
   assert.ok(bytes.toString().includes('"ledger","PROCESSOR_RECEIVABLE","INR","balanceMinor","500"'));
   await fits();
+}
+
+// Compare consecutive rendered pages to one wider, stable API read. Check
+// every visible row in order, including the compound cursor in operator audit.
+async function continuation(page, title, path, columns) {
+  const {grid, fits} = ui(page);
+  const rows = await api("auditor", path + (path.includes("?") ? "&" : "?") + "limit=51");
+  assert.equal(rows.length, 51, title);
+  const table = grid(title);
+  const controls = table.locator("../..");
+  await table.waitFor();
+  async function compare(offset) {
+    const expected = rows.slice(offset, offset + 25).map(r => columns.map(([, key]) => String(r[key] ?? "—")));
+    const rendered = await table.locator("tbody tr").evaluateAll((tr, indices) =>
+      tr.map(row => indices.map(i => row.cells[i].textContent)), columns.map(([i]) => i));
+    assert.deepEqual(rendered, expected, title + " at " + offset);
+    await fits();
+  }
+  const first = controls.getByRole("button", {name: "First page"});
+  await compare(0);
+  await controls.getByRole("button", {name: "Next page"}).press("Enter");
+  await first.waitFor();
+  await compare(25);
+  await first.press("Enter");
+  await first.waitFor({state: "detached"});
+  await compare(0);
+}
+
+async function activityPages(page, {paymentRef}) {
+  const {button, label} = ui(page);
+  await button("Investigations").click();
+  await continuation(page, "Cases", "cases?status=OPEN", [[0,"caseId"],[1,"scope"],[2,"reason"],[3,"caseStatus"]]);
+  await button("Receipt audit").click();
+  await continuation(page, "Receipt audit events", "console/audit",
+    [[0,"action"],[1,"eventId"],[2,"actor"],[3,"recordedAt"],[4,"correlationId"]]);
+  await button("Operator audit").click();
+  await continuation(page, "Operator activity", "console/operator-audit",
+    [[0,"action"],[1,"reference"],[2,"actor"],[3,"at"]]);
+  await button("Payments").click();
+  await label("Reference").fill(paymentRef);
+  await button("Find payment").click();
+  await continuation(page, "Evidence lifecycle", "console/payments/" + paymentRef + "/lifecycle",
+    [[0,"recordedAt"],[1,"occurredAt"],[2,"source"],[3,"sourceEventId"],[4,"eventType"],
+      [5,"action"],[6,"amountMinor"],[7,"currency"],[8,"eventId"]]);
+}
+
+async function sourceReversals() {
+  const payoutRef = "source-reversal";
+  const payment = {paymentRef: "source-payment", payoutRef};
+  await receive("PROCESSOR", "CAPTURE", "original-capture", 1000, payment);
+  const charge = await receive("PROCESSOR", "CHARGEBACK_DEBIT", "charge", 90,
+    {...payment, relatedRecordRef: "original-capture"});
+  const credit = await receive("BANK", "BANK_SETTLEMENT", "credit", 800, {payoutRef});
+  const undoCharge = await receive("PROCESSOR", "CHARGEBACK_REVERSAL", "undo-charge", 90,
+    {...payment, relatedRecordRef: "charge"});
+  const undoCredit = await receive("BANK", "BANK_REVERSAL", "undo-credit", -800,
+    {payoutRef, relatedRecordRef: "credit"});
+  await drained(291);
+  const journals = await api("auditor", "ledger/journals?limit=200");
+  for (const [parent, child, amount] of [[charge, undoCharge, 90], [credit, undoCredit, 800]]) {
+    const originals = journals.filter(j => j.eventId === parent);
+    const reversals = journals.filter(j => j.eventId === child);
+    assert.equal(originals.length, 1);
+    assert.equal(reversals.length, 1);
+    const [original] = originals;
+    const [reversal] = reversals;
+    assert.equal(original.amountMinor, amount);
+    assert.deepEqual([reversal.reversalOf, reversal.amountMinor, reversal.debit, reversal.credit],
+      [original.journalId, amount, original.credit, original.debit]);
+  }
 }
 
 async function allocation(page) {
@@ -408,7 +495,7 @@ async function main() {
     page.setDefaultTimeout(12000);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
-    const {login, button, grid} = ui(page);
+    const {login, button} = ui(page);
     await login("analyst");
     await collections(page, items);
     await caseSelection(page, items);
@@ -426,14 +513,17 @@ async function main() {
     await login("auditor");
     await exportReport(page, before);
     await button("Ledger").click();
-    await grid("Posted journals").waitFor();
-    await button("Next page").press("Enter");
-    await button("First page").waitFor();
+    await continuation(page, "Posted journals", "ledger/journals",
+      [[0,"journalId"],[1,"debit"],[2,"credit"],[3,"amountMinor"],[4,"currency"],[5,"effectiveAt"],[7,"reversalOf"]]);
     console.log("PASS linked compensation, pinned historical CSV and journal continuation");
     await allocation(page);
     await historicalProposal(page, items[2]);
     await exactAmounts(page);
     console.log("PASS superseded proposal after 26 decisions and exact one-paise difference above 2^53");
+    await activityPages(page, items[2]);
+    console.log("PASS cases, receipt and operator audit, and long payment lifecycle page return");
+    await sourceReversals();
+    console.log("PASS 291 completed events including linked bank and chargeback reversals");
     assert.deepEqual(errors, []);
     console.log("PASS 128-character allocation generation, replay and approval at 390 px. Edge " + browser.version());
   } finally {
