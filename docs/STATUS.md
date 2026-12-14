@@ -1,3 +1,23 @@
+## V29 continuation from 8da7883 on codex/verity-core
+
+Local candidate 89dbb39551211d5c6b99b4054922266e779512c7 on infrastructure dbb72405a6164b1e4e033ebb43e70819df429c07. Keep c562bde for rollback. Entries below for earlier builds are historical. No publication or hosted execution.
+
+Trial 143 below exposed HTTP 403 on authenticated overflow. The scoped fix f429cd5 passed trial 144. Wider checks in trial 159 reproduced six more 403 errors on malformed typed inputs outside that scope. Shared binding advice now returns a sanitized 400 and leaves security and transaction handling separate. [Trial 160](evidence/89dbb39-browser.json) passed 55 tenant and input checks including 15 invalid inputs, nine pagination paths, access checks, browser governance and eight SQL invariants. Python 63/63, Node pagination 6/6 and API matrix 63 matched. Fresh preflight before build found 16 logical CPUs, 6,542,500 KiB available Windows memory, 175,640,272,896 free bytes on C and 15,044 MiB available in Fedora WSL with 804 GiB free and no active containers. Recheck before each demanding run.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+python -m verify.api_matrix
+python -m unittest discover -s verify -p "test_*.py"
+node --test verify/test-console-pagination.cjs
+wsl.exe -d FedoraLinux-42 -- sh scripts/build-local-release.sh 89dbb39551211d5c6b99b4054922266e779512c7
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.160.0/24 -HttpPort 58460 -ReleaseRevision 89dbb39551211d5c6b99b4054922266e779512c7 -ReleaseImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local.ps1 -NetworkSubnet 10.96.161.0/24 -DbPort 55661 -HttpPort 58461 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.162.0/24 -HttpPort 58462 -OidcPort 58463 -PeerPort 58464 -Staging -ReleaseRevision 89dbb39551211d5c6b99b4054922266e779512c7 -ReleaseImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+```
+
+Run sequentially with unused ports and subnets. Verify the actual build ID before using these local pins.
+
 ## Continuation after ffdca2c
 
 Same branch, published base, service pins and c562bde build as below. Local code and evidence only. OpenAPI and [matrix](API-COVERAGE.md) now declare the observed access denials and typed pagination errors. [PGDG verification](evidence/pgdg-review.json), [Debian OSV](evidence/debian-crosscheck.json) and [action fingerprints](evidence/action-bundle-review.json) supersede earlier gaps only as described in the [security record](design/security-and-boundaries.md). Remaining five AI_EXECUTABLE groups are in the [register](RESIDUAL-WORK.md).

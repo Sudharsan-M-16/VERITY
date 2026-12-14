@@ -1,3 +1,7 @@
+## V29 review for 89dbb39
+
+**Open.** Application 89dbb39551211d5c6b99b4054922266e779512c7, infrastructure dbb72405a6164b1e4e033ebb43e70819df429c07. Image `sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618`, saved archive SHA-256 `f5b955d8a1f7c8a39568afff03c87aec9b61eccd1ea9e14756058e921e3d2354`. [Live API and browser results](evidence/89dbb39-browser.json) and [reproduction](STATUS.md). Same INR and deployment scope. [Register](RESIDUAL-WORK.md) governs acceptance. Earlier builds below retain their own results.
+
 ## V29 decision for build c562bde
 
 **Open.** Build revision `c562bde245b452cac729c389105601f32b953547` uses Maven 3.10.3. Application sources remain identical to 5debe80. Service infrastructure checkpoint `a55b680f8aae783d7994e0456ffe642ed527198f` remains unchanged. Resolve evidence with `git log -1 --format=%H -- docs/evidence/c562bde-regression.json`. Master PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Supported scope remains synthetic INR on the local PostgreSQL topology.
