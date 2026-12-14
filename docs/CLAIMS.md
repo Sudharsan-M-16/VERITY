@@ -52,3 +52,5 @@ OMEGA is published on GitHub at `370e1a0a75ef8ecb91fa8e9e53319c2d1acf2c9a`. It c
 ### Allocation and pacing update
 
 [Browser allocation and release](RELEASE-GATES.md#allocation-browser-verification) at 018b591 and [four paced workloads](RESEARCH.md#paced-tenant-trials) at 3d58718 are VERIFIED_LOCALLY. Manual review requires ID handoff. The finite trials establish progress and drain under the tested conditions. Long-duration overload, admission controls, independent review and off-host resilience remain open.
+
+At d6a88b6 a six-connection fixture recorded ten temporary storage failures. Ten retries and verification replays preserved the identities and both tenant digests matched the control. [Measurements and negative trials](RESEARCH.md#bounded-connection-pressure-at-d6a88b6). No production capacity claim.

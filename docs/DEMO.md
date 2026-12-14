@@ -28,3 +28,5 @@ Pre-stage the synthetic fixture and reserve separate roles. The automated harnes
 | 17 to 21 | Follow the shortfall correction, ledger and historical reporting steps. | Locate the link from compensation to the original journal and show both report cutoffs. |
 | 21 to 26 | Use the queue dashboard, storage incident and recovery checks. | Explain why a missing response cannot authorize a new event identity. Separate stopped database readiness from a successful financial retry. |
 | 26 to 30 | Compare the 100k workload and tenant pair with the independent verification evidence. | Explain the difference between receipt, prerequisite arrival and completion. Show the limits of same-host tests and identify outstanding reviews. |
+
+For the technical walkthrough, show [the pressure trial](RESEARCH.md#bounded-connection-pressure-at-d6a88b6), then run `python -m verify.governance_mutations docs/evidence/2026-12-14-governance`. Expect two validated exports and ten rejected mutations. These are captured synthetic records. Use the browser fixture for live navigation.

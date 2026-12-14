@@ -55,3 +55,7 @@ Trace EventController.accept, Receipts.accept and ObservationSpool.observe. Expl
 ## Why would fewer arrivals make a tenant look slower?
 
 Trace TenantPacer.offer in bench/multitenant.py, LedgerWorker's WAITING branch and the dependency timestamps in bench/tenant_evidence.py. Using trials 89 and 97, derive the two batch intervals from 360 / 3650 and the configured rates. Predict the effect of moving one required parent into the next batch. Build a tiny two-event simulator, then explain which time a customer sees and which delays a scheduler can affect. Why would subtracting marginal p95 values instead of recomputing each interval be wrong? Owner exercise pending.
+
+### Defend the saturation trial
+
+Trace the SHARE barrier in scripts/run-container-workload.ps1, then the retry loop in bench/run.py. Derive 3,670 attempts from the [trial](evidence/2026-12-14-pressure-123.json). Explain why HTTP rejection time cannot substitute for successful pool acquisition time. Change one replay count in a private copy and predict which check in bench/tenant_evidence.py fails. Explain why an ownership digest matters even when all journals balance.

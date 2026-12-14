@@ -1,3 +1,15 @@
+## Local qualification from 95b0fe217d06039aeedec70bf1d1c5210360ea2e
+
+Branch codex/verity-core. No push, hosted workflow, external deployment, spending or PRD changes. Resolve this evidence checkpoint with `git log -1 --format=%H -- docs/STATUS.md`. Release image 5debe80 unchanged. Infrastructure a55b680, browser and formal evidence cf816e1. [Candidate](RELEASE-CANDIDATE.md) and [register](RESIDUAL-WORK.md) supersede older counts. V29 open.
+
+V26-A pressure, V25-A governance, V22-D portable service pair and V27-A local alerts passed within recorded limits. [Trial 123](RESEARCH.md#bounded-connection-pressure-at-d6a88b6) and [regression](evidence/2026-12-14-regression.json) preserve controls. 8 Java unit, 45 PostgreSQL integration and 45 Python tests passed. Across pressure, regression, two monitoring stacks, recovery, browser and identity there were 8 + 8 + 16 + 96 + 8 + 16 = 152 zero-violation checks including repeated invariants. Six bounded models, six negative controls, eight release policy scenarios and ephemeral signing passed. [Recovery](evidence/2026-12-14-service-pair/recovery.txt) took 13.824 s through new posting on one host.
+
+Host preflight recorded 6,439,976 KiB available, 177,622,097,920 bytes free on C, WSL 16 processors, 14,951 MiB available and 813 GiB free. Windows available memory dropped to 801,872 KiB during regression. Do not schedule a million-payment run without measured peak spool, temporary, WAL and OS headroom. No stacks were intentionally overlapped. Parallel review workers hit their usage limit. The primary run continued verification directly.
+
+Five AI_EXECUTABLE groups remain. V22-A package applicability and PGDG, V22-B monitoring remediation, V22-C other component licenses and advisory coverage, V20-A route-level dynamic evidence and idle expiry, V29-A full semantic audit and release freeze. First recheck `python -m verify.api_matrix` and `python -m unittest discover -s verify -p 'test_*.py'`. Next reconcile the 133 residual records in docs/evidence/debian-advisory-disposition.json with docs/evidence/2026-12-14-service-pair/postgres.tsv, starting with the six PGDG binary rows separately. Preserve the current approved pins until tested replacements exist. Do not rerun trial 123 solely because this documentation changed.
+
+### Earlier checkpoints
+
 ## Qualification checkpoint from 8b99f0b on codex/verity-core
 
 Application 5debe80 and infrastructure ba84ba7. See [candidate](RELEASE-CANDIDATE.md) for artifact identities and [remaining work](RESIDUAL-WORK.md) for acceptance boundaries. Main was 5b315bb at preflight. Compare `git ls-remote verity refs/heads/main` with `git rev-parse HEAD` for publication status. PRD unchanged.
