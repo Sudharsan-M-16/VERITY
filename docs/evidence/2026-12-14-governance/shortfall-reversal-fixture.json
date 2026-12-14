@@ -1,0 +1,14 @@
+{
+  "balances": [
+    "BANK_CASH:100",
+    "PROCESSOR_RECEIVABLE:0",
+    "SALES_REVENUE:-100",
+    "SETTLEMENT_SHORTFALL_EXPENSE:0"
+  ],
+  "originalJournalId": "87b31377-404d-4f83-8378-73dec4aea8d9",
+  "reversal": [
+    "PROCESSOR_RECEIVABLE:DEBIT:10",
+    "SETTLEMENT_SHORTFALL_EXPENSE:CREDIT:10"
+  ],
+  "reversalOf": "87b31377-404d-4f83-8378-73dec4aea8d9"
+}

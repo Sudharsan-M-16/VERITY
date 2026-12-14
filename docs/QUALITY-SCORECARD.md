@@ -92,3 +92,5 @@ V24-A VERIFIED_LOCALLY for synthetic rotation review only. Two retention tests e
 V22-C partial at application 5debe80. [Nested library inventory](evidence/5debe80-licenses.json) reproduced byte-for-byte with `python verify/jar_licenses.py --output .local/recheck-licenses.json`. All 79 nested hashes matched the BOM. 78 had cached POM paths. These declarations and embedded notice hashes do not settle distribution obligations.
 
 V26-A VERIFIED_LOCALLY at d6a88b6. Stock six-slot saturation, 10 verified storage retries, all 3,650 events drained and eight zero-violation checks. [Limits](RESEARCH.md#bounded-connection-pressure-at-d6a88b6).
+
+V25-A VERIFIED_LOCALLY at 1bb5c42. Both worked exports passed and all ten reversal, ownership, currency and visibility mutations failed verification as intended. Scope is the exported scenarios. See [candidate](RELEASE-CANDIDATE.md).

@@ -1,0 +1,76 @@
+{
+  "after": [
+    "BANK:BANK_SETTLEMENT:reclaim-bank-a:BANK_CASH:DEBIT:40",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-a:PROCESSOR_RECEIVABLE:CREDIT:40",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-b:BANK_CASH:DEBIT:60",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-b:PROCESSOR_RECEIVABLE:CREDIT:60",
+    "PROCESSOR:CAPTURE:reclaim-cap:PROCESSOR_RECEIVABLE:DEBIT:100",
+    "PROCESSOR:CAPTURE:reclaim-cap:SALES_REVENUE:CREDIT:100"
+  ],
+  "automatic": [
+    {
+      "currency": "INR",
+      "decidedAt": "2026-12-14T05:53:18.019378Z",
+      "decisionId": 8,
+      "eventIds": [
+        "a1090c23-bc57-4550-b060-ee423b84c5fc",
+        "ca5b7dba-5008-4c89-ae79-adf30979bfae",
+        "7b9dc8cc-9be0-4342-a4e5-e0a78d3bb4f8",
+        "b3544732-1103-4460-b50d-77c9b52bac34",
+        "9b165125-1a9f-4d64-872d-20133c5d9e78"
+      ],
+      "ownership": "AUTOMATIC",
+      "payoutRef": "reacquire",
+      "recommendationId": null
+    }
+  ],
+  "before": [
+    "BANK:BANK_SETTLEMENT:reclaim-bank-a:BANK_CASH:DEBIT:40",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-a:PROCESSOR_RECEIVABLE:CREDIT:40",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-b:BANK_CASH:DEBIT:60",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-b:PROCESSOR_RECEIVABLE:CREDIT:60",
+    "PROCESSOR:CAPTURE:reclaim-cap:PROCESSOR_RECEIVABLE:DEBIT:100",
+    "PROCESSOR:CAPTURE:reclaim-cap:SALES_REVENUE:CREDIT:100"
+  ],
+  "cutoffs": [
+    "2026-12-14T05:53:12.122579Z",
+    "2026-12-14T05:53:12.785673Z",
+    "2026-12-14T05:53:18.319085Z"
+  ],
+  "final": [
+    "BANK:BANK_REVERSAL:reclaim-reverse:PROCESSOR_RECEIVABLE:DEBIT:60",
+    "BANK:BANK_REVERSAL:reclaim-reverse:BANK_CASH:CREDIT:60",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-a:BANK_CASH:DEBIT:40",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-a:PROCESSOR_RECEIVABLE:CREDIT:40",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-b:BANK_CASH:DEBIT:60",
+    "BANK:BANK_SETTLEMENT:reclaim-bank-b:PROCESSOR_RECEIVABLE:CREDIT:60",
+    "BANK:BANK_SETTLEMENT:reclaim-replacement:BANK_CASH:DEBIT:60",
+    "BANK:BANK_SETTLEMENT:reclaim-replacement:PROCESSOR_RECEIVABLE:CREDIT:60",
+    "PROCESSOR:CAPTURE:reclaim-cap:PROCESSOR_RECEIVABLE:DEBIT:100",
+    "PROCESSOR:CAPTURE:reclaim-cap:SALES_REVENUE:CREDIT:100"
+  ],
+  "manual": [
+    {
+      "currency": "INR",
+      "decidedAt": "2026-12-14T05:53:12.118314Z",
+      "decisionId": null,
+      "eventIds": [
+        "7b9dc8cc-9be0-4342-a4e5-e0a78d3bb4f8",
+        "9b165125-1a9f-4d64-872d-20133c5d9e78",
+        "ca5b7dba-5008-4c89-ae79-adf30979bfae",
+        "e9669135-9da5-4f41-8d45-4a1b50a043ad"
+      ],
+      "ownership": "MANUAL",
+      "payoutRef": "reacquire",
+      "recommendationId": "dba93d51-822a-4876-975c-81b407c6e644"
+    }
+  ],
+  "manualReceipts": [
+    "9b165125-1a9f-4d64-872d-20133c5d9e78",
+    "e9669135-9da5-4f41-8d45-4a1b50a043ad",
+    "ca5b7dba-5008-4c89-ae79-adf30979bfae",
+    "7b9dc8cc-9be0-4342-a4e5-e0a78d3bb4f8"
+  ],
+  "recommendation": "dba93d51-822a-4876-975c-81b407c6e644",
+  "released": []
+}

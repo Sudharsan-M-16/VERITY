@@ -118,3 +118,5 @@ Gates 115?120 on application 5debe80 passed. [Exact commands and evidence](RELEA
 V24-A passed synthetic retention tests in the 44-test Python discovery run after evidence commit 02f8d6b. No automatic archive expiry is permitted. See [runbook](OPERATIONS-RUNBOOK.md#read-only-rotation-review).
 
 V26-A passed the bounded stock-pool fault and stopped-database recheck at d6a88b6. See [trial 123](RESEARCH.md#bounded-connection-pressure-at-d6a88b6).
+
+V25-A passed both fixture checks and ten mutation checks on 1bb5c42. Reproduction is in [candidate](RELEASE-CANDIDATE.md). Run the independent verifier only on fresh exports or the preserved pair.

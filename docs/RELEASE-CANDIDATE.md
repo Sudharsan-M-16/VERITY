@@ -1,3 +1,21 @@
+## Local follow-up to 5debe80
+
+Production source unchanged. Test revision 1bb5c420c915c5af2d2b8763cdb7a3d41f4ae8b4 used JDK 21 and the local PostgreSQL derivative below. Regression 124 passed 8 unit and 45 PostgreSQL tests with zero failures or skips. Wrapper exit 0, outage 503, durable scoped-run restart and stable receipt replay. Smoke seed 81 verified 73 events, 20 payment projections, 49 journals and four payouts. Canonical SHA-256 `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108`. All eight SQL violation counts were zero.
+
+Use a fresh subnet and ports. Re-run the verifier after Maven has finished. Old exports lack the linkage and cutoff fields.
+
+```powershell
+$env:JAVA_HOME=(Get-ChildItem .local/jdk21 -Directory | Select-Object -First 1).FullName
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-local.ps1 -NetworkSubnet 10.96.124.0/24 -DbPort 55624 -HttpPort 58424 -DatabaseImage sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify *> .local/regression124.log
+if ($LASTEXITCODE) { throw "Regression failed" }
+python -m verify.governance_mutations target
+python -m verify.governance_mutations docs/evidence/2026-12-14-governance
+python -m verify.api_matrix
+```
+
+[Pressure evidence](RESEARCH.md#bounded-connection-pressure-at-d6a88b6) is a separate container workload. Prior release-image, browser, identity, recovery, signing and formal results below retain their original revisions.
+
 # VERITY Enterprise local candidate 5debe80
 
 **V29 acceptance remains open.** Application revision `5debe804e09889c3db5d6d0ac41129c817d382c9`, infrastructure and recovery checkpoint `ba84ba759cdda4ca693acc536d665a855921191a`. Resolve the evidence commit with `git log -1 --format=%H -- docs/evidence/5debe80-local.json`. Later documentation commits do not change those binaries. Original PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
