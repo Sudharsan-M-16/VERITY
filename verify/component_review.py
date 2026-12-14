@@ -38,7 +38,7 @@ def components():
     for item in actions.values():
         for path, dependency in item["runtime_lock_entries"].items():
             yield "npm", path.split("node_modules/")[-1], dependency["version"], item["name"] + " lock"
-    build = json.loads((BASE / "local-toolchain.json").read_bytes())
+    build = json.loads((BASE / "maven-3.10.3-toolchain.json").read_bytes())
     for jar in build["maven"]["libraries"].values():
         for coords in jar["maven"]:
             yield "Maven", coords["groupId"] + ":" + coords["artifactId"], coords["version"], "Maven distro"

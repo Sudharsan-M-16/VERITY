@@ -20,6 +20,10 @@ def review(row, advisory):
         return ("CONFIGURATION_EXCLUDED", "Bundled affected version. Staging uses start-dev with no MariaDB datasource. "
                 "Reassess before any datasource change. Do not replace the vendor JAR in isolation.")
     if name == "com.google.guava:guava" and row["version"] == "33.6.0-jre":
+        if row["origins"] == ["identity"]:
+            return "AFFECTED_VERSION", "Identity JAR present. Deserialization path unverified. Await compatible vendor image."
+        if set(row["origins"]) != {"identity", "Maven distro"}:
+            raise ValueError("unknown Guava origin")
         return "AFFECTED_VERSION", "JAR present in identity image and Maven distribution. Deserialization path unverified. Await compatible vendor image."
     if row["ecosystem"] == "npm" and all(s.endswith(" lock") for s in row["origins"]):
         return ("LOCK_MATCH_ONLY", "Non-development dependency in the pinned action lock. Bundled code path and "

@@ -37,6 +37,22 @@ class ComponentReviewTest(unittest.TestCase):
             for workflow in action["workflows"]:
                 self.assertIn(action["name"] + "@" + commit, (BASE.parents[1] / ".github/workflows" / workflow).read_text())
 
+    def test_patched_build_inventory(self):
+        distro = read("maven-3.10.3-toolchain.json")["maven"]
+        props = dict(line.split("=", 1) for line in
+                     (BASE.parents[1] / ".mvn/wrapper/maven-wrapper.properties").read_text().splitlines()
+                     if "=" in line and not line.startswith("#"))
+        self.assertEqual(distro["url"], props["distributionUrl"])
+        self.assertEqual(distro["archives"], {"zip": props["distributionSha256Sum"],
+                                              "tar.gz": props["distributionTarGzSha256Sum"]})
+        coords = {("Maven", c["groupId"] + ":" + c["artifactId"], c["version"])
+                  for jar in distro["libraries"].values() for c in jar["maven"]}
+        results = read("maven-3.10.3-osv.json")["results"]
+        self.assertEqual(coords, {tuple(r["coordinate"]) for r in results})
+        self.assertEqual(len(results), len(coords))
+        self.assertFalse(any(r["advisories"] for r in results))
+        self.assertEqual([v for _, name, v in coords if name == "com.google.guava:guava"], ["33.8.0-jre"])
+
     def test_route_matrix_and_idle_expiry(self):
         result = read("route-session-checks.json")
         self.assertEqual(result["oidc-browser"]["idleDenials"], [401, 401])

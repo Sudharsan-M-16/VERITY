@@ -20,15 +20,17 @@ def digest(file):
 def tools():
     props = dict(line.split("=", 1) for line in Path(".mvn/wrapper/maven-wrapper.properties").read_text().splitlines()
                  if "=" in line and not line.startswith("#"))
+    distro = props["distributionUrl"].rsplit("/", 1)[1].removesuffix("-bin.zip")
+    prefix = Path(".local") / distro.removeprefix("apache-")
     archives = {}
     for suffix, field in [("zip", "distributionSha256Sum"), ("tar.gz", "distributionTarGzSha256Sum")]:
-        checksum = digest(Path(".local/maven." + suffix))
+        checksum = digest(Path(f"{prefix}.{suffix}"))
         if checksum != props[field]:
             raise ValueError("wrapper archive changed")
         archives[suffix] = checksum
-    home, = (Path.home() / ".m2/wrapper/dists/apache-maven-3.9.16").glob("*/lib")
+    home, = (Path.home() / ".m2/wrapper/dists" / distro).glob("*/lib")
     jars = {}
-    with ZipFile(".local/maven.zip") as z:
+    with ZipFile(f"{prefix}.zip") as z:
         files = {str(f.relative_to(home.parent)).replace("\\", "/"): f for folder in (home, home.parent / "boot")
                  for f in folder.rglob("*.jar")}
         expected = {key.split("/", 1)[1] for key in z.namelist() if key.endswith(".jar")}
@@ -36,7 +38,7 @@ def tools():
             raise ValueError("Maven runtime files differ from distribution")
         for key, f in sorted(files.items()):
             data = f.read_bytes()
-            if z.read("apache-maven-3.9.16/" + key) != data:
+            if z.read(distro + "/" + key) != data:
                 raise ValueError("Maven JAR drift")
             jars[key] = inspect_jar(data)
     browser = Path(".local/v20-browser/node_modules/playwright-core")
