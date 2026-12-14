@@ -1,0 +1,800 @@
+{
+  "168": {
+    "project": "verity-observe-fe634dcda0",
+    "images": {
+      "api": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "migrate": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "db": "sha256:7fba35fb105d2e0124f0cc0a8e413794ca7bb626a2db688c5c053c046d5e1642",
+      "worker": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "grafana": "sha256:1d085cd22dc2165426e2f444c8be6149f4d45e5fa6d06b27d931227494d15c1d"
+    },
+    "summary": "PASS: fourteen queue completions and one adjustment reached Prometheus, Grafana loaded eight panels, and auditor scraping was denied.",
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "plugins": [
+      {
+        "id": "alertlist",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "alertmanager",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "annolist",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "barchart",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "bargauge",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "candlestick",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "canvas",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "cloudwatch",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "dashlist",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "datagrid",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "elasticsearch",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "flamegraph",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "gauge",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "geomap",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "gettingstarted",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-azure-monitor-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-postgresql-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-pyroscope-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-testdata-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "graphite",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "heatmap",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "histogram",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "influxdb",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "jaeger",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "logs",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "loki",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "mssql",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "mysql",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "news",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "nodeGraph",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "opentsdb",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "parca",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "piechart",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "prometheus",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "stackdriver",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "stat",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "state-timeline",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "status-history",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "table",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "tempo",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "text",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "timeseries",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "traces",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "trend",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "welcome",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "xychart",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "zipkin",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      }
+    ]
+  },
+  "169": {
+    "project": "verity-observe-2778d58bbf",
+    "images": {
+      "grafana": "sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5",
+      "worker": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "db": "sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59",
+      "api": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "migrate": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618"
+    },
+    "summary": "PASS: fourteen queue completions and one adjustment reached Prometheus, Grafana loaded eight panels, and auditor scraping was denied.",
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "plugins": [
+      {
+        "id": "alertlist",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "alertmanager",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "annolist",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "barchart",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "bargauge",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "candlestick",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "canvas",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "cloudwatch",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "dashlist",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "datagrid",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "elasticsearch",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "flamegraph",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "gauge",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "geomap",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "gettingstarted",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-azure-monitor-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-postgresql-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-pyroscope-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "grafana-testdata-datasource",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "graphite",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "heatmap",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "histogram",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "influxdb",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "jaeger",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "logs",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "loki",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "mssql",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "mysql",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "news",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "nodeGraph",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "opentsdb",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "parca",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "piechart",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "prometheus",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "stackdriver",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "stat",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "state-timeline",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "status-history",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "table",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "tempo",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      },
+      {
+        "id": "text",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "timeseries",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "traces",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "trend",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "welcome",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "xychart",
+        "type": "panel",
+        "core": true,
+        "enabled": true,
+        "version": "",
+        "signature": "internal"
+      },
+      {
+        "id": "zipkin",
+        "type": "datasource",
+        "core": true,
+        "enabled": true,
+        "version": "12.4.16",
+        "signature": "internal"
+      }
+    ]
+  }
+}

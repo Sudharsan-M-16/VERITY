@@ -1,0 +1,47 @@
+{
+  "image": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+  "roots": [
+    "/usr",
+    "/opt",
+    "/etc"
+  ],
+  "count": 9613,
+  "sha256": "f55852a80a65b1a6a6ad98a6f2b26978aae60e7b8ccbc262e9eb68ce493cfd74",
+  "checks": {
+    "CVE-2017-14159": {
+      "source": "openldap",
+      "program": "slapd",
+      "status": "NAMED_PROGRAM_ABSENT"
+    },
+    "CVE-2017-17740": {
+      "source": "openldap",
+      "program": "slapd",
+      "status": "NAMED_PROGRAM_ABSENT"
+    },
+    "CVE-2026-119586": {
+      "source": "sqlite3",
+      "program": "sqlite3",
+      "status": "NAMED_PROGRAM_ABSENT"
+    },
+    "CVE-2026-15059": {
+      "source": "systemd",
+      "program": "systemd-oomd",
+      "status": "NAMED_PROGRAM_ABSENT"
+    },
+    "CVE-2026-16742": {
+      "source": "systemd",
+      "program": "systemd-homed",
+      "status": "NAMED_PROGRAM_ABSENT"
+    },
+    "CVE-2026-105712": {
+      "source": "gnupg2",
+      "program": "gpgtar",
+      "status": "NAMED_PROGRAM_ABSENT"
+    },
+    "CVE-2026-24882": {
+      "source": "gnupg2",
+      "program": "tpm2daemon",
+      "status": "NAMED_PROGRAM_ABSENT"
+    }
+  }
+}

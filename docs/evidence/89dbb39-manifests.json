@@ -1,0 +1,335 @@
+{
+  "alertlist": {
+    "files": [
+      "panel/alertlist/plugin.json"
+    ],
+    "enabled": true
+  },
+  "alertmanager": {
+    "files": [
+      "datasource/alertmanager/plugin.json"
+    ],
+    "enabled": true
+  },
+  "annolist": {
+    "files": [
+      "panel/annolist/plugin.json"
+    ],
+    "enabled": true
+  },
+  "barchart": {
+    "files": [
+      "panel/barchart/plugin.json"
+    ],
+    "enabled": true
+  },
+  "bargauge": {
+    "files": [
+      "panel/bargauge/plugin.json"
+    ],
+    "enabled": true
+  },
+  "candlestick": {
+    "files": [
+      "panel/candlestick/plugin.json"
+    ],
+    "enabled": true
+  },
+  "canvas": {
+    "files": [
+      "panel/canvas/plugin.json"
+    ],
+    "enabled": true
+  },
+  "cloudwatch": {
+    "files": [
+      "datasource/cloudwatch/plugin.json"
+    ],
+    "enabled": true
+  },
+  "dashboard": {
+    "files": [
+      "datasource/dashboard/plugin.json"
+    ],
+    "enabled": null
+  },
+  "dashlist": {
+    "files": [
+      "panel/dashlist/plugin.json"
+    ],
+    "enabled": true
+  },
+  "datagrid": {
+    "files": [
+      "panel/datagrid/plugin.json"
+    ],
+    "enabled": true
+  },
+  "debug": {
+    "files": [
+      "panel/debug/plugin.json"
+    ],
+    "enabled": null
+  },
+  "elasticsearch": {
+    "files": [
+      "datasource/elasticsearch/dist/plugin.json",
+      "datasource/elasticsearch/plugin.json"
+    ],
+    "enabled": true
+  },
+  "flamegraph": {
+    "files": [
+      "panel/flamegraph/plugin.json"
+    ],
+    "enabled": true
+  },
+  "gauge": {
+    "files": [
+      "panel/gauge/plugin.json"
+    ],
+    "enabled": true
+  },
+  "geomap": {
+    "files": [
+      "panel/geomap/plugin.json"
+    ],
+    "enabled": true
+  },
+  "gettingstarted": {
+    "files": [
+      "panel/gettingstarted/plugin.json"
+    ],
+    "enabled": true
+  },
+  "grafana": {
+    "files": [
+      "datasource/grafana/plugin.json"
+    ],
+    "enabled": null
+  },
+  "grafana-azure-monitor-datasource": {
+    "files": [
+      "datasource/azuremonitor/dist/plugin.json",
+      "datasource/azuremonitor/plugin.json"
+    ],
+    "enabled": true
+  },
+  "grafana-postgresql-datasource": {
+    "files": [
+      "datasource/grafana-postgresql-datasource/dist/plugin.json",
+      "datasource/grafana-postgresql-datasource/plugin.json"
+    ],
+    "enabled": true
+  },
+  "grafana-pyroscope-datasource": {
+    "files": [
+      "datasource/grafana-pyroscope-datasource/dist/plugin.json",
+      "datasource/grafana-pyroscope-datasource/plugin.json"
+    ],
+    "enabled": true
+  },
+  "grafana-testdata-datasource": {
+    "files": [
+      "datasource/grafana-testdata-datasource/dist/plugin.json",
+      "datasource/grafana-testdata-datasource/plugin.json"
+    ],
+    "enabled": true
+  },
+  "graphite": {
+    "files": [
+      "datasource/graphite/dist/plugin.json",
+      "datasource/graphite/plugin.json"
+    ],
+    "enabled": true
+  },
+  "heatmap": {
+    "files": [
+      "panel/heatmap/plugin.json"
+    ],
+    "enabled": true
+  },
+  "histogram": {
+    "files": [
+      "panel/histogram/plugin.json"
+    ],
+    "enabled": true
+  },
+  "influxdb": {
+    "files": [
+      "datasource/influxdb/plugin.json"
+    ],
+    "enabled": true
+  },
+  "jaeger": {
+    "files": [
+      "datasource/jaeger/dist/plugin.json",
+      "datasource/jaeger/plugin.json"
+    ],
+    "enabled": true
+  },
+  "live": {
+    "files": [
+      "panel/live/plugin.json"
+    ],
+    "enabled": null
+  },
+  "logs": {
+    "files": [
+      "panel/logs/plugin.json"
+    ],
+    "enabled": true
+  },
+  "logstable": {
+    "files": [
+      "panel/logstable/plugin.json"
+    ],
+    "enabled": null
+  },
+  "loki": {
+    "files": [
+      "datasource/loki/dist/plugin.json",
+      "datasource/loki/plugin.json"
+    ],
+    "enabled": true
+  },
+  "mixed": {
+    "files": [
+      "datasource/mixed/plugin.json"
+    ],
+    "enabled": null
+  },
+  "mssql": {
+    "files": [
+      "datasource/mssql/dist/plugin.json",
+      "datasource/mssql/plugin.json"
+    ],
+    "enabled": true
+  },
+  "mysql": {
+    "files": [
+      "datasource/mysql/dist/plugin.json",
+      "datasource/mysql/plugin.json"
+    ],
+    "enabled": true
+  },
+  "news": {
+    "files": [
+      "panel/news/plugin.json"
+    ],
+    "enabled": true
+  },
+  "nodeGraph": {
+    "files": [
+      "panel/nodeGraph/plugin.json"
+    ],
+    "enabled": true
+  },
+  "opentsdb": {
+    "files": [
+      "datasource/opentsdb/dist/plugin.json",
+      "datasource/opentsdb/plugin.json"
+    ],
+    "enabled": true
+  },
+  "parca": {
+    "files": [
+      "datasource/parca/dist/plugin.json",
+      "datasource/parca/plugin.json"
+    ],
+    "enabled": true
+  },
+  "piechart": {
+    "files": [
+      "panel/piechart/plugin.json"
+    ],
+    "enabled": true
+  },
+  "prometheus": {
+    "files": [
+      "datasource/prometheus/plugin.json"
+    ],
+    "enabled": true
+  },
+  "stackdriver": {
+    "files": [
+      "datasource/cloud-monitoring/dist/plugin.json",
+      "datasource/cloud-monitoring/plugin.json"
+    ],
+    "enabled": true
+  },
+  "stat": {
+    "files": [
+      "panel/stat/plugin.json"
+    ],
+    "enabled": true
+  },
+  "state-timeline": {
+    "files": [
+      "panel/state-timeline/plugin.json"
+    ],
+    "enabled": true
+  },
+  "status-history": {
+    "files": [
+      "panel/status-history/plugin.json"
+    ],
+    "enabled": true
+  },
+  "table": {
+    "files": [
+      "panel/table/plugin.json"
+    ],
+    "enabled": true
+  },
+  "tempo": {
+    "files": [
+      "datasource/tempo/dist/plugin.json",
+      "datasource/tempo/plugin.json"
+    ],
+    "enabled": true
+  },
+  "text": {
+    "files": [
+      "panel/text/plugin.json"
+    ],
+    "enabled": true
+  },
+  "timeseries": {
+    "files": [
+      "panel/timeseries/plugin.json"
+    ],
+    "enabled": true
+  },
+  "traces": {
+    "files": [
+      "panel/traces/plugin.json"
+    ],
+    "enabled": true
+  },
+  "trend": {
+    "files": [
+      "panel/trend/plugin.json"
+    ],
+    "enabled": true
+  },
+  "welcome": {
+    "files": [
+      "panel/welcome/plugin.json"
+    ],
+    "enabled": true
+  },
+  "xychart": {
+    "files": [
+      "panel/xychart/plugin.json"
+    ],
+    "enabled": true
+  },
+  "zipkin": {
+    "files": [
+      "datasource/zipkin/dist/plugin.json",
+      "datasource/zipkin/plugin.json"
+    ],
+    "enabled": true
+  }
+}
