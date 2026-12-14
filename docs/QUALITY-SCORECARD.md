@@ -88,3 +88,5 @@ V23/V24/V27 VERIFIED_LOCALLY for backup absence, peer loss, blocked commit, rejo
 **Candidate 5debe80** - [new evidence](evidence/5debe80-local.json) supersedes earlier Java, browser, staging and inventory counts. See the [remaining acceptance criteria](RESIDUAL-WORK.md). The 10k controls and monitoring measurements retain their own revision labels.
 
 V24-A VERIFIED_LOCALLY for synthetic rotation review only. Two retention tests exercise oldest-chain selection and 15 refusal cases. Physical restoration evidence remains separate in drill 116.
+
+V22-C partial at application 5debe80. [Nested library inventory](evidence/5debe80-licenses.json) reproduced byte-for-byte with `python verify/jar_licenses.py --output .local/recheck-licenses.json`. All 79 nested hashes matched the BOM. 78 had cached POM paths. These declarations and embedded notice hashes do not settle distribution obligations.
