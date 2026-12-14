@@ -203,6 +203,11 @@ async function main() {
     await button("Add note").click();
     await page.getByRole("cell", {name: "<b>Tenant-scoped fixture note</b>"}).waitFor();
     assert.equal(await page.locator("b").count(), 0);
+    const auth = user => ({Authorization: "Basic " +
+      Buffer.from(user + ":" + process.env["VERITY_" + accounts[user] + "_PASSWORD"]).toString("base64")});
+    const checkQueue = require("./approval-pages.cjs");
+    const draftRequest = suffix => page.waitForRequest(req => req.method() === "POST" && req.url().endsWith(suffix));
+    const paymentDraft = draftRequest("/investigation/proposals");
     await label("Proposal reason").fill("Order 100 and capture 90");
     await button("Propose resolution").click();
     await page.getByRole("cell", {name: "Order 100 and capture 90"}).waitFor();
@@ -217,6 +222,7 @@ async function main() {
       data: {expectedVersion: proposal.decisionVersion, verdict: "APPROVED", reason: "Forbidden maker review"}
     });
     assert.equal(makerReview.status(), 403);
+    observed.paymentQueue = await checkQueue(context, auth, base, "payment", await paymentDraft);
     await button("Payouts").click();
     await label("Reference").fill(payout);
     await button("Find payout").click();
@@ -230,10 +236,12 @@ async function main() {
     await button("Investigations").click();
     await button(payout).click();
     await label("Evidence receipt").selectOption(bankId);
+    const payoutDraft = draftRequest("/resolutions");
     await label("Payout resolution").selectOption("write-off");
     await label("Proposal reason").fill("Bank closed with 10 outstanding");
     await button("Propose resolution").click();
     await page.getByRole("cell", {name: "Bank closed with 10 outstanding"}).waitFor();
+    observed.payoutQueue = await checkQueue(context, auth, base, "payout", await payoutDraft);
     const runResult = page.locator("pre");
     const readRun = async () => JSON.parse(await runResult.textContent());
     async function awaitRun(status) {
@@ -402,7 +410,9 @@ async function main() {
     await label("Operator action prefix").fill("PAYOUT_");
     await button("Filter operator audit").click();
     await page.getByRole("cell", {name: "PAYOUT_APPROVED", exact: true}).waitFor();
-    await page.getByRole("cell", {name: "PAYOUT_PROPOSED", exact: true}).waitFor();
+    const proposed = page.getByRole("cell", {name: "PAYOUT_PROPOSED", exact: true});
+    assert.equal(await proposed.count(), 2);
+    assert.ok(await proposed.nth(0).isVisible() && await proposed.nth(1).isVisible());
     await button("Ledger").click();
     const journal = page.getByRole("table", {name: "Posted journals"});
     await journal.waitFor();
@@ -447,8 +457,6 @@ async function main() {
     assert.equal(reversal.draft.evidenceId, bankId);
     assert.equal(await button("Approve and post reversal").count(), 0);
     const reversalUrl = base + "/api/v1/payouts/" + payout + "/shortfall-reversals/" + reversal.draft.proposalId;
-    const auth = user => ({Authorization: "Basic " +
-      Buffer.from(user + ":" + process.env["VERITY_" + accounts[user] + "_PASSWORD"]).toString("base64")});
     const review = {reason: "Reviewed the original shortfall"};
     assert.equal((await context.request.get(reversalUrl, {headers: auth("auditor-two")})).status(), 404);
     assert.equal((await context.request.post(reversalUrl + "/approve",

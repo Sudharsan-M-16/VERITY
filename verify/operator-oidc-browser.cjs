@@ -257,6 +257,20 @@ async function main() {
     await rotation.getByLabel("Producer key (base64)").fill(keys[1].toString("base64"));
     await rotation.getByRole("button", {name: "Create replacement"}).click();
     await admin.page.getByRole("cell", {name: "replacement-console-bank", exact: true}).waitFor();
+    async function keyPage(query) {
+      const response = await admin.context.request.get(base + "/api/v1/console/admin/signing-keys?" + query);
+      try {
+        assert.equal(response.status(), 200);
+        return await response.json();
+      } finally {
+        await response.dispose();
+      }
+    }
+    const keyRows = await keyPage("limit=100");
+    assert.ok(keyRows.length >= 2);
+    assert.deepEqual(await keyPage("limit=1"), keyRows.slice(0, 1));
+    assert.deepEqual(await keyPage("limit=1&after=" + encodeURIComponent(keyRows[0].keyId)), keyRows.slice(1, 2));
+    assert.deepEqual(await keyPage("after=" + encodeURIComponent(keyRows.at(-1).keyId)), []);
     async function signed(keyId, secret, suffix, tenant = "demo-merchant-01") {
       const timestamp = String(Math.floor(Date.now() / 1000));
       const nonce = randomUUID();
@@ -305,7 +319,7 @@ async function main() {
     assert.equal(replacementStatus, "DONE");
     const idleDenials = peer ? await verifyIdleExpiry(admin.context) : undefined;
     const result = {idleDenials, oidcCodePkce: true, approved: true, makerDenied: 403, foreignDenied: 404, missingCsrfDenied: 403,
-      ungrantedDenied: true, logoutVerified: true, grantAndRevocation: true, managedKeyOverlap: true, retiredKeyDenied: 401,
+      ungrantedDenied: true, logoutVerified: true, grantAndRevocation: true, managedKeyOverlap: true, keyPaginationRows: keyRows.length, retiredKeyDenied: 401,
       ...(peer && {mfa: true, certificateVerified: true, sharedSession: true, rewrapped: 2})};
     await fs.writeFile(path.join(evidence, "oidc-browser.json"), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));

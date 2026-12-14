@@ -1,0 +1,221 @@
+{
+  "revision": "89dbb39551211d5c6b99b4054922266e779512c7",
+  "failures": {
+    "171": "Two real PAYOUT_PROPOSED rows broke a single-match selector. Require both visible.",
+    "175": "Editing with the host default encoding corrupted the expected heading. Restored UTF-8 and exact title."
+  },
+  "browser176": {
+    "project": "verity-console-f1e60e0d68",
+    "images": {
+      "migrate": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "api": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "worker": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618"
+    },
+    "sql": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "database": [
+      "db|sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97"
+    ],
+    "result": {
+      "keyboardRecovery": true,
+      "paymentQueue": {
+        "kind": "payment",
+        "pending": 2,
+        "conflict": 409,
+        "maker": 403,
+        "afterRejection": 1
+      },
+      "payoutQueue": {
+        "kind": "payout",
+        "pending": 2,
+        "conflict": 409,
+        "maker": 403,
+        "afterRejection": 1
+      },
+      "allocation": {
+        "unique": "5a7a44e5-c37e-402a-addb-bde1f05e08f5",
+        "releaseId": "6bfe38a2-b714-4a33-9476-aa988d65c9f7",
+        "stale": 409,
+        "ambiguous": 409,
+        "competing": 409,
+        "history": [
+          "MANUAL",
+          "RELEASED",
+          "AUTOMATIC"
+        ],
+        "ownershipOnlyDigest": "6f8baebab578e8da9ebddbf22c51fbf8"
+      },
+      "pagination": [
+        {
+          "resource": "payments",
+          "user": "auditor",
+          "rows": 5,
+          "continuation": true,
+          "foreignEmpty": true,
+          "overflow": 400,
+          "invalidCursor": null
+        },
+        {
+          "resource": "payouts",
+          "user": "auditor",
+          "rows": 3,
+          "continuation": true,
+          "foreignEmpty": true,
+          "overflow": 400,
+          "invalidCursor": null
+        },
+        {
+          "resource": "payments/console-payment/lifecycle",
+          "user": "auditor",
+          "rows": 4,
+          "continuation": true,
+          "foreignEmpty": true,
+          "overflow": 400,
+          "invalidCursor": 400
+        },
+        {
+          "resource": "payouts/console-payout/lifecycle",
+          "user": "auditor",
+          "rows": 8,
+          "continuation": true,
+          "foreignEmpty": true,
+          "overflow": 400,
+          "invalidCursor": 400
+        },
+        {
+          "resource": "audit",
+          "user": "auditor",
+          "rows": 90,
+          "continuation": true,
+          "foreignEmpty": true,
+          "overflow": 400,
+          "invalidCursor": 400
+        },
+        {
+          "resource": "operator-audit",
+          "user": "auditor",
+          "rows": 11,
+          "continuation": true,
+          "foreignEmpty": true,
+          "overflow": 400,
+          "invalidCursor": 400
+        },
+        {
+          "resource": "payment-approvals",
+          "user": "reviewer",
+          "rows": 0,
+          "continuation": false,
+          "foreignEmpty": false,
+          "overflow": 400,
+          "invalidCursor": 400
+        },
+        {
+          "resource": "payout-approvals",
+          "user": "reviewer",
+          "rows": 0,
+          "continuation": false,
+          "foreignEmpty": false,
+          "overflow": 400,
+          "invalidCursor": 400
+        },
+        {
+          "resource": "admin/signing-keys",
+          "user": "administrator",
+          "rows": 1,
+          "continuation": false,
+          "foreignEmpty": false,
+          "overflow": 400,
+          "invalidCursor": null
+        }
+      ],
+      "caseHistory": [
+        24,
+        25,
+        26
+      ],
+      "orderId": "2f30a756-0514-43b0-9e9f-d8ad3f51fbc3",
+      "captureId": "c4b5f6d3-dc73-4723-932e-be73d296bf98",
+      "proposalId": "f7a6222d-0666-4b16-9a9c-c7eb8f4dfff6",
+      "journalCount": 5,
+      "reversalOf": "e48f7c8b-ff17-46b4-88a7-3a3d16d36b57",
+      "reportBeforeReversal": true,
+      "reversalMakerDenied": 403,
+      "reversalForeignLookup": 404,
+      "approvalRetry": 200,
+      "afterReversal": {
+        "receivableMinor": 100,
+        "bankMinor": 90,
+        "writeOffMinor": 0
+      },
+      "receivableMinor": 90,
+      "bankMinor": 90,
+      "writeOffMinor": 10,
+      "discrepancyMinor": 10,
+      "makerReview": 403,
+      "foreignLookup": 404,
+      "browserWriteDenials": 5,
+      "csvVerified": true,
+      "publishedPolicy": 2,
+      "recoveredRun": "4ea57577-9afe-4ec3-bb32-1bcc072cd371"
+    }
+  },
+  "staging172": {
+    "project": "verity-console-22ee3b6313",
+    "images": {
+      "migrate": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "api": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "worker": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618",
+      "api-peer": "sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618"
+    },
+    "sql": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0",
+      "oidc_review_and_distinct_actors|0",
+      "fixture_journal|0",
+      "managed_keys_and_lineage|0",
+      "managed_key_retired|0",
+      "one_operator_revocation|0",
+      "rejected_delivery_not_persisted|0",
+      "rewrap_audited|0",
+      "old_ciphertext_remaining|0"
+    ],
+    "database": [
+      "db|sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97"
+    ],
+    "result": {
+      "idleDenials": [
+        401,
+        401
+      ],
+      "oidcCodePkce": true,
+      "approved": true,
+      "makerDenied": 403,
+      "foreignDenied": 404,
+      "missingCsrfDenied": 403,
+      "ungrantedDenied": true,
+      "logoutVerified": true,
+      "grantAndRevocation": true,
+      "managedKeyOverlap": true,
+      "keyPaginationRows": 3,
+      "retiredKeyDenied": 401,
+      "mfa": true,
+      "certificateVerified": true,
+      "sharedSession": true,
+      "rewrapped": 2
+    }
+  }
+}

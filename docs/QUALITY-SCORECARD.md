@@ -106,3 +106,7 @@ V22-C partial. [Toolchain and identity review](design/security-and-boundaries.md
 VERIFIED_COMPLETE within [recorded regression](evidence/c562bde-regression.json) for the INR restart smoke, credential encoding, idle expiry and package consistency. Five broader workstreams remain AI_EXECUTABLE. See [register](RESIDUAL-WORK.md) for acceptance conditions and [security record](design/security-and-boundaries.md) for omissions.
 
 At the STATUS continuation after ffdca2c, 57 Python and five offline Node checks passed. The Node fixtures exercise the verifier. Live pagination acceptance is pending. PGDG source history, Debian OSV reconciliation and action fingerprints narrow V22 uncertainty without completing runtime reachability assessment.
+
+### Candidate 89dbb39
+
+VERIFIED_LOCALLY for [API pagination](evidence/89dbb39-pagination.json), [restart, identity, formal checks and inventory](evidence/89dbb39-regression.json), [pressure](evidence/89dbb39-pressure.json), [same-host recovery](evidence/89dbb39-recovery.txt), [logical restore](evidence/89dbb39-restore.json) and [monitoring](evidence/89dbb39-monitoring.json). See [procedures](STATUS.md), [runbook](OPERATIONS-RUNBOOK.md) and [limitations](RESIDUAL-WORK.md). Two approvals per queue and three overlapping signing keys exercised populated continuations. The two additional browser/staging suites contribute 24 zero counts beyond the first 160. Accessibility checks remain automated. V22 advisory coverage and comprehensive V20/V29 review remain incomplete.

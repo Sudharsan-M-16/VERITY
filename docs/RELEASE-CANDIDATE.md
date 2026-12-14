@@ -1,3 +1,9 @@
+## Local evidence 23ba0d4
+
+[Regression](evidence/89dbb39-regression.json) for 89dbb39 on dbb7240 with recovery harness a313455. Java 8 unit and 45 PostgreSQL integration passed, zero failures or skips. Restart and 503 passed, 20 payments, 49 journals and four payouts verified. Two-instance identity passed, 16 zero counts. Six models passed, six faults detected, eight policy outcomes correct. [BOM](evidence/89dbb39-bom.json) matches c562bde across 219 components including 79 nested JARs. Local signature accepted, tamper and wrong signer rejected. No trusted release signature.
+
+[Monitoring](evidence/89dbb39-monitoring.json) used clean databases with the pair rebuilt without cache in trial 153 and the portable fallback. Both passed. [Recovery and pressure](RESEARCH.md#89dbb39-recovery-and-pressure-harness-a313455) include a failed drill before the bounded wait correction. Trials 160, 161, 162, 165, 166, 167, 168 and 169 returned 160 zero SQL counts in total. Earlier benchmark 1d6311b remains historical. Final acceptance remains open.
+
 ## V29 review for 89dbb39
 
 **Open.** Application 89dbb39551211d5c6b99b4054922266e779512c7, infrastructure dbb72405a6164b1e4e033ebb43e70819df429c07. Image `sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618`, saved archive SHA-256 `f5b955d8a1f7c8a39568afff03c87aec9b61eccd1ea9e14756058e921e3d2354`. [Live API and browser results](evidence/89dbb39-browser.json) and [reproduction](STATUS.md). Same INR and deployment scope. [Register](RESIDUAL-WORK.md) governs acceptance. Earlier builds below retain their own results.

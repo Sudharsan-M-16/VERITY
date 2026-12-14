@@ -123,3 +123,22 @@ wsl.exe -d FedoraLinux-42 -- sh scripts/check-alerts.sh
 ```
 
 [Trial 142](evidence/c562bde-monitoring.json) verified the running service IDs, 14 queue completions and one adjustment in Prometheus, eight Grafana panels, denied auditor scrape and eight SQL checks. Promtool found eight rules and the fixture passed. On mismatch verify image IDs, scrape health, grants and the configured target before diagnosing backlog. Never copy the credential file into evidence.
+
+### Recovery and pressure replay at a313455
+
+Use the [prerequisites and pins](STATUS.md) in an isolated checkout with the original c562bde rollback image and the seed 52 dominant fixture. Reserve unused network ranges. Run one command at a time and check each exit code. Substitute the newly generated workload directory before evidence collection. The collector requires the Linux Docker CLI. Trial 165's Windows invocation failed with WinError 2 before collection and succeeded in Fedora using the same retained database.
+
+```powershell
+wsl.exe -d FedoraLinux-42 -- python3 -u verify/recovery_drill.py 89dbb39551211d5c6b99b4054922266e779512c7 sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55 10.96.166.0/24 sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.165.0/24 -HttpPort 58465 -Workers 2 -Clients 16 -WorkerBatch 8 -HttpBatch 1 -PoolPressure -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 50 -ReplayPercent 0 -ReleaseRevision 89dbb39551211d5c6b99b4054922266e779512c7 -ReleaseImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+wsl.exe -d FedoraLinux-42 -- python3 -m bench.tenant_evidence .local/verity-check-4c3482825b-workload .local/enterprise-dominant-1k
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.168.0/24 -ApiPort 58468 -GrafanaPort 53168 -ApplicationImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:7fba35fb105d2e0124f0cc0a8e413794ca7bb626a2db688c5c053c046d5e1642 -GrafanaImage sha256:1d085cd22dc2165426e2f444c8be6149f4d45e5fa6d06b27d931227494d15c1d
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-observability.ps1 -NetworkSubnet 10.96.169.0/24 -ApiPort 58469 -GrafanaPort 53169 -ApplicationImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618 -DatabaseImage sha256:f488c172a7182ea7b153e64463a1b86c556b56179d88a77d7b7fc9c14bc92a59 -GrafanaImage sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5
+```
+
+For a logical restore substitute a running, disposable console database from the browser trial for the recorded source. Keep its data and the restore volume.
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-postgres-restore.ps1 -Container verity-console-8d5377d303-db-1 -OffCluster -NetworkSubnet 10.96.167.0/24 -HttpPort 58467 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -ApplicationImage sha256:54a29e5b6ef9f07ce92b7cb3fb7093a14b9d5d856072798bcd20d46ad5abc618
+```
+
+If SYNC_WAIT remains after the standby returns, inspect replication state, replay gap and waiting backends. The receipt response does not establish that posting has committed. The drill polls for one synchronous peer and no waiters for at most 80 seconds plus probe execution. Treat timeout as a failed gate. Keep synchronous commits enabled and verify both copies against the expected journals before resuming.
