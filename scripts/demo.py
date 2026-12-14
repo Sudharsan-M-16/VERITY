@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import urllib.error
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -24,8 +25,48 @@ def request(url, path, username, data=None, content_type="application/json", tim
         return response.status, json.load(response)
 
 
+def wait_for_api(url, timeout=120):
+    """Compose starts the API asynchronously. Retry readiness reads only."""
+    deadline = time.monotonic() + timeout
+    while (remaining := deadline - time.monotonic()) > 0:
+        try:
+            with urllib.request.urlopen(url + "/actuator/health", timeout=min(2, remaining)) as response:
+                if json.load(response).get("status") == "UP":
+                    return
+        except urllib.error.HTTPError as error:
+            error.close()
+            if error.code != 503:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            pass
+        time.sleep(min(0.5, remaining))
+    raise RuntimeError("API did not become ready. Check the port and Compose logs for db, migrate and api.")
+
+
+def demo_journals(url, receipts):
+    """Collect only this fixture's entries, even on a populated demo installation."""
+    selected = []
+    effects = set()
+    after = ""
+    while True:
+        path = "ledger/journals?limit=200" + ("&after=" + after if after else "")
+        _, rows = request(url, path, "auditor")
+        for row in rows:
+            if row["journalId"] <= after:
+                raise RuntimeError("Journal cursor did not advance")
+            after = row["journalId"]
+            if row["eventId"] in receipts:
+                if row["economicEffectKey"] in effects:
+                    raise RuntimeError("Duplicate financial effect for the demo receipts")
+                effects.add(row["economicEffectKey"])
+                selected.append(row)
+        if len(rows) < 200:
+            return selected
+
+
 def run(url, directory):
     truth = json.loads((directory / "truth.json").read_text(encoding="utf-8"))
+    wait_for_api(url)
     receipts = []
     first = None
     for event in events(directory, "demo-merchant-01"):
@@ -51,13 +92,12 @@ def run(url, directory):
         raise RuntimeError(f"Worker did not drain: {states}")
     _, payout = request(url, "payouts/demo-batch", "auditor")
     _, payment = request(url, "payments/demo-pay", "auditor")
-    _, journals = request(url, "ledger/journals", "auditor")
-    chains = {journal["economicEffectKey"]: journal for journal in journals if journal["eventId"] in receipts}
+    chains = demo_journals(url, receipts)
     actual = {"payout_status": payout["status"], "payment_status": payment["status"], "journal_count": len(chains)}
     for outcome, account in [("receivable_minor", "PROCESSOR_RECEIVABLE"), ("bank_minor", "BANK_CASH"),
                              ("fees_minor", "PROCESSING_FEE_EXPENSE")]:
         actual[outcome] = sum(j["amountMinor"] * ((j["debit"] == account) - (j["credit"] == account))
-                              for j in chains.values())
+                              for j in chains)
     if actual != truth:
         raise RuntimeError(f"Golden result differs: expected {truth}, observed {actual}")
     print(json.dumps({"source_events": len(receipts), "receipt_ids": receipts, "replay_status": status, **actual}, indent=2))
