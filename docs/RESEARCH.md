@@ -1,3 +1,24 @@
+## Bounded connection pressure at d6a88b6
+
+[Trial 123](evidence/2026-12-14-pressure-123.json) used seed 52, 1,000 payments and a 50 unique-event/s target. The first attempt (11d8b98) failed at startup with sealed Hikari configuration when overriding the pool. At 88e729b six writers blocked, but the five-second HTTP deadline expired during the six-second barrier and an open input generator caused Windows cleanup failure. d6a88b6 closes the generator and gives fault requests a bounded 12-second deadline. The final trial kept the application defaults. No acceptance or worker transaction changed.
+
+After 363 completed events, a SHARE lock on source_events blocked six writers out of six API connections, sampled after three seconds. Sixteen clients produced ten HTTP 503 STORAGE_UNAVAILABLE responses (3 and 7 per tenant), 3059.78 to 3089.32 ms end to end. This measures failed acquisition plus request overhead. The configured acquisition timeout was 3000 ms. Successful connection acquisition latency was not instrumented. The code retries the identical payload at most six times with increasing whole-second delay. All ten retried once and replayed the recovered receipt with matching ID. No Retry-After header was asserted.
+
+3,670 trial attempts including rejections and verification replays, 3,650 unique admissions over a first-to-last receipt span of 109.380 s, 3,650 completions in 109.437 s (33.352/s). Both tenants completed (3290 and 360). Maximum combined pending across aligned five-second snapshots was seven, oldest sampled age 5.502 s. Final aggregate drain took 57 ms. Receipt p50/p95/p99 including retries were 64.261/79.904/86.222 and 64.902/81.373/5367.241 ms. The smaller sample has a substantial retry tail. Advisory SQL averaged 2.8312 ms over 2,031 calls including execution time. Five container samples per service saw API peaks of 373.4 MiB and 220.28% CPU. WAL increased 44,853,139 bytes and temporary writes 10,207,232 bytes.
+
+Per-tenant canonical and durable ownership results matched [control 89](evidence/2026-12-13-replay-89.json), including 2,450 journals and 200 payouts. Eight invariant checks returned zero. The 100 and 250 events/s 10k trials use different batch sizes and populations. No capacity comparison or scheduler change follows from this fault test.
+
+Run from a clean checkout with fresh network and log paths. Use the new run directory printed by the wrapper for subsequent checks.
+
+```powershell
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/run-container-workload.ps1 -InputDirectory .local/enterprise-dominant-1k -NetworkSubnet 10.96.123.0/24 -HttpPort 58423 -Workers 2 -Clients 16 -WorkerBatch 8 -HttpBatch 1 -PoolPressure -ClaimLayout keyed -RewriteBatchedInserts -WorkerPollMs 100 -ProfileConcurrent -ProfileIntervalSeconds 5 -CompletionTimeoutSeconds 300 -EventsPerSecond 50 -ReplayPercent 0 *> .local/pressure123.log; exit $LASTEXITCODE
+```
+
+```sh
+python3 -m bench.tenant_evidence .local/verity-check-2a7d2c2094-workload .local/enterprise-dominant-1k
+python -m unittest discover -s verify -p test_tenant_pacing.py
+```
+
 # Evaluating correctness, fault tolerance and performance in VERITY
 
 ### Paced tenant trials

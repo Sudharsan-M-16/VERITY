@@ -90,3 +90,5 @@ V23/V24/V27 VERIFIED_LOCALLY for backup absence, peer loss, blocked commit, rejo
 V24-A VERIFIED_LOCALLY for synthetic rotation review only. Two retention tests exercise oldest-chain selection and 15 refusal cases. Physical restoration evidence remains separate in drill 116.
 
 V22-C partial at application 5debe80. [Nested library inventory](evidence/5debe80-licenses.json) reproduced byte-for-byte with `python verify/jar_licenses.py --output .local/recheck-licenses.json`. All 79 nested hashes matched the BOM. 78 had cached POM paths. These declarations and embedded notice hashes do not settle distribution obligations.
+
+V26-A VERIFIED_LOCALLY at d6a88b6. Stock six-slot saturation, 10 verified storage retries, all 3,650 events drained and eight zero-violation checks. [Limits](RESEARCH.md#bounded-connection-pressure-at-d6a88b6).

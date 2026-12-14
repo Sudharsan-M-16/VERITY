@@ -8,10 +8,35 @@ from bench.enterprise_evidence import read
 
 from bench.multitenant import TenantPacer, pacing
 from bench.run import check_replay, replay_batches
-from bench.tenant_evidence import check_transport, validate_outage
+from bench.tenant_evidence import check_transport, validate_outage, validate_pressure
 
 
 class TenantPacingTest(unittest.TestCase):
+    def test_pressure_recovery_and_evidence(self):
+        root = Path(__file__).resolve().parents[1] / "docs/evidence"
+        trial = read(root / "2026-12-14-pressure-123.json")
+        control = read(root / "2026-12-13-replay-89.json")
+        config = trial["configuration"]
+        self.assertEqual(config["input"], control["configuration"]["input"])
+        self.assertEqual(trial["invariant_counts"], control["invariant_counts"])
+        self.assertEqual(len(trial["invariant_counts"]), 8)
+        expected = {row["tenant"]: row["durable"] for row in control["progress"]}
+        self.assertEqual({row["tenant"]: row["durable"] for row in trial["progress"]}, expected)
+        tenants = trial["results"]["tenants"]
+        pressure = trial["results"]["pool_pressure"]
+        validate_pressure(config, pressure, tenants)
+        for tenant, record in tenants.items():
+            self.assertEqual(record["canonical_sha256"], control["results"]["tenants"][tenant]["canonical_sha256"])
+            self.assertEqual(record["accepted"], expected[tenant]["facts"])
+            for field, value in (("rejected_request_ms", []), ("verified_retries", 0), ("total_attempts", 1)):
+                bad = deepcopy(tenants)
+                bad[tenant]["outage"][field] = value
+                with self.assertRaises(ValueError):
+                    validate_pressure(config, pressure, bad)
+        for field, value in (("blocked", 5), ("timeout_ms", 500), ("victim", "another-project")):
+            with self.assertRaises(ValueError):
+                validate_pressure(config, dict(pressure, **{field: value}), tenants)
+
     def test_replay_comparison_rejects_altered_evidence(self):
         root = Path(__file__).resolve().parents[1] / "docs/evidence"
         heavy, control = [read(root / f"2026-12-13-replay-{i}.json") for i in (80, 81)]

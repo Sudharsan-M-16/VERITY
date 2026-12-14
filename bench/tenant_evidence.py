@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -198,7 +199,16 @@ def validate_pressure(config, pressure, tenants):
             and pressure["victim"] == config["project"] + "-db-1"
             and pressure["blocked"] == pressure["pool"] == 6 and pressure["timeout_ms"] == 3000
             and pressure["before"]["DONE"] > 300, "pool pressure not confirmed")
+    require(config["pool_pressure"] and config["clients"] == 16 and config["http_batch"] == 1
+            and config["input"]["logical_payments"] == 1000 and config["replay_percent"] == 0
+            and set(tenants) == set(config["input"]["tenant_event_counts"]), "unexpected pressure fixture")
     validate_retries(tenants)
+    for stats in tenants.values():
+        obs = stats["outage"]
+        times = obs["rejected_request_ms"]
+        require(len(times) == obs["storage_503"] and all(
+            math.isfinite(t) and pressure["timeout_ms"] - 50 <= t < 12000 for t in times
+        ), "invalid pressure rejection timing")
 
 
 def validate_retries(tenants):

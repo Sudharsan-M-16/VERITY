@@ -78,3 +78,5 @@ V23-V24/V27 - [drill 116](evidence/5debe80-recovery.log) links verify/recovery-h
 V20?V29 current status and original requirements are reconciled in the [residual register](RESIDUAL-WORK.md). [Candidate 5debe80](RELEASE-CANDIDATE.md) supersedes earlier local application revisions without transferring benchmark claims.
 
 V24-A links the [read-only retention check](../verify/retention.py) to [positive and refusal fixtures](../verify/test_retention.py). The runbook documents its dependency on complete operator attestations.
+
+V26-A connects scripts/run-container-workload.ps1 -PoolPressure to bench/tenant_evidence.py and verify/test_tenant_pacing.py. The [trial](evidence/2026-12-14-pressure-123.json) retains both tenant digests and timings.

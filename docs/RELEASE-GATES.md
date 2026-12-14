@@ -116,3 +116,5 @@ Gate 114, verity-console-4abd7cdc73, on the console changes in this commit. scri
 Gates 115?120 on application 5debe80 passed. [Exact commands and evidence](RELEASE-CANDIDATE.md) cover signed inventory, 8 release policies, 8 Java unit and 45 PostgreSQL integration tests, restart with durable replay, 20 independent projections, 49 journals, 4 payouts, long case history, identity staging, 32 SQL checks and six TLC models with six detected faults. Recovery 116 added 96 SQL checks. All wrappers exited zero. No hosted workflow was dispatched.
 
 V24-A passed synthetic retention tests in the 44-test Python discovery run after evidence commit 02f8d6b. No automatic archive expiry is permitted. See [runbook](OPERATIONS-RUNBOOK.md#read-only-rotation-review).
+
+V26-A passed the bounded stock-pool fault and stopped-database recheck at d6a88b6. See [trial 123](RESEARCH.md#bounded-connection-pressure-at-d6a88b6).
