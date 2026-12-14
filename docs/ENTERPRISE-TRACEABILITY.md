@@ -92,3 +92,5 @@ V22-C ties verify/identity_inventory.py, verify/action_inventory.py, verify/loca
 ## Rebuild evidence
 
 V20-A and V29-A map to [63 routes, session checks and regression](evidence/c562bde-regression.json). V22-A through C map to the [distribution review](evidence/distribution-review.json), [monitoring refresh](evidence/monitoring-refresh.json), [component dispositions](evidence/component-dispositions.json) and [wrapper pin](evidence/maven-3.10.3-toolchain.json). Scope limits remain in the [register](RESIDUAL-WORK.md).
+
+V20-A binds the 63 routes to recorded HTTP access responses in verify/test_component_review.py. The new verify/console-pagination.cjs probe has separate harness controls and awaits the [real deployment gate](STATUS.md). V22-A and C provenance deltas are indexed in [security](design/security-and-boundaries.md).

@@ -1,3 +1,17 @@
+## Continuation after ffdca2c
+
+Same branch, published base, service pins and c562bde build as below. Local code and evidence only. OpenAPI and [matrix](API-COVERAGE.md) now declare the observed access denials and typed pagination errors. [PGDG verification](evidence/pgdg-review.json), [Debian OSV](evidence/debian-crosscheck.json) and [action fingerprints](evidence/action-bundle-review.json) supersede earlier gaps only as described in the [security record](design/security-and-boundaries.md). Remaining five AI_EXECUTABLE groups are in the [register](RESIDUAL-WORK.md).
+
+Latest offline results were 63 matched operations, 57 Python tests, ten detected governance mutations and five Node harness tests including four faults. New pagination probes are pending live execution. WSL was stopped and physical memory available fluctuated from about 1.1 to 2.1 GiB before startup. Earlier staging reached 566,996 KiB free. Preserve user workloads and wait for headroom. After a fresh preflight use a free subnet and port, JDK 21 and the verified service images.
+
+```powershell
+node --test verify/test-console-pagination.cjs
+.local/v22-pwsh-native/pwsh.exe -NoProfile -File scripts/verify-console.ps1 -NetworkSubnet 10.96.143.0/24 -HttpPort 58443 -ReleaseRevision c562bde245b452cac729c389105601f32b953547 -ReleaseImage sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97
+if ($LASTEXITCODE) { throw "Check browser evidence" }
+```
+
+Inspect browser.json pagination for nine results, six continuation checks and six foreign-tenant checks. Preserve the first failure and independently confirm status and response shape before changing any expectation. Recheck the full range using verify.outgoing after each commit. The checkpoint SHA is `git log -1 --format=%H -- docs/STATUS.md`.
+
 ## Local V29 continuation from d923f045adc6829ff7f09c4b8adec9c21daaeaf2
 
 Branch codex/verity-core. Resolve this checkpoint with `git log -1 --format=%H -- docs/STATUS.md`. Published verity/main verified at 95b0fe217d06039aeedec70bf1d1c5210360ea2e. No publication, hosted execution, spending or PRD change. [Build c562bde](RELEASE-CANDIDATE.md) supersedes the prior artifact. Service pair a55b680. Evidence fe2bb44 plus [monitoring](evidence/c562bde-monitoring.json). Java 8 unit and 45 PostgreSQL integration, Python 53, zero failures or skips. Browser and two-node staging passed. 40 zero SQL counts including repeats. Six models, six detected faults, eight policy scenarios, 219 components and ephemeral signature controls passed. Windows available memory reached 566,996 KiB during staging. Million-payment stretch deferred.

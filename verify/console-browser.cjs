@@ -648,6 +648,7 @@ async function main() {
         await page.getByRole("cell", {name: "Latest page evidence"}).waitFor();
       }
     }
+    observed.pagination = await require("./console-pagination.cjs")(context, auth, base, reference, payout);
     observed.caseHistory = [24, 25, 26];
     assert.deepEqual(errors, []);
     Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 5,

@@ -130,3 +130,5 @@ V20-A gates 134 and 135 passed on 5debe80 and the service-pair database. [Output
 ## Rebuild c562bde
 
 See [gate commands and results](RELEASE-CANDIDATE.md#v29-decision-for-build-c562bde). Browser and identity qualify the rebuilt image within the recorded fixture. Deployment approval remains withheld pending [residual review](RESIDUAL-WORK.md).
+
+The pagination extension must produce nine live rows before its acceptance. Use [the continuation command](STATUS.md). A green Node harness test alone cannot satisfy this condition.

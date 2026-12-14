@@ -104,3 +104,5 @@ V22-C partial. [Toolchain and identity review](design/security-and-boundaries.md
 ## Rebuild c562bde
 
 VERIFIED_COMPLETE within [recorded regression](evidence/c562bde-regression.json) for the INR restart smoke, credential encoding, idle expiry and package consistency. Five broader workstreams remain AI_EXECUTABLE. See [register](RESIDUAL-WORK.md) for acceptance conditions and [security record](design/security-and-boundaries.md) for omissions.
+
+At the STATUS continuation after ffdca2c, 57 Python and five offline Node checks passed. The Node fixtures exercise the verifier. Live pagination acceptance is pending. PGDG source history, Debian OSV reconciliation and action fingerprints narrow V22 uncertainty without completing runtime reachability assessment.
