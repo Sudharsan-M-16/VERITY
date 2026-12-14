@@ -104,7 +104,7 @@ function ui(page) {
     await label("Username").fill(user);
     await label("Password").fill(passwords[user]);
     await button("Sign in").click();
-    await button("Payments").waitFor();
+    await button(user === "ingestor" ? "Submit event" : "Payments").waitFor();
   }
   async function fits() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
@@ -163,11 +163,49 @@ async function collections(page, items) {
     await page.waitForFunction(ref => Array.from(document.querySelectorAll("td button"))
       .some(b => b.textContent === ref && !b.disabled), refs[0]);
     assert.equal(JSON.parse(await page.locator("#body pre").innerText())[kind.toLowerCase() + "Ref"], refs[1]);
+    assert.deepEqual(await grid("Reconciliation in INR").locator("tbody td").allTextContents(),
+      [refs[1], "AMOUNT_MISMATCH", kind === "Payment" ? "₹1.00" : "₹0.90",
+        kind === "Payment" ? "₹0.90" : "₹0.80", "−₹0.10"]);
     await label("Reference prefix").fill("absent");
     await button("Filter " + resource).click();
     await page.getByText("No records found.", {exact: true}).waitFor();
     assert.equal(await page.locator("#body pre").count(), 0);
   }
+}
+
+async function caseSelection(page, items) {
+  const {button, grid, label, fits} = ui(page);
+  await button("Investigations").click();
+  await label("Reason code").fill("BANK_NET_DIFFERS");
+  await button("Filter cases").click();
+  const first = items[0].payoutRef;
+  const second = items[1].payoutRef;
+  const older = base + "/api/v1/cases/" + first + "?limit=26";
+  const intercepted = page.waitForRequest(older);
+  const release = Promise.withResolvers();
+  const returned = Promise.withResolvers();
+  await page.route(older, async route => {
+    try {
+      const response = await route.fetch();
+      await release.promise;
+      await route.fulfill({response});
+    } finally {
+      returned.resolve();
+    }
+  }, {times: 1});
+  await button(first).click();
+  try {
+    await intercepted;
+    await button(second).press("Enter");
+    await grid("Decision history").waitFor();
+  } finally {
+    release.resolve();
+  }
+  await returned.promise;
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  assert.equal(await page.locator("#body h2").first().innerText(), second);
+  assert.ok((await grid("Proposal history").innerText()).includes(items[1].bank));
+  await fits();
 }
 
 async function runPages(page, cutoff) {
@@ -315,6 +353,52 @@ async function allocation(page) {
   checkBalances(await readReport(), 4180, 510, 0);
 }
 
+async function historicalProposal(page, item) {
+  const {button, label, grid, fits} = ui(page);
+  const {paymentRef} = item;
+  for (let i = 0; i < 25; i++) {
+    const receipt = await receive("PROCESSOR", "CAPTURE", "history-" + i, 1, {paymentRef});
+    await until(() => api("auditor", "events/" + receipt), r => r.processingStatus === "DONE", "history entry");
+  }
+  await button("Investigations").click();
+  await label("Reason code").fill("MULTIPLE_EXACT_REFERENCE_CANDIDATES");
+  await button("Filter cases").click();
+  await button("payment:" + paymentRef).click();
+  await button("More history").waitFor();
+  assert.ok(await button("Load remaining history to review").isDisabled());
+  await button("More history").press("Enter");
+  await grid("Proposal history").getByText("No longer current").waitFor();
+  assert.equal(await button("Review proposal").count(), 0);
+  assert.equal(await grid("Decision history").locator("tbody tr").count(), 26);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), "SECTION");
+  await fits();
+}
+
+async function exactAmounts(page) {
+  const {login, button, label, grid, fits} = ui(page);
+  await login("ingestor");
+  for (const [source, eventType, minor] of [["MERCHANT", "ORDER_CREATED", "9007199254740993"],
+    ["PROCESSOR", "CAPTURE", "9007199254740992"]]) {
+    const row = {schemaVersion: 1, source, eventType, tenantId: "demo-merchant-01", orderRef: "large-order",
+      paymentRef: "large-pay", sourceEventId: "large-" + source, sourceRecordId: "large-" + source,
+      amountMinor: "exact", currency: "INR", occurredAt: "2025-02-04T12:00:00Z"};
+    await label("Synthetic event JSON").fill(JSON.stringify(row).replace('"exact"', minor));
+    const accepted = page.waitForResponse(r => r.url() === base + "/api/v1/events" && r.status() === 202);
+    await button("Submit event").click();
+    const receipt = await (await accepted).json();
+    await until(() => api("auditor", "events/" + receipt.eventId), r => r.processingStatus === "DONE", "intake");
+  }
+  await login("auditor");
+  await button("Payments").click();
+  await label("Reference").fill("large-pay");
+  await button("Find payment").press("Enter");
+  const table = grid("Reconciliation in INR");
+  await table.waitFor();
+  assert.deepEqual((await table.locator("tbody td").allTextContents()).slice(2),
+    ["₹9,00,71,99,25,47,409.93", "₹9,00,71,99,25,47,409.92", "−₹0.01"]);
+  await fits();
+}
+
 async function main() {
   const {items, cutoff} = await seed();
   console.log("PASS 255 receipts and 52 proposals on separate payment and payout decisions");
@@ -327,6 +411,7 @@ async function main() {
     const {login, button, grid} = ui(page);
     await login("analyst");
     await collections(page, items);
+    await caseSelection(page, items);
     console.log("PASS both collections, exact final pages, keyboard focus, empty filters and delayed responses");
     await runPages(page, cutoff);
     console.log("PASS 50 and 51 recorded payment decisions with contiguous ordinals");
@@ -346,6 +431,9 @@ async function main() {
     await button("First page").waitFor();
     console.log("PASS linked compensation, pinned historical CSV and journal continuation");
     await allocation(page);
+    await historicalProposal(page, items[2]);
+    await exactAmounts(page);
+    console.log("PASS superseded proposal after 26 decisions and exact one-paise difference above 2^53");
     assert.deepEqual(errors, []);
     console.log("PASS 128-character allocation generation, replay and approval at 390 px. Edge " + browser.version());
   } finally {

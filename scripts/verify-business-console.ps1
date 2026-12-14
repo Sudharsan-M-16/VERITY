@@ -7,6 +7,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$DatabaseImage,
     [Parameter(Mandatory)][ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [Parameter(Mandatory)][ValidateRange(1024,65535)][int]$HttpPort,
+    [ValidateRange(1024,65535)][int]$GrafanaPort,
+    [ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$GrafanaImage,
     [string]$Distro = 'FedoraLinux-42'
 )
 $ErrorActionPreference = 'Stop'
@@ -34,7 +36,9 @@ try {
     }
     New-Item -ItemType Directory -Path "$run/docker" | Out-Null
     "Evidence: $run"
-    $variables = 'BOOTSTRAP','MIGRATION','DB','INGEST','AUDIT','ANALYST','REVIEWER' |
+    if ($GrafanaImage -and !$GrafanaPort) { throw 'Specify a separate Grafana port' }
+    if ($GrafanaPort -eq $HttpPort) { throw 'Grafana and API must use distinct ports' }
+    $variables = 'BOOTSTRAP','MIGRATION','DB','INGEST','AUDIT','ANALYST','REVIEWER','GRAFANA','MONITOR' |
         ForEach-Object { "VERITY_$($_)_PASSWORD" }
     foreach ($name in $variables) {
         $previous[$name] = [Environment]::GetEnvironmentVariable($name)
@@ -43,12 +47,21 @@ try {
     $previous['WSLENV'] = $env:WSLENV
     $env:WSLENV = (@($env:WSLENV) + $variables | Where-Object { $_ }) -join ':'
     "VERITY_CONSOLE_ENABLED=true`nVERITY_HTTP_PORT=$HttpPort" | Set-Content "$run/demo.env"
+    $files = @('-f','compose.yml')
+    $grafana = ''
+    if ($GrafanaPort) {
+        $files += @('-f','compose.observability.yml')
+        [IO.File]::WriteAllText((Join-Path (Get-Location) "$run/monitor-password"), $env:VERITY_MONITOR_PASSWORD)
+        "VERITY_GRAFANA_PORT=$GrafanaPort`nVERITY_MONITOR_SECRET_FILE=./$run/monitor-password" | Add-Content "$run/demo.env"
+        if ($GrafanaImage) { $grafana = "  grafana: {image: '$GrafanaImage', pull_policy: never}" }
+    }
     @"
 services:
   db: {image: '$DatabaseImage', pull_policy: never}
   api: {image: '$tag', pull_policy: never}
   worker: {image: '$tag', pull_policy: never}
   migrate: {image: '$tag', pull_policy: never}
+$grafana
 networks:
   default:
     ipam:
@@ -56,7 +69,7 @@ networks:
         - subnet: $NetworkSubnet
 "@ | Set-Content "$run/fixture.yml"
     function Invoke-BusinessCompose {
-        wsl -d $Distro -- env "DOCKER_CONFIG=$root/$run/docker" docker compose -p $project --env-file "$run/demo.env" -f compose.yml -f "$run/fixture.yml" @args
+        wsl -d $Distro -- env "DOCKER_CONFIG=$root/$run/docker" docker compose -p $project --env-file "$run/demo.env" @files -f "$run/fixture.yml" @args
         if ($LASTEXITCODE) { throw "Compose failed for $project" }
     }
     Invoke-BusinessCompose config --quiet
@@ -73,6 +86,28 @@ networks:
         if ($LASTEXITCODE) { throw 'API readiness failed' }
         node verify/business-console.cjs $url 2>&1 | Tee-Object "$run/browser.log"
         if ($LASTEXITCODE) { throw 'Business browser scenario failed' }
+        if ($GrafanaPort) {
+            foreach ($service in 'grafana','prometheus') {
+                $image = wsl -d $Distro -- docker inspect --format '{{.Image}}' "$project-$service-1"
+                if ($LASTEXITCODE -or ($service -eq 'grafana' -and $GrafanaImage -and $image -cne $GrafanaImage)) {
+                    throw "Unexpected image for $service"
+                }
+                "$service|$image" | Add-Content "$run/images.txt"
+            }
+            function Confirm-QueueObservation([string]$Phase) {
+                python -m verify.queue_observation $GrafanaPort $Phase | Tee-Object "$run/queue-$Phase.json"
+                if ($LASTEXITCODE) { throw "Missing $Phase queue observation" }
+            }
+            Confirm-QueueObservation 'healthy'
+            Invoke-BusinessCompose stop db
+            Confirm-QueueObservation 'interrupted'
+            Invoke-BusinessCompose start db
+            Confirm-QueueObservation 'restored'
+            python simulator/golden.py "$run/golden"
+            if ($LASTEXITCODE) { throw 'Cannot generate recovery inputs' }
+            python scripts/demo.py "$run/golden" --url $url | Tee-Object "$run/after-restart.json"
+            if ($LASTEXITCODE) { throw 'Recovered deployment failed the hand-calculated demo' }
+        }
         $sql = Get-Content verify/invariants.sql -Raw |
             wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity
         if ($LASTEXITCODE) { throw 'SQL invariant query failed' }
