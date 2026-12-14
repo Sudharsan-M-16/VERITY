@@ -73,6 +73,41 @@ class ComponentReviewTest(unittest.TestCase):
             public = route["template"] in ("/actuator/health", "/api/v1/console/login-mode")
             self.assertEqual(route["anonymous"], 200 if public else 401)
 
+    def test_action_artifact_review(self):
+        from verify.action_bundle_review import sources
+        from unittest.mock import patch
+        actions = read("actions-inventory.json")
+        expected = {f["id"] for f in read("component-dispositions.json")
+                    if any(origin.endswith(" lock") for origin in f["origins"])}
+        observed = []
+        for result in read("action-bundle-review.json"):
+            action = actions[result["revision"]]
+            self.assertTrue(result["notices"])
+            self.assertEqual(set(result["matches"]), {p for p in action["hashes"] if p.startswith("dist/")})
+            observed.extend(result["advisories"])
+            if action["name"] == "actions/checkout":
+                self.assertGreater(result["matches"]["dist/index.js"]["count"], 0)
+        self.assertEqual(len(expected), 14)
+        self.assertCountEqual(observed, expected)
+        with patch("verify.action_bundle_review.download", return_value=b"corrupt"):
+            with self.assertRaisesRegex(ValueError, "integrity mismatch"):
+                sources("undici", {"version": "6.27.0", "integrity": "invalid"})
+
+    def test_observed_access_responses_are_documented(self):
+        spec = json.loads((BASE.parents[1] / "specs/openapi.json").read_bytes())
+        for row in read("c562bde-regression.json")["routes"]:
+            path = row["template"]
+            with self.subTest(method=row["method"], path=path):
+                op = spec["paths"][path][row["method"].lower()]
+                for probe in ("anonymous", "denial", "malformed"):
+                    if probe in row:
+                        self.assertIn(str(row[probe]), op["responses"])
+                if path.startswith("/api/v1/console/"):
+                    limits = [p for p in op.get("parameters", []) if p.get("name") == "limit"]
+                    if limits:
+                        self.assertIn("400", op["responses"])
+                        self.assertEqual(limits[0]["schema"]["maximum"], 100)
+
     def test_rebuild_consistency(self):
         import hashlib
         import re

@@ -198,3 +198,9 @@ The latest upstream Prometheus release returned by GitHub was the pinned v3.17.0
 | 7052 | Reverse proxy trailer handling. No forwarding rule in this fixture. Other linked proxy paths unverified. |
 
 Recheck versions, call paths, plugin enablement and the monitoring smoke before promotion. Do not replace the Go toolchain inside a compiled release image.
+
+### Pinned action bundle comparison
+
+Run `python -m verify.action_bundle_review .local/actions.json`. [Artifact results](../evidence/action-bundle-review.json) use the SHA-256 values for the pinned workflow bundles and npm SHA-512 lock integrity for three packages. The comparison never runs downloaded code. It hashes four successive stripped, nonblank, non-comment-leading lines totaling at least 160 bytes and separately checks long text fragments. Published archives supplied license or notice hashes. See [inventory](../evidence/actions-inventory.json) for lock versions and identifiers.
+
+Checkout shares 2,061 distinct blocks across 75 source paths and 64 text fragments with Undici 6.27.0. For its eleven matches this strengthens evidence of bundled code. Shared code may span multiple versions. Neither the exact effective version nor use of the affected functions follows from these fingerprints. Setup-java had zero matching blocks or text fragments with fast-xml-parser 5.12.0 and minimatch 10.2.6. Bundling and transformations can remove those signals. All three associated records remain unresolved. Keep all 14 under review for an authenticated supported action update and confirm the relevant code paths before hosted qualification.
