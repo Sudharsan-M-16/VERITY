@@ -73,6 +73,24 @@ class ComponentReviewTest(unittest.TestCase):
             public = route["template"] in ("/actuator/health", "/api/v1/console/login-mode")
             self.assertEqual(route["anonymous"], 200 if public else 401)
 
+    def test_signed_pgdg_records(self):
+        import hashlib
+        from verify.pgdg_review import checked, FINGERPRINT
+        baseline = read("distribution-review.json")
+        report = read("pgdg-review.json")
+        self.assertEqual(report["signer"], FINGERPRINT)
+        self.assertEqual({name: r["version"] for name, r in report["binaries"].items()},
+                         {r["name"].split(":")[0]: r["version"] for r in baseline["pgdg"]})
+        self.assertEqual({k: f["fixed"] for k, f in report["fixes"].items()}, baseline["common_sid"])
+        for binary in report["binaries"].values():
+            self.assertIn(binary["version"], binary["listed"])
+            self.assertRegex(report["artifacts"][binary["path"]], "^[a-f0-9]{64}$")
+        digest = hashlib.sha256(b"good").hexdigest()
+        self.assertEqual(checked(b"good", " " + digest + "  4 src", "src"), digest)
+        for content, path in [(b"evil", "src"), (b"good", "other")]:
+            with self.assertRaises(ValueError):
+                checked(content, " " + digest + "  4 src", path)
+
     def test_action_artifact_review(self):
         from verify.action_bundle_review import sources
         from unittest.mock import patch

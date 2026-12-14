@@ -1,0 +1,99 @@
+{
+  "index": "https://apt.postgresql.org/pub/repos/apt/dists/trixie-pgdg/",
+  "date": "2026-12-14T11:15:19+00:00",
+  "sha256": "af5d83c0d52a8edc2708b8863d62483316add154624de51aacbdd6985540be03",
+  "signer": "B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8",
+  "key": "https://www.postgresql.org/media/keys/ACCC4CF8.asc",
+  "artifacts": {
+    "main/binary-amd64/Packages.gz": "417c2b671bb51d5c2abbdea8d7993e611e2941c4effe4f0c64fb29f95f2d6c35",
+    "main/source/Sources.gz": "f1d6d943fc7eae9ae681f79da7ba83c615baa353856eddbda218295c4ecd0b0a",
+    "pool/main/p/postgresql-19/libpq5_19.0-2.pgdg13+1_amd64.deb": "59bbd0c699f9f08567afbfe080d8db70b386a27562e0f3b47a214e7a39ee40ac",
+    "pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg13+5_amd64.deb": "c3c67b3eff04872768ba8f001dfd1c71486ec0f0c77d67afc0fe7943930ce3c7",
+    "pool/main/p/postgresql-18/postgresql-18-jit_18.7-1.pgdg13+5_amd64.deb": "34cacca1d601b4290dabf9360ab8b89c3409b5cfb2eaadd422195e042209b998",
+    "pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb": "7fe43472fc8eb12f7d3f376fcb2c809f659c3d5722e4d13dd8834066cd6a289b",
+    "pool/main/p/postgresql-common/postgresql-client-common_297.pgdg13+1_all.deb": "450b72119c9169656a4043daca9a80c31eea60e4921f42b4657d68c3886a3d4a",
+    "pool/main/p/postgresql-common/postgresql-common_297.pgdg13+1_all.deb": "4a0a08e28828a1dd2545b7484ec814e656e032ff4eea6c82881f903a0cee68a7",
+    "pool/main/p/postgresql-common/postgresql-common_297.pgdg13+1.tar.xz": "08552a1b677af701ee96728055d5af0e9d45c3e75305b72293c256aec79b2857"
+  },
+  "binaries": {
+    "libpq5": {
+      "version": "19.0-2.pgdg13+1",
+      "listed": [
+        "19.0-2.pgdg13+1",
+        "19.0-1.pgdg13+1",
+        "18.7-1.pgdg13+2"
+      ],
+      "path": "pool/main/p/postgresql-19/libpq5_19.0-2.pgdg13+1_amd64.deb"
+    },
+    "postgresql-18": {
+      "version": "18.7-1.pgdg13+5",
+      "listed": [
+        "18.7-1.pgdg13+5",
+        "18.7-1.pgdg13+2",
+        "18.6-1.pgdg13+2"
+      ],
+      "path": "pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg13+5_amd64.deb"
+    },
+    "postgresql-18-jit": {
+      "version": "18.7-1.pgdg13+5",
+      "listed": [
+        "18.7-1.pgdg13+5",
+        "18.7-1.pgdg13+2",
+        "18.6-1.pgdg13+2"
+      ],
+      "path": "pool/main/p/postgresql-18/postgresql-18-jit_18.7-1.pgdg13+5_amd64.deb"
+    },
+    "postgresql-client-18": {
+      "version": "18.7-1.pgdg13+5",
+      "listed": [
+        "18.7-1.pgdg13+5",
+        "18.7-1.pgdg13+2",
+        "18.6-1.pgdg13+2"
+      ],
+      "path": "pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg13+5_amd64.deb"
+    },
+    "postgresql-client-common": {
+      "version": "297.pgdg13+1",
+      "listed": [
+        "297.pgdg13+1",
+        "295.pgdg13+1",
+        "294.pgdg13+2"
+      ],
+      "path": "pool/main/p/postgresql-common/postgresql-client-common_297.pgdg13+1_all.deb"
+    },
+    "postgresql-common": {
+      "version": "297.pgdg13+1",
+      "listed": [
+        "297.pgdg13+1",
+        "295.pgdg13+1",
+        "294.pgdg13+2"
+      ],
+      "path": "pool/main/p/postgresql-common/postgresql-common_297.pgdg13+1_all.deb"
+    }
+  },
+  "fixes": {
+    "CVE-2016-1255": {
+      "fixed": "178",
+      "mentioned": [
+        "188",
+        "178"
+      ],
+      "disposition": "FIX_RECORDED_IN_SOURCE_HISTORY"
+    },
+    "CVE-2017-8806": {
+      "fixed": "188",
+      "mentioned": [
+        "188"
+      ],
+      "disposition": "FIX_RECORDED_IN_SOURCE_HISTORY"
+    },
+    "CVE-2019-3466": {
+      "fixed": "210",
+      "mentioned": [
+        "226",
+        "210"
+      ],
+      "disposition": "FIX_RECORDED_IN_SOURCE_HISTORY"
+    }
+  }
+}
