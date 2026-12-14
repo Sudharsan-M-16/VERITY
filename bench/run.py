@@ -148,7 +148,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
             started = time.perf_counter_ns()
             try:
                 if http_batch == 1:
-                    status, receipt = request(url, "events", ingestor, payloads[0])
+                    status, receipt = request(url, "events", ingestor, payloads[0], timeout=12 if database_outage else 5)
                     result = [receipt]
                     valid = (status == 202 and receipt["disposition"] == "ACCEPTED"
                              or resume and status == 200 and receipt["disposition"] == "DUPLICATE")
@@ -200,7 +200,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     retries_total = 0
     replay_ns = []
     extra_count = 0
-    with ThreadPoolExecutor(max_workers=clients) as pool:
+    with closing(rows), ThreadPoolExecutor(max_workers=clients) as pool:
         last_progress = 0
         jobs = replay_batches(rows, http_batch, replay_percent)
         for entries, latency, accepted_rows, retries, durations, extra in bounded_map(pool, submit, jobs, clients):
