@@ -82,6 +82,11 @@ def wait_for(check, description):
     raise TimeoutError(description)
 
 
+def standby_drained():
+    stats, _ = health("replica", "standby rejoined")
+    return stats["synchronous_peers"] == 1 and stats["sync_waiters"] == 0
+
+
 def ready(service):
     def probe():
         try:
@@ -325,8 +330,9 @@ def failover(image, expected, pending, pending_id):
         assert not future.done()
         docker("start", project + "-rebuilt")
         beyond = future.result()["eventId"]
-    stats, alerts = health("replica", "standby rejoined")
-    assert stats["synchronous_peers"] == 1 and stats["sync_waiters"] == 0
+    # The receipt commits before a worker can post its journal. That second
+    # transaction can itself wait for SyncRep after the HTTP response.
+    wait_for(standby_drained, "synchronous standby rejoined and waiters drained")
     print("PASS synchronous commit waited for replacement standby restart")
     verify("replica", {**committed, beyond: 31})
     verify("rebuilt", {**committed, beyond: 31})
