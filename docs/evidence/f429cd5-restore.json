@@ -1,0 +1,248 @@
+{
+  "source": "verity-console-a6a73fa089-db-1",
+  "sourceDatabase": "verity",
+  "restoredContainer": "verity-restore-4539f0dcce-db-1",
+  "restoredDatabase": "verity",
+  "offCluster": true,
+  "applicationHealth": "UP",
+  "rollbackImage": "",
+  "applicationImage": "sha256:7ad29546cdd1b1dbf382760052b6f9fbe3264021c4209634a3ee2d6f76902d75",
+  "databaseImage": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+  "sqlInvariants": [
+    "unbalanced_journals|0",
+    "events_without_work|0",
+    "duplicate_economic_effects|0",
+    "work_not_done|0",
+    "cross_payout_reuse|0",
+    "allocation_projection_disagreements|0",
+    "posted_without_economic_fact|0",
+    "payment_case_evidence_disagreements|0"
+  ],
+  "archive": "/tmp/verity_restore_20d9bb92e725413b.dump",
+  "archiveSha256": "6702b93113ca595833605f13fa7c93593b5587b1f4c1b3b054542aca9a4045a6",
+  "dumpSeconds": 0.426,
+  "restoreSeconds": 1.683,
+  "verificationSeconds": 33.064,
+  "tables": [
+    {
+      "relation": "audit_events",
+      "rows": 90,
+      "sha256": "081c0372edc637b6b7fe0bc56484fdf089c9bdd2cc6fba7c429a42be8de77f24"
+    },
+    {
+      "relation": "economic_facts",
+      "rows": 45,
+      "sha256": "8163a2947a4ba67203994b1e9ec4c3c0cb549cbf01470674e96e106b9f6264f2"
+    },
+    {
+      "relation": "flyway_schema_history",
+      "rows": 23,
+      "sha256": "5adcb888fd90fbded8f743275c0b0d01c0f7285cca7c3e888617e47db61d06c1"
+    },
+    {
+      "relation": "ingest_conflicts",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "journal_lines",
+      "rows": 80,
+      "sha256": "a9b7b3c5c00d6c99809cdcfd88a2dbfbc12ee18b3ed53dc14a80f03d0c0d316f"
+    },
+    {
+      "relation": "journals",
+      "rows": 40,
+      "sha256": "48cfa312910ae1c0c8c92af9f0a6694d6724af284680d803b0161168971445a4"
+    },
+    {
+      "relation": "ledger_accounts",
+      "rows": 14,
+      "sha256": "62d72c745b44c642ff300164c7b598319c8d4c30126daebb45112ef307cf040c"
+    },
+    {
+      "relation": "operator_grants",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "operator_revocations",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "payment_case_proposals",
+      "rows": 1,
+      "sha256": "fd3242556092ff4ed2e501ef08a4190fa44e92ace96e1e4b21548491ad8f2048"
+    },
+    {
+      "relation": "payment_case_reviews",
+      "rows": 1,
+      "sha256": "adedcbd496fd2ec504627a90ba168e6219a3c363bf057ede3e2ecfeb94c1a3ae"
+    },
+    {
+      "relation": "payment_decisions",
+      "rows": 32,
+      "sha256": "69172291586a8c402ea6440902f0034c85aec28a948a2a1905a985798d10200b"
+    },
+    {
+      "relation": "payment_evidence",
+      "rows": 384,
+      "sha256": "5791e1f79bc6b921e6929bedff15747a2c34eaf7abc5396877708721aebc3ce0"
+    },
+    {
+      "relation": "payment_investigation_notes",
+      "rows": 2,
+      "sha256": "b838df2202b09a3688660d009c15d48280478f507771a54dd2c113e2f8b7d4a8"
+    },
+    {
+      "relation": "payout_allocation_releases",
+      "rows": 1,
+      "sha256": "c8db3a1295cca71a1e3dcf02700b0d86ff0f0feb392246eaa1b83fe461413e3f"
+    },
+    {
+      "relation": "payout_allocations",
+      "rows": 10,
+      "sha256": "f1402afc32f23236185b83e48c97f7fabd5983f87abd7dab1ef9df697a31b48c"
+    },
+    {
+      "relation": "payout_decisions",
+      "rows": 16,
+      "sha256": "8776127e9afb059e7ccf0f604f6838fd445f705f66b1c46c87e86039d9cbd9c8"
+    },
+    {
+      "relation": "payout_evidence",
+      "rows": 56,
+      "sha256": "b6a5ac8ce3465ca5f92f99fe3004eed2aab7774df7cce4604600621401044b15"
+    },
+    {
+      "relation": "payout_manual_movements",
+      "rows": 4,
+      "sha256": "63758281ec6e70e22e01a2bae497c1e4d27e6e639a2591d89e4b6ad20fec3f93"
+    },
+    {
+      "relation": "payout_movement_ownership",
+      "rows": 5,
+      "sha256": "8c6cb35cfe1295bc7ccb53bc9f8f620eb52dcc9fd109cc620fa660218450cfb2"
+    },
+    {
+      "relation": "payout_policies",
+      "rows": 3,
+      "sha256": "48843c7cce6c1a39ed15774e95e6c1a1f81338464569eda7e99ecdf1cfd06335"
+    },
+    {
+      "relation": "payout_recommendation_approvals",
+      "rows": 1,
+      "sha256": "1873f7ddc1851f7ff6ce6470187a265c9684b96501776cf05c2ead81db5bcbaf"
+    },
+    {
+      "relation": "payout_recommendations",
+      "rows": 4,
+      "sha256": "d9d3b3b93c88f064dde15a90ed8fce351c0bdae6a6e34afe46e8b7d67a03bfab"
+    },
+    {
+      "relation": "payout_release_proposals",
+      "rows": 1,
+      "sha256": "d1ddb9a959066779dfe2924c6423b2638f6aa5d8e1c7580b26c71bc5b3d0378a"
+    },
+    {
+      "relation": "payout_resolution_proposals",
+      "rows": 1,
+      "sha256": "3416815217247b2cc029cd26005effc085e867a5a1b8988f00fdcb10c9e95e8f"
+    },
+    {
+      "relation": "payout_resolution_reviews",
+      "rows": 1,
+      "sha256": "e78e40d167bb50f2d969381e7232227d406fcba477a1b9046c076f0f9f03c0d7"
+    },
+    {
+      "relation": "payout_shortfall_adjustments",
+      "rows": 1,
+      "sha256": "67b3eccfd578014420a34191e8bb4af651b571b0ccac1cf245e9cf4c5e4c47a5"
+    },
+    {
+      "relation": "projection_refreshes",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "provisioned_source_keys",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "reconciliation_run_attempts",
+      "rows": 4,
+      "sha256": "ee7a15a7a066ba46f6d99477c5f5100efe041e31dc36a2b42311929bfbf30388"
+    },
+    {
+      "relation": "reconciliation_run_outcomes",
+      "rows": 5,
+      "sha256": "e945c65cadf95730001cb27767c0fbd245e015c1e4baa482bbb8eca032e2ead3"
+    },
+    {
+      "relation": "reconciliation_runs",
+      "rows": 5,
+      "sha256": "448bba0287b83e66fe3bcd8f73a664625c0834629db657f0e1ae53080a9992d1"
+    },
+    {
+      "relation": "redrive_requests",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "shortfall_reversal_approvals",
+      "rows": 1,
+      "sha256": "853a5f947993fc2c43f117ce6cfdec3d7c60b18cc69740de9260ae2b8d42edef"
+    },
+    {
+      "relation": "shortfall_reversal_proposals",
+      "rows": 1,
+      "sha256": "b8d8bceef877f0c749477af9c22ba102925619b4950eeb2fdd3d21c656799f6c"
+    },
+    {
+      "relation": "signed_ingest_nonces",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "signed_ingest_revocations",
+      "rows": 1,
+      "sha256": "2c6bf62df2331d197fa41fa14c76c769b77b0f36e8344daa4ce8ce7208d320b8"
+    },
+    {
+      "relation": "source_events",
+      "rows": 45,
+      "sha256": "e4f818604c7ad552cb09f79a813485f1fe94eb27c53dfd0f50b8bdd11fcf3fdc"
+    },
+    {
+      "relation": "source_key_rewraps",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "spring_session",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "spring_session_attributes",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "tenants",
+      "rows": 2,
+      "sha256": "2e8976e368cba3b8d4d96975de2431451d52a5ef812ae6dc7a0a7bf5ae85b7e9"
+    },
+    {
+      "relation": "work_failures",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relation": "work_items",
+      "rows": 45,
+      "sha256": "e97a22574bf3d198234de4794c5520950cedf4d99d1eed3529b5fbd0ba39eab0"
+    }
+  ]
+}

@@ -5,6 +5,8 @@ param(
     [ValidatePattern('^(verity|verity_it_[0-9a-f]{32})$')][string]$Database = 'verity',
     [string]$Distro = 'FedoraLinux-42',
     [switch]$OffCluster,
+    [ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$DatabaseImage,
+    [ValidatePattern('^sha256:[0-9a-f]{64}$')][string]$ApplicationImage,
     [ValidatePattern('^[0-9.]+/[0-9]+$')][string]$NetworkSubnet,
     [ValidateRange(1024,65535)][int]$HttpPort = 58159,
     [ValidatePattern('^verity-v22-rollback:[0-9a-f]{7,40}$')][string]$RollbackImage
@@ -12,6 +14,9 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($OffCluster -and !$NetworkSubnet) { throw 'Supply an isolated subnet for the new cluster' }
 if ($RollbackImage -and !$OffCluster) { throw 'Application rollback requires a separate restore cluster' }
+if (($DatabaseImage -or $ApplicationImage) -and (!$OffCluster -or !$DatabaseImage -or !$ApplicationImage -or $RollbackImage)) {
+    throw 'Pinned restore requires both image IDs, a separate cluster and no rollback tag'
+}
 function Invoke-Database {
     wsl -d $Distro -- docker exec $Container @args
     if ($LASTEXITCODE) { throw "PostgreSQL command failed for $Container" }
@@ -60,9 +65,20 @@ networks:
       config:
         - subnet: $NetworkSubnet
 "@ | Set-Content -LiteralPath "$evidence/network.yml"
+    if ($DatabaseImage) {
+        foreach ($id in $DatabaseImage, $ApplicationImage) {
+            $resolved = wsl -d $Distro -- docker image inspect --format '{{.Id}}' $id
+            if ($LASTEXITCODE -or $resolved -cne $id) { throw 'Pinned restore image unavailable' }
+        }
+        Add-Content "$evidence/network.yml" "services:`n  db: {image: '$DatabaseImage', pull_policy: never}"
+    }
     Invoke-RestoreCompose up -d --wait db *> "$evidence/compose.log"
     $restoreContainer = "$restoreProject-db-1"
     $restoreDatabase = 'verity'
+    if ($DatabaseImage) {
+        $running = wsl -d $Distro -- docker inspect --format '{{.Image}}' $restoreContainer
+        if ($LASTEXITCODE -or $running -cne $DatabaseImage) { throw 'Wrong restore database image' }
+    }
 }
 $timer = [Diagnostics.Stopwatch]::StartNew()
 Invoke-Database pg_dump -U verity_bootstrap -d $Database --format=custom --file=$archive
@@ -91,14 +107,23 @@ $relations = @(
     'payout_shortfall_adjustments', 'shortfall_reversal_approvals', 'reconciliation_runs',
     'reconciliation_run_attempts', 'reconciliation_run_outcomes', 'signed_ingest_nonces', 'signed_ingest_revocations'
 )
-$checks = foreach ($relation in $relations) {
+# Include the rest of the schema and migration history. Keep the explicit required set above.
+$inventory = "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename COLLATE `"C`""
+$tables = @(Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $Database -c $inventory)
+$restoredTables = @(Invoke-RestoreDatabase psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $restoreDatabase -c $inventory)
+if (!$tables.Count -or ($tables -cnotmatch '^[a-z_][a-z_0-9]*$') -or
+    ($tables -join ',') -cne ($restoredTables -join ',')) { throw 'Restore table inventory differs or contains unsupported names' }
+foreach ($required in $relations) {
+    if ($required -cnotin $tables) { throw "Missing required table $required" }
+}
+$checks = foreach ($relation in $tables) {
     $sql = @'
 SELECT count(*) || ':' || encode(sha256(convert_to(coalesce(string_agg(row, chr(10) ORDER BY row COLLATE "C"),''),'UTF8')),'hex')
 FROM (SELECT to_jsonb(t)::text AS row FROM public.{0} t) rows
 '@ -f $relation
     $old = Invoke-Database psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $Database -c $sql
     $new = Invoke-RestoreDatabase psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d $restoreDatabase -c $sql
-    if ($old -ne $new) { throw "Restored $relation differs from source" }
+    if ($old -cnotmatch '^[0-9]+:[0-9a-f]{64}$' -or $old -cne $new) { throw "Restored $relation differs from source" }
     $count, $sha = $old -split ':'
     [pscustomobject]@{ relation=$relation; rows=[long]$count; sha256=$sha }
 }
@@ -118,15 +143,18 @@ if ($OffCluster) {
     if ($LASTEXITCODE -or @($counts).Count -ne 8 -or @($counts | Where-Object { $_ -match '\|0$' }).Count -ne 8) {
         throw 'Restored cluster failed SQL invariants'
     }
-    if ($RollbackImage) {
-        $imageId = wsl -d $Distro -- docker image inspect --format '{{.Id}}' $RollbackImage
+    if ($RollbackImage -or $ApplicationImage) {
+        $requested = if ($ApplicationImage) { $ApplicationImage } else { $RollbackImage }
+        $imageId = wsl -d $Distro -- docker image inspect --format '{{.Id}}' $requested
         if ($LASTEXITCODE -or $imageId -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Local rollback image is missing' }
         @"
 services:
   api:
-    image: "$RollbackImage"
+    image: "$imageId"
+    pull_policy: never
   worker:
-    image: "$RollbackImage"
+    image: "$imageId"
+    pull_policy: never
 "@ | Set-Content -LiteralPath "$evidence/rollback.yml"
         $composeFiles += @('-f', "$evidence/rollback.yml")
         Invoke-RestoreCompose up -d --no-build --no-deps api worker *>> "$evidence/compose.log"
@@ -160,6 +188,8 @@ services:
     offCluster=[bool]$OffCluster
     applicationHealth=$health
     rollbackImage=$RollbackImage
+    applicationImage=$ApplicationImage
+    databaseImage=$DatabaseImage
     sqlInvariants=$counts
     archive=$archive
     archiveSha256=$archiveSha
