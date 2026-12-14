@@ -1,0 +1,40 @@
+{"project": "verity-drill-64a01b0e1f", "revision": "1dc04c93800aaf9acc27e25399e3cf56ea79acbc", "image": "sha256:208c3d3062cae29f5c723e03b01c62af4e04a4397df6bfebd99b1fe986b2b443", "rollback": "sha256:71ae821bcf8e8715a50706d00a297177f7d379e6d6504fa8a86faf35f3733a55", "postgres": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97"}
+primary verified receipts and journals 1 minor 901 SQL 8/8
+health {"phase": "before backup", "stats": {"synchronous_peers": 0, "replay_gap_bytes": null, "sync_waiters": 0, "archive_enabled": true, "archived_count": 1, "archive_error": false, "archive_waiting": 0, "oldest_archive_wait_s": 0, "manifest_age_s": null, "wal_bytes_on_disk": 33554432, "space_used_percent": 17}, "alerts": ["NO_SYNC_PEER", "BACKUP_MISSING_OR_STALE"]}
+verified backup seconds 0.663 50448	/var/lib/postgresql/backup
+synchronous standby streaming
+health {"phase": "verified backup and synchronous standby", "stats": {"synchronous_peers": 1, "replay_gap_bytes": 0, "sync_waiters": 0, "archive_enabled": true, "archived_count": 4, "archive_error": false, "archive_waiting": 0, "oldest_archive_wait_s": 0, "manifest_age_s": 2.906372, "wal_bytes_on_disk": 33554770, "space_used_percent": 17}, "alerts": []}
+primary verified receipts and journals 2 minor 1000 SQL 8/8
+restore point 0/4004A40
+primary verified receipts and journals 3 minor 1001 SQL 8/8
+PITR 1 verified_target seconds 1.465
+restored verified receipts and journals 2 minor 1000 SQL 8/8
+restored verified receipts and journals 3 minor 1007 SQL 8/8
+PASS rollback authorization, receipt history and new posting
+runtime worker blocked at journal write
+pre-fault replay gap bytes 0
+PASS partition alone insufficient for promotion
+PASS resumed after promotion controller exit
+fence and promote seconds 5.409
+synchronous standby streaming
+redundancy restored seconds 7.634
+replica verified receipts and journals 5 minor 1041 SQL 8/8
+failover through new posting seconds 13.83
+rebuilt verified receipts and journals 5 minor 1041 SQL 8/8
+child restore point 0/8000090
+health {"phase": "standby stopped", "stats": {"synchronous_peers": 0, "replay_gap_bytes": null, "sync_waiters": 1, "archive_enabled": true, "archived_count": 7, "archive_error": false, "archive_waiting": 0, "oldest_archive_wait_s": 0, "manifest_age_s": 9.964457, "wal_bytes_on_disk": 83886459, "space_used_percent": 17}, "alerts": ["NO_SYNC_PEER", "SYNC_WAIT"]}
+health {"phase": "standby rejoined", "stats": {"synchronous_peers": 1, "replay_gap_bytes": 0, "sync_waiters": 0, "archive_enabled": true, "archived_count": 7, "archive_error": false, "archive_waiting": 0, "oldest_archive_wait_s": 0, "manifest_age_s": 10.300236, "wal_bytes_on_disk": 83886459, "space_used_percent": 17}, "alerts": []}
+PASS synchronous commit waited for replacement standby restart
+replica verified receipts and journals 6 minor 1072 SQL 8/8
+rebuilt verified receipts and journals 6 minor 1072 SQL 8/8
+child archive 000000020000000000000008 history 1	0/5000CC0	no recovery target specified
+PASS stale timeline 1 copy refused writer eligibility
+PASS rejected missing 00000002.history
+PASS rejected missing 000000020000000000000008
+PASS rejected truncated 000000020000000000000008
+PITR 2 2026-12-14 14:24:06.5995+00 seconds 1.516
+clock verified receipts and journals 5 minor 1041 SQL 8/8
+PITR 2 after_failover seconds 2.39
+child verified receipts and journals 5 minor 1041 SQL 8/8
+child verified receipts and journals 6 minor 1052 SQL 8/8
+PASS damaged physical backup rejected
