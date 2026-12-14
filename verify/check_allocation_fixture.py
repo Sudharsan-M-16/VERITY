@@ -2,6 +2,7 @@
 
 import json
 import sys
+from datetime import datetime
 from collections import Counter
 from pathlib import Path
 
@@ -27,6 +28,19 @@ def check(result):
         raise ValueError("Incorrect historical ownership intervals")
     if manual[0]["ownership"] != "MANUAL" or automatic[0]["ownership"] != "AUTOMATIC":
         raise ValueError("Incorrect owner types")
+    start, gap, end = map(datetime.fromisoformat, result["cutoffs"])
+    first, last = manual[0], automatic[0]
+    if not (datetime.fromisoformat(first["decidedAt"]) <= start < gap
+            < datetime.fromisoformat(last["decidedAt"]) <= end):
+        raise ValueError("Ownership outside the observed historical cutoffs")
+    if any(row["payoutRef"] != "reacquire" or row["currency"] != "INR" for row in (first, last)):
+        raise ValueError("Wrong payout or currency")
+    if (first["recommendationId"] != result["recommendation"] or first["decisionId"] is not None
+            or last["recommendationId"] is not None or not last["decisionId"]):
+        raise ValueError("Approval or automatic decision identity mismatch")
+    if (len(first["eventIds"]) != 4 or len(last["eventIds"]) != 5
+            or sorted(first["eventIds"]) != sorted(result["manualReceipts"])):
+        raise ValueError("Incorrect receipt identity or repeated ownership")
     old_events, new_events = map(lambda row: set(row["eventIds"]), (manual[0], automatic[0]))
     if len(old_events) != 4 or len(new_events) != 5 or len(old_events & new_events) != 3:
         raise ValueError("Unexpected movement overlap across the released and reacquired intervals")

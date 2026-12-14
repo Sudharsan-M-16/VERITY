@@ -1276,14 +1276,17 @@ class VerityPostgresIT {
             }
             var manual = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + manualTime, auditor, null, null).body());
             var empty = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + emptyTime, auditor, null, null).body());
-            var automatic = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + reportCutoff(db), auditor, null, null).body());
+            String automaticTime = reportCutoff(db);
+            var automatic = JSON.readTree(requestAt(port, "GET", "/api/v1/matches?asOf=" + automaticTime, auditor, null, null).body());
             assertThat(manual.get(0).path("ownership").asString()).isEqualTo("MANUAL");
             assertThat(empty.size()).isZero();
             assertThat(automatic.get(0).path("ownership").asString()).isEqualTo("AUTOMATIC");
             assertThat(automatic.get(0).path("eventIds").size()).isEqualTo(5);
             java.nio.file.Files.writeString(Path.of("target", "allocation-reacquisition-fixture.json"), JSON.writeValueAsString(
                     java.util.Map.of("before", before, "after", after, "final", allocationLedger(db),
-                            "manual", manual, "released", empty, "automatic", automatic)));
+                            "manual", manual, "released", empty, "automatic", automatic,
+                            "cutoffs", List.of(manualTime, emptyTime, automaticTime),
+                            "manualReceipts", receipts, "recommendation", recommendation.toString())));
         }
     }
 
@@ -1675,7 +1678,10 @@ class VerityPostgresIT {
             assertThat(finalBalances).containsExactly("BANK_CASH:100", "PROCESSOR_RECEIVABLE:0",
                             "SALES_REVENUE:-100", "SETTLEMENT_SHORTFALL_EXPENSE:0");
             java.nio.file.Files.writeString(Path.of("target", "shortfall-reversal-fixture.json"),
-                    JSON.writeValueAsString(java.util.Map.of("reversal", reversingLines, "balances", finalBalances)));
+                    JSON.writeValueAsString(java.util.Map.of("reversal", reversingLines, "balances", finalBalances,
+                            "originalJournalId", original.toString(),
+                            "reversalOf", localJdbc.queryForObject(
+                                    "SELECT reversal_of::text FROM journals WHERE reversal_of IS NOT NULL", String.class))));
         }
     }
 
