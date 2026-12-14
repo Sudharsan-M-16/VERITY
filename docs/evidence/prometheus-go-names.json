@@ -1,0 +1,319 @@
+{
+  "binary_sha256": "5c1b9190ffd8ef8f094d47237699886995c3783fd14db1bb93c3092394b998ca",
+  "scope": "NUL-delimited Go names in /bin/prometheus. Names do not establish call paths. Inlining or stripping can hide symbols.",
+  "observations": {
+    "GO-2026-7037": {
+      "source": "https://vuln.go.dev/ID/GO-2026-7037.json",
+      "sha256": "72f958d29cb2e26341eb792e223b698f02eefad857d33dee8f0b44e631697598",
+      "ranges": [
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.26.12"
+              },
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "names_found": [
+        "mime/multipart.Part.FileName",
+        "mime/multipart.Part.FormName",
+        "mime/multipart.Part.parseContentDisposition",
+        "mime/multipart.Reader.ReadForm",
+        "net/http.Request.FormFile",
+        "net/http.Request.FormValue",
+        "net/http.Request.MultipartReader",
+        "net/http.Request.ParseForm",
+        "net/http.Request.ParseMultipartForm",
+        "net/http.Request.PostFormValue",
+        "net/http.Request.multipartReader",
+        "net/http.parsePostForm"
+      ],
+      "names_unconfirmed": [
+        "net/http/httputil.ReverseProxy.ServeHTTP",
+        "net/http/httputil.ReverseProxy.flushInterval"
+      ]
+    },
+    "GO-2026-7038": {
+      "source": "https://vuln.go.dev/ID/GO-2026-7038.json",
+      "sha256": "97456d5198ffbcb3c3319b09cf1ec6d4a26a1b857f513b7b8f9067edde06e48c",
+      "ranges": [
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "names_found": [
+        "encoding/json.Decoder.Decode",
+        "encoding/json.Unmarshal",
+        "encoding/json/v2.Marshal",
+        "encoding/json/v2.MarshalEncode",
+        "encoding/json/v2.Unmarshal",
+        "encoding/json/v2.newUnmarshalErrorAfter",
+        "encoding/json/v2.newUnmarshalErrorBefore"
+      ],
+      "names_unconfirmed": [
+        "encoding/json/v2.MarshalWrite",
+        "encoding/json/v2.UnmarshalDecode",
+        "encoding/json/v2.UnmarshalRead"
+      ]
+    },
+    "GO-2026-7039": {
+      "source": "https://vuln.go.dev/ID/GO-2026-7039.json",
+      "sha256": "9f166a4b4876c667eecf34d46e83327768f0c7ccc71f7877fb934958d0ce05da",
+      "ranges": [
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.26.12"
+              },
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "names_found": [
+        "mime/multipart.Part.FileName",
+        "mime/multipart.Part.FormName",
+        "mime/multipart.Part.parseContentDisposition",
+        "mime/multipart.Reader.ReadForm"
+      ],
+      "names_unconfirmed": []
+    },
+    "GO-2026-7049": {
+      "source": "https://vuln.go.dev/ID/GO-2026-7049.json",
+      "sha256": "195955611d1b8f664eff207e3146621a80437452051bf2f66f2e225125c6da1f",
+      "ranges": [
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.26.12"
+              },
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "names_found": [
+        "net/http.Client.CloseIdleConnections",
+        "net/http.Client.Do",
+        "net/http.Client.Get",
+        "net/http.Client.Head",
+        "net/http.Client.Post",
+        "net/http.Client.PostForm",
+        "net/http.ClientConn.Close",
+        "net/http.ClientConn.RoundTrip",
+        "net/http.Get",
+        "net/http.Transport.CloseIdleConnections",
+        "net/http.Transport.NewClientConn",
+        "net/http.Transport.RoundTrip",
+        "net/http.Transport.dialConn",
+        "net/http.http1ClientConn.Close",
+        "net/http.http1ClientConn.RoundTrip",
+        "net/http.persistConn.addTLS"
+      ],
+      "names_unconfirmed": [
+        "net/http.Head",
+        "net/http.Post",
+        "net/http.PostForm"
+      ]
+    },
+    "GO-2026-7051": {
+      "source": "https://vuln.go.dev/ID/GO-2026-7051.json",
+      "sha256": "63d7a4cb9f746f0b8ab03977f83e32e8f7c956a361d5034f429f5374b0d8e2da",
+      "ranges": [
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "names_found": [
+        "net/http.Client.CloseIdleConnections",
+        "net/http.Client.Do",
+        "net/http.Client.Get",
+        "net/http.Client.Head",
+        "net/http.Client.Post",
+        "net/http.Client.PostForm",
+        "net/http.ClientConn.Close",
+        "net/http.ClientConn.RoundTrip",
+        "net/http.Get",
+        "net/http.Request.Write",
+        "net/http.Request.WriteProxy",
+        "net/http.Request.write",
+        "net/http.Transport.CloseIdleConnections",
+        "net/http.Transport.NewClientConn",
+        "net/http.Transport.RoundTrip",
+        "net/http.http1ClientConn.Close",
+        "net/http.http1ClientConn.RoundTrip",
+        "net/http.http2ClientConn.RoundTrip",
+        "net/http.http2RoundTripper.RoundTrip",
+        "net/http.idnaASCII",
+        "net/http.shouldCopyHeaderOnRedirect",
+        "net/http/internal/http2.ClientConn.RoundTrip",
+        "net/http/internal/http2.NetHTTPClientConn.RoundTrip",
+        "net/http/internal/http2.Transport.AddConn",
+        "net/http/internal/http2.Transport.RoundTrip",
+        "net/http/internal/http2.Transport.RoundTripOpt",
+        "net/http/internal/http2.authorityAddr",
+        "net/http/internal/httpcommon.EncodeHeaders"
+      ],
+      "names_unconfirmed": [
+        "net/http.Head",
+        "net/http.Post",
+        "net/http.PostForm"
+      ]
+    },
+    "GO-2026-7052": {
+      "source": "https://vuln.go.dev/ID/GO-2026-7052.json",
+      "sha256": "a3eec893241b6ad8338c9aa63019e16373aec14a479e99912850e3a49cd45be3",
+      "ranges": [
+        [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "1.27.0-0"
+              },
+              {
+                "fixed": "1.27.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "names_found": [
+        "net/http/httputil.DumpRequestOut",
+        "net/http/httputil.DumpResponse",
+        "net/http/internal/http2.ClientConn.Close",
+        "net/http/internal/http2.ClientConn.Ping",
+        "net/http/internal/http2.ClientConn.RoundTrip",
+        "net/http/internal/http2.ClientConn.Shutdown",
+        "net/http/internal/http2.Framer.ReadFrame",
+        "net/http/internal/http2.Framer.ReadFrameForHeader",
+        "net/http/internal/http2.Framer.ReadFrameHeader",
+        "net/http/internal/http2.Framer.WriteContinuation",
+        "net/http/internal/http2.Framer.WriteData",
+        "net/http/internal/http2.Framer.WriteDataPadded",
+        "net/http/internal/http2.Framer.WriteGoAway",
+        "net/http/internal/http2.Framer.WriteHeaders",
+        "net/http/internal/http2.Framer.WritePing",
+        "net/http/internal/http2.Framer.WritePriority",
+        "net/http/internal/http2.Framer.WritePriorityUpdate",
+        "net/http/internal/http2.Framer.WritePushPromise",
+        "net/http/internal/http2.Framer.WriteRSTStream",
+        "net/http/internal/http2.Framer.WriteRawFrame",
+        "net/http/internal/http2.Framer.WriteSettings",
+        "net/http/internal/http2.Framer.WriteSettingsAck",
+        "net/http/internal/http2.Framer.WriteWindowUpdate",
+        "net/http/internal/http2.NetHTTPClientConn.Close",
+        "net/http/internal/http2.NetHTTPClientConn.Ping",
+        "net/http/internal/http2.NetHTTPClientConn.RoundTrip",
+        "net/http/internal/http2.Server.GracefulShutdown",
+        "net/http/internal/http2.Server.ServeConn",
+        "net/http/internal/http2.SettingsFrame.ForeachSetting",
+        "net/http/internal/http2.Transport.AddConn",
+        "net/http/internal/http2.Transport.CloseIdleConnections",
+        "net/http/internal/http2.Transport.NewClientConn",
+        "net/http/internal/http2.Transport.RoundTrip",
+        "net/http/internal/http2.Transport.RoundTripOpt",
+        "net/http/internal/http2.bufferedWriter.Flush",
+        "net/http/internal/http2.bufferedWriter.Write",
+        "net/http/internal/http2.bufferedWriterTimeoutWriter.Write",
+        "net/http/internal/http2.chunkWriter.Write",
+        "net/http/internal/http2.clientConnPool.GetClientConn",
+        "net/http/internal/http2.gzipReader.Close",
+        "net/http/internal/http2.gzipReader.Read",
+        "net/http/internal/http2.noDialClientConnPool.GetClientConn",
+        "net/http/internal/http2.requestBody.Close",
+        "net/http/internal/http2.responseWriter.Flush",
+        "net/http/internal/http2.responseWriter.FlushError",
+        "net/http/internal/http2.responseWriter.Push",
+        "net/http/internal/http2.responseWriter.Write",
+        "net/http/internal/http2.responseWriter.WriteHeader",
+        "net/http/internal/http2.responseWriter.WriteString",
+        "net/http/internal/http2.responseWriterState.declareTrailer",
+        "net/http/internal/http2.responseWriterState.promoteUndeclaredTrailers",
+        "net/http/internal/http2.responseWriterState.writeChunk",
+        "net/http/internal/http2.serve400Handler.ServeHTTP",
+        "net/http/internal/http2.serverConn.Flush",
+        "net/http/internal/http2.stickyErrWriter.Write",
+        "net/http/internal/http2.transportResponseBody.Close",
+        "net/http/internal/http2.transportResponseBody.Read"
+      ],
+      "names_unconfirmed": [
+        "net/http/httputil.ClientConn.Do",
+        "net/http/httputil.ClientConn.Read",
+        "net/http/httputil.ClientConn.Write",
+        "net/http/httputil.DumpRequest",
+        "net/http/httputil.ProxyRequest.SetXForwarded",
+        "net/http/httputil.ReverseProxy.ServeHTTP",
+        "net/http/httputil.ServerConn.Read",
+        "net/http/httputil.ServerConn.Write",
+        "net/http/httputil.maxLatencyWriter.Write",
+        "net/http/internal/http2.ReadFrameHeader"
+      ]
+    }
+  }
+}

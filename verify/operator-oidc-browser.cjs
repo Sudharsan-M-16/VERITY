@@ -195,10 +195,17 @@ async function main() {
     assert.ok(grant.ok(), "Grant operator access returned HTTP " + grant.status());
     await admin.page.getByRole("cell", {name: subject, exact: true}).waitFor();
     const audited = await login("ungranted", "AUDITOR");
+    // A direct API probe invalidates its session. Keep an independent session for the UI.
+    const revokedBrowser = await login("ungranted", "AUDITOR");
     assert.equal((await audited.context.request.get(base + pay)).status(), 200);
     await admin.page.getByRole("button", {name: "Revoke access to " + subject}).click();
     await admin.page.getByRole("row").filter({hasText: subject}).getByRole("cell", {name: "Revoked"}).waitFor();
     assert.equal((await audited.context.request.get(base + pay, {maxRedirects: 0})).status(), 401);
+    const deniedList = revokedBrowser.page.waitForResponse("**/api/v1/console/payments?*");
+    await revokedBrowser.page.getByRole("button", {name: "Payments", exact: true}).press("Enter");
+    assert.equal((await deniedList).status(), 401);
+    await revokedBrowser.page.getByText("Sign-in failed. Check the credentials.").waitFor();
+    assert.equal(await revokedBrowser.page.getByRole("table", {name: "Payment results"}).count(), 0);
     if (peer) assert.notEqual((await audited.context.request.get(peer + pay, {maxRedirects: 0})).status(), 200);
 
     const keys = [randomBytes(32), randomBytes(32)];

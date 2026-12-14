@@ -97,7 +97,37 @@ async function main() {
     await ingest("BANK", "SOURCE_WINDOW_CLOSED", "payout-closure", 0, {payoutRef: payout});
     await signOut();
     await signIn("analyst");
-    await button("Payments").click();
+    const desktop = page.viewportSize();
+    await page.setViewportSize({width: 390, height: 844});
+    const nav = page.getByRole("navigation", {name: "Operations"});
+    const payments = nav.getByRole("button", {name: "Payments", exact: true});
+    const listUrl = "**/api/v1/console/payments?*";
+    let unblock;
+    const gate = new Promise(resolve => { unblock = resolve; });
+    await page.route(listUrl, async route => {
+      await gate;
+      await route.continue();
+    }, {times: 1});
+    const pending = page.waitForRequest(listUrl);
+    await payments.press("Enter");
+    await pending;
+    try {
+      await page.getByRole("status").filter({hasText: "Loading\u2026"}).waitFor({timeout: 3000});
+      assert.equal(await payments.getAttribute("aria-current"), "page");
+      assert.equal(await page.evaluate(() => document.activeElement.id), "heading");
+      await button("Overview").press("Enter");
+      await view("Overview");
+    } finally {
+      unblock();
+    }
+    await page.route(listUrl, route => route.fulfill({status: 503}), {times: 1});
+    await payments.press("Enter");
+    await page.getByText("The service is unavailable. Try again after recovery.").waitFor();
+    await payments.press("Enter");
+    await page.getByRole("table", {name: "Payment results"}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize(desktop);
+    observed.keyboardRecovery = true;
     await page.getByRole("table", {name: "Payment results"}).waitFor();
     await label("Reference prefix").fill("absent");
     await button("Filter payments").click();

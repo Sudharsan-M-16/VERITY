@@ -622,37 +622,37 @@
     "GO-2026-7037": {
       "cve": "CVE-2026-97048",
       "status": "AI_EXECUTABLE",
-      "review": "version match, symbol reachability and compatible remediation pending",
+      "review": "Go 1.27.4 falls before the advisory 1.27.5 fix. 12 metadata name matches in prometheus-go-names.json. No multipart form submission in the provisioned HTTP scrape. Other code paths unresolved. Require a compatible rebuilt upstream image and regression.",
       "source": "https://pkg.go.dev/vuln/GO-2026-7037"
     },
     "GO-2026-7038": {
       "cve": "CVE-2026-97050",
       "status": "AI_EXECUTABLE",
-      "review": "version match, symbol reachability and compatible remediation pending",
+      "review": "Go 1.27.4 falls before the advisory 1.27.5 fix. 7 metadata name matches in prometheus-go-names.json. JSON decoding is not ruled out by the deployment configuration. Other code paths unresolved. Require a compatible rebuilt upstream image and regression.",
       "source": "https://pkg.go.dev/vuln/GO-2026-7038"
     },
     "GO-2026-7039": {
       "cve": "CVE-2026-97049",
       "status": "AI_EXECUTABLE",
-      "review": "version match, symbol reachability and compatible remediation pending",
+      "review": "Go 1.27.4 falls before the advisory 1.27.5 fix. 4 metadata name matches in prometheus-go-names.json. No multipart form submission in the provisioned HTTP scrape. Other code paths unresolved. Require a compatible rebuilt upstream image and regression.",
       "source": "https://pkg.go.dev/vuln/GO-2026-7039"
     },
     "GO-2026-7049": {
       "cve": "CVE-2026-97053",
       "status": "AI_EXECUTABLE",
-      "review": "version match, symbol reachability and compatible remediation pending",
+      "review": "Go 1.27.4 falls before the advisory 1.27.5 fix. 16 metadata name matches in prometheus-go-names.json. The static target is direct HTTP. No HTTPS proxy is configured in the scrape job. Other code paths unresolved. Require a compatible rebuilt upstream image and regression.",
       "source": "https://pkg.go.dev/vuln/GO-2026-7049"
     },
     "GO-2026-7051": {
       "cve": "CVE-2026-97044",
       "status": "AI_EXECUTABLE",
-      "review": "version match, symbol reachability and compatible remediation pending",
+      "review": "Go 1.27.4 falls before the advisory 1.27.5 fix. 28 metadata name matches in prometheus-go-names.json. The static scrape uses a fixed ASCII service name. Other code paths unresolved. Require a compatible rebuilt upstream image and regression.",
       "source": "https://pkg.go.dev/vuln/GO-2026-7051"
     },
     "GO-2026-7052": {
       "cve": "CVE-2026-97047",
       "status": "AI_EXECUTABLE",
-      "review": "version match, symbol reachability and compatible remediation pending",
+      "review": "Go 1.27.4 falls before the advisory 1.27.5 fix. 57 metadata name matches in prometheus-go-names.json. The configured service scrapes a fixed target. It does not configure a reverse proxy. Other code paths unresolved. Require a compatible rebuilt upstream image and regression.",
       "source": "https://pkg.go.dev/vuln/GO-2026-7052"
     }
   }

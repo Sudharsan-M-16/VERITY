@@ -190,3 +190,18 @@ Application 59b7160 and evidence df54363 remain the app baseline. [Database reco
 [Service pair 126 through 129](evidence/2026-12-14-service-pair/) uses application 5debe80, recovery protocol ba84ba7 and alert rules e331e33. Both patched images rebuilt without build cache at 69bde65. Their 148 PostgreSQL and 115 Grafana packages are recorded with source versions. Additional comparisons against the preserved lists were checked separately after rebuilding. The extracted inventory lists match, swapping them fails comparison. The first ad hoc shell comparison returned exit 1. The explicit directory checksum and comparison commands then exited 0.
 
 The fresh pair and previous pair each passed separate monitoring smokes with eight zero SQL counts, 14 completions, one adjustment and eight dashboard panels. [Application rollback and recovery](evidence/2026-12-14-service-pair/recovery.txt) used the fresh PostgreSQL ID. No database downgrade. For each local image ID use the corresponding images.txt or fallback-images.txt. See [reproduction](EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair).
+
+## Browser and policy requalification
+
+[Selected output](evidence/2026-12-14-regression.json) records successful gates 124, 131, 133, 134 and 135. The financial browser and two-instance identity fixtures used the same 5debe80 application image with the new database ID from [service pair 126](evidence/2026-12-14-service-pair/postgres.id). The browser recorded keyboard navigation at 390 by 844, heading focus, loading, cancelled navigation, a synthetic HTTP 503 and successful real reload. An initial harness edit misencoded a heading separator. The original UTF-8 string was restored. The identity test initially consumed the revoked session through the API probe before checking the UI. Separate sessions now require their own 401. This covers grant revocation, not idle expiry.
+
+With JDK 21 and the same release arguments given above, replace DatabaseImage with the inspected new ID and run separately.
+
+```powershell
+./scripts/verify-console.ps1 @release -NetworkSubnet 10.96.131.0/24 -HttpPort 58431
+./scripts/verify-console.ps1 @release -NetworkSubnet 10.96.133.0/24 -HttpPort 58432 -OidcPort 58433 -PeerPort 58434 -Staging
+./scripts/check-models.ps1
+./scripts/verify-local-provenance.ps1 -Revision $rev
+```
+
+Each wrapper exited zero. Six bounded models passed and all six fault variants failed the intended invariant. Local ephemeral signing included rejection controls. The 219-component inventory reproduced its SHA-256. Hosted signing remains untested.
