@@ -6,17 +6,17 @@ The access column follows the first matching literal HTTP method rule in ApiSecu
 | Method | Path | Handler | Access rule | Declared responses |
 |---|---|---|---|---|
 | GET | `/actuator/health` | [Actuator](../src/main/resources/application.yml) | permitAll | 200, 503 |
-| GET | `/api/v1/admin/dead-letter` | [DeadLetterController:25](../src/main/java/com/verity/api/DeadLetterController.java#L25) | ADMIN | 200, 401, 403 |
+| GET | `/api/v1/admin/dead-letter` | [DeadLetterController:25](../src/main/java/com/verity/api/DeadLetterController.java#L25) | ADMIN | 200, 400, 401, 403 |
 | POST | `/api/v1/admin/dead-letter/{eventId}/redrive` | [DeadLetterController:31](../src/main/java/com/verity/api/DeadLetterController.java#L31) | ADMIN | 200, 202, 400, 401, 403, 404, 409 |
 | GET | `/api/v1/admin/operators` | [OperatorAdminController:20](../src/main/java/com/verity/api/OperatorAdminController.java#L20) | ADMIN | 200, 401, 403 |
-| POST | `/api/v1/admin/operators` | [OperatorAdminController:26](../src/main/java/com/verity/api/OperatorAdminController.java#L26) | ADMIN | 201, 401, 403, 409 |
-| POST | `/api/v1/admin/operators/{id}/revoke` | [OperatorAdminController:33](../src/main/java/com/verity/api/OperatorAdminController.java#L33) | ADMIN | 204, 401, 403, 404 |
+| POST | `/api/v1/admin/operators` | [OperatorAdminController:26](../src/main/java/com/verity/api/OperatorAdminController.java#L26) | ADMIN | 201, 400, 401, 403, 409 |
+| POST | `/api/v1/admin/operators/{id}/revoke` | [OperatorAdminController:33](../src/main/java/com/verity/api/OperatorAdminController.java#L33) | ADMIN | 204, 400, 401, 403, 404 |
 | POST | `/api/v1/admin/signing-keys/{key}/revoke` | [SignedIngestController:49](../src/main/java/com/verity/api/SignedIngestController.java#L49) | ADMIN | 204, 401, 403, 404 |
-| POST | `/api/v1/admin/source-keys` | [SignedIngestController:55](../src/main/java/com/verity/api/SignedIngestController.java#L55) | ADMIN | 201, 401, 403, 409, 503 |
+| POST | `/api/v1/admin/source-keys` | [SignedIngestController:55](../src/main/java/com/verity/api/SignedIngestController.java#L55) | ADMIN | 201, 400, 401, 403, 409, 503 |
 | POST | `/api/v1/admin/source-keys/rewrap` | [SignedIngestController:72](../src/main/java/com/verity/api/SignedIngestController.java#L72) | ADMIN | 200, 401, 403, 409, 503 |
-| POST | `/api/v1/admin/source-keys/{key}/rotate` | [SignedIngestController:64](../src/main/java/com/verity/api/SignedIngestController.java#L64) | ADMIN | 201, 401, 403, 404, 409 |
-| GET | `/api/v1/cases` | [ReconciliationController:32](../src/main/java/com/verity/api/ReconciliationController.java#L32) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403, 404 |
-| GET | `/api/v1/cases/{ref}` | [ReconciliationController:39](../src/main/java/com/verity/api/ReconciliationController.java#L39) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403, 404 |
+| POST | `/api/v1/admin/source-keys/{key}/rotate` | [SignedIngestController:64](../src/main/java/com/verity/api/SignedIngestController.java#L64) | ADMIN | 201, 400, 401, 403, 404, 409 |
+| GET | `/api/v1/cases` | [ReconciliationController:32](../src/main/java/com/verity/api/ReconciliationController.java#L32) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403, 404 |
+| GET | `/api/v1/cases/{ref}` | [ReconciliationController:39](../src/main/java/com/verity/api/ReconciliationController.java#L39) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403, 404 |
 | GET | `/api/v1/console/admin/principals` | [ConsoleIdentityController:97](../src/main/java/com/verity/api/ConsoleIdentityController.java#L97) | ADMIN | 200, 401, 403 |
 | GET | `/api/v1/console/admin/queue` | [ConsoleIdentityController:108](../src/main/java/com/verity/api/ConsoleIdentityController.java#L108) | ADMIN | 200, 401, 403 |
 | GET | `/api/v1/console/admin/signing-keys` | [ConsoleIdentityController:91](../src/main/java/com/verity/api/ConsoleIdentityController.java#L91) | ADMIN | 200, 400, 401, 403 |
@@ -31,40 +31,40 @@ The access column follows the first matching literal HTTP method rule in ApiSecu
 | GET | `/api/v1/console/{collection}/{reference}/lifecycle` | [ConsoleIdentityController:182](../src/main/java/com/verity/api/ConsoleIdentityController.java#L182) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403 |
 | POST | `/api/v1/events` | [EventController:36](../src/main/java/com/verity/api/EventController.java#L36) | INGESTOR unless signed-only | 200, 202, 400, 401, 403, 409, 413, 422, 503 |
 | POST | `/api/v1/events/batch` | [EventController:59](../src/main/java/com/verity/api/EventController.java#L59) | INGESTOR unless signed-only | 200, 400, 401, 403, 413, 503 |
-| GET | `/api/v1/events/{id}` | [EventController:106](../src/main/java/com/verity/api/EventController.java#L106) | INGESTOR, AUDITOR | 200, 401, 403, 404 |
+| GET | `/api/v1/events/{id}` | [EventController:106](../src/main/java/com/verity/api/EventController.java#L106) | INGESTOR, AUDITOR | 200, 400, 401, 403, 404 |
 | GET | `/api/v1/ledger/accounts` | [LedgerController:25](../src/main/java/com/verity/api/LedgerController.java#L25) | AUDITOR | 200, 401, 403, 404 |
-| GET | `/api/v1/ledger/accounts/{id}/balance` | [LedgerController:33](../src/main/java/com/verity/api/LedgerController.java#L33) | AUDITOR | 200, 401, 403, 404 |
-| GET | `/api/v1/ledger/journals` | [LedgerController:48](../src/main/java/com/verity/api/LedgerController.java#L48) | AUDITOR | 200, 401, 403, 404 |
+| GET | `/api/v1/ledger/accounts/{id}/balance` | [LedgerController:33](../src/main/java/com/verity/api/LedgerController.java#L33) | AUDITOR | 200, 400, 401, 403, 404 |
+| GET | `/api/v1/ledger/journals` | [LedgerController:48](../src/main/java/com/verity/api/LedgerController.java#L48) | AUDITOR | 200, 400, 401, 403, 404 |
 | GET | `/api/v1/matches` | [IntegrityReportController:104](../src/main/java/com/verity/api/IntegrityReportController.java#L104) | AUDITOR | 200, 400, 401, 403 |
 | GET | `/api/v1/payments/{ref}` | [ReconciliationController:22](../src/main/java/com/verity/api/ReconciliationController.java#L22) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403, 404 |
-| GET | `/api/v1/payments/{ref}/investigation/notes` | [PaymentInvestigationController:23](../src/main/java/com/verity/api/PaymentInvestigationController.java#L23) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403 |
+| GET | `/api/v1/payments/{ref}/investigation/notes` | [PaymentInvestigationController:23](../src/main/java/com/verity/api/PaymentInvestigationController.java#L23) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403 |
 | POST | `/api/v1/payments/{ref}/investigation/notes` | [PaymentInvestigationController:29](../src/main/java/com/verity/api/PaymentInvestigationController.java#L29) | ANALYST, REVIEWER | 200, 400, 401, 403, 409 |
-| GET | `/api/v1/payments/{ref}/investigation/proposals` | [PaymentInvestigationController:35](../src/main/java/com/verity/api/PaymentInvestigationController.java#L35) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403 |
-| POST | `/api/v1/payments/{ref}/investigation/proposals` | [PaymentInvestigationController:41](../src/main/java/com/verity/api/PaymentInvestigationController.java#L41) | ANALYST | 200, 401, 403, 409 |
-| POST | `/api/v1/payments/{ref}/investigation/proposals/{id}/review` | [PaymentInvestigationController:47](../src/main/java/com/verity/api/PaymentInvestigationController.java#L47) | REVIEWER | 200, 401, 403, 409 |
+| GET | `/api/v1/payments/{ref}/investigation/proposals` | [PaymentInvestigationController:35](../src/main/java/com/verity/api/PaymentInvestigationController.java#L35) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403 |
+| POST | `/api/v1/payments/{ref}/investigation/proposals` | [PaymentInvestigationController:41](../src/main/java/com/verity/api/PaymentInvestigationController.java#L41) | ANALYST | 200, 400, 401, 403, 409 |
+| POST | `/api/v1/payments/{ref}/investigation/proposals/{id}/review` | [PaymentInvestigationController:47](../src/main/java/com/verity/api/PaymentInvestigationController.java#L47) | REVIEWER | 200, 400, 401, 403, 409 |
 | GET | `/api/v1/payouts/{ref}` | [ReconciliationController:27](../src/main/java/com/verity/api/ReconciliationController.java#L27) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403, 404 |
-| POST | `/api/v1/payouts/{ref}/allocation-releases` | [PayoutReleaseController:20](../src/main/java/com/verity/api/PayoutReleaseController.java#L20) | ANALYST | 200, 401, 403, 409 |
-| GET | `/api/v1/payouts/{ref}/allocation-releases/{id}` | [PayoutReleaseController:25](../src/main/java/com/verity/api/PayoutReleaseController.java#L25) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403, 404 |
-| POST | `/api/v1/payouts/{ref}/allocation-releases/{id}/approve` | [PayoutReleaseController:30](../src/main/java/com/verity/api/PayoutReleaseController.java#L30) | REVIEWER | 200, 401, 403, 409 |
+| POST | `/api/v1/payouts/{ref}/allocation-releases` | [PayoutReleaseController:20](../src/main/java/com/verity/api/PayoutReleaseController.java#L20) | ANALYST | 200, 400, 401, 403, 409 |
+| GET | `/api/v1/payouts/{ref}/allocation-releases/{id}` | [PayoutReleaseController:25](../src/main/java/com/verity/api/PayoutReleaseController.java#L25) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403, 404 |
+| POST | `/api/v1/payouts/{ref}/allocation-releases/{id}/approve` | [PayoutReleaseController:30](../src/main/java/com/verity/api/PayoutReleaseController.java#L30) | REVIEWER | 200, 400, 401, 403, 409 |
 | POST | `/api/v1/payouts/{ref}/recommendations` | [PayoutRecommendationController:34](../src/main/java/com/verity/api/PayoutRecommendationController.java#L34) | ANALYST | 200, 400, 401, 403, 404, 409, 413, 503 |
-| GET | `/api/v1/payouts/{ref}/recommendations/{id}` | [PayoutRecommendationController:52](../src/main/java/com/verity/api/PayoutRecommendationController.java#L52) | ANALYST, REVIEWER, AUDITOR | 200, 401, 403, 404, 503 |
+| GET | `/api/v1/payouts/{ref}/recommendations/{id}` | [PayoutRecommendationController:52](../src/main/java/com/verity/api/PayoutRecommendationController.java#L52) | ANALYST, REVIEWER, AUDITOR | 200, 400, 401, 403, 404, 503 |
 | POST | `/api/v1/payouts/{ref}/recommendations/{id}/approval` | [PayoutRecommendationController:62](../src/main/java/com/verity/api/PayoutRecommendationController.java#L62) | REVIEWER | 200, 400, 401, 403, 404, 409, 413, 503 |
-| GET | `/api/v1/payouts/{ref}/recommendations/{id}/approval` | [PayoutRecommendationController:91](../src/main/java/com/verity/api/PayoutRecommendationController.java#L91) | ANALYST, REVIEWER, AUDITOR | 200, 401, 403, 404, 503 |
-| GET | `/api/v1/payouts/{ref}/recommendations/{id}/replay` | [PayoutRecommendationController:57](../src/main/java/com/verity/api/PayoutRecommendationController.java#L57) | ANALYST, REVIEWER, AUDITOR | 200, 401, 403, 404, 409, 503 |
+| GET | `/api/v1/payouts/{ref}/recommendations/{id}/approval` | [PayoutRecommendationController:91](../src/main/java/com/verity/api/PayoutRecommendationController.java#L91) | ANALYST, REVIEWER, AUDITOR | 200, 400, 401, 403, 404, 503 |
+| GET | `/api/v1/payouts/{ref}/recommendations/{id}/replay` | [PayoutRecommendationController:57](../src/main/java/com/verity/api/PayoutRecommendationController.java#L57) | ANALYST, REVIEWER, AUDITOR | 200, 400, 401, 403, 404, 409, 503 |
 | GET | `/api/v1/payouts/{ref}/resolutions` | [PayoutResolutionController:22](../src/main/java/com/verity/api/PayoutResolutionController.java#L22) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403 |
 | POST | `/api/v1/payouts/{ref}/resolutions` | [PayoutResolutionController:29](../src/main/java/com/verity/api/PayoutResolutionController.java#L29) | ANALYST | 200, 400, 401, 403, 404, 409 |
 | POST | `/api/v1/payouts/{ref}/resolutions/{id}/review` | [PayoutResolutionController:35](../src/main/java/com/verity/api/PayoutResolutionController.java#L35) | REVIEWER | 200, 400, 401, 403, 404, 409 |
-| POST | `/api/v1/payouts/{ref}/shortfall-reversals` | [ShortfallReversalController:20](../src/main/java/com/verity/api/ShortfallReversalController.java#L20) | ANALYST | 200, 401, 403, 409 |
-| GET | `/api/v1/payouts/{ref}/shortfall-reversals/{id}` | [ShortfallReversalController:25](../src/main/java/com/verity/api/ShortfallReversalController.java#L25) | AUDITOR, ANALYST, REVIEWER | 200, 401, 403, 404 |
-| POST | `/api/v1/payouts/{ref}/shortfall-reversals/{id}/approve` | [ShortfallReversalController:30](../src/main/java/com/verity/api/ShortfallReversalController.java#L30) | REVIEWER | 200, 401, 403, 409 |
+| POST | `/api/v1/payouts/{ref}/shortfall-reversals` | [ShortfallReversalController:20](../src/main/java/com/verity/api/ShortfallReversalController.java#L20) | ANALYST | 200, 400, 401, 403, 409 |
+| GET | `/api/v1/payouts/{ref}/shortfall-reversals/{id}` | [ShortfallReversalController:25](../src/main/java/com/verity/api/ShortfallReversalController.java#L25) | AUDITOR, ANALYST, REVIEWER | 200, 400, 401, 403, 404 |
+| POST | `/api/v1/payouts/{ref}/shortfall-reversals/{id}/approve` | [ShortfallReversalController:30](../src/main/java/com/verity/api/ShortfallReversalController.java#L30) | REVIEWER | 200, 400, 401, 403, 409 |
 | POST | `/api/v1/reconciliation/payout-policies` | [PayoutPolicyController:51](../src/main/java/com/verity/api/PayoutPolicyController.java#L51) | ADMIN | 201, 400, 401, 403, 404, 409, 422 |
 | POST | `/api/v1/reconciliation/payout-policies/preview` | [PayoutPolicyController:46](../src/main/java/com/verity/api/PayoutPolicyController.java#L46) | ADMIN | 200, 400, 401, 403, 404, 409, 422 |
-| GET | `/api/v1/reconciliation/payout-policies/{version}` | [PayoutPolicyController:34](../src/main/java/com/verity/api/PayoutPolicyController.java#L34) | ADMIN, AUDITOR | 200, 401, 403, 404 |
+| GET | `/api/v1/reconciliation/payout-policies/{version}` | [PayoutPolicyController:34](../src/main/java/com/verity/api/PayoutPolicyController.java#L34) | ADMIN, AUDITOR | 200, 400, 401, 403, 404 |
 | GET | `/api/v1/reconciliation/payout-replay` | [PayoutPolicyController:39](../src/main/java/com/verity/api/PayoutPolicyController.java#L39) | ADMIN, AUDITOR | 200, 400, 401, 403, 404, 422 |
 | POST | `/api/v1/reconciliation/runs` | [ScopedRunController:19](../src/main/java/com/verity/api/ScopedRunController.java#L19) | ANALYST | 202, 400, 401, 403, 409, 422 |
-| GET | `/api/v1/reconciliation/runs/{id}` | [ScopedRunController:25](../src/main/java/com/verity/api/ScopedRunController.java#L25) | AUDITOR, ANALYST, ADMIN | 200, 401, 403, 404 |
-| POST | `/api/v1/reconciliation/runs/{id}/cancel` | [ScopedRunController:31](../src/main/java/com/verity/api/ScopedRunController.java#L31) | ANALYST | 200, 401, 403, 404, 409 |
-| POST | `/api/v1/reconciliation/runs/{id}/redrive` | [ScopedRunController:36](../src/main/java/com/verity/api/ScopedRunController.java#L36) | ADMIN | 202, 401, 403, 404, 409 |
+| GET | `/api/v1/reconciliation/runs/{id}` | [ScopedRunController:25](../src/main/java/com/verity/api/ScopedRunController.java#L25) | AUDITOR, ANALYST, ADMIN | 200, 400, 401, 403, 404 |
+| POST | `/api/v1/reconciliation/runs/{id}/cancel` | [ScopedRunController:31](../src/main/java/com/verity/api/ScopedRunController.java#L31) | ANALYST | 200, 400, 401, 403, 404, 409 |
+| POST | `/api/v1/reconciliation/runs/{id}/redrive` | [ScopedRunController:36](../src/main/java/com/verity/api/ScopedRunController.java#L36) | ADMIN | 202, 400, 401, 403, 404, 409 |
 | GET | `/api/v1/reports/integrity` | [IntegrityReportController:40](../src/main/java/com/verity/api/IntegrityReportController.java#L40) | AUDITOR | 200, 400, 401, 403 |
 | GET | `/api/v1/reports/integrity.csv` | [IntegrityReportController:88](../src/main/java/com/verity/api/IntegrityReportController.java#L88) | AUDITOR | 200, 400, 401, 403 |
-| POST | `/api/v1/signed-events` | [SignedIngestController:24](../src/main/java/com/verity/api/SignedIngestController.java#L24) | permitAll at filter, signature required | 200, 202, 401, 403, 409, 422 |
+| POST | `/api/v1/signed-events` | [SignedIngestController:24](../src/main/java/com/verity/api/SignedIngestController.java#L24) | permitAll at filter, signature required | 200, 202, 400, 401, 403, 409, 422 |

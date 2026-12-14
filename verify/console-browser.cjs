@@ -649,6 +649,10 @@ async function main() {
       }
     }
     observed.pagination = await require("./console-pagination.cjs")(context, auth, base, reference, payout);
+    await require("./tenant-reads.cjs")(context, auth, base, {
+      reference, payout, alloc, receipt: orderId, run: recovered.runId, release: releaseId,
+      reversal: reversal.draft.proposalId, recommendation: unique.recommendationId
+    }, rows => fs.writeFile(path.join(evidence, "tenant-reads.json"), JSON.stringify(rows, null, 2)));
     observed.caseHistory = [24, 25, 26];
     assert.deepEqual(errors, []);
     Object.assign(observed, {orderId, captureId, proposalId: proposal.proposalId, journalCount: 5,

@@ -26,12 +26,6 @@ class ReconciliationProblems {
         return ResponseEntity.of(error.getBody()).build();
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class})
-    ResponseEntity<ProblemDetail> invalidRequest() {
-        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid reconciliation request")).build();
-    }
-
     @ExceptionHandler({TransientDataAccessException.class, RecoverableDataAccessException.class,
             DataAccessResourceFailureException.class, TransactionSystemException.class, CannotCreateTransactionException.class})
     ResponseEntity<ProblemDetail> temporaryStorageFailure() {
@@ -43,5 +37,14 @@ class ReconciliationProblems {
     ResponseEntity<ProblemDetail> conflictingChange() {
         return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Reconciliation evidence or approval conflicts with the current state")).build();
+    }
+}
+
+@RestControllerAdvice(basePackageClasses = ReconciliationProblems.class)
+class ApiInputProblems {
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class})
+    ResponseEntity<ProblemDetail> invalidRequest() {
+        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid reconciliation request")).build();
     }
 }
