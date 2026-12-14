@@ -120,3 +120,5 @@ V24-A passed synthetic retention tests in the 44-test Python discovery run after
 V26-A passed the bounded stock-pool fault and stopped-database recheck at d6a88b6. See [trial 123](RESEARCH.md#bounded-connection-pressure-at-d6a88b6).
 
 V25-A passed both fixture checks and ten mutation checks on 1bb5c42. Reproduction is in [candidate](RELEASE-CANDIDATE.md). Run the independent verifier only on fresh exports or the preserved pair.
+
+V27-A local rule fixture passed with eight rules on the pinned Prometheus image using `sh scripts/check-alerts.sh`. Live observation of all alert inputs remains open.

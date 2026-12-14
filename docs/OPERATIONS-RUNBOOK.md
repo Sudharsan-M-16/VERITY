@@ -97,3 +97,16 @@ python -c "from verify.test_retention import fixture; import time,json; print(js
 ```
 
 The synthetic result retains base0 and base1 and lists base2 for operator review. All WAL stays protected. Each epoch is UTC Unix seconds. Supply SHA-256 values for distinct verified backup manifests, external receipt checkpoints, required archives determined during verified recovery and independently observed archive files. Attest inventory completeness, archive health, replication health and restore results only after checking the drill outputs. The planner compares declared sets and trusts those attestations. It cannot infer missing dependencies omitted from both inventories or prove physical independence. Any hold blocks the entire proposal. Treat any error as a stop. There is no delete command or automated expiry.
+
+### Admission and financial warning triage
+
+Use `sh scripts/check-alerts.sh` in Fedora WSL with the pinned Prometheus image present. Local fixtures test inactive, firing and cleared states. Each warning aggregates by job, with a one-minute hold. Confirm scrape and snapshot health before interpreting a cleared condition. Missing series are not proof of recovery.
+
+| Warning | Investigation and resolution |
+|---|---|
+| VerityAdmissionUnavailable | Inspect the 503 count for ingest POSTs and database readiness. Slow senders. Preserve the payload and identity after ambiguous results. Reconcile receipts and verify recovery by posting synthetic evidence. |
+| VerityPoolWaiting | Check Hikari pending, active and maximum counts and transaction waits. Inspect acquisition timer sum divided by count over the same window, excluding zero-count windows. Resolve blockers before resuming pressure. Confirm no pending callers and check retry drainage. |
+| VerityRetryPending | Review RETRY work, failure cause and oldest pending age. Restore the affected dependency and confirm eventual completion or explicit quarantine. Redrive only after authorized review. |
+| VerityFinancialConflict | Inspect ECONOMIC_CONFLICT and INVALID_LIFECYCLE evidence under the appropriate tenant and policy. Preserve historic decisions. Escalate persistent records to financial review. Historical records can keep the warning active even after a later decision. Never delete evidence to clear an alarm. |
+
+These warnings do not page external responders. Queue quarantine, delayed work and scrape failure retain their existing rules. Monitor backup and replica readiness separately using the recovery probes above.

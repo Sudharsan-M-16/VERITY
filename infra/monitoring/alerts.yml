@@ -27,3 +27,27 @@ groups:
         for: 1m
         labels: {severity: warning}
         annotations: {summary: "Investigate isolated work before any authorized redrive"}
+      - alert: VerityAdmissionUnavailable
+        expr: |
+          max by (job) (increase(http_server_requests_seconds_count{job="verity",method="POST",status="503",uri=~"/api/v1/(events|events/batch|signed-events)"}[1m]) and on(job, instance) (up{job="verity"} == 1)) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Check storage readiness before retrying unchanged delivery identities"}
+      - alert: VerityPoolWaiting
+        expr: |
+          max by (job) (hikaricp_connections_pending{job="verity"} and on(job, instance) (up{job="verity"} == 1)) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Inspect acquisition timeouts and transaction waits before increasing concurrency"}
+      - alert: VerityRetryPending
+        expr: |
+          max by (job) (verity_queue_items{job="verity",state="RETRY"} and on(job, instance) (up{job="verity"} == 1) and on(job, instance) (verity_queue_snapshot_up{job="verity"} == 1)) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Inspect retry age and worker failures before redrive"}
+      - alert: VerityFinancialConflict
+        expr: |
+          max by (job) (verity_payout_decision_records{job="verity",status=~"ECONOMIC_CONFLICT|INVALID_LIFECYCLE"} and on(job, instance) (up{job="verity"} == 1) and on(job, instance) (verity_queue_snapshot_up{job="verity"} == 1)) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Review financial evidence and policy before resolving conflicting decisions"}
