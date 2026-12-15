@@ -127,7 +127,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
       const cursor = query.sort === "newest" ? row=>({after:row.reference,before:row.decidedAt}) : "reference";
       return pageCollection(list,label+" results","console/"+kind,cursor,
         ["Reference","Decision","Expected","Observed","Difference","Last decision","Reason"],
-        row=>[action(row.reference,signal=>show(row.reference,signal,row.caseId),null,"link"),
+        row=>[action(row.reference,signal=>show(row.reference,signal,row.caseId),null,"link ref-link"),
           badge(row.status),amount(row.expectedMinor,row.currency),amount(row.observedMinor,row.currency),
           amount(row.deltaMinor,row.currency,row.deltaMinor?.startsWith("-")?"negative":""),moment(row.decidedAt),human(row.reason)],
         Object.fromEntries(Object.entries(query).filter(([,value])=>value!=="")),()=>detail.clear());
@@ -178,6 +178,16 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
     }
     body.append(group("split",tabs,button("View investigations",()=>openPage("Investigations"),"folder")),content);
     return select(scope);
+  }
+
+  function accountName(code) {
+    const label = node("span",null,"acct");
+    const words = code.split("_");
+    words.forEach((word,i)=>{
+      if (i>0) label.append("_",node("wbr"));
+      label.append(word);
+    });
+    return label;
   }
 
   function ledger(signal, query={}) {
@@ -240,7 +250,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
       if (where.eventId) panel.append(node("p","Only posted events have a journal. Order, declaration and window receipts may carry evidence without a posting.","hint"));
       return pageCollection(panel,"Posted journals","ledger/journals","journalId",
         ["Journal","Debit","Credit","Amount (minor units)","Currency","Effective at","Evidence","Reverses journal"],
-        r=>[button(r.journalId,event=>show(r,event.currentTarget),null,"link uuid"),r.debit,r.credit,r.amountMinor,r.currency,
+        r=>[button(r.journalId,event=>show(r,event.currentTarget),null,"link uuid"),accountName(r.debit),accountName(r.credit),r.amountMinor,r.currency,
           moment(r.effectiveAt),node("span",r.eventId ?? r.adjustmentId ?? r.shortfallReversalId,"uuid"),
           r.reversalOf && inspectJournal("journalId",r.reversalOf)],where,()=>journalInfo.replaceChildren());
     }

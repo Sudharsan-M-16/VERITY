@@ -132,6 +132,8 @@ class VerityPostgresIT {
                 }
                 drain(application.getBean(LedgerWorker.class));
             }
+            assertThat(workspace(localPort, "console/identity").path("roles").values())
+                    .extracting(role -> role.asString()).containsExactly("AUDITOR");
             String collection = "console/payments?";
             var rows = workspace(localPort, collection + "prefix=order-&sort=reference_desc&from=" + today +
                     "&to=" + tomorrow + "&status=AMOUNT_MISMATCH&limit=2");

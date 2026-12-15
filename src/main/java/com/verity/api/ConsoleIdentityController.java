@@ -50,6 +50,7 @@ class ConsoleIdentityController {
         return new Session(authentication.getName(), ApiSecurity.tenant(authentication),
                 authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
+                        .filter(role -> role.startsWith("ROLE_"))
                         .map(role -> role.substring("ROLE_".length()))
                         .toList(), authentication.getPrincipal() instanceof OperatorIdentity.Operator && token != null
                                 ? token.getToken() : null);

@@ -43,52 +43,70 @@ function tick(minor) {
 function bars(rows) {
   const scale = scaleFor(rows.flatMap(r => [r.capturedMinor,r.receiptsMinor]));
   if (!scale) return empty("No inflows recorded","Choose a longer window or inspect the journals for other postings.");
-  const small = matchMedia("(max-width:600px)").matches;
-  const width = small ? Math.max(354,rows.length * 15) : 620;
-  const start = 78, plot = width - start - 12, spacing = plot / rows.length;
-  const barWidth = Math.min(18,spacing * .36);
-  const chart = svg("svg",{viewBox:"0 0 " + width + " 230",class:"bars", "aria-hidden":"true"});
-  for (let i = 0; i <= 4; i++) {
-    const y = 195 - 45 * i;
-    const text = tick(scale.unit * BigInt(i));
-    label(chart,text,start-10,y+4,Math.min(12,110/text.length),"end");
-    chart.append(svg("line",{x1:start,y1:y,x2:width-8,y2:y,stroke:i ? "#e2e9ee" : "#bfccd9","stroke-dasharray":i ? "4 4" : "0"}));
-  }
-  const region = group("bar-region",chart);
+  const region = group("bar-region");
   const readout = group("bar-values");
-  const control = node("input");
-  control.type = "range";
-  control.min = 0;
-  control.max = rows.length-1;
-  control.value = rows.length-1;
-  control.setAttribute("aria-label","Inspect effective day");
-  const indicator = svg("rect",{x:0,y:4,width:spacing,height:193,rx:4,fill:"#e8f3f4"});
-  chart.prepend(indicator);
+  const previous = button("",()=>show(selected-1),"back","icon-only");
+  const next = button("",()=>show(selected+1),"arrow","icon-only");
+  previous.setAttribute("aria-label","Previous day");
+  next.setAttribute("aria-label","Next day");
+  const date = node("strong");
+  const first = node("span",null,"money"), second = node("span",null,"money");
+  readout.append(group("actions",previous,date,next),legend("Captured",0),first,legend("Bank receipts",1),second);
+  const spoken = node("p",null,"sr-only");
+  spoken.setAttribute("aria-live","polite");
+  let selected = rows.findLastIndex(r => r.capturedMinor != null || r.receiptsMinor != null);
+  let spacing;
+  const start = 57;
   function show(i) {
+    if (i<0 || i>=rows.length) return;
+    selected = i;
     const r = rows[i];
-    readout.replaceChildren(node("strong",dayLabel(r.day)),legend("Captured",0),node("span",asMoney(r.capturedMinor),"money"),
-      legend("Bank receipts",1),node("span",asMoney(r.receiptsMinor),"money"));
+    date.textContent = dayLabel(r.day);
+    first.textContent = asMoney(r.capturedMinor);
+    second.textContent = asMoney(r.receiptsMinor);
+    spoken.textContent = r.day + ", captured " + first.textContent + ", bank receipts " + second.textContent;
+    previous.disabled = i === 0;
+    next.disabled = i === rows.length-1;
     indicator.setAttribute("x",start + spacing*i);
-    control.value = i;
-    control.setAttribute("aria-valuetext",r.day + ", captured " + asMoney(r.capturedMinor) +
-      ", bank receipts " + asMoney(r.receiptsMinor));
   }
-  rows.forEach((r,i) => {
-    const x = start + (i+.5)*spacing;
-    [r.capturedMinor,r.receiptsMinor].forEach((n,j) => {
-      const height = scale.height(n);
-      if (height) chart.append(svg("rect",{x:x+(j ? .9 : -barWidth-.9),y:195-height,
-        width:barWidth,height,rx:Math.min(2,height/3),fill:dayColors[j]}));
+  const indicator = svg("rect",{x:0,y:4,width:0,height:193,rx:4,fill:"#e8f3f4"});
+  let measured;
+  const fit = new ResizeObserver(entries=>{
+    const width = Math.floor(entries[0].contentRect.width);
+    if (!region.isConnected) {fit.disconnect();return;}
+    if (width === measured || width < 1) return;
+    measured = width;
+    const small = width < 480;
+    const plot = width-start-12;
+    spacing = plot/rows.length;
+    const barWidth = Math.min(18,spacing*.36);
+    const chart = svg("svg",{viewBox:"0 0 "+width+" 230",class:"bars","aria-hidden":"true"});
+    indicator.setAttribute("width",spacing);
+    chart.append(indicator);
+    for (let i = 0; i <= 4; i++) {
+      const y = 195 - 45 * i;
+      const text = tick(scale.unit * BigInt(i));
+      label(chart,text,start-7,y+4,Math.min(12,85/text.length),"end");
+      chart.append(svg("line",{x1:start,y1:y,x2:width-8,y2:y,stroke:i ? "#dce6ed" : "#bfccd9","stroke-dasharray":i ? "4 4" : "0"}));
+    }
+    rows.forEach((r,i) => {
+      const x = start + (i+.5)*spacing;
+      [r.capturedMinor,r.receiptsMinor].forEach((n,j) => {
+        const height = scale.height(n);
+        if (height) chart.append(svg("rect",{x:x+(j ? .9 : -barWidth-.9),y:195-height,
+          width:barWidth,height,rx:Math.min(2,height/3),fill:dayColors[j]}));
+      });
+      const every = Math.ceil(rows.length/(small ? (width < 310 ? 3 : 4) : 7));
+      if ((rows.length - i - 1) % every === 0) label(chart,dayLabel(r.day),Math.min(x,width-26),219,11.5);
+      const hit = svg("rect",{x:start+spacing*i,y:0,width:spacing,height:205,fill:"transparent"});
+      hit.onpointerenter = hit.onclick = () => show(i);
+      chart.append(hit);
     });
-    const every = Math.ceil(rows.length/(small ? 4 : 7));
-    if ((rows.length - i - 1) % every === 0) label(chart,dayLabel(r.day),Math.min(x,width-26),219,11.5);
-    const hit = svg("rect",{x:start+spacing*i,y:0,width:spacing,height:205,fill:"transparent"});
-    hit.onpointerenter = hit.onclick = () => show(i);
-    chart.append(hit);
+    region.replaceChildren(chart);
+    show(selected);
   });
-  show(rows.length-1);
-  control.oninput = () => show(Number(control.value));
-  return group("plot",readout,region,control);
+  fit.observe(region);
+  return group("plot",readout,spoken,region);
 }
 
 export function payoutCounts(rows) {
