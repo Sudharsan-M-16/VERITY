@@ -1,4 +1,4 @@
-"""Local persistent VERITY site controller. Run from Fedora WSL."""
+"""Manage one loopback-only, persistent VERITY site from Fedora WSL."""
 import argparse
 import fcntl
 import hashlib
@@ -7,256 +7,300 @@ import os
 from pathlib import Path
 import re
 import secrets
-import socket
-import ssl
+import shutil
 import subprocess
 import sys
 import time
-import urllib.request
+from uuid import UUID
 
-from site_config import CURRENT, OLD, REPO, APPS, initialize, profile, tls, write
+from site_config import CURRENT, OLD, REPO, APPS, initialize, profile, key, tls, write
+from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
+import site_backup
 
-os.umask(0o077)
-os.chdir(REPO)
-
-
-def run(*args, data=None):
-    p = subprocess.run(args, input=data, text=True, capture_output=True)
-    if p.returncode:
-        raise RuntimeError(f'{args[0]} {args[1]} exited {p.returncode}: '+p.stderr[-320:])
-    return p.stdout.strip()
+ACTIONS = """
+preflight install validate start serve stop restart recreate health status logs evidence
+plan rollback upgrade backup snapshot verify restore retention smoke audit check qualify
+history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill
+""".split()
 
 
-def wait(url, ca):
-    context = ssl.create_default_context(cafile=ca)
-    for _ in range(100):
-        try:
-            with urllib.request.urlopen(url, context=context, timeout=4) as response:
-                return json.load(response)
-        except (OSError, ValueError):
-            time.sleep(2)
-    raise RuntimeError('Readiness timeout '+url)
+def inventory(folder):
+    site_backup.private_directory(folder)
+    result = {}
+    for item in folder.rglob('*'):
+        require(not item.is_symlink() and item.stat().st_uid==os.getuid()
+                and not item.stat().st_mode & 0o022, 'Unsafe secret ownership or permissions')
+        if item.is_dir():
+            continue
+        require(item.is_file() and item.stat().st_size>0,'Missing or empty secret')
+        result[str(item.relative_to(folder))] = hashlib.sha256(item.read_bytes()).hexdigest()
+    return result
+
+
+def install(root,args):
+    port = args.port if args.port is not None else 58670
+    subnet = args.subnet if args.subnet is not None else 40
+    fresh(root.name,port,subnet)
+    verify_release(CURRENT,profile(root,port,CURRENT,subnet,True))
+    root.mkdir(mode=0o700,parents=True)
+    initialize(root,port,args.certificates)
+    atomic(root/'files.json',inventory(root/'secrets'))
+    atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=CURRENT))
+
+
+def validate_material(root):
+    expect = json.loads((root/'files.json').read_bytes())
+    s = root/'secrets'
+    require(inventory(s)==expect,'Secret files changed. Recover the exact private set before starting.')
+    for path in ('api/VERITY_MONITOR_PASSWORD','api/VERITY_SOURCE_KEY_WRAP','api/VERITY_SIGNING_KEYS',
+                 'idp/password','tls/server.key','tls/web.p12','tls/trust.p12','people.json','realm.json',
+                 'grafana','ca.crt','db/bootstrap','identitydb/bootstrap','migration/VERITY_MIGRATION_PASSWORD'):
+        require(path in expect,'Mandatory deployment material missing')
+
+
+def provision(runtime):
+    people = json.loads((runtime.root/'secrets/people.json').read_text())
+    rows = []
+    for p in people:
+        subject,role,tenant = UUID(p['subject']),p['role'],p.get('tenant','demo-merchant-01')
+        require(tenant in ('demo-merchant-01','demo-merchant-02')
+                and role in ('ADMIN','ANALYST','REVIEWER','AUDITOR'),'Unexpected bootstrap grant')
+        rows.append(f"('{runtime.issuer}','{subject}','{tenant}','{role}','site-install')")
+    count=runtime.sql("""BEGIN;
+        CREATE TEMP TABLE initial_grants AS SELECT issuer,subject,tenant_id,role,granted_by
+          FROM operator_grants WITH NO DATA;
+        INSERT INTO initial_grants VALUES """ + ','.join(rows) + """;
+        INSERT INTO operator_grants(issuer,subject,tenant_id,role,granted_by)
+          SELECT * FROM initial_grants ON CONFLICT DO NOTHING;
+        SELECT count(*) FROM initial_grants JOIN operator_grants USING (issuer,subject,tenant_id,role);
+        COMMIT;""")
+    require(int(count)==len(rows),'Incomplete operator initialization')
+    (runtime.root/'initialized').touch(exist_ok=False)
+
+
+def rotate(runtime,action,value):
+    root = runtime.root
+    require((root/'initialized').exists(),'Start the site first')
+    archive = root/('rotation-'+secrets.token_hex(10))
+    archive.mkdir()
+    material = root/'secrets'
+    next_set = archive/'new'
+    shutil.copytree(material,next_set)
+    folder = next_set/'api'
+    if action=='rotate-tls':
+        (next_set/'tls').rename(archive/'original-tls')
+        tls(next_set/'tls',value)
+        for path,source in [('ca.crt','ca.crt'),('api/server.ssl.key-store-password','password')]:
+            (next_set/path).rename(archive/Path(path).name)
+            write(next_set/path,(next_set/'tls'/source).read_text())
+        runtime.stop('api','peer','grafana','prometheus','idp')
+    elif action=='rotate-wrap':
+        active = folder/'VERITY_SOURCE_KEY_WRAP_ID'
+        previous = folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS'
+        version = active.read_text() if active.exists() else 'legacy'
+        require(re.fullmatch('legacy|wrap-[0-9a-f]{16}',version),'Unknown wrapping version')
+        runtime.stop('api','peer')
+        pending=runtime.sql(f"SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id <> '{version}'")
+        require(pending=='0','Run start then rewrap to finish the prior wrapping transition')
+        for item in [previous,folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',active]:
+            if item.exists():
+                item.rename(archive/item.name)
+        (folder/'VERITY_SOURCE_KEY_WRAP').rename(previous)
+        write(folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',version)
+        write(active,'wrap-'+secrets.token_hex(8))
+        write(folder/'VERITY_SOURCE_KEY_WRAP',key())
+    else:
+        password = folder/'VERITY_MONITOR_PASSWORD'
+        password.rename(archive/password.name)
+        write(password,secrets.token_hex(24))
+        runtime.stop('api','peer','prometheus')
+    manifest = inventory(next_set)
+    shutil.copy2(root/'files.json',archive/'previous.json')
+    material.rename(archive/'previous')
+    next_set.rename(material)
+    atomic(root/'files.json',manifest)
+    print('Preserved prior set in',archive.name)
+    return archive/'previous'
+
+
+def start(runtime,cfg,spec,action):
+    # Controller gates the dependency order. No application can serve new schema
+    # traffic before an isolated successful migration and issuer readiness.
+    if action in ('restart','upgrade','rollback','recreate'):
+        runtime.stop()
+    recreate = ['--force-recreate'] if action=='recreate' else []
+    runtime.compose('up','-d','--wait',*recreate,'db','identitydb')
+    runtime.compose('up','-d',*recreate,'idp')
+    runtime.compose('up','--exit-code-from','migrate','--no-deps','migrate')
+    print('Migration complete',flush=True)
+    runtime.identity_ready()
+    if not (runtime.root/'initialized').exists():
+        provision(runtime)
+        spec = profile(runtime.root,runtime.port,cfg['revision'],cfg['subnet'],False)
+        runtime.write(spec)
+        # Remove the one-use realm import and bootstrap credential mounts.
+        runtime.compose('up','-d','--force-recreate','idp')
+        runtime.identity_ready()
+    runtime.compose('up','-d',*recreate,'api','peer','worker','prometheus','grafana')
+    runtime.arm(spec)
+    runtime.ready(spec)
+    atomic(runtime.root/'site.json',cfg)
+
+
+def observe(runtime,action,cfg):
+    if action=='plan':
+        print(cfg,'supported',APPS)
+    elif action=='stop':
+        runtime.stop()
+    elif action=='logs':
+        # Only levels leave this process, including when a third party logs sensitive text.
+        logs=runtime.compose('logs','--tail','100','--no-color')
+        print('Last 100 lines per service', {level:logs.count(level) for level in ('ERROR','WARN','INFO','FATAL')})
+    elif action=='status':
+        print(runtime.compose('ps','-a','--format','{{.Service}} {{.State}} {{.Health}}'))
+    else:
+        print(json.dumps(cfg))
+        running = []
+        for name,info in runtime.containers().items():
+            print(name,info['Image'],info['State']['Status'],'restarts',info['RestartCount'])
+            if info['State']['Running']:
+                running.append(info['Id'])
+        if running:
+            print(run('docker','stats','--no-stream','--format','{{.Name}} {{.MemUsage}} {{.CPUPerc}}',*running))
+
+
+def verify_site(runtime,action,value):
+    from site_check import monitor, check, history
+    root,port = runtime.root,runtime.port
+    monitor(root,port)
+    if action=='smoke':
+        from site_finance import run as financial_check
+        print(json.dumps(financial_check(root,port,'smoke'),sort_keys=True))
+    elif action=='governance':
+        from site_governance import exercise
+        exercise(root,port)
+    elif action in ('mark','history'):
+        require(action=='mark' or value is not None,'Provide the timestamp from mark')
+        history(root,port,site_backup.continuity(root),value)
+    else:
+        check(root,port,qualify=action=='qualify',audit=action=='audit',rewrap=action=='rewrap')
+
+
+def execute(runtime,cfg,args):
+    root,project = runtime.root,runtime.project
+    action,value = args.action,args.value
+    if action in ('status','logs','plan','stop','evidence'):
+        return observe(runtime,action,cfg)
+    if action=='verify':
+        site_backup.verify(root,project,value)
+        print('Verified',value)
+        return
+    if action=='retention':
+        return site_backup.retention(root,project)
+    if action=='restore':
+        require(not args.identity or not runtime.compose('ps','-q'),'Stop the source for a combined restore')
+        print(site_backup.restore(root,project,value,posting_port=args.posting_port,
+                                  subnet=args.restore_subnet,identity=args.identity))
+        return
+    if action=='install':
+        require(args.port in (None,cfg['port']) and args.subnet in (None,cfg['subnet']),
+                'Installed site has different coordinates. Use its existing values.')
+    if action in ('rollback','upgrade'):
+        revision = OLD if action=='rollback' else CURRENT
+        require(value==revision,'Supply the full target revision from plan')
+        cfg['revision']=revision
+    bootstrap = not (root/'initialized').exists()
+    spec = profile(root,cfg['port'],cfg['revision'],cfg['subnet'],bootstrap)
+    validate_material(root)
+    verify_release(cfg['revision'],spec)
+    if not bootstrap:
+        runtime.volumes(spec)
+    if action in ('check','qualify','audit','mark','history','smoke','rewrap','governance'):
+        require(not bootstrap,'Start the site first')
+        return verify_site(runtime,action,value)
+    if action=='health':
+        require(not bootstrap,'Start the site first')
+        return runtime.ready(spec)
+    if action=='alert-drill':
+        from site_check import interruption
+        return interruption(runtime,spec)
+    if action in ('backup','snapshot'):
+        require(not bootstrap,'Start the site first')
+        runtime.stop('api','peer','worker','idp')
+        print('Backup',site_backup.backup(root,project),flush=True)
+        if action=='backup':
+            return
+    previous = None
+    if action.startswith('rotate-'):
+        previous = rotate(runtime,action,value)
+        validate_material(root)
+    runtime.write(spec)
+    print('Validated',project,cfg['revision'],flush=True)
+    if action not in ('install','validate'):
+        start(runtime,cfg,spec,action)
+    if previous:
+        from site_check import confirm_rotation
+        confirm_rotation(root,runtime.port,previous,action)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    os.umask(0o077)
+    os.chdir(REPO)
+    parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site')
-    parser.add_argument('action',choices='install validate start stop restart status health logs plan rollback upgrade backup verify restore smoke rotate-tls rotate-monitor recreate audit check qualify serve preflight evidence rotate-wrap'.split())
+    parser.add_argument('action', choices=ACTIONS)
     parser.add_argument('value',nargs='?')
-    parser.add_argument('--port',type=int,default=58670)
-    parser.add_argument('--subnet',type=int,default=40)
+    parser.add_argument('--port',type=int)
+    parser.add_argument('--subnet',type=int)
+    parser.add_argument('--certificates',type=Path)
     parser.add_argument('--identity',action='store_true')
     parser.add_argument('--posting-port',type=int)
     parser.add_argument('--restore-subnet')
-    a=parser.parse_args()
-    project=a.site
-    if not re.fullmatch('verity-[a-z][a-z0-9-]{2,28}',project):
+    args=parser.parse_args()
+    if not re.fullmatch('verity-[a-z][a-z0-9-]{2,28}',args.site):
         parser.error('Use verity- plus a short lowercase site name')
-    root=Path.home()/'.local/share/verity-sites'/project
-    s=root/'secrets'
-    state=root/'site.json'
-    if a.action=='preflight':
-        print(run('free','-m'),run('df','-h',str(root.parent if root.parent.exists() else Path.home())))
-        print(run('docker','ps','--format','{{.Names}} {{.Ports}}'))
-        print(run('docker','compose','version'))
-        return
-    if a.action=='install' and not root.exists():
-        if not (1024<=a.port<=65532 and 0<=a.subnet<=252):
-            parser.error('Invalid port or subnet block')
-        for kind in ['container','volume','network']:
-            if run('docker',kind,'ls',*(['-a'] if kind=='container' else []),'-q','--filter','label=com.docker.compose.project='+project):
-                raise RuntimeError('Existing Compose resources, choose a new name')
-        for number in range(a.port,a.port+4):
-            with socket.socket() as probe:
-                probe.bind(('127.0.0.1',number))
-        root.mkdir(parents=True)
-        initialize(root,a.port)
-        hashes={str(p.relative_to(s)):hashlib.sha256(p.read_bytes()).hexdigest()
-                for p in s.rglob('*') if p.is_file()}
-        (root/'files.json').write_text(json.dumps(hashes))
-        state.write_text(json.dumps(dict(project=project,port=a.port,subnet=a.subnet,revision=CURRENT)))
-    if root.is_symlink() or root.stat().st_uid!=os.getuid() or root.stat().st_mode & 0o077:
-        raise RuntimeError('Unsafe site root')
-    lock=(root/'lock').open('a')
-    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    cfg=json.loads(state.read_text())
-    if cfg['project']!=project:
-        raise RuntimeError('Project mismatch')
-    port=cfg['port']
-    marker=root/'initialized'
-    file=root/'compose.json'
-    def compose(*args):
-        return run('docker','compose','-p',project,'--env-file','/dev/null','-f',str(file),*args)
-    if a.action=='stop':
-        print(compose('stop'))
-        return
-    if a.action=='logs':
-        log=subprocess.run(['docker','compose','-p',project,'-f',file,'logs','--tail','100'],
-                           capture_output=True,text=True,check=True).stdout
-        for level in ['ERROR','WARN','INFO','FATAL']:
-            print(level,log.count(level))
-        return
-    if a.action=='status':
-        print(compose('ps','-a','--format','{{.Service}} {{.State}} {{.Health}}'))
-        return
-    if a.action in ['restore','verify']:
-        import site_backup
-        if a.action=='restore':
-            print(site_backup.restore(root,project,a.value,posting_port=a.posting_port,subnet=a.restore_subnet,identity=a.identity))
-        else:
-            site_backup.verify(root,project,a.value)
-            print('Verified',a.value)
-        return
-    if a.action in ('check','qualify','audit'):
-        from site_check import monitor, check
-        monitor(root,port)
-        check(root,port,a.action=='qualify',a.action=='audit')
-        return
-    if a.action=='evidence':
-        print(json.dumps(cfg))
-        print(compose('ps','-a','--format','{{.Service}} {{.Image}} {{.State}} {{.Health}}'))
-        print(run('docker','stats','--no-stream','--format','{{.Name}} {{.MemUsage}} {{.CPUPerc}}',
-                  *compose('ps','-q').split()))
-        return
-    if a.action=='smoke':
-        subprocess.run(['python3','scripts/site_finance.py',root,str(port)],check=True)
-        return
-    if a.action=='plan':
-        print(cfg,'supported',APPS)
-        return
-    revision={'rollback':OLD,'upgrade':CURRENT}.get(a.action,cfg['revision'])
-    if a.action in ['rollback','upgrade'] and a.value!=revision:
-        parser.error('Supply the full planned target revision')
-    subprocess.run(['python3','scripts/operator_sign.py','verify',revision,APPS[revision]],check=True)
-    spec=profile(root,port,revision,cfg['subnet'],not marker.exists())
-    for image in set(v['image'] for v in spec['services'].values()):
-        if run('docker','image','inspect','--format','{{.Id}}',image)!=image.split('@')[-1]:
-            raise RuntimeError('Image mismatch')
-    def inventory():
-        return {str(p.relative_to(s)):hashlib.sha256(p.read_bytes()).hexdigest()
-                for p in s.rglob('*') if p.is_file()}
-    manifest=root/'files.json'
-    if s.is_symlink() or s.stat().st_mode & 0o077 or s.stat().st_uid!=os.getuid():
-        raise RuntimeError('Private credentials directory required')
-    if inventory()!=json.loads(manifest.read_text()) or any(p.is_symlink() or p.stat().st_mode & 0o022 for p in [s,*s.rglob('*')]):
-        raise RuntimeError('Secret files or permissions changed')
-    if marker.exists():
-        for name in spec['volumes']:
-            if run('docker','volume','inspect','--format','{{index .Labels "com.docker.compose.project"}}',project+'_'+name)!=project:
-                raise RuntimeError('Volume ownership mismatch')
-    if a.action=='backup':
-        import site_backup
-        compose('stop','api','peer','worker','idp')
-        print('Backup',site_backup.backup(root,project))
-        return
-    if a.action in ('rotate-tls','rotate-monitor','rotate-wrap'):
-        if not marker.exists() and a.action!='rotate-tls':
-            raise RuntimeError('Start site first')
-        archive=root/secrets.token_hex(10)
-        archive.mkdir()
-        if a.action=='rotate-tls':
-            tls(archive/'new',a.value)
-            compose('stop','api','peer','grafana','prometheus','idp')
-            (s/'tls').rename(archive/'previous')
-            (archive/'new').rename(s/'tls')
-            for path,source in [('ca.crt','ca.crt'),('api/server.ssl.key-store-password','password')]:
-                (s/path).rename(archive/Path(path).name)
-                write(s/path,(s/'tls'/source).read_text())
-        elif a.action=='rotate-wrap':
-            from site_config import key
-            folder=s/'api'
-            previous=folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS'
-            active=folder/'VERITY_SOURCE_KEY_WRAP_ID'
-            version=active.read_text() if active.exists() else 'legacy'
-            compose('stop','api','peer')
-            pending=run('docker','exec',project+'-db-1','psql','-XAtq','-U','verity_bootstrap','verity',
-                        '-c',f"SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id <> '{version}'")
-            if pending!='0':
-                raise RuntimeError('Start again and finish the previous rewrap with check')
-            for item in [previous,folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',active]:
-                if item.exists():
-                    item.rename(archive/item.name)
-            (folder/'VERITY_SOURCE_KEY_WRAP').rename(previous)
-            write(folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',version)
-            write(active,'wrap-'+secrets.token_hex(8))
-            write(folder/'VERITY_SOURCE_KEY_WRAP',key())
-        else:
-            compose('stop','api','peer','prometheus')
-            p=s/'api/VERITY_MONITOR_PASSWORD'
-            p.rename(archive/p.name)
-            write(p,secrets.token_hex(24))
-        manifest.write_text(json.dumps(inventory()))
-    file.write_text(json.dumps(spec,indent=2))
-    compose('config','--quiet')
-    print('Validated',root,revision,flush=True)
-    if a.action in ('install','validate'):
-        return
-    if a.action!='health':
-        if a.action in ('restart','upgrade','rollback','recreate'):
-            compose('stop')
-        force=['--force-recreate'] if a.action=='recreate' else []
-        compose('up','-d','--wait',*force,'db','identitydb')
-        compose('up','-d',*(['--force-recreate'] if a.action=='rotate-tls' else force),'idp')
-        compose('up','--exit-code-from','migrate','--no-deps','migrate')
-        print('Migration complete',flush=True)
-    base=f'https://127.0.0.1:{port+2}/realms/verity'
-    ca=str(s/'ca.crt')
-    if wait(base+'/.well-known/openid-configuration',ca)['issuer']!=base:
-        raise RuntimeError('Unexpected issuer')
-    if not marker.exists():
-        people=json.loads((s/'people.json').read_text())
-        sql='BEGIN;\n'+''.join(f"""INSERT INTO operator_grants(issuer,subject,tenant_id,role,granted_by)
-VALUES ('{base}','{p["subject"]}','demo-merchant-01','{p["role"]}','site-install') ON CONFLICT DO NOTHING;
-""" for p in people)+'COMMIT;'
-        run('docker','exec','-i',project+'-db-1','psql','-Xq','-v','ON_ERROR_STOP=1','-U','verity_bootstrap','verity',data=sql)
-        marker.touch()
-    if a.action!='health':
-        if a.action in ('rotate-monitor','rotate-tls'):
-            force=['--force-recreate']
-        compose('up','-d',*force,'api','peer','worker','prometheus','grafana')
-    for i in (0,1,3):
-        status=wait(f'https://127.0.0.1:{port+i}/'+('api/health' if i==3 else 'actuator/health'),ca)
-        if status.get('status')!='UP' and status.get('database')!='ok':
-            raise RuntimeError('Unhealthy endpoint')
-    for name,service in spec['services'].items():
-        if name=='migrate':
-            continue
-        info=json.loads(run('docker','inspect',project+'-'+name+'-1'))[0]
-        if not info['State']['Running'] or info['Image']!=service['image'].split('@')[-1]:
-            raise RuntimeError('Unexpected service '+name)
-        if name in ('api','peer','worker'):
-            hc=info['HostConfig']
-            if not (hc['ReadonlyRootfs'] and 'ALL' in hc['CapDrop'] and
-                    'no-new-privileges:true' in hc['SecurityOpt'] and info['Config']['User']=='10001:10001'):
-                raise RuntimeError('Runtime isolation mismatch '+name)
-        if name in ('db','identitydb') and info['State']['Health']['Status']!='healthy':
-            raise RuntimeError('Database health failed')
-        if name=='worker':
-            worker_ip=info['NetworkSettings']['Networks'][project+'_finance']['IPAddress']
-            count=run('docker','exec',project+'-db-1','psql','-XAtq','-U','verity_bootstrap','verity',
-                      '-c',f"SELECT count(*) FROM pg_stat_activity WHERE usename='verity_runtime' AND client_addr='{worker_ip}'")
-            if not int(count):
-                raise RuntimeError('Worker has no database session')
-        if name in ('db','identitydb','prometheus','worker') and any(info['NetworkSettings']['Ports'].values()):
-            raise RuntimeError('Unexpected port mapping')
-        print(name,'running',info['Image'][:19])
-    from site_check import monitor
-    for attempt in range(15):
+    if args.action!='install' and any(v is not None for v in (args.port,args.subnet,args.certificates)):
+        parser.error('Site coordinates and --certificates are install options')
+    if args.action!='restore' and (args.identity or args.posting_port or args.restore_subnet):
+        parser.error('Recovery options require restore')
+    if args.value and args.action not in ('verify','restore','upgrade','rollback','rotate-tls','history'):
+        parser.error('Unexpected argument for '+args.action)
+    local_engine()
+    if args.action=='preflight':
+        return inspect_space()
+    root=Path.home()/'.local/share/verity-sites'/args.site
+    if args.action=='install':
+        if not root.exists():
+            install(root,args)
+        elif args.certificates:
+            parser.error('Use rotate-tls to change an installed site')
+    require(root.exists() and root.resolve()==root,'Unknown or indirect site directory')
+    site_backup.private_directory(root)
+    with (root/'lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        cfg=json.loads((root/'site.json').read_bytes())
+        require(cfg['project']==args.site and cfg['revision'] in APPS,'Site metadata mismatch')
+        runtime=Runtime(root,cfg)
+        outcome='incomplete'
+        started=int(time.time())
         try:
-            monitor(root,port)
-            break
-        except (RuntimeError,OSError):
-            if attempt==14:
-                raise
-            time.sleep(3)
-    cfg['revision']=revision
-    state.write_text(json.dumps(cfg))
-    print(f'Ready https://127.0.0.1:{port}/console/index.html Grafana https://127.0.0.1:{port+3}',flush=True)
-    if a.action=='serve':
-        lock.close()
-        while compose('ps','-q'):
-            time.sleep(15)
+            execute(runtime,cfg,args)
+            outcome='ok'
+        finally:
+            with (root/'operations.jsonl').open('a') as log:
+                print(json.dumps(dict(started=started,finished=int(time.time()),action=args.action,
+                                      target=cfg['revision'],outcome=outcome)),file=log)
+    if args.action=='serve':
+        while runtime.compose('ps','-q'):
+            time.sleep(10)
 
 
 if __name__=='__main__':
-    main()
+    try:
+        main()
+    except BlockingIOError:
+        sys.exit('Site busy. Wait for the current operation.')
+    except RuntimeError as exc:
+        sys.exit('Site operation stopped: '+str(exc))
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+        sys.exit('Site operation stopped ('+type(exc).__name__+'). Check preflight, status and logs.')

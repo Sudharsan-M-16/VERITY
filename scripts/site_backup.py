@@ -1,5 +1,6 @@
 """Quiescent paired PostgreSQL backups and offline same-host restore verification."""
 import hashlib
+from datetime import datetime, timezone
 from ipaddress import IPv4Network
 import sys
 import hmac
@@ -90,6 +91,27 @@ def quiescent(project):
     require(set(active) <= allowed, "Stop all writers before backup")
 
 
+def continuity(root):
+    """Take a bounded comparison on a quiescent synthetic site, excluding volatile sessions."""
+    tables = ('source_events','journals','journal_lines','economic_facts','payment_decisions',
+              'payout_decisions','payout_movement_ownership','payout_allocations','payout_allocation_releases',
+              'payout_shortfall_adjustments','shortfall_reversal_approvals','operator_grants','operator_revocations')
+    selected = ','.join("'"+name+"'" for name in tables)
+    statement = SNAPSHOT.replace('FROM pg_tables WHERE',f'FROM pg_tables WHERE tablename IN ({selected}) AND')
+    rows = sql(root.name+'-db-1','verity_bootstrap','verity',statement)
+    require(len(rows.splitlines())==len(tables),'Incomplete continuity snapshot')
+    identities = sql(root.name+'-identitydb-1','postgres','keycloak',"""
+        SELECT u.id,u.enabled,u.username FROM user_entity u JOIN realm r ON r.id=u.realm_id
+        WHERE r.name='verity' ORDER BY u.id;
+    """)
+    require(identities,'Missing identity state')
+    volumes = docker('volume','inspect','--format','{{.Name}} {{.CreatedAt}}',
+                     *(root.name+'_'+name for name in ('db','identitydb','metrics','dashboard')))
+    return {name:hashlib.sha256(value).hexdigest() for name,value in
+            [('volumes',volumes),('files',(root/'files.json').read_bytes()),
+             ('ledger and grants',rows),('operators',identities)]}
+
+
 def backup(root, project):
     root = Path(root)
     folder = store(root, project) / uuid4().hex
@@ -155,10 +177,32 @@ def verify(root, project, backup_id):
     return record
 
 
+def retention(root, project):
+    """Identify mandatory holds. Unknown or invalid sets can never age out."""
+    records = []
+    for folder in store(Path(root), project).iterdir():
+        records.append(verify(root,project,folder.name))
+    days, weeks = set(), set()
+    for record in sorted(records, key=lambda row: row["created"], reverse=True):
+        when = datetime.fromtimestamp(record["created"],timezone.utc)
+        require(record["created"] <= time.time(), "Clock error, hold every backup")
+        day, week = when.date(), when.isocalendar()[:2]
+        reasons = []
+        if len(days)<7 and day not in days:
+            reasons.append("daily")
+        if len(weeks)<4 and week not in weeks:
+            reasons.append("weekly")
+        days.add(day)
+        weeks.add(week)
+        # Off-host copy, exceptional recovery points and incident holds
+        # require the custodian's independent evidence.
+        print(record["backup"], when.isoformat(), "KEEP", ",".join(reasons) or "custodian review")
+    print(len(records), "verified sets. No expiry or deletion authorized.")
+
+
 def restored_post(work, folder, port, subnet, identity):
     """Recreate only the signed posting runtime against the isolated restored ledger."""
-    import ssl
-    from urllib.request import urlopen
+    from site_runtime import wait
     if __package__:
         from . import site_config, site_finance
     else:
@@ -170,10 +214,12 @@ def restored_post(work, folder, port, subnet, identity):
     # The per-site root stays 0700. Configtree mounts need traverse for UID 10001.
     for directory in ("worker", "api"):
         (work / "secrets" / directory).chmod(0o755)
-    services = site_config.profile(work, port, site_config.CURRENT, 1, False)["services"]
-    image = site_config.APPS[site_config.CURRENT]
+    revision = json.loads((work/"site.json").read_bytes())["revision"]
+    require(revision in site_config.APPS, "Unsupported backup application")
+    services = site_config.profile(work, port, revision, 1, False)["services"]
+    image = site_config.APPS[revision]
     subprocess.run([sys.executable, str(Path(__file__).with_name("operator_sign.py")),
-                    "verify", site_config.CURRENT, image], check=True, stdout=subprocess.DEVNULL)
+                    "verify", revision, image], check=True, stdout=subprocess.DEVNULL)
     selected = {key: services[key] for key in ("worker", "api")}
     selected["api"]["networks"] = ["finance", "front"]
     selected["worker"]["networks"] = ["finance"]
@@ -188,6 +234,9 @@ def restored_post(work, folder, port, subnet, identity):
         selected["idp"] = services["idp"]
         selected["idp"]["networks"] = ["identity", "front"]
         networks["identity"] = {"external": True, "name": work.name + "-id"}
+    # A stopped recovery drill must never restart as another writer on daemon resume.
+    for service in selected.values():
+        service["restart"] = "no"
     manifest = work / "posting.json"
     manifest.write_text(json.dumps(dict(services=selected, networks=networks)))
     cmd = ("compose", "--env-file", "/dev/null", "-f", str(manifest), "-p", work.name)
@@ -198,32 +247,17 @@ def restored_post(work, folder, port, subnet, identity):
         for name in selected:
             require(docker("inspect", "-f", "{{.Image}}", work.name + "-" + name + "-1")
                     .decode().strip() == selected[name]["image"].split("@")[-1], "Unexpected recovery runtime")
-        ctx = ssl.create_default_context(cafile=str(work / "secrets/ca.crt"))
-        for _ in range(120):
-            try:
-                with urlopen(f"https://127.0.0.1:{port}/actuator/health", context=ctx, timeout=3) as res:
-                    if json.load(res)["status"] == "UP":
-                        break
-            except OSError:
-                pass
-            time.sleep(1)
-        else:
-            raise RuntimeError("Restored API not ready")
+        ca = str(work / "secrets/ca.crt")
+        health = wait(f"https://127.0.0.1:{port}/actuator/health",ca)
+        require(health["status"]=="UP", "Restored API not ready")
         observed = site_finance.run(work, port, "recover" + secrets.token_hex(5))
         require(observed["new"] == 5, "Recovery posting must be fresh")
         if identity:
             from site_check import check
-            for _ in range(120):
-                try:
-                    issuer = f"https://127.0.0.1:{port+2}/realms/verity"
-                    with urlopen(issuer+"/.well-known/openid-configuration", context=ctx, timeout=3) as r:
-                        if json.load(r)["issuer"] == issuer:
-                            break
-                except OSError:
-                    pass
-                time.sleep(1)
-            else:
-                raise RuntimeError("Restored realm not ready")
+            issuer = f"https://127.0.0.1:{port+2}/realms/verity"
+            require(wait(issuer+'/.well-known/openid-configuration', ca)['issuer']==issuer,
+                    'Restored issuer mismatch')
+            wait(f'https://127.0.0.1:{port+1}/actuator/health',ca)
             check(work, port, audit=True)
             observed["cutoff_sha256"] = json.loads((work/"cutoff.json").read_bytes())["csvSha256"]
         return observed
@@ -240,6 +274,15 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
     record = verify(root, project, backup_id)
     folder = root / "backups" / backup_id
     prefix = "verity-recovery-" + uuid4().hex[:16]
+    require(not identity or posting_port is not None, "Supply posting port")
+    if posting_port is not None:
+        require(subnet, "Supply a fresh private /24 via --restore-subnet")
+        network = IPv4Network(subnet)
+        size = 3 if identity else 1
+        require(1024 <= posting_port <= 65536-size and network.prefixlen == 24 and
+                network.is_private and not network.is_loopback, "Invalid recovery port or subnet")
+        from site_runtime import available
+        available([subnet],range(posting_port,posting_port+size))
     work = root / prefix
     work.mkdir(mode=0o700)
     password = work / "bootstrap"
@@ -247,11 +290,7 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
     password.chmod(0o444)  # Readable by postgres inside the private bind mount.
     result = {"target": prefix, "backup": backup_id, "tables": {}}
     role = "check_" + uuid4().hex
-    require(not identity or posting_port is not None, "Supply posting port")
     if posting_port is not None:
-        network = IPv4Network(subnet)
-        require(1024 <= posting_port <= 65535 and network.prefixlen == 24 and
-                network.is_private and not network.is_loopback, "Invalid recovery port or subnet")
         ledger, front = network.subnets()
         if identity:
             ledger, identity_net = ledger.subnets()

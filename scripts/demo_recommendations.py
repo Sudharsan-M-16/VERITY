@@ -11,7 +11,7 @@ from bench.generate import event
 from scripts.demo_adjustment import call, require, wait_for_receipts
 
 
-def run(url):
+def run(url, call=call, actors=("analyst","reviewer")):
     ref = "demo-recommendation-" + uuid4().hex[:10]
     rows = (
         event(ref + "-capture", "CAPTURE", "PROCESSOR", ref, 100, paymentRef=ref + "-pay"),
@@ -20,7 +20,7 @@ def run(url):
         event(ref + "-bank-b", "BANK_SETTLEMENT", "BANK", ref, 60),
     )
     receipts = [call(url, "ingestor", "events", row, 202)["eventId"] for row in rows]
-    wait_for_receipts(url, receipts)
+    wait_for_receipts(url, receipts, call)
     path = f"payouts/{ref}/recommendations"
 
     def suggest():
@@ -37,7 +37,7 @@ def run(url):
     approval_request = {"expectedRuleVersion": first["ruleVersion"], "scopeDigest": first["scopeDigest"],
                         "note": "Synthetic split agrees with the declaration and capture"}
     approval = call(url, "reviewer", approval_path, approval_request)
-    require(approval["maker"] == "analyst" and approval["reviewer"] == "reviewer",
+    require(actors[0] != actors[1] and (approval["maker"], approval["reviewer"]) == actors,
             "Expected two independent actors")
     require(sorted((m["eventType"], m["amountMinor"]) for m in approval["movements"]) ==
             [("BANK_SETTLEMENT", 40), ("BANK_SETTLEMENT", 60), ("CAPTURE", 100), ("PAYOUT_DECLARED", 100)],
@@ -48,7 +48,7 @@ def run(url):
     late_id = call(url, "ingestor", "events", late, 202)["eventId"]
     replayed = call(url, "auditor", path + "/" + first["recommendationId"] + "/replay")
     require(not replayed["current"] and replayed["outcome"] == first["outcome"], "Late evidence failed stale replay check")
-    wait_for_receipts(url, [late_id])
+    wait_for_receipts(url, [late_id], call)
     result = suggest()
     require(result["outcome"]["status"] == "AMBIGUOUS" and not result["outcome"]["candidates"],
             "Ambiguous alternatives must abstain")
@@ -59,6 +59,7 @@ def run(url):
                       "unique_candidates": 2, "overlap": True,
                       "approved_movements": len(approval["movements"]), "competing_approval": 409,
                       "historical_replay": "STALE", "late_outcome": "AMBIGUOUS"}, indent=2))
+    return ref, late_id, first["recommendationId"]
 
 
 if __name__ == "__main__":

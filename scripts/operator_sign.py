@@ -94,6 +94,8 @@ def main():
             p.add_argument('image')
     opts = parser.parse_args()
     store = Path(os.environ.get('VERITY_TRUST_STORE', Path.home() / '.local/share/verity-signers'))
+    sites = Path.home()/'.local/share/verity-sites'
+    require(not store.resolve().is_relative_to(sites.resolve()), "Separate trust from site data")
     if opts.action == 'enroll':
         store.mkdir(parents=True, exist_ok=True, mode=0o700)
     private(store)
@@ -114,7 +116,8 @@ def main():
         message = claim(opts.revision, opts.image, bom, name)
         if signing:
             private(opts.key)
-            require(not opts.key.is_relative_to(store), "Separate signing key from trust store")
+            require(not opts.key.is_relative_to(store) and not opts.key.is_relative_to(sites.resolve()),
+                    "Separate signing key from site data and trust store")
             folder.mkdir(exist_ok=True)
             private(folder)
             signature = output('ssh-keygen', '-Y', 'sign', '-f', opts.key, '-n', NS, data=message)

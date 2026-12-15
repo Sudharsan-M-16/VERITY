@@ -1,0 +1,79 @@
+"""Offline assertions for the persistent site's operations. No Docker changes."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+import site_runtime as ops
+import site_config as config
+
+
+class SiteRuntimeTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path('/home/fixture/verity-tree')
+        self.runtime = ops.Runtime(self.root, {'project':'verity-tree','port':59000})
+
+    def test_bootstrap_removed_and_mounts_separated(self):
+        def services(bootstrap):
+            return config.profile(self.root,59000,config.CURRENT,60,bootstrap)['services']
+        temporary = services(True)['idp']
+        regular = services(False)
+        self.assertIn('--import-realm',str(temporary['command']))
+        self.assertNotIn('--import-realm',str(regular['idp']['command']))
+        for mount in ('/adminpass','/data/import'):
+            self.assertNotIn(mount,str(regular['idp']['volumes']))
+        self.assertEqual(set(regular['db']['networks']),{'finance'})
+        self.assertEqual(set(regular['identitydb']['networks']),{'identity'})
+        self.assertNotIn('finance',regular['idp']['networks'])
+        self.assertNotIn('identity',regular['worker']['networks'])
+        for name,service in regular.items():
+            self.assertEqual(service['pull_policy'],'never')
+            self.assertRegex(service['image'],r'sha256:[0-9a-f]{64}$')
+            self.assertEqual(bool(service.get('ports')),name in ('api','peer','idp','grafana'))
+            for port in service.get('ports',[]):
+                self.assertTrue(port.startswith('127.0.0.1:'))
+        self.assertNotIn('/api:',str(regular['worker']['volumes']))
+        self.assertEqual('no',regular['migrate']['restart'])
+
+    def test_disarm_before_stopping_writers_and_then_storage(self):
+        events = []
+        def docker(*args):
+            events.append(args)
+            if args[1]=='inspect':
+                return json.dumps([dict(State={'Running':False},HostConfig={'RestartPolicy':{'Name':'no'}})])
+        active = {'db':{'Id':'storage'},'api':{'Id':'writer'}}
+        with patch.object(self.runtime,'containers',return_value=active), \
+             patch.object(self.runtime,'compose',side_effect=lambda *a: events.append(a)), \
+             patch.object(ops,'run',side_effect=docker), redirect_stdout(StringIO()):
+            self.runtime.stop()
+        self.assertEqual(events,[('docker','update','--restart=no','storage','writer'),
+                                 ('stop','-t','45','api'),('stop','-t','45','db'),
+                                 ('docker','inspect','storage','writer')])
+
+    def test_never_touch_mislabelled_container(self):
+        row = dict(Id='other',Name='/verity-tree-db-1',
+                   Config={'Labels':{'com.docker.compose.project':'verity-other',
+                                     'com.docker.compose.service':'db'}})
+        with patch.object(self.runtime,'compose',return_value='other'), \
+             patch.object(ops,'run',return_value=json.dumps([row])) as invoke:
+            with self.assertRaisesRegex(RuntimeError,'Unexpected site member'):
+                self.runtime.stop()
+            invoke.assert_called_once_with('docker','inspect','other')
+
+    def test_preflight_detects_partial_network_overlap_before_binding(self):
+        with patch.object(ops,'run',side_effect=['fake','[{"Subnet":"10.111.90.128/25"}]']), \
+             patch.object(ops.socket,'socket') as sock:
+            with self.assertRaisesRegex(RuntimeError,'overlaps'):
+                ops.available(['10.111.90.0/24'],[59000])
+            sock.assert_not_called()
+
+    def test_failed_signature_ends_preparation(self):
+        with patch.object(ops.subprocess,'run') as signing, patch.object(ops,'run') as invoke:
+            signing.return_value.returncode = 1
+            with self.assertRaisesRegex(RuntimeError,'Release verification failed'):
+                ops.verify_release(config.CURRENT,{'services':{}})
+            invoke.assert_not_called()

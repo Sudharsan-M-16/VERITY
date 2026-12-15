@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [alerts.yml, site-alerts.yml]
+scrape_configs:
+  - job_name: verity
+    scheme: https
+    metrics_path: /actuator/prometheus
+    tls_config:
+      ca_file: /etc/prometheus/ca.crt
+    basic_auth:
+      username: monitor
+      password_file: /etc/prometheus/verity-password
+    static_configs:
+      - targets: ["api:8080", "peer:8080"]
+  - job_name: verity-identity
+    scheme: https
+    tls_config:
+      ca_file: /etc/prometheus/ca.crt
+    static_configs:
+      - targets: ["idp:9000"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "jvm_memory_used_bytes|process_uptime_seconds|process_cpu_usage"
+        action: keep

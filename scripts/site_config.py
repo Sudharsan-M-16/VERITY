@@ -16,7 +16,8 @@ KC = 'quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefa
 
 
 def write(path, value):
-    path.write_text(value)
+    with path.open('x') as f:
+        f.write(value)
     path.chmod(0o444)
 
 
@@ -57,7 +58,7 @@ def realm(port, people):
 
 
 def tls(folder, supplied=None):
-    folder.mkdir()
+    folder.mkdir(mode=0o700)
     if supplied:
         for name in ('ca.crt','server.crt','server.key'):
             (folder/name).write_bytes((Path(supplied)/name).read_bytes())
@@ -71,7 +72,7 @@ basicConstraints=critical,CA:FALSE
 subjectAltName=IP:127.0.0.1,DNS:idp,DNS:api,DNS:peer' > ext
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 180 -extfile ext -out server.crt
 """
-    subprocess.run(['docker','run','--network','none','--user',f'{os.getuid()}:{os.getgid()}',
+    subprocess.run(['docker','run','--pull=never','--network','none','--user',f'{os.getuid()}:{os.getgid()}',
                     '-v',f'{folder}:/cert','-w','/cert','--entrypoint','sh',IMAGES['api'],'-ec',
                     generate+"""
 openssl verify -CAfile ca.crt -verify_ip 127.0.0.1 server.crt
@@ -79,12 +80,14 @@ for name in idp api peer; do openssl verify -CAfile ca.crt -verify_hostname "$na
 openssl pkcs12 -export -inkey server.key -in server.crt -certfile ca.crt -passout file:password -out web.p12
 keytool -importcert -noprompt -file ca.crt -keystore trust.p12 -storepass changeit -storetype PKCS12
 """],check=True, capture_output=True)
+    for name in ('ca.key','password'):
+        if (folder/name).exists():
+            (folder/name).chmod(0o600)
     for name in ('server.key','server.crt','ca.crt','web.p12','trust.p12'):
         (folder/name).chmod(0o444)
-    folder.chmod(0o755)
 
 
-def initialize(root,port):
+def initialize(root,port,supplied=None):
     s = root/'secrets'
     s.mkdir()
     for sub in ('api','migration','worker','db','identitydb','idp'):
@@ -119,16 +122,19 @@ SQL
     people=[dict(name='operator-'+role.lower(),role=role,password=secrets.token_hex(20),
                  subject=str(uuid.uuid4()),otp=secrets.token_hex(10))
             for role in ['ADMIN','ANALYST','REVIEWER','AUDITOR']]
+    people.append(dict(name='second-auditor', role='AUDITOR', tenant='demo-merchant-02',
+                       password=secrets.token_hex(20),subject=str(uuid.uuid4()),otp=secrets.token_hex(10)))
     (s/'people.json').write_text(json.dumps(people,indent=2))
+    # Human enrollment material stays in the private site, outside all mounts.
+    (s/'enrollment').mkdir(mode=0o700)
+    for person in people:
+        value = base64.b32encode(person['otp'].encode()).decode()
+        (s/'enrollment'/person['name']).write_text(
+            f"User {person['name']}\nInitial password {person['password']}\nAuthenticator setup key {value}\n")
     write(s/'realm.json',json.dumps(realm(port,people)))
-    tls(s/'tls')
+    tls(s/'tls',supplied)
     write(s/'ca.crt',(s/'tls/ca.crt').read_text())
     write(s/'api/server.ssl.key-store-password',(s/'tls/password').read_text())
-    prom=(REPO/'infra/monitoring/prometheus.yml').read_text().replace('    basic_auth:', '''    scheme: https
-    tls_config:
-      ca_file: /etc/prometheus/ca.crt
-    basic_auth:''')
-    write(s/'prom.yml',prom)
 
 
 def profile(root,port,revision,subnet,bootstrap):
@@ -154,7 +160,7 @@ def profile(root,port,revision,subnet,bootstrap):
                              interval='3s',timeout='3s',retries=40))
     web=[f'{s}/tls/server.crt:/web.crt:ro',f'{s}/tls/server.key:/web.key:ro']
     init=['--import-realm'] if bootstrap else []
-    add('idp',KC,'identity login',dict(KC_CACHE='local',KC_DB='postgres',KC_DB_USERNAME='keycloak',
+    add('idp',KC,'identity login metrics',dict(KC_CACHE='local',KC_DB='postgres',KC_DB_USERNAME='keycloak',
         KC_DB_URL='jdbc:postgresql://identitydb:5432/keycloak',KC_HOSTNAME=f'https://127.0.0.1:{port+2}',
         KC_HTTPS_CERTIFICATE_FILE='/web.crt',KC_HTTPS_CERTIFICATE_KEY_FILE='/web.key',
         KC_HEALTH_ENABLED='true',KC_METRICS_ENABLED='true'),
@@ -185,7 +191,8 @@ def profile(root,port,revision,subnet,bootstrap):
             command=[] if api else ['--spring.profiles.active='+name])
     services['migrate']['restart']='no'
     add('prometheus',IMAGES['prometheus'],'metrics',{},['metrics:/prometheus',
-        f'{s}/prom.yml:/etc/prometheus/verity.yml:ro',f'{s}/ca.crt:/etc/prometheus/ca.crt:ro',
+        f'{monitor}/site-prometheus.yml:/etc/prometheus/verity.yml:ro',f'{s}/ca.crt:/etc/prometheus/ca.crt:ro',
+        f'{monitor}/site-alerts.yml:/etc/prometheus/site-alerts.yml:ro',
         f'{monitor}/alerts.yml:/etc/prometheus/alerts.yml:ro',
         f'{s}/api/VERITY_MONITOR_PASSWORD:/etc/prometheus/verity-password:ro'],'512m',
         command=['--config.file=/etc/prometheus/verity.yml','--storage.tsdb.retention.time=2d','--storage.tsdb.retention.size=512MB'])
