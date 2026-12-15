@@ -45,6 +45,12 @@ function geometry() {
   const loose = [...document.querySelectorAll(".panel,.table-block,.titlebar,form,.actions,.split,#view,#login")]
     .filter(item=>visible(item) && item.scrollWidth>item.clientWidth+2)
     .map(item=>item.className || item.tagName);
+  const strip = document.querySelector("#navigation");
+  const selected = strip?.querySelector("[aria-current]");
+  if (visible(strip) && selected && innerWidth<=900) {
+    const bounds = strip.getBoundingClientRect(), item = selected.getBoundingClientRect();
+    if (item.left < bounds.left-1 || item.right > bounds.right+1) loose.push("Current navigation");
+  }
   const headerless = [...document.querySelectorAll("table")].filter(t=> !t.getAttribute("aria-label")
     || !t.querySelector("th[scope=col]") || !t.closest("[role=region][tabindex]")).length;
   return {overflow,spills,loose,controls:controls.length,small,unnamed,headerless};

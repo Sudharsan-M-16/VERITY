@@ -33,8 +33,9 @@ async function siteBrowser(site, options = {}) {
       '--proxy-server=http://127.0.0.1:1','--proxy-bypass-list=127.0.0.1;localhost', ...(options.args || [])]
   });
   const pageFor = async (actorName, viewport = {width: 1440, height: 960}, setup) => {
-    const page = await browser.newPage({viewport, timezoneId: 'Asia/Kolkata', locale:'en-IN',
+    const context = await browser.newContext({viewport, timezoneId: 'Asia/Kolkata', locale:'en-IN',
       serviceWorkers: 'block', reducedMotion: 'reduce'});
+    const page = await context.newPage();
     page.setDefaultTimeout(15000);
     if (setup) await setup(page);
     // The published console's first GET /identity prompts Chromium for Basic credentials.
