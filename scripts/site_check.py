@@ -149,12 +149,13 @@ def exercise(root,site,port,ctx,fetch,identity,qualify,audit,rewrap):
         require(changed==0,'More keys to rewrap')
 
 
-def grafana(root,port,path):
+def grafana(root,port,path,body=None):
     s=root/'secrets'
     ctx=ssl.create_default_context(cafile=str(s/'ca.crt'))
     url=f'https://127.0.0.1:{port+3}/api/'+path
     auth=base64.b64encode(b'admin:'+(s/'grafana').read_bytes()).decode()
-    req=request.Request(url,headers={'Authorization':'Basic '+auth})
+    req=request.Request(url,data=json.dumps(body).encode() if body else None,
+                        headers={'Authorization':'Basic '+auth,'Content-Type':'application/json'})
     with request.urlopen(req,context=ctx,timeout=8) as response:
         return json.load(response)
 
@@ -191,12 +192,22 @@ def confirm_rotation(root, port, previous, action):
 
 
 def query(root,port,expr,at=None):
-    args={'query':expr}
-    if at is not None:
-        args['time']=at
-    data=grafana(root,port,'datasources/proxy/uid/verity-prometheus/api/v1/query?'+parse.urlencode(args))
-    require(data['status']=='success','Prometheus query failed')
-    return data['data']['result']
+    when=int(time.time()) if at is None else at
+    model=dict(refId='A',expr=expr,datasource={'uid':'verity-prometheus','type':'prometheus'},
+               instant=True,range=False,format='time_series',intervalMs=15000,maxDataPoints=50)
+    result=grafana(root,port,'ds/query',{'queries':[model],'from':str((when-60)*1000),
+                                        'to':str(when*1000)})['results']['A']
+    require(result.get('status')==200 and not result.get('error'),'Prometheus query failed')
+    rows=[]
+    for frame in result['frames']:
+        fields=frame['schema']['fields']
+        values=frame['data']['values']
+        if not fields and not values:
+            continue
+        require(len(fields)==len(values)==2 and all(len(series)==1 for series in values),
+                'Expected one instant sample per time series')
+        rows.append(dict(metric=fields[1].get('labels',{}),value=[values[0][0],str(values[1][0])]))
+    return rows
 
 
 def interruption(runtime, spec):
@@ -241,18 +252,22 @@ def history(root,port,continuity,reference=None):
     """Compare original scrape timestamps at a fixed historical evaluation time."""
     when=int(time.time()) if reference is None else int(reference)
     path=root/f'scrapes-{when}.json'
-    rows=query(root,port,'timestamp(up == 1)',when)
+    # A comparison inside timestamp() creates a new vector stamped with
+    # evaluation time. Select the raw timestamps before filtering instead.
+    rows=query(root,port,'timestamp(up) and (up == 1)',when)
     samples={row['metric']['instance']:row['value'][1] for row in rows}
-    require(len(samples)==3 and all(0<=when-float(t)<45 for t in samples.values()),
+    require(set(samples)=={'api:8080','peer:8080','idp:9000'} and
+            all(0<=when-float(t)<45 for t in samples.values()),
             'Missing or stale historical scrape sample')
-    state = dict(samples=samples,continuity=continuity)
+    state = dict(format=2,samples=samples,continuity=continuity)
     if reference is None:
         with path.open('x') as out:
             json.dump(state,out,sort_keys=True)
         print('Recorded continuity mark',when)
     else:
         before=json.loads(path.read_bytes())
-        require(samples==before.get('samples',before),'Scrape history changed')
+        require(before.get('format')==2,'Legacy mark only covered availability. Run mark again.')
+        require(samples==before['samples'],'Scrape history changed')
         print('Reproduced three historical scrapes',when)
         if 'continuity' in before:
             for name,value in state['continuity'].items():

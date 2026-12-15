@@ -10,6 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import site_runtime as ops
 import site_config as config
+import site_check
 
 
 class SiteRuntimeTest(unittest.TestCase):
@@ -80,3 +81,20 @@ class SiteRuntimeTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'Release verification failed'):
                 ops.verify_release(config.CURRENT,{'services':{}})
             invoke.assert_not_called()
+
+    def test_monitoring_query_uses_the_original_timestamp_and_rejects_changed_samples(self):
+        from tempfile import TemporaryDirectory
+        jobs = ['api:8080','peer:8080','idp:9000']
+        frames = [{'schema':{'fields':[{}, {'labels':{'instance':name}}]},
+                   'data':{'values':[[60000],[55.1+i]]}} for i,name in enumerate(jobs)]
+        result = {'results':{'A':{'status':200,'frames':frames}}}
+        with TemporaryDirectory() as temp, patch.object(site_check,'grafana',return_value=result) as fetch, \
+                patch.object(site_check.time,'time',return_value=60), redirect_stdout(StringIO()):
+            site_check.history(Path(temp),59000,{})
+            self.assertEqual(fetch.call_args.args[-1]['queries'][0]['expr'],'timestamp(up) and (up == 1)')
+            site_check.history(Path(temp),59000,{},'60')
+            frames[2]['data']['values'][1]=[55.0]
+            with self.assertRaisesRegex(RuntimeError,'Scrape history changed'):
+                site_check.history(Path(temp),59000,{},'60')
+            result['results']['A']['frames']=[{'schema':{'fields':[]},'data':{'values':[]}}]
+            self.assertEqual(site_check.query(Path(temp),59000,'ALERTS'),[])

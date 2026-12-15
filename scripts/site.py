@@ -300,8 +300,18 @@ def main():
                 print(json.dumps(dict(started=started,finished=int(time.time()),action=args.action,
                                       target=cfg['revision'],outcome=outcome)),file=log)
     if args.action=='serve':
-        while runtime.compose('ps','-q'):
-            time.sleep(10)
+        # Do not exit in the short all-stopped interval of a planned restart.
+        while True:
+            time.sleep(5)
+            if runtime.compose('ps','-q'):
+                continue
+            with (root/'lock').open('a') as lock:
+                try:
+                    fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                if not runtime.compose('ps','-q'):
+                    return
 
 
 if __name__=='__main__':
