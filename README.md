@@ -12,7 +12,7 @@ A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is �
 
 Watch VERITY's 42-second financial operations console walkthrough.
 
-https://github.com/user-attachments/assets/b602121e-8a40-4605-a8aa-a578c2e71328
+https://github.com/user-attachments/assets/ccfe6cbe-6879-4432-b45e-14b558973be1
 
 [Watch or download the original recording](https://raw.githubusercontent.com/Sudharsan-M-16/VERITY/main/docs/product/walkthrough.webm) · [Explore the complete screenshot gallery](docs/product/DESIGN.md)
 
