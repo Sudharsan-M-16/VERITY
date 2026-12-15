@@ -302,6 +302,7 @@ async function reversal(page, item) {
   await label("Reversal reason").fill("Restore the receivable pending statement review");
   await button("Propose reversal").click();
   await page.getByRole("heading", {name: "Reversal proposal"}).waitFor();
+  await page.getByText("View complete record",{exact:true}).click();
   const proposal = JSON.parse(await page.locator("#body pre:visible").last().textContent());
   await open("reviewer");
   await label("Reversal proposal ID").fill(proposal.draft.proposalId);

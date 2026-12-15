@@ -4,6 +4,10 @@ const states = ["MATCHED","PENDING","AMOUNT_MISMATCH","AMBIGUOUS","INVALID_LIFEC
 const reasons = {
   EXACT_PAYMENT_REFERENCE_AGREES:"The order and processor capture agree on the exact payment reference and amount.",
   EXPLICIT_PAYOUT_NET_AGREES:"The declaration and eligible bank movements agree with the expected net.",
+  INVALID_LIFECYCLE:"The source events do not form a valid lifecycle. Check the linked originals, returns and reversals.",
+  PROCESSOR_REPORTED_CAPTURE_FAILURE:"A processor failure conflicts with the merchant record. Check the capture outcome before resolving.",
+  ORDER_REFERENCE_DIFFERS:"The order and capture point to different order references. Verify both originals.",
+  BANK_DECLARATION_REFERENCE_DIFFERS:"The bank movement points to a different declaration. Verify the exact reference before allocating.",
   CAPTURE_AMOUNT_DIFFERS:"The capture differs from the merchant order. Check the processor and order receipts together.",
   BANK_NET_DIFFERS:"The bank amount differs from the expected net. Check the fees, returns and bank movements.",
   DECLARATION_MEMBER_TOTAL_DIFFERS:"The processor declaration differs from the net of its members.",
@@ -24,6 +28,12 @@ const reasons = {
 };
 export function reasoning(code) {
   return reasons[code] ?? (human(code) + ". Check the source evidence before drawing a conclusion.");
+}
+
+export function disclosure(title,data) {
+  const details = node("details");
+  details.append(node("summary", title),node("pre",JSON.stringify(data,null,2)));
+  return details;
 }
 
 export function records({body,api,has,openPage,table,pageCollection,selection,form,action}) {
@@ -64,8 +74,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
     const amounts = [data.expectedMinor ?? data.expectedNetMinor,data.observedMinor ?? data.observedNetMinor,data.deltaMinor];
     table("Reconciliation in INR",["Reference","Status","Expected","Observed","Observed minus expected"],
       [[ref,badge(data.status,true),...amounts.map(cash)]],panel);
-    const details = node("details");
-    details.append(node("summary","Original decision · Rule " + data.ruleVersion),node("pre",JSON.stringify(data,null,2)));
+    const details = disclosure("Original decision · Rule " + data.ruleVersion,data);
     const history = group("stack");
     panel.append(history,details);
     title.focus();

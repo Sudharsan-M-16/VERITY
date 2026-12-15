@@ -1,7 +1,7 @@
 import {byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts} from "./ui.js";
 import {shell} from "./shell.js";
 import {insights} from "./insights.js";
-import {records, reasoning} from "./records.js";
+import {records, reasoning, disclosure} from "./records.js";
 import {guide, operations} from "./workspace.js";
 
 const body = byId("body");
@@ -175,8 +175,20 @@ const has = (...roles) => roles.some(role => session?.roles?.includes(role));
 const params = entries => new URLSearchParams(entries).toString();
 const paymentPath = ref => "payments/" + encoded(ref) + "/investigation/";
 
-function snapshot(parent, title, data) {
-  parent.append(node("h2", title), node("pre", JSON.stringify(data, null, 2)));
+// Present recorded values first. Keep the complete response available for inspection.
+function summaryCard(parent, title, entries, record) {
+  const card = group("panel stack",node("h2",title),facts(entries),disclosure("View complete record",record));
+  parent.append(card);
+  return card;
+}
+
+function policyCard(result, data, title="Policy") {
+  summaryCard(result,title,[
+    ["Version",data.version],["Bank candidate limit",data.maxBankCandidates ?? "No configured limit"],
+    ["Published by",data.publishedBy],["Published",moment(data.publishedAt)],
+    ["Preview payout",data.previewPayoutRef],["Preview cutoff",moment(data.previewAsOf)],
+    ["Preview digest",data.previewDigest]
+  ],data);
 }
 
 const pageSize = 25;
@@ -236,7 +248,7 @@ function selection(panel) {
   return {clear, show};
 }
 
-function lookup(label, path, render = async (result, data) => snapshot(result, label, data)) {
+function lookup(label, path, render) {
   const result = node("div");
   body.append(form([["ref", "Reference", {max: 150}]], "Find " + label.toLowerCase(), async ({ref}, signal) => {
     result.replaceChildren();
@@ -406,7 +418,15 @@ function shortfallPanel(parent, base, adjustment, evidence) {
   function show(entry) {
     if (entry.draft.originalJournalId !== originalJournalId) throw new Error("Different original journal.");
     panel.replaceChildren();
-    snapshot(panel, entry.reviewer ? "Reversal posted" : "Reversal proposal", entry);
+    const draft = entry.draft;
+    const card = summaryCard(panel,entry.reviewer ? "Reversal posted" : "Reversal proposal",[
+      ["Proposal",draft.proposalId],["Original journal",originalJournalId],
+      ["Amount",amount(adjustment.shortfallMinor,"INR")],["Evidence receipt",draft.evidenceId],
+      ["Policy version",draft.policyVersion],["Maker",entry.maker],["Reason",draft.reason],
+      ["Reviewer",entry.reviewer],["Review reason",entry.reviewReason],["Compensating journal",entry.reversingJournalId]
+    ],entry);
+    if (has("AUDITOR") && entry.reversingJournalId)
+      card.append(button("Trace reversal",()=>openPage("Ledger",{journalId:entry.reversingJournalId}),"book"));
     if (entry.reviewer || !has("REVIEWER") || entry.maker === session.username) return;
     panel.append(node("p", "Approval posts an equal and opposite journal. The original remains in the ledger."),
       form([["reason", "Reversal review reason", {max: 500}]], "Approve and post reversal", async (data, signal) => {
@@ -496,11 +516,12 @@ function allocations(signal,{ref="",id=""}={}) {
       return submit(values, id, signal);
     });
   }
-  function evidence(data) {
-    return node("pre", JSON.stringify(data, null, 2));
-  }
   function release(ref, entry) {
-    display(entry.releasedAt ? "Allocation released" : "Release proposal", node("p", ref), evidence(entry));
+    display(entry.releasedAt ? "Allocation released" : "Release proposal",
+      group("panel stack",facts([["Payout",ref],["Release",entry.releaseId],["Recommendation",entry.recommendationId],
+        ["Maker",entry.maker],["Reason",entry.reason],["Evidence receipt",entry.evidenceId],
+        ["Reviewer",entry.reviewer],["Review reason",entry.reviewReason],["Released",moment(entry.releasedAt)]]),
+        disclosure("View release record",entry)));
     if (!entry.releasedAt && has("REVIEWER") && session.username !== entry.maker) {
       panel.append(node("p", "Releases manual ownership. Automatic matching may reclaim eligible movements."),
         form([["reason", "Release review reason", {max: 500}]], "Approve release", async (data, signal) => {
@@ -511,7 +532,11 @@ function allocations(signal,{ref="",id=""}={}) {
   }
   function approval(ref, approved) {
     display("Approval history", node("p", ref + " · Original approval. Current ownership may have changed."),
-      evidence(approved));
+      group("panel stack",facts([["Recommendation",approved.recommendationId],["Maker",approved.maker],
+        ["Reviewer",approved.reviewer],["Note",approved.note],["Approved",moment(approved.approvedAt)]]),
+        disclosure("View approval record",approved)));
+    table("Approved movements",["Receipt","Event","Amount","Exact paise"],approved.movements.map(row =>
+      [row.eventId,human(row.eventType),amount(row.amountMinor,"INR"),row.amountMinor]),panel);
     if (has("ANALYST")) panel.append(draft([
       ["evidenceId", "Supporting receipt ID", {max: 36}], policy, ["reason", "Release reason", {max: 500}]
     ], "Propose release", async (values, releaseId, signal) => {
@@ -533,9 +558,7 @@ function allocations(signal,{ref="",id=""}={}) {
         row.id === view.request.anchorId ? "Anchor" : view.outcome.candidates.includes(row.id) ? "Candidate" : "—"]), panel);
     if (view.overlaps.length) panel.append(node("p", "Overlapping recommendations require review: " + view.overlaps.join(", ")));
     if (status !== "UNIQUE") panel.append(node("p", "No unique allocation. No approval is available."));
-    const details = node("details");
-    details.append(node("summary", "Pinned evidence and search settings"), evidence(view));
-    panel.append(details);
+    panel.append(disclosure("Pinned evidence and search settings",view));
     if (view.current && status === "UNIQUE" && has("REVIEWER") && view.createdBy !== session.username) {
       panel.append(form([["note", "Allocation review note", {max: 500}]], "Approve allocation", async ({note}, signal) => {
         const entry = await api(path + "/approval", {signal, data: {note, expectedRuleVersion: view.ruleVersion,
@@ -617,7 +640,23 @@ const pages = {
       const path = runs + "/" + encoded(run.runId);
       result.replaceChildren();
       const results = run.results.slice(0, pageSize);
-      snapshot(result, "Run " + run.runId, {...run, results});
+      const scope = run.scope;
+      const card = summaryCard(result,"Run " + run.runId,[
+        ["State",badge(run.status)],["Scope",human(scope.kind)],["Reference",scope.reference],
+        ["Mode",human(scope.mode)],["Evidence cutoff",moment(scope.asOf)],
+        ["Start",moment(scope.from)],["End (excluded)",moment(scope.until)],
+        ["Accepted",moment(run.acceptedAt)],["Finished",moment(run.finishedAt)],
+        ["Result count",run.summary?.resultCount],["Recovered from",run.recoveredFrom]
+      ],{...run,results});
+      card.querySelector("summary").textContent = "View run record and this page of results";
+      if (run.status === "COMPLETED") {
+        card.append(node("p","These decisions reflect the specified scope and cutoff. Later evidence can change current results.","hint"));
+        table("Historical decisions",["Row","Reference","Status","Reason","Difference","Rule"],results.map(row=>[
+          row.ordinal,row.reference,badge(row.status),human(row.decision?.reason),
+          amount(row.decision?.deltaMinor,row.decision?.currency),row.ruleVersion]),result);
+      } else if (run.status === "FAILED") {
+        card.append(callout("Run failed","Record the run ID and contact operations. Recovery uses the original evidence snapshot.","error"));
+      }
       if (moveFocus) focusHeading(result);
       result.append(action("Refresh run", async signal => {
         const updated = await api(path + "?limit=" + (pageSize + 1), {signal});
@@ -639,6 +678,7 @@ const pages = {
         if (!signal.aborted) show(updated);
       }));
     }
+    body.append(callout("Historical review","Use a known run ID to inspect its original scope. Review reads recorded decisions. Recomputation uses only evidence available at the cutoff and does not change the ledger."));
     body.append(form([["id", "Run ID", {max:36,initial:id}]], "Find run", async ({id}, signal) => {
       const run = await api(runs + "/" + encoded(id.trim()) + "?limit=" + (pageSize + 1), {signal});
       if (!signal.aborted) show(run);
@@ -673,7 +713,7 @@ const pages = {
     }
   }],
   Policies: [["AUDITOR", "ADMIN"], () => {
-    lookup("Policy", "reconciliation/payout-policies/");
+    lookup("Policy", "reconciliation/payout-policies/",(target,data)=>policyCard(target,data));
     if (!has("ADMIN")) return;
     const target = node("div");
     let generation = 0;
@@ -691,7 +731,12 @@ const pages = {
       }
       const preview = await api("reconciliation/payout-policies/preview", {data: draft, signal});
       if (signal.aborted || generation !== requested) return;
-      snapshot(target, "Policy preview", preview);
+      const outcome = preview.decision;
+      summaryCard(target,"Policy preview",[
+        ["Preview payout", preview.draft.payoutRef],["Candidate limit",preview.draft.maxBankCandidates],
+        ["Expected version",preview.draft.expectedVersion],["Cutoff",moment(preview.draft.asOf)],
+        ["Proposed outcome",badge(outcome.status)],["Reason",reasoning(outcome.reason)],["Digest",preview.digest]
+      ],preview);
       target.append(action("Publish previewed policy", async next => {
         if (generation !== requested) return;
         policyForm.inert = true;
@@ -700,7 +745,7 @@ const pages = {
             data: {draft: preview.draft, previewDigest: preview.digest}});
           if (!next.aborted) {
             invalidatePreview();
-            snapshot(target, "Published policy", published);
+            policyCard(target,published,"Published policy");
           }
         } finally {
           policyForm.inert = false;
@@ -780,10 +825,21 @@ const pages = {
         const receipt = await api("events", {raw: event, signal});
         if (!signal.aborted) {
           result.replaceChildren();
-          snapshot(result, "Receipt", receipt);
+          function processing(state) {
+            return summaryCard(result,"Receipt",[
+              ["Event ID",state.eventId],["Admission",human(receipt.disposition)],
+              ["Processing",badge(state.processingStatus)],["Received",moment(state.receivedAt)],
+              ["Reason",state.reason],["Correlation",state.correlationId]
+            ],state);
+          }
+          let latest = processing(receipt);
           result.append(action("Check processing", async next => {
             const state = await api("events/" + encoded(receipt.eventId), {signal: next});
-            if (!next.aborted) result.querySelector("pre").textContent = JSON.stringify(state, null, 2);
+            if (!next.aborted && latest.isConnected) {
+              latest.remove();
+              latest = processing(state);
+              result.prepend(latest);
+            }
           }));
         }
       }), result);

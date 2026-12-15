@@ -452,6 +452,7 @@ async function main() {
     await label("Reversal reason").fill("Independent review requested");
     await button("Propose reversal").click();
     await view("Reversal proposal");
+    await page.getByText("View complete record",{exact:true}).click();
     const reversal = JSON.parse(await page.locator("section pre").filter({visible: true}).last().textContent());
     assert.equal(reversal.maker, "analyst");
     assert.equal(reversal.draft.evidenceId, bankId);

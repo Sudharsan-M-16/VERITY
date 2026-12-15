@@ -156,6 +156,13 @@ async function check(dir, ws, root, port) {
                              [updated ? "Settlements" : "Payouts","site-smoke-batch"],
                              ["Ledger","Posted journals"], ["Reports","Run report"]]) {
     await evaluate("[...document.querySelectorAll('nav button')].find(b=>b.textContent==='" + page + "').click()");
+    if (text.startsWith("site-smoke-")) {
+      // The anchored walkthrough has more than a page of references. Request
+      // the smoke records explicitly on both current and rollback layouts.
+      await expect(page + " filter", "document.querySelector('#body input[name=prefix]')?.offsetWidth");
+      await fill(base, "#body input[name=prefix]", "site-smoke-");
+      await evaluate("document.querySelector('#body input[name=prefix]').form.requestSubmit()");
+    }
     await expect(page, "document.querySelector('#body').innerText.includes('" + text + "')");
     if (page === "Ledger") await expect("INR ledger", "document.querySelector('#body').innerText.includes('INR')");
   }
