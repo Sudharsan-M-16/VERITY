@@ -92,7 +92,12 @@ class VerityPostgresIT {
     }
 
     private static ConfigurableApplicationContext api(String url, String isolation, String signingKeys) {
+        return api(url, isolation, signingKeys, false);
+    }
+
+    private static ConfigurableApplicationContext api(String url, String isolation, String signingKeys, boolean console) {
         return new SpringApplicationBuilder(VerityApplication.class).profiles("api").run(
+                "--server.address=127.0.0.1", "--VERITY_CONSOLE_ENABLED=" + console,
                 "--server.port=0", "--spring.datasource.url=" + url, "--spring.datasource.password=" + RUNTIME_PASSWORD,
                 "--VERITY_INGEST_PASSWORD=" + INGEST, "--VERITY_AUDIT_PASSWORD=" + AUDIT,
                 "--VERITY_SECOND_AUDIT_PASSWORD=" + SECOND, "--VERITY_ADMIN_PASSWORD=" + ADMIN_PASSWORD,
@@ -100,6 +105,115 @@ class VerityPostgresIT {
                 "--VERITY_ANALYST_PASSWORD=" + ANALYST_PASSWORD, "--VERITY_REVIEWER_PASSWORD=" + REVIEWER_PASSWORD,
                 "--VERITY_WORKER_ISOLATION=" + isolation, "--VERITY_SIGNING_KEYS=" + signingKeys,
                 "--VERITY_REQUIRE_SIGNED_INGEST=" + !signingKeys.isEmpty());
+    }
+
+    private static JsonNode workspace(int localPort, String resource) throws Exception {
+        var response = requestAt(localPort, "GET", "/api/v1/" + resource, "auditor:" + AUDIT, null, null);
+        assertThat(response.statusCode()).as("%s response %s", resource, response.body()).isEqualTo(200);
+        return JSON.readTree(response.body());
+    }
+
+    @Test
+    void consoleWorkspaceFiltersCurrentHeadsAndLinksPostedEvidence() throws Exception {
+        try (var application = api(freshDatabase(), "read_committed", "", true)) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            String today = db.queryForObject("SELECT (now() AT TIME ZONE 'UTC')::date::text", String.class);
+            String tomorrow = java.time.LocalDate.parse(today).plusDays(1).toString();
+            for (String id : List.of("a", "b", "c")) {
+                String pay = "order-" + id;
+                String out = "batch-" + id;
+                for (String row : List.of(event(pay, pay, "ORDER_CREATED", pay, null, null, 120),
+                        event("cap-" + id, "cap-" + id, "CAPTURE", pay, out, null, 100),
+                        event(out, out, "PAYOUT_DECLARED", null, out, null, 100),
+                        event("bank-" + id, "bank-" + id, "BANK_SETTLEMENT", null, out, out, 100))) {
+                    assertThat(requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                            row, null).statusCode()).isEqualTo(202);
+                }
+                drain(application.getBean(LedgerWorker.class));
+            }
+            String collection = "console/payments?";
+            var rows = workspace(localPort, collection + "prefix=order-&sort=reference_desc&from=" + today +
+                    "&to=" + tomorrow + "&status=AMOUNT_MISMATCH&limit=2");
+            assertThat(rows.values()).extracting(r -> r.path("reference").asString()).containsExactly("order-c", "order-b");
+            assertThat(rows.get(0).path("caseId").asString()).isEqualTo("payment:order-c");
+            assertThat(rows.get(0).path("deltaMinor").asString()).isEqualTo("-20");
+            assertThat(workspace(localPort, collection + "sort=reference_desc&after=order-b").size()).isEqualTo(1);
+            assertThat(workspace(localPort, collection + "to=" + today).size()).isZero();
+            assertThat(workspace(localPort, collection + "from=" + tomorrow).size()).isZero();
+            assertThat(workspace(localPort, collection + "status=PENDING").size()).isZero();
+            var first = workspace(localPort, "console/payouts?sort=newest&limit=1").get(0);
+            assertThat(first.path("reference").asString()).isEqualTo("batch-c");
+            assertThat(first.path("observedMinor").asString()).isEqualTo("100");
+            assertThat(first.path("caseId").isNull()).isTrue();
+            var rest = workspace(localPort, "console/payouts?sort=newest&before=" +
+                    first.path("decidedAt").asString() + "&after=batch-c");
+            assertThat(rest.values()).extracting(r -> r.path("reference").asString()).containsExactly("batch-b","batch-a");
+            assertThat(workspace(localPort,"cases?attention=shortfall&prefix=order-c").get(0)
+                    .path("caseId").asString()).isEqualTo("payment:order-c");
+            assertThat(workspace(localPort, "cases?attention=excess").size()).isZero();
+            assertThat(workspace(localPort, "console/payments/order-c/lifecycle").values())
+                    .anyMatch(row -> "batch-c".equals(row.path("payoutRef").asString("")));
+            assertThat(workspace(localPort,"console/audit").values())
+                    .anyMatch(row -> "order-c".equals(row.path("paymentRef").asString("")));
+            var journals = workspace(localPort, "ledger/journals");
+            assertThat(journals.size()).isEqualTo(6);
+            assertThat(journals.values()).allMatch(row -> row.path("balanced").asBoolean()
+                    && row.path("debitMinor").asString().equals("100")
+                    && row.path("creditMinor").asString().equals("100"));
+            var one = journals.get(0);
+            assertThat(workspace(localPort,"ledger/journals?eventId=" + one.path("eventId").asString()).get(0))
+                    .isEqualTo(one);
+            assertThat(workspace(localPort,"ledger/journals?journalId=" + one.path("journalId").asString()).get(0))
+                    .isEqualTo(one);
+            assertThat(workspace(localPort,"console/operator-audit").size()).isZero();
+            for (var path : List.of("console/payments?sort=newest","console/payouts?prefix=batch-",
+                    "cases?attention=shortfall","ledger/journals?eventId=" + one.path("eventId").asString())) {
+                assertThat(requestAt(localPort, "GET", "/api/v1/" + path, "auditor-two:" + SECOND, null, null).body())
+                        .as(path).isEqualTo("[]");
+            }
+            for (var path : List.of("console/payments?sort=other", "console/payouts?sort=newest&after=batch-c",
+                    "console/payments?before=2025-01-01T00:00:00Z", "console/payments?from=" + today + "&to=" + today,
+                    "console/payouts?to=2026-02-30", "cases?attention=other", "reports/integrity?activityDays=365",
+                    "ledger/journals?journalId=invalid")) {
+                assertThat(requestAt(localPort, "GET", "/api/v1/" + path, "auditor:" + AUDIT, null, null)
+                        .statusCode()).as(path).isEqualTo(400);
+            }
+        }
+    }
+
+    @Test
+    void consoleWorkspaceActivityUsesPostedAndEffectiveCutoffsWithoutChangingCsv() throws Exception {
+        try (var application = api(freshDatabase())) {
+            int localPort = ((WebServerApplicationContext) application).getWebServer().getPort();
+            var db = application.getBean(JdbcTemplate.class);
+            String today = db.queryForObject("SELECT (now() AT TIME ZONE 'UTC')::date::text", String.class);
+            String previous = java.time.LocalDate.parse(today).minusDays(1).toString();
+            for (String row : List.of(event("act-cap","act-cap","CAPTURE","a-pay","payout",null,12345),
+                    event("act-bank","act-bank","BANK_SETTLEMENT",null,"payout",null,12100))) {
+                assertThat(requestAt(localPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
+                        row.replace("2026-12-03",previous), null).statusCode()).isEqualTo(202);
+            }
+            String report = "reports/integrity?asOf=";
+            String pending = reportCutoff(db);
+            drain(application.getBean(LedgerWorker.class));
+            String ready = reportCutoff(db);
+            assertThat(workspace(localPort, report + pending + "&activityDays=7").path("activity").values())
+                    .allMatch(row -> row.path("capturedMinor").isNull() && row.path("receiptsMinor").isNull());
+            var core = workspace(localPort, report + ready);
+            assertThat(core.has("activity")).isFalse();
+            for (int n : List.of(7,14,30)) {
+                var data = workspace(localPort, report + ready + "&activityDays=" + n);
+                assertThat(data.path("csvSha256")).isEqualTo(core.path("csvSha256"));
+                var days = data.path("activity");
+                assertThat(days.size()).isEqualTo(n);
+                assertThat(days.get(n-2).path("day").asString()).isEqualTo(previous);
+                assertThat(days.get(n-2).path("capturedMinor").asString()).isEqualTo("12345");
+                assertThat(days.get(n-2).path("receiptsMinor").asString()).isEqualTo("12100");
+                assertThat(days.get(n-1).path("day").asString()).isEqualTo(today);
+                assertThat(days.get(n-1).path("capturedMinor").isNull()).isTrue();
+            }
+        }
     }
 
     @AfterAll

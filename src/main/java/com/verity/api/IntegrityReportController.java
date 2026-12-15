@@ -1,5 +1,6 @@
 package com.verity.api;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -39,7 +40,8 @@ class IntegrityReportController {
 
     record Report(OffsetDateTime asOf, List<Map<String, Object>> sources,
                   List<Map<String, Object>> payouts, List<Map<String, Object>> balances,
-                  List<Map<String, Object>> adjustments) {
+                  List<Map<String, Object>> adjustments,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) List<Map<String, Object>> activity) {
         // A later request can see additional commits even at the same asOf.
         // Fingerprint the bounded CSV represented by these exact, materialized rows.
         @JsonProperty("csvSha256")
@@ -59,7 +61,11 @@ class IntegrityReportController {
 
     @GetMapping("/reports/integrity")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 15)
-    public Report integrity(@RequestParam(required = false) OffsetDateTime asOf, Principal principal) {
+    public Report integrity(@RequestParam(required = false) OffsetDateTime asOf,
+                            @RequestParam(required = false) Integer activityDays, Principal principal) {
+        if (activityDays != null && activityDays != 7 && activityDays != 14 && activityDays != 30) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose 7, 14 or 30 UTC days");
+        }
         var cutoff = cutoff(asOf);
         String tenant = ApiSecurity.tenant(principal);
         var sources = jdbc.queryForList("""
@@ -102,14 +108,37 @@ class IntegrityReportController {
                 WHERE j.tenant_id=? AND j.posted_at<=? AND j.effective_at<=?
                 GROUP BY j.currency ORDER BY j.currency
                 """, tenant, cutoff, cutoff);
-        return new Report(cutoff, sources, payouts, balances, adjustments);
+        return new Report(cutoff, sources, payouts, balances, adjustments,
+                activityDays == null ? null : activity(tenant, cutoff, activityDays));
+    }
+
+    // Show gross inflows by effective UTC day. A reversal is a separate posting,
+    // never a negative receipt or an implied reconciliation of this day's captures.
+    private List<Map<String, Object>> activity(String tenant, OffsetDateTime cutoff, int days) {
+        var start = cutoff.withOffsetSameInstant(ZoneOffset.UTC).toLocalDate().minusDays(days - 1L);
+        return jdbc.queryForList("""
+                WITH totals AS (
+                    SELECT (j.effective_at AT TIME ZONE 'UTC')::date AS day,
+                        sum(l.amount_minor) FILTER (WHERE l.account_code='SALES_REVENUE' AND l.side='CREDIT') AS captured,
+                        sum(l.amount_minor) FILTER (WHERE l.account_code='BANK_CASH' AND l.side='DEBIT') AS receipts
+                    FROM journals j JOIN journal_lines l USING (tenant_id,journal_id,currency)
+                    WHERE j.tenant_id=? AND j.currency='INR' AND j.posted_at<=?
+                      AND j.effective_at>=? AND j.effective_at<=?
+                      AND l.account_code IN ('SALES_REVENUE','BANK_CASH')
+                    GROUP BY 1
+                )
+                SELECT day::text AS day,'INR' AS currency,captured::text AS "capturedMinor",
+                    receipts::text AS "receiptsMinor"
+                FROM (SELECT ?::date + n AS day FROM generate_series(0, ?::int - 1) n) days
+                LEFT JOIN totals USING (day) ORDER BY day
+                """, tenant, cutoff, start.atStartOfDay().atOffset(ZoneOffset.UTC), cutoff, start, days);
     }
 
     @GetMapping(value = "/reports/integrity.csv", produces = "text/csv")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 15)
     public void csv(@RequestParam(required = false) OffsetDateTime asOf, Principal principal,
                     jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
-        var report = integrity(asOf, principal);
+        var report = integrity(asOf, null, principal);
         response.setCharacterEncoding("UTF-8");
         response.setContentType("text/csv");
         response.setHeader("Content-Disposition", "attachment; filename=verity-integrity.csv");

@@ -93,16 +93,18 @@ public class Decisions {
                 """.formatted(scope.name), (rs, n) -> json.readTree(rs.getString(1)), tenant, ref).stream().findFirst();
     }
 
-    public List<JsonNode> cases(String tenant, String after, int limit, String status, String reason) {
+    public List<JsonNode> cases(String tenant, String after, int limit, String status, String reason,
+                                String prefix, String attention) {
         return jdbc.query("""
                 WITH combined AS (
-                    SELECT tenant_id,payout_ref AS case_id, 'PAYOUT' AS scope, status, details, decision_id
-                    FROM payout_decisions WHERE tenant_id=? AND payout_ref>?
+                    SELECT tenant_id,payout_ref AS case_id, 'PAYOUT' AS scope, status, details, decision_id, decided_at
+                    FROM payout_decisions WHERE tenant_id=? AND payout_ref>? AND starts_with(payout_ref,?)
                     UNION ALL
-                    SELECT tenant_id,'payment:' || payment_ref, 'PAYMENT', status, details, decision_id
+                    SELECT tenant_id,'payment:' || payment_ref, 'PAYMENT', status, details, decision_id, decided_at
                     FROM payment_decisions WHERE tenant_id=? AND 'payment:' || payment_ref>?
+                        AND (starts_with(payment_ref,?) OR starts_with('payment:' || payment_ref,?))
                 ), current_cases AS (
-                    SELECT DISTINCT ON (case_id) case_id,scope,details,
+                    SELECT DISTINCT ON (case_id) case_id,scope,details,decision_id,decided_at,
                         CASE WHEN status='MATCHED' THEN 'RESOLVED'
                             WHEN scope='PAYOUT' AND EXISTS (
                                 SELECT 1 FROM payout_resolution_reviews r WHERE r.tenant_id=combined.tenant_id
@@ -119,10 +121,17 @@ public class Decisions {
                         AND origin.status NOT IN ('PENDING','MATCHED'))
                     ORDER BY case_id,decision_id DESC
                 )
-                SELECT details || jsonb_build_object('caseId',case_id,'scope',scope,'caseStatus',case_status)
+                SELECT details || jsonb_build_object('caseId',case_id,'scope',scope,'caseStatus',case_status,
+                        'version',decision_id,'decidedAt',decided_at)
                 FROM current_cases WHERE (?='' OR case_status=?) AND (?='' OR details->>'reason'=?)
+                    AND CASE ? WHEN 'shortfall' THEN (details->>'deltaMinor')::numeric<0
+                               WHEN 'excess' THEN (details->>'deltaMinor')::numeric>0
+                               WHEN 'unknown' THEN details->>'deltaMinor' IS NULL
+                               WHEN 'ambiguous' THEN details->>'status'='AMBIGUOUS'
+                               ELSE true END
                 ORDER BY case_id LIMIT ?
-                """, (rs, n) -> json.readTree(rs.getString(1)), tenant, after, tenant, after, status, status, reason, reason, limit);
+                """, (rs, n) -> json.readTree(rs.getString(1)), tenant, after, prefix, tenant, after, prefix, prefix,
+                status, status, reason, reason, attention, limit);
     }
 
     public Optional<JsonNode> caseDetail(String tenant, String caseId, long after, int limit) {

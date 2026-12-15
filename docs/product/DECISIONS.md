@@ -11,3 +11,11 @@ Use grouped navigation, a scannable financial overview, tabular figures, status 
 ## 3. Keep initial OIDC discovery interactive
 
 On Chromium the first same-origin identity request triggered an HTTP Basic challenge, blocking keyboard and pointer input. The Spring endpoint returns an unauthenticated 401 without a browser prompt when the client identifies the request as XMLHttpRequest. Send that request header on console fetches, preserve authentication, CSRF and response checks, and verify the genuine first visit. No changes to provider settings or browser validation.
+
+## 4. Extend existing read operations only
+
+The two console listings expose no ordering, timestamps or amounts. The browser cannot produce a correct date range or a financial overview by counting the first page. Keep the existing access rules and authenticated tenant for every read. Limit the response at the database. Select the latest decision before filtering by decision time and status so a historical exception cannot reappear. Order by reference or by the pair of decision timestamp and unique reference. Use the exact server timestamp for continuation. This is a live list, so refresh after concurrent updates. It does not promise snapshot isolation across clicks.
+
+Expose linked evidence from existing journal, receipt, case and operator activity reads. Current case status is distinct from the raw matching outcome. Add a bounded optional journal series to the auditor's repeatable-read integrity response. UTC effective days include postings visible at the same cutoff. Keep the existing signed amounts, account rules, default report fields, CSV bytes and fingerprint semantics. The chart has its own accessible table and is outside the CSV. Use PostgreSQL integer or numeric aggregation. No changes to migrations, grants, write paths, accounting, matching or provider settings. Rollback to the prior signed application requires no data conversion.
+
+A capped returned page does not bound all database work. Inspect plans for the read queries. Sorting by newest or evaluating all latest decisions can touch the tenant's history. Reconsider indexing only against measured workloads. Do not add an unverified index to the financial schema.

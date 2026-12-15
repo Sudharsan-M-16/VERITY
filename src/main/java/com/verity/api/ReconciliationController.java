@@ -32,8 +32,14 @@ class ReconciliationController {
     @GetMapping("/cases")
     List<JsonNode> cases(@RequestParam(defaultValue = "") String after, @RequestParam(defaultValue = "50") int limit,
                          @RequestParam(defaultValue = "") String status,
-                         @RequestParam(defaultValue = "") String reason, Principal principal) {
-        return decisions.cases(ApiSecurity.tenant(principal), after, Math.clamp(limit, 1, 200), status, reason);
+                         @RequestParam(defaultValue = "") String reason,
+                         @RequestParam(defaultValue = "") String prefix,
+                         @RequestParam(defaultValue = "") String attention, Principal principal) {
+        if (!java.util.Set.of("", "shortfall", "excess", "unknown", "ambiguous").contains(attention)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid case attention filter");
+        }
+        return decisions.cases(ApiSecurity.tenant(principal), after, Math.clamp(limit, 1, 200), status, reason, prefix, attention);
     }
 
     @GetMapping("/cases/{ref}")
