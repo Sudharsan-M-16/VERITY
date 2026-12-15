@@ -8,8 +8,8 @@ const {createHash} = require("node:crypto");
 const widths = [1440,1280,1920,1024,768,390,360,320];
 const height = width => width <= 390 ? 844 : width === 768 ? 1024 : width === 1920 ? 1080 : 960;
 
-async function ready(page) {
-  await page.waitForFunction(()=>document.querySelector("#view")?.getAttribute("aria-busy")!=="true");
+async function ready(page,pending=false) {
+  if (!pending) await page.waitForFunction(()=>document.querySelector("#view")?.getAttribute("aria-busy")!=="true");
   await page.evaluate(async()=>{
     await document.fonts.ready;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -93,7 +93,7 @@ function recorder(output, revision) {
     }
     for (const width of options.widths || widths) {
       await page.setViewportSize({width,height:height(width)});
-      if (!options.pending) await ready(page);
+      await ready(page,options.pending);
       const item = {label,width,...await page.evaluate(geometry)};
       report.layouts.push(item);
       if (width===1440 || width===360 || options.axe) {
@@ -112,7 +112,7 @@ function recorder(output, revision) {
       save();
     }
     await page.setViewportSize(initial);
-    if (!options.pending) await ready(page);
+    await ready(page,options.pending);
   }
   function finish() {
     save();

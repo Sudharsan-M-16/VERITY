@@ -448,8 +448,19 @@ async function admin(page,proof,meta) {
     const target = new URL(await dashboard.getAttribute("href"));
     assert.equal(target.origin,"https://127.0.0.1:"+(meta.port+3));
     assert.equal(target.pathname,"/d/verity-operations");
-    const response = await page.request.get(target.href);
-    assert(response.ok() && new URL(response.url()).origin===target.origin);
+    // Follow the actual link in the browser with the enrolled public CA.
+    // The standalone Node request client has a separate trust store.
+    const opened = page.context().waitForEvent("page");
+    await dashboard.click();
+    const grafana = await opened;
+    try {
+      await grafana.locator("input[name=user]").waitFor();
+      assert.equal(new URL(grafana.url()).origin,target.origin);
+      assert.equal(await grafana.evaluate(()=>window.opener===null && window.isSecureContext),true);
+    } finally {
+      await grafana.close();
+      await page.bringToFront();
+    }
   } else assert.equal(await dashboard.count(),0);
   await act("Refresh operations");
   await proof.record(page,"operations");
