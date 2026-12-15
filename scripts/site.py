@@ -41,10 +41,11 @@ def wait(url, ca):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site')
-    parser.add_argument('action',choices='install validate start stop restart status health logs plan rollback upgrade backup verify restore smoke rotate-tls rotate-monitor recreate check qualify serve preflight evidence rotate-wrap'.split())
+    parser.add_argument('action',choices='install validate start stop restart status health logs plan rollback upgrade backup verify restore smoke rotate-tls rotate-monitor recreate audit check qualify serve preflight evidence rotate-wrap'.split())
     parser.add_argument('value',nargs='?')
     parser.add_argument('--port',type=int,default=58670)
     parser.add_argument('--subnet',type=int,default=40)
+    parser.add_argument('--identity',action='store_true')
     parser.add_argument('--posting-port',type=int)
     parser.add_argument('--restore-subnet')
     a=parser.parse_args()
@@ -101,15 +102,15 @@ def main():
     if a.action in ['restore','verify']:
         import site_backup
         if a.action=='restore':
-            print(site_backup.restore(root,project,a.value,posting_port=a.posting_port,subnet=a.restore_subnet))
+            print(site_backup.restore(root,project,a.value,posting_port=a.posting_port,subnet=a.restore_subnet,identity=a.identity))
         else:
             site_backup.verify(root,project,a.value)
             print('Verified',a.value)
         return
-    if a.action in ('check','qualify'):
+    if a.action in ('check','qualify','audit'):
         from site_check import monitor, check
         monitor(root,port)
-        check(root,port,a.action=='qualify')
+        check(root,port,a.action=='qualify',a.action=='audit')
         return
     if a.action=='evidence':
         print(json.dumps(cfg))
@@ -165,12 +166,19 @@ def main():
             from site_config import key
             folder=s/'api'
             previous=folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS'
-            if previous.exists():
-                raise RuntimeError('Finish the existing rewrap and archive previous material first')
+            active=folder/'VERITY_SOURCE_KEY_WRAP_ID'
+            version=active.read_text() if active.exists() else 'legacy'
             compose('stop','api','peer')
+            pending=run('docker','exec',project+'-db-1','psql','-XAtq','-U','verity_bootstrap','verity',
+                        '-c',f"SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id <> '{version}'")
+            if pending!='0':
+                raise RuntimeError('Start again and finish the previous rewrap with check')
+            for item in [previous,folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',active]:
+                if item.exists():
+                    item.rename(archive/item.name)
             (folder/'VERITY_SOURCE_KEY_WRAP').rename(previous)
-            write(folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID','legacy')
-            write(folder/'VERITY_SOURCE_KEY_WRAP_ID','next')
+            write(folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',version)
+            write(active,'wrap-'+secrets.token_hex(8))
             write(folder/'VERITY_SOURCE_KEY_WRAP',key())
         else:
             compose('stop','api','peer','prometheus')

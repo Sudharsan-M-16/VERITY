@@ -103,6 +103,8 @@ def backup(root, project):
             "Unsafe private site material")
     with tarfile.open(folder / "secrets.tar", "x", dereference=True) as archive:
         archive.add(config, arcname="secrets")
+        if (root / "cutoff.json").is_file():
+            archive.add(root / "cutoff.json", arcname="cutoff.json")
         for name in ("site.json", "files.json", "initialized"):
             path = root / name
             require(path.is_file() and not path.is_symlink(), "Incomplete site metadata")
@@ -153,7 +155,7 @@ def verify(root, project, backup_id):
     return record
 
 
-def restored_post(work, folder, port, subnet):
+def restored_post(work, folder, port, subnet, identity):
     """Recreate only the signed posting runtime against the isolated restored ledger."""
     import ssl
     from urllib.request import urlopen
@@ -177,14 +179,25 @@ def restored_post(work, folder, port, subnet):
     selected["worker"]["networks"] = ["finance"]
     networks = {"finance": {"external": True, "name": work.name},
                 "front": {"ipam": {"config": [{"subnet": str(subnet)}]}}}
+    if identity:
+        require((work / "cutoff.json").is_file(), "Take a fresh backup after audit")
+        require(json.loads((work / "site.json").read_bytes())["port"] == port,
+                "Use the backed-up port for exact redirects")
+        selected["peer"] = services["peer"]
+        selected["peer"]["networks"] = ["finance", "front"]
+        selected["idp"] = services["idp"]
+        selected["idp"]["networks"] = ["identity", "front"]
+        networks["identity"] = {"external": True, "name": work.name + "-id"}
     manifest = work / "posting.json"
     manifest.write_text(json.dumps(dict(services=selected, networks=networks)))
     cmd = ("compose", "--env-file", "/dev/null", "-f", str(manifest), "-p", work.name)
     try:
+        if identity:
+            docker("start", work.name + "-identitydb-1")
         docker(*cmd, "up", "--pull", "never", "-d", "--no-build")
         for name in selected:
             require(docker("inspect", "-f", "{{.Image}}", work.name + "-" + name + "-1")
-                    .decode().strip() == image, "Unexpected recovery runtime")
+                    .decode().strip() == selected[name]["image"].split("@")[-1], "Unexpected recovery runtime")
         ctx = ssl.create_default_context(cafile=str(work / "secrets/ca.crt"))
         for _ in range(120):
             try:
@@ -198,12 +211,31 @@ def restored_post(work, folder, port, subnet):
             raise RuntimeError("Restored API not ready")
         observed = site_finance.run(work, port, "recover" + secrets.token_hex(5))
         require(observed["new"] == 5, "Recovery posting must be fresh")
+        if identity:
+            from site_check import check
+            for _ in range(120):
+                try:
+                    issuer = f"https://127.0.0.1:{port+2}/realms/verity"
+                    with urlopen(issuer+"/.well-known/openid-configuration", context=ctx, timeout=3) as r:
+                        if json.load(r)["issuer"] == issuer:
+                            break
+                except OSError:
+                    pass
+                time.sleep(1)
+            else:
+                raise RuntimeError("Restored realm not ready")
+            check(work, port, audit=True)
+            observed["cutoff_sha256"] = json.loads((work/"cutoff.json").read_bytes())["csvSha256"]
         return observed
     finally:
-        docker(*cmd, "stop", "api", "worker")
+        try:
+            docker(*cmd, "stop", *selected)
+        finally:
+            if identity:
+                docker("stop", work.name + "-identitydb-1")
 
 
-def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24"):
+def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24", identity=False):
     root = Path(root)
     record = verify(root, project, backup_id)
     folder = root / "backups" / backup_id
@@ -215,11 +247,15 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
     password.chmod(0o444)  # Readable by postgres inside the private bind mount.
     result = {"target": prefix, "backup": backup_id, "tables": {}}
     role = "check_" + uuid4().hex
+    require(not identity or posting_port is not None, "Supply posting port")
     if posting_port is not None:
         network = IPv4Network(subnet)
         require(1024 <= posting_port <= 65535 and network.prefixlen == 24 and
                 network.is_private and not network.is_loopback, "Invalid recovery port or subnet")
         ledger, front = network.subnets()
+        if identity:
+            ledger, identity_net = ledger.subnets()
+            docker("network", "create", "--internal", "--subnet", str(identity_net), prefix + "-id")
         docker("network", "create", "--internal", "--subnet", str(ledger), prefix)
     for service in ("identitydb", "db"):
         _, db = DATABASES[service]
@@ -230,6 +266,8 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
         # Anonymous volume on docker run is always new. Never mount a source volume.
         posting = service == "db" and posting_port is not None
         net = ["--network", prefix, "--network-alias", "db"] if posting else ["--network=none"]
+        if identity and service == "identitydb":
+            net = ["--network", prefix + "-id", "--network-alias", "identitydb"]
         cid = docker("run", "-d", "--pull=never", "--name", name, *net,
                      "--memory=768m", "--log-opt", "max-size=5m", "--log-opt", "max-file=2",
                      "-v", f"{password}:/run/bootstrap:ro", "-e", "POSTGRES_PASSWORD_FILE=/run/bootstrap",
@@ -262,7 +300,7 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
                         "Restored ledger invariant failed")
                 result["zero_checks"] = len(rows)
                 if posting:
-                    result["posting"] = restored_post(work, folder, posting_port, front)
+                    result["posting"] = restored_post(work, folder, posting_port, front, identity)
             else:
                 count = sql(cid, role, db, """
                     SELECT count(*) FROM user_entity u JOIN realm r ON u.realm_id=r.id

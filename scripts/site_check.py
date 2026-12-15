@@ -17,7 +17,7 @@ def require(value, label):
         raise RuntimeError(label)
 
 
-def check(root, port, qualify=False):
+def check(root, port, qualify=False, audit=False):
     s = root/'secrets'
     base = 'https://127.0.0.1:'
     site = base+str(port)
@@ -29,7 +29,7 @@ def check(root, port, qualify=False):
         payload = (json.dumps(fields).encode() if headers else parse.urlencode(fields).encode()) if fields is not None else None
         with client.open(request.Request(url,data=payload,headers=headers or {}),timeout=15) as r:
             return r.read().decode()
-    actor = json.loads((s/'people.json').read_text())[0]
+    actor = json.loads((s/'people.json').read_text())[3 if audit else 0]
     page = fetch(site+'/oauth2/authorization/operator')
     for fields in [dict(username=actor['name'],password=actor['password']),None]:
         form = re.search(r'<form[^>]+action="([^"]+)"',page)
@@ -37,7 +37,7 @@ def check(root, port, qualify=False):
         target = html.unescape(form[1])
         require(target.startswith(idp+'/realms/verity/login-actions/'),'Unexpected login origin')
         if fields is None:
-            counter_file=root/'last-check-counter'
+            counter_file=root/('last-check-counter-'+actor['role'])
             if counter_file.exists():
                 until=30*(int(counter_file.read_text())+1)-time.time()
                 if 0 < until <= 30:
@@ -52,15 +52,30 @@ def check(root, port, qualify=False):
         page=fetch(target,fields)
     path='/api/v1/console/identity'
     identity=json.loads(fetch(site+path))
-    require(identity['roles']==['ADMIN'] and identity['tenant']=='demo-merchant-01','Unexpected grant')
+    require(identity['roles']==[actor['role']] and identity['tenant']=='demo-merchant-01','Unexpected grant')
     peer=base+str(port+1)
     require(json.loads(fetch(peer+path))['username']==identity['username'],'Peer session mismatch')
+    if audit:
+        expected=root/'cutoff.json'
+        url=site+'/api/v1/reports/integrity'
+        if not expected.exists():
+            with expected.open('x') as out:
+                json.dump(json.loads(fetch(url)),out)
+        prior=json.loads(expected.read_bytes())
+        query='?'+parse.urlencode({'asOf':prior['asOf']})
+        require(json.loads(fetch(url+query))==prior,'Historical integrity report changed')
+        print('Verified cutoff and export fingerprint',prior['csvSha256'])
     if qualify:
         import secrets
         from site_finance import submit, fixture
         headers={'X-CSRF-TOKEN':identity['csrfToken'],'Content-Type':'application/json'}
         def post(path, data):
             return fetch(site+'/api/v1/admin/'+path,data,headers)
+        from uuid import uuid4
+        grant=json.loads(post('operators',dict(subject=str(uuid4()),role='AUDITOR')))
+        for _ in range(2):
+            post('operators/'+grant['id']+'/revoke',{})
+        print('Synthetic grant and repeated revocation passed')
         prefix='trial-'+secrets.token_hex(6)
         pair=[(prefix+str(i),secrets.token_bytes(32)) for i in range(2)]
         for i,(name,secret) in enumerate(pair):
@@ -81,10 +96,11 @@ def check(root, port, qualify=False):
         require(submit(port,ctx,pair[1],event)==receipts[0],'Replacement replay changed')
         post('signing-keys/'+pair[1][0]+'/revoke',{})
         print('Managed overlap, retirement and replacement replay passed')
-    if (s/'api/VERITY_SOURCE_KEY_WRAP_PREVIOUS').exists():
+    if not audit and (s/'api/VERITY_SOURCE_KEY_WRAP_PREVIOUS').exists():
         headers={'X-CSRF-TOKEN':identity['csrfToken']}
+        version=(s/'api/VERITY_SOURCE_KEY_WRAP_ID').read_text()
         for _ in range(100):
-            changed=json.loads(fetch(site+'/api/v1/admin/source-keys/rewrap?targetVersion=next',{},headers))['changed']
+            changed=json.loads(fetch(site+'/api/v1/admin/source-keys/rewrap?targetVersion='+parse.quote(version),{},headers))['changed']
             print('Rewrapped',changed)
             if not changed:
                 break
