@@ -204,6 +204,7 @@ def profile(root,port,revision,subnet,bootstrap):
         mounts=[f'{s/folder}:/private:ro']
         if api:
             env.update(VERITY_CONSOLE_ENABLED='true',VERITY_REQUIRE_SIGNED_INGEST='true',
+                VERITY_CONSOLE_DASHBOARD_PORT=str(port+3),
                 VERITY_OIDC_ENABLED='true',VERITY_OIDC_ISSUER=issuer,VERITY_OIDC_CLIENT_ID='verity-console',
                 VERITY_OIDC_AUTHORIZATION_URI=issuer+path+'auth',VERITY_OIDC_LOGOUT_URI=issuer+path+'logout',
                 VERITY_OIDC_TOKEN_URI=back+'token',VERITY_OIDC_JWK_URI=back+'certs',VERITY_OIDC_PRIVILEGED_ACR='2',

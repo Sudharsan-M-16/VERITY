@@ -162,6 +162,7 @@ async function collections(page, items) {
     }
     await page.waitForFunction(ref => Array.from(document.querySelectorAll("td button"))
       .some(b => b.textContent === ref && !b.disabled), refs[0]);
+    await page.getByText("Original decision · Rule", {exact:false}).click();
     assert.equal(JSON.parse(await page.locator("#body pre").innerText())[kind.toLowerCase() + "Ref"], refs[1]);
     assert.deepEqual(await grid("Reconciliation in INR").locator("tbody td").allTextContents(),
       [refs[1], "AMOUNT_MISMATCH", kind === "Payment" ? "₹1.00" : "₹0.90",
@@ -352,7 +353,15 @@ async function continuation(page, title, path, columns) {
   async function compare(offset) {
     const expected = rows.slice(offset, offset + 25).map(r => columns.map(([, key]) => String(r[key] ?? "—")));
     const rendered = await table.locator("tbody tr").evaluateAll((tr, indices) =>
-      tr.map(row => indices.map(i => row.cells[i].textContent)), columns.map(([i]) => i));
+      tr.map(row => indices.map(i => {
+        const cell = row.cells[i];
+        const time = cell.querySelector("time");
+        if (!time) return cell.textContent;
+        const expectedTime = new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric",
+          hour:"2-digit",minute:"2-digit",timeZone:"UTC",hourCycle:"h23"}).format(new Date(time.dateTime)) + " UTC";
+        if (cell.textContent !== expectedTime) throw new Error("Rendered UTC timestamp differs");
+        return time.dateTime;
+      })), columns.map(([i]) => i));
     assert.deepEqual(rendered, expected, title + " at " + offset);
     await fits();
   }

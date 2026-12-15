@@ -27,13 +27,16 @@ class ConsoleIdentityController {
     private final SignedIngestion signedIngestion;
     private final InMemoryUserDetailsManager principals;
     private final boolean oidc;
+    private final int dashboardPort;
 
     ConsoleIdentityController(JdbcTemplate jdbc, SignedIngestion signedIngestion, InMemoryUserDetailsManager principals,
-                              @Value("${VERITY_OIDC_ENABLED:false}") boolean oidc) {
+                              @Value("${VERITY_OIDC_ENABLED:false}") boolean oidc,
+                              @Value("${VERITY_CONSOLE_DASHBOARD_PORT:0}") int dashboardPort) {
         this.jdbc = jdbc;
         this.signedIngestion = signedIngestion;
         this.principals = principals;
         this.oidc = oidc;
+        this.dashboardPort = dashboardPort;
     }
 
     @GetMapping("/api/v1/console/login-mode")
@@ -105,7 +108,10 @@ class ConsoleIdentityController {
     }
 
     @GetMapping("/api/v1/console/admin/queue")
-    List<Map<String, Object>> queue(Authentication authentication) {
+    List<Map<String, Object>> queue(Authentication authentication, jakarta.servlet.http.HttpServletResponse response) {
+        if (dashboardPort >= 1024 && dashboardPort <= 65535) {
+            response.setIntHeader("X-Verity-Dashboard-Port", dashboardPort);
+        }
         return jdbc.queryForList("""
                 SELECT w.status,count(*) AS count,
                     min(e.received_at) FILTER (WHERE w.status NOT IN ('DONE','QUARANTINED')) AS "oldestPendingReceivedAt"

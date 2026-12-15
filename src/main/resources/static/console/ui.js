@@ -106,8 +106,8 @@ export function moment(iso) {
 export const human = value => String(value ?? "Unknown").replaceAll("_", " ").toLowerCase()
   .replace(/^./, x => x.toUpperCase());
 export function tone(value) {
-  if (["MATCHED","RESOLVED","DONE","APPROVED","ACTIVE","UP","MANUALLY_RESOLVED","COMPLETED"].includes(value)) return "good";
-  if (["OPEN","AMBIGUOUS","PENDING","WAITING","RETRY","RUNNING","ACCEPTED","SEARCH_EXHAUSTED"].includes(value)) return "warn";
+  if (["BALANCED","MATCHED","RESOLVED","DONE","APPROVED","ACTIVE","UP","MANUALLY_RESOLVED","COMPLETED"].includes(value)) return "good";
+  if (["UNKNOWN","READY","OPEN","AMBIGUOUS","PENDING","WAITING","RETRY","RUNNING","ACCEPTED","SEARCH_EXHAUSTED"].includes(value)) return "warn";
   return "bad";
 }
 export function badge(value, literal = false) {

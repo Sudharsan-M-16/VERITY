@@ -148,7 +148,7 @@
     "/api/v1/console/admin/queue": {
       "get": {
         "summary": "Read work counts and oldest pending receipt times for the administrator's tenant",
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Tenant queue snapshot grouped by work state"},"403":{"description":"Administrator required"}}
+        "responses":{"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Tenant queue snapshot grouped by work state","headers":{"X-Verity-Dashboard-Port":{"description":"Optional loopback Grafana port for the administrator on a configured local site. Does not attest availability.","schema":{"type":"integer","minimum":1024,"maximum":65535}}}},"403":{"description":"Administrator required"}}
       }
     },
     "/api/v1/console/payments": {

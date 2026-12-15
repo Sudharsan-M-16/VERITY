@@ -19,3 +19,11 @@ The two console listings expose no ordering, timestamps or amounts. The browser 
 Expose linked evidence from existing journal, receipt, case and operator activity reads. Current case status is distinct from the raw matching outcome. Add a bounded optional journal series to the auditor's repeatable-read integrity response. UTC effective days include postings visible at the same cutoff. Keep the existing signed amounts, account rules, default report fields, CSV bytes and fingerprint semantics. The chart has its own accessible table and is outside the CSV. Use PostgreSQL integer or numeric aggregation. No changes to migrations, grants, write paths, accounting, matching or provider settings. Rollback to the prior signed application requires no data conversion.
 
 A capped returned page does not bound all database work. Inspect plans for the read queries. Sorting by newest or evaluating all latest decisions can touch the tenant's history. Reconsider indexing only against measured workloads. Do not add an unverified index to the financial schema.
+
+## 5. Offer monitoring access only when configured
+
+The operator cannot derive a dashboard URL safely from an arbitrary API origin. A persistent site's API and peer receive its actual Grafana port. Only an administrator's queue response can supply that port. Render a dashboard link exclusively from a loopback HTTPS session, after checking the port. The read does not imply uptime or give Grafana access. Keep other profiles independent. This additive environment variable carries no secret and older binaries ignore it.
+
+## 6. Keep verification coupled to evidence, not display names
+
+Transactions and Settlements retain the payments and payouts contracts. Rename the two browser locators. Preserve exact comparison against every paged API row, including native time values in the time element. Also verify the visible UTC date and minute string independently. Test older site revisions with the original navigation names. Use only original records in the inspector, preserving exact raw values behind an explicit disclosure.

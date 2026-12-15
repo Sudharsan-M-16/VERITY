@@ -1,6 +1,8 @@
-import {byId, node, group, svg, icon, button, callout, moment, amount, exactJson, human, badge, inr} from "./ui.js";
+import {byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts} from "./ui.js";
 import {shell} from "./shell.js";
-import {guide} from "./workspace.js";
+import {insights} from "./insights.js";
+import {records, reasoning} from "./records.js";
+import {guide, operations} from "./workspace.js";
 
 const body = byId("body");
 const notice = byId("notice");
@@ -9,6 +11,7 @@ const requestHeaders = {"X-Requested-With":"XMLHttpRequest"};
 let session;
 let controller;
 let investigationRead;
+let currentCaseFilter;
 let currentOperation;
 
 function say(text, error = false) {
@@ -22,7 +25,7 @@ function say(text, error = false) {
   notice.classList.toggle("error", error);
 }
 
-async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) {
+async function api(path, {data, raw, csv = false, signal, idempotencyKey, onHeaders} = {}) {
   const headers = {...requestHeaders, "Content-Type": "application/json"};
   if (session.authorization) headers.Authorization = session.authorization;
   if (session.csrfToken) headers["X-CSRF-TOKEN"] = session.csrfToken;
@@ -46,6 +49,7 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) 
       503: "The service is unavailable. Try again after recovery."}[response.status];
     throw new Error(message ?? `Request failed (HTTP ${response.status}).`);
   }
+  onHeaders?.(response.headers);
   if (response.status === 204) return null;
   return csv ? response.blob() : exactJson(await response.text());
 }
@@ -180,11 +184,12 @@ function focusHeading(result) {
   heading.focus();
 }
 
-function pageCollection(parent, title, path, cursorKey, columns, asRow, query = {}) {
+function pageCollection(parent, title, path, cursorKey, columns, asRow, query = {}, beforeMove = () => {}) {
   const result = node("div");
   parent.append(result);
   let generation = 0;
   async function load(cursor, signal, moveFocus = true) {
+    if (moveFocus) beforeMove();
     const request = ++generation;
     const rows = await api(path + "?" + params({...query, ...cursor, limit: pageSize + 1}), {signal});
     if (signal.aborted || request !== generation || !result.isConnected) return;
@@ -237,37 +242,6 @@ function lookup(label, path, render = async (result, data) => snapshot(result, l
   }), result);
 }
 
-function projections(label, route) {
-  async function display(target, data, reference) {
-    const amounts = [data.expectedMinor ?? data.expectedNetMinor,
-      data.observedMinor ?? data.observedNetMinor, data.deltaMinor];
-    table("Reconciliation in INR", ["Reference", "Status", "Expected", "Observed", "Observed minus expected"],
-      [[reference, data.status, ...amounts.map(value => inr(value, data.currency))]], target);
-    snapshot(target, label, data);
-    await pageCollection(target, "Evidence lifecycle", "console/" + route + "/" + encoded(reference) + "/lifecycle",
-      "auditId", ["Recorded at", "Occurred at", "Source", "Delivery", "Event", "Action", "Amount (minor)", "Currency", "Receipt"],
-      row => [row.recordedAt, row.occurredAt, row.source, row.sourceEventId, row.eventType, row.action,
-        row.amountMinor, row.currency, row.eventId]);
-  }
-  lookup(label, route + "/", display);
-  const results = node("div");
-  const evidence = node("div");
-  const detail = selection(evidence);
-  body.append(form([["prefix", "Reference prefix", {required: false, max: 150}],
-    ["status", "Matching status", {required: false, max: 50}]], "Filter " + route, async query => {
-    results.replaceChildren();
-    detail.clear();
-    await load(query);
-  }), results, evidence);
-  function load(query) {
-    return pageCollection(results, label + " results", "console/" + route, "reference",
-      ["Reference", "Status", "Currency"], entry =>
-        [action(entry.reference, signal => detail.show(route + "/" + encoded(entry.reference), signal,
-          result => display(evidence, result, entry.reference))), entry.status, entry.currency], query);
-  }
-  return load({});
-}
-
 async function investigation(caseId, signal) {
   // Keep the previous screen until the selected case is available. A second
   // selection must cancel the first read, even within the same screen.
@@ -279,14 +253,28 @@ async function investigation(caseId, signal) {
   const route = "cases/" + encoded(caseId);
   const detail = await api(route + "?limit=26", {signal});
   if (signal.aborted) return;
-  body.replaceChildren(action("Back to investigations", () => openPage("Investigations")), result);
+  const filters = byId("case-filter");
+  const query = filters ? Object.fromEntries(new FormData(filters)) : currentCaseFilter;
+  currentCaseFilter = query;
+  const approvals = byId("view").dataset.route === "Approvals";
+  const back = approvals ? button("Back to approvals",()=>openPage("Approvals"),"back") :
+    button("Back to investigations",()=>openPage("Investigations",{query}),"back");
+  const ref = detail.scope === "PAYMENT" ? caseId.slice("payment:".length) : caseId;
+  const record = detail.scope === "PAYMENT" ? "Transactions" : "Settlements";
+  const actions = group("actions",back,button("View source record",()=>openPage(record,{ref}),"receipt"));
+  if (has("AUDITOR")) actions.append(button("Review operator activity",()=>openPage("Operator audit"),"history"));
+  if (has("REVIEWER") && !approvals) actions.append(button("Open approvals",()=>openPage("Approvals"),"approved"));
+  body.replaceChildren(actions, result);
   const heading = node("h2", caseId);
   heading.tabIndex = -1;
   result.append(heading);
   heading.focus();
-  const history = node("div");
-  const governance = node("div");
-  result.append(history, governance);
+  result.className = "stack";
+  const history = group("stack");
+  const governance = group("stack");
+  const summary = group("panel stack");
+  summary.append(callout("Earlier evidence","Load remaining history before reviewing a proposal. The current version has not yet been reached."));
+  result.append(summary,history,governance);
   let latest;
   function displayHistory(page, previous) {
     const entries = page.slice(0, 25);
@@ -296,7 +284,7 @@ async function investigation(caseId, signal) {
     table("Decision history", ["Version", "Status", "Reason", "Rule", "Currency", "Expected (minor)",
       "Observed (minor)", "Delta (minor)", "Recorded at"], entries.map(row =>
       [row.version, row.caseStatus, row.reason, row.ruleVersion, row.currency, row.expectedMinor ?? row.expectedNetMinor,
-        row.observedMinor ?? row.observedNetMinor, row.deltaMinor, row.decidedAt]), section);
+        row.observedMinor ?? row.observedNetMinor, row.deltaMinor, moment(row.decidedAt)]), section);
     entries.forEach(row => {
       const evidence = node("details");
       evidence.append(node("summary", "Source evidence for version " + row.version),
@@ -316,6 +304,15 @@ async function investigation(caseId, signal) {
       section.append(more);
     } else {
       latest = entries.at(-1);
+      const expected = latest.expectedMinor ?? latest.expectedNetMinor;
+      const observed = latest.observedMinor ?? latest.observedNetMinor;
+      summary.replaceChildren(group("split",group("record-title",badge(latest.caseStatus),node("strong",human(latest.reason))),
+        node("p","Current decision · v" + latest.version,"muted")),
+        node("p",reasoning(latest.reason),"muted"),
+        group("amount-summary",...[[payment ? "Order" : "Expected net",expected], [payment ? "Capture" : "Observed net",observed],
+          ["Difference",latest.deltaMinor]].map(([name,value])=>group("",node("span",name),amount(value,latest.currency)))));
+      if (latest.caseStatus !== "OPEN")
+        summary.append(node("p","Resolved cases retain their original evidence. A manual resolution does not replace a bank or processor record.","hint"));
       governance.querySelectorAll("[data-proposal-version]").forEach(updateReview);
       investigationForms(governance, caseId, payment, base, proposals, latest);
     }
@@ -339,6 +336,7 @@ async function investigation(caseId, signal) {
   }
   function reviewAction(entry) {
     if (entry.verdict || !has("REVIEWER")) return "—";
+    if (entry.maker === session.username) return "Another reviewer is required";
     const cell = node("span");
     const button = action("Load remaining history to review", () => reviewProposal(proposals, caseId, entry));
     button.disabled = true;
@@ -440,6 +438,10 @@ function reviewProposal(proposals, caseId, entry) {
   body.querySelector("[data-review]")?.remove();
   const panel = node("section");
   panel.dataset.review = "";
+  panel.className = "panel stack";
+  panel.append(callout("Confirm an independent decision",entry.shortfallMinor != null
+    ? "Approving posts " + inr(entry.shortfallMinor) + " to shortfall expense and reduces the processor receivable. Rejection posts nothing."
+    : "Approval records a classification for this version. It does not post a financial adjustment."));
   if (entry.shortfallMinor != null) panel.append(node("p", "Approval posts a shortfall journal for " + entry.shortfallMinor + " INR minor units."));
   panel.append(node("h2", "Review " + entry.proposalId),
     node("p", "Version " + entry.decisionVersion + " · Receipt " + entry.evidenceEventId),
@@ -459,11 +461,11 @@ function reviewProposal(proposals, caseId, entry) {
   panel.querySelector("select").focus();
 }
 
-function allocations() {
-  const payout = ["payout", "Payout reference", {max: 128}];
+function allocations(signal,{ref="",id=""}={}) {
+  const payout = ["payout", "Payout reference", {max:128,initial:ref}];
   const policy = ["version", "Payout policy version", {max: 10}];
-  const panel = node("div");
-  body.append(node("p", "Review bank movements against a payout. Allocation and release do not post journals."), panel);
+  const panel = group("stack");
+  body.append(callout("Recommendation and ownership","Review bank movements against a payout. A recommendation is not an approval. Allocation and release do not post journals."), panel);
   function display(title, ...items) {
     const heading = node("h2", title);
     heading.tabIndex = -1;
@@ -549,7 +551,7 @@ function allocations() {
             candidateLimit: 6, amountToleranceMinor: 0, timeToleranceMinutes: 0}});
           if (!signal.aborted) recommendation(view);
         }));
-    panel.append(form([["ref", "Lookup payout", {max: 128}], ["id", "Record ID", {max: 36}],
+    panel.append(form([["ref", "Lookup payout", {max:128,initial:ref}], ["id", "Record ID", {max:36,initial:id}],
       ["kind", "Record type", {choices: [["recommendation", "Replay recommendation"],
         ["approval", "Approval history"], ["release", "Release proposal"]]}]], "Inspect allocation",
       async ({ref, id, kind}, signal) => {
@@ -563,30 +565,38 @@ function allocations() {
   start();
 }
 
+const services = {body,api,params,has,openPage,table,pageCollection,selection,form,action,say};
+const {overview,reporting,health} = insights(services);
+const {projections,reconciliation,ledger,audit} = records(services);
+const financialReaders = ["AUDITOR","ANALYST","REVIEWER"];
+
 const pages = {
   Help: [[], () => guide(body, available(), openPage)],
-  Overview: [[], async signal => {
-    const health = await fetch("/actuator/health", {credentials: "omit", signal}).then(response => response.json());
-    if (!signal.aborted) body.append(node("p", "API status " + health.status));
-    if (has("AUDITOR")) await report(body, "", signal);
-  }],
-  Transactions: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payment", "payments")],
-  Settlements: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payout", "payouts")],
-  Allocations: [["AUDITOR", "ANALYST", "REVIEWER"], allocations],
-  Investigations: [["AUDITOR", "ANALYST", "REVIEWER"], () => {
+  Overview: [[], overview],
+  Transactions: [financialReaders, (signal,options) => projections("payments",{...options,signal})],
+  Settlements: [financialReaders, (signal,options) => projections("payouts",{...options,signal})],
+  Reconciliation: [financialReaders, reconciliation],
+  Allocations: [financialReaders, allocations],
+  Investigations: [financialReaders, (signal,{id,query}={}) => {
+    if (id) return investigation(id,signal);
     const result = node("div");
     const filter = form([
-      ["status", "Status", {choices: [["OPEN", "Open"], ["", "Any status"], ["RESOLVED", "Resolved"], ["MANUALLY_RESOLVED", "Manually resolved"]]}],
-      ["reason", "Reason code", {required: false, max: 150}]
+      ["prefix","Case reference prefix",{max:150,required:false,type:"search",initial:query?.prefix}],
+      ["status", "Status", {initial:query?.status,choices: [["OPEN", "Open"], ["", "Any status"], ["RESOLVED", "Resolved"], ["MANUALLY_RESOLVED", "Manually resolved"]]}],
+      ["attention","Focus",{required:false,initial:query?.attention,choices:[["","All exceptions"],["shortfall","Shortfalls"],
+        ["excess","Excess amounts"],["unknown","Unknown difference"],["ambiguous","Ambiguous"]]}],
+      ["reason", "Reason code", {required:false,max:150,initial:query?.reason}]
     ], "Filter cases", async query => load(query));
+    filter.id = "case-filter";
     body.append(filter, result);
     function load(query) {
       investigationRead?.abort();
       result.replaceChildren();
-      return pageCollection(result, "Cases", "cases", "caseId", ["Reference", "Scope", "Reason", "Status"], row =>
-        [action(row.caseId, signal => investigation(row.caseId, signal)), row.scope, row.reason, row.caseStatus], query);
+      return pageCollection(result, "Cases", "cases", "caseId", ["Reference", "Scope", "Reason", "Status","Difference","Decision time"], row =>
+        [action(row.caseId, next => investigation(row.caseId,next),null,"link"),row.scope,row.reason,
+          badge(row.caseStatus,true),amount(row.deltaMinor,row.currency),moment(row.decidedAt)],query);
     }
-    return load({status: "OPEN"});
+    return load(query || {status: "OPEN"});
   }],
   Approvals: [["REVIEWER"], () => Promise.all([pageCollection(body, "Pending payment proposals",
     "console/payment-approvals", "proposalId", ["Payment", "Maker", "Version", "Reason", "Action"], row =>
@@ -596,7 +606,7 @@ const pages = {
     ["Payout", "Maker", "Version", "Reason", "Write-off (minor)", "Action"], row =>
       [row.payoutRef, row.maker, row.decisionVersion, row.reason, row.shortfallMinor,
         action("Inspect payout case", signal => investigation(row.payoutRef, signal))])])],
-  "Reconciliation runs": [["AUDITOR", "ANALYST", "ADMIN"], () => {
+  "Reconciliation runs": [["AUDITOR", "ANALYST", "ADMIN"], async (signal,{id}={}) => {
     const result = node("div");
     const runs = "reconciliation/runs";
     const recoveryKeys = new Map();
@@ -626,7 +636,7 @@ const pages = {
         if (!signal.aborted) show(updated);
       }));
     }
-    body.append(form([["id", "Run ID", {max: 36}]], "Find run", async ({id}, signal) => {
+    body.append(form([["id", "Run ID", {max:36,initial:id}]], "Find run", async ({id}, signal) => {
       const run = await api(runs + "/" + encoded(id.trim()) + "?limit=" + (pageSize + 1), {signal});
       if (!signal.aborted) show(run);
     }));
@@ -654,6 +664,10 @@ const pages = {
       if (!signal.aborted) show(run);
     }));
     body.append(result);
+    if (id) {
+      const record = await api(runs + "/" + encoded(id) + "?limit=" + (pageSize + 1),{signal});
+      if (!signal.aborted) show(record);
+    }
   }],
   Policies: [["AUDITOR", "ADMIN"], () => {
     lookup("Policy", "reconciliation/payout-policies/");
@@ -693,53 +707,12 @@ const pages = {
     policyForm.addEventListener("input", invalidatePreview);
     body.append(policyForm, target);
   }],
-  Ledger: [["AUDITOR"], async signal => {
-    const accounts = await api("ledger/accounts", {signal});
-    if (signal.aborted) return;
-    const balance = node("div");
-    const account = selection(balance);
-    table("Accounts", ["Account", "Currency", "Normal side"], accounts.map(row => [
-      action(row.accountCode, next => account.show("ledger/accounts/" + encoded(row.accountCode) + "/balance", next,
-        data => snapshot(balance, row.accountCode + " balance", data))), row.currency, row.normalSide]));
-    body.append(balance);
-    await pageCollection(body, "Posted journals", "ledger/journals", "journalId",
-      ["Journal", "Debit", "Credit", "Amount (minor units)", "Currency", "Effective at", "Evidence", "Reverses journal"], row =>
-        [row.journalId, row.debit, row.credit, row.amountMinor, row.currency, row.effectiveAt,
-          row.eventId ?? row.adjustmentId, row.reversalOf]);
-  }],
-  Reports: [["AUDITOR"], () => {
-    const result = node("div");
-    body.append(form([["asOf", "Cutoff (ISO 8601, optional)", {required: false, max: 40}]],
-      "Run report", ({asOf}, signal) => report(result, asOf.trim(), signal)), result);
-  }],
-  "Receipt audit": [["AUDITOR"], () => {
-    const result = node("div");
-    body.append(form([["action", "Action prefix", {required: false, max: 50}]],
-      "Filter audit", async query => {
-        result.replaceChildren();
-        await load(query);
-      }), result);
-    function load(query) {
-      return pageCollection(result, "Receipt audit events", "console/audit", "auditId",
-        ["Action", "Receipt", "Actor", "Recorded at", "Correlation ID"],
-        row => [row.action, row.eventId, row.actor, row.recordedAt, row.correlationId], query);
-    }
-    return load({});
-  }],
-  "Operator audit": [["AUDITOR"], () => {
-    const result = node("div");
-    body.append(form([["action", "Operator action prefix", {required: false, max: 50}]], "Filter operator audit",
-      async query => {
-        result.replaceChildren();
-        await load(query);
-      }), result);
-    function load(query) {
-      return pageCollection(result, "Operator activity", "console/operator-audit", row => ({before: row.at, cursor: row.id}),
-        ["Action", "Reference", "Actor", "Recorded at"], row => [row.action, row.reference, row.actor, row.at], query);
-    }
-    return load({});
-  }],
+  Ledger: [["AUDITOR"], ledger],
+  Reports: [["AUDITOR"], reporting],
+  "Receipt audit": [["AUDITOR"], () => audit(false)],
+  "Operator audit": [["AUDITOR"], () => audit(true)],
   Sources: [["ADMIN"], () => {
+    body.append(callout("Source signing keys","Share producer secrets only through your approved custody channel. This list shows key identifiers. Confirm producer migration before revoking a key."));
     const keyId = ["keyId", "New key ID", {max: 64}];
     const keySecret = ["secret", "Producer key (base64)", {max: 44, secret: true}];
     if (session.oidc) body.append(form([keyId, ["source", "Source", {choices:
@@ -775,6 +748,9 @@ const pages = {
       })]);
   }],
   Administration: [["ADMIN"], async signal => {
+    body.append(callout("Tenant access · " + session.tenant,session.oidc
+      ? "Use the exact identity provider subject. Keycloak manages accounts and MFA. Verity records grants and revocations. The site operator manages administrators separately."
+      : "This profile uses configured local principals. The list is read-only. Contact the site operator for changes."));
     if (session.oidc) {
       body.append(form([["subject", "Identity provider subject", {max: 255}], ["role", "Role", {choices:
         [["ANALYST", "Analyst"], ["REVIEWER", "Reviewer"], ["AUDITOR", "Auditor"]]}]], "Grant operator access",
@@ -793,14 +769,7 @@ const pages = {
     if (!signal.aborted) table("Configured local principals", ["Username", "Tenant", "Roles"],
       records.map(row => [row.username, row.tenant, row.roles.join(", ")]));
   }],
-  Operations: [["ADMIN"], async signal => {
-    const health = await fetch("/actuator/health", {credentials: "omit", signal}).then(response => response.json());
-    const rows = await api("console/admin/queue", {signal});
-    if (signal.aborted) return;
-    body.append(node("p", "API status " + health.status), action("Refresh operations", () => openPage("Operations")));
-    table("Tenant worker queue", ["Work status", "Count", "Oldest pending receipt"], rows.map(row =>
-      [row.status, row.count, row.oldestPendingReceivedAt]));
-  }],
+  Operations: [["ADMIN"], signal => operations({...services,session,signal,health})],
   Intake: [["INGESTOR"], () => {
     const result = node("div");
     body.append(form([["event", "Synthetic event JSON", {multiline: true, max: 262144}]],
@@ -818,40 +787,6 @@ const pages = {
   }]
 };
 
-async function report(parent, cutoff, signal) {
-  if (parent !== body) parent.replaceChildren();
-  const query = cutoff ? "?" + params({asOf: cutoff}) : "";
-  const data = await api("reports/integrity" + query, {signal});
-  if (signal.aborted) return;
-  const result = node("section");
-  table("Source and queue totals", ["Source", "Currency", "Received", "Completed", "Pending", "Quarantined"],
-    data.sources.map(row => [row.source, row.currency, row.received, row.completed, row.pending, row.quarantined]), result);
-  table("Payout totals", ["Status", "Currency", "Count", "Expected (minor)", "Observed (minor)", "Unresolved (minor)"],
-    data.payouts.map(row => [row.status, row.currency, row.payouts, row.expectedMinor, row.observedMinor,
-      row.unresolvedAbsoluteDeltaMinor]), result);
-  table("Ledger balances", ["Account", "Currency", "Balance (minor)"],
-    data.balances.map(row => [row.accountCode, row.currency, row.balanceMinor]), result);
-  table("Shortfall adjustments", ["Currency", "Count", "Amount (minor)"],
-    data.adjustments.map(row => [row.currency, row.adjustments, row.amountMinor]), result);
-  result.prepend(node("p", "As of " + data.asOf));
-  result.append(action("Download CSV", async next => {
-    const blob = await api("reports/integrity.csv?" + params({asOf: data.asOf}), {signal: next, csv: true});
-    const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
-    const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (next.aborted || !result.isConnected) return;
-    if (hex !== data.csvSha256) {
-      throw new Error("The report changed before export. Refresh the report and review the totals before downloading.");
-    }
-    const link = node("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "verity-integrity.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  }));
-  if (parent === body) parent.append(result);
-  else parent.replaceChildren(result);
-}
-
 function available() {
   return Object.keys(pages).filter(name => !pages[name][0].length || has(...pages[name][0]));
 }
@@ -860,6 +795,7 @@ function openPage(name, options = {}) {
   controller?.abort();
   controller = new AbortController();
   body.replaceChildren();
+  currentCaseFilter = undefined;
   layout.current(name);
   return perform(signal => pages[name][1](signal, options));
 }
@@ -875,6 +811,7 @@ async function showSession(identity) {
 function clearSession(message, error = false) {
   controller?.abort();
   session = undefined;
+  currentCaseFilter = undefined;
   layout.clear();
   byId("view").hidden = true;
   byId("view").removeAttribute("data-route");
