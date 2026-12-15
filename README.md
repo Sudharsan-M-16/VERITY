@@ -37,7 +37,7 @@ Expect 56 matching gallery images and 63 mapped operations. The third command in
 
 | Evidence | Observed result | Limit |
 |---|---|---|
-| [Application and regression](docs/product/verification.md) | 189 tests passed in the integrated regression at `8cdbef8`. A later supplier check brought Python to 117. Six bounded models passed and six deliberate faults were detected. | The previous deployment baseline had 177 tests. No counts combine multiple runs. |
+| [Application and regression](docs/product/verification.md) | [190 tests](docs/product/evidence/a963029-clean.json) passed in a clean source clone, with zero failures or skips. Six bounded models passed and six deliberate faults were detected. | Windows and signed Linux JARs had 340 matching files. Archive bytes differed. |
 | [Signed synthetic batch](docs/product/evidence/a963029-site.json) | 186 events plus 186 verified replays. The independent comparison checked 109 journals and 218 lines. | One fixture, 36 payments and 36 payouts. |
 | [Browser interaction](docs/product/DESIGN.md) | 13 workflows, 149 layout observations at eight widths and 83 axe checks with no reported violations. | Accessibility and usability need human review. |
 | [Continuity](docs/product/verification.md) | The same cutoff survived peer interruption and restart. A separate signed upgrade, rollback and return preserved historical results. | Single host. [Four earlier paired restore drills](docs/evidence/persistent-site.md) used the prior image pair. |

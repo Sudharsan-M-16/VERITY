@@ -26,7 +26,7 @@ A clean application clone ran `bash scripts/build-local-release.sh a963029569cea
 
 ## Protected regression and focused acceptance
 
-The [command ledger](evidence/a963029-regression.json) records command arguments, hashes of local logs, statuses and measured outcomes. On Windows 11 with Fedora 42 WSL, `8cdbef8` passed 12 Java unit, 47 PostgreSQL integration, 116 Python and 14 Node tests. **189 passed, 0 failed, 0 skipped** at that checkout. The new offline comparison case brought Python to 117 at `7d32d9d`. Use the clean reproduction record for the final aggregate. Do not add repeated runs, SQL rows, expected counterexamples, browser actions or API mappings to the automated-test total.
+The [command ledger](evidence/a963029-regression.json) records command arguments, hashes of local logs, statuses and measured outcomes. On Windows 11 with Fedora 42 WSL, `8cdbef8` passed 12 Java unit, 47 PostgreSQL integration, 116 Python and 14 Node tests. **189 passed, 0 failed, 0 skipped** at that checkout. The new offline comparison case brought Python to 117 at `7d32d9d`. The [fresh clone](evidence/a963029-clean.json) at `862a652551439ca2e85aaae8f00ec9417ba4c8e0` therefore passed **190 tests, 0 failures, 0 skips**. This is the current distinct total, including 117 Python tests. Do not add repeated runs, SQL rows, expected counterexamples, browser actions or API mappings to the automated-test total.
 
 | Gate | Expected behavior and observed result |
 |---|---|
@@ -46,6 +46,16 @@ The [command ledger](evidence/a963029-regression.json) records command arguments
 3. After resuming Larch the same fixture produced zero new receipts. Mark `1797343054` preserved historical scrapes, volumes, identities, grants, postings and ownership. The primary served the same report while the peer was stopped. The same session could use the recovered peer. Stop request to full readiness took 17.96 seconds in this trial. An identity alert fired after 80.2 seconds of polling and cleared after 8.0 seconds. A full restart preserved the cutoff and CSV fingerprint `f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37`.
 4. Maple ran the signed sequence `3630245 → a963029 → 3630245 → a963029`. Mark `1797337583` and the same three historical scrapes survived each transition. This demonstrates application compatibility on the retained schema. Do not downgrade the database.
 5. The [previous paired recovery drills](../evidence/persistent-site.md) compared 145 tables in four same-host restores from three paired sets. The commercial diff changes read projections, presentation, fixture delivery, a dashboard port and the adjacent application list. It leaves the schema, database images, dump format, backup and restore code, storage layout and identity data model intact. No new full restore drill was triggered by the change. A different host, trust root or production recovery objective still requires a separate exercise.
+
+## Clean source and package comparison
+
+At `862a652551439ca2e85aaae8f00ec9417ba4c8e0` a local single-branch clone without hard links began without a `.local` directory. The working tree was clean before and after. The [machine-readable run](evidence/a963029-clean.json) includes command arguments, private log names, checksums, elapsed times and outcomes. It used the available Maven dependency cache in offline mode and the pinned local PostgreSQL image on one fresh network and volume. No original database participated. The test database stopped after verification. The local verification script exited 0 in 144.265 seconds. Maven XML recorded 12 unit and 47 PostgreSQL successes. The allocation, reversal and historical checks accepted all five generated fixtures.
+
+The Windows Maven test JAR SHA-256 was `b94b1656db39495e19b3fdf014f470733bb53148ee2dc92d0fc8effa9d5e3035`. Its archive bytes differ from the enrolled image JAR. After checking the stopped Larch API image ID, the verifier compared file names and uncompressed SHA-256 values for both archives. **340 of 340 files matched**, including 79 libraries and ten console files. ZIP metadata is outside that comparison. The signed image remains the only authorized commercial rehearsal artifact. Run this after a local build to reproduce the payload comparison.
+
+```powershell
+python -B verify/product/check_evidence.py --built-jar target/verity-0.1.0-SNAPSHOT.jar
+```
 
 ## Browser and interaction acceptance
 
