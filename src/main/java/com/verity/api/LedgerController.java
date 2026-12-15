@@ -47,17 +47,40 @@ class LedgerController {
 
     @GetMapping("/journals")
     List<Map<String, Object>> journals(@RequestParam(required = false) UUID after,
-                                     @RequestParam(defaultValue = "50") int limit, Principal principal) {
+            @RequestParam(required = false) UUID journalId, @RequestParam(required = false) UUID eventId,
+            @RequestParam(required = false) UUID reverses,
+            @RequestParam(defaultValue = "50") int limit, Principal principal) {
         return jdbc.queryForList("""
+                WITH page AS (
+                    SELECT * FROM journals
+                    WHERE tenant_id=? AND (?::uuid IS NULL OR journal_id>?)
+                      AND (?::uuid IS NULL OR journal_id=?) AND (?::uuid IS NULL OR event_id=?)
+                      AND (?::uuid IS NULL OR reversal_of=?)
+                    ORDER BY journal_id LIMIT ?
+                )
                 SELECT j.journal_id AS "journalId",j.economic_effect_key AS "economicEffectKey",j.currency,
-                    j.event_id AS "eventId",j.adjustment_id AS "adjustmentId",j.reversal_of AS "reversalOf",j.rule_version AS "ruleVersion",
-                    j.effective_at AS "effectiveAt",
-                    max(l.account_code) FILTER (WHERE l.side='DEBIT') AS debit,
-                    max(l.account_code) FILTER (WHERE l.side='CREDIT') AS credit,
-                    max(l.amount_minor) AS "amountMinor"
-                FROM journals j JOIN journal_lines l USING (tenant_id,journal_id,currency)
-                WHERE j.tenant_id=? AND (?::uuid IS NULL OR j.journal_id>?) GROUP BY j.tenant_id,j.journal_id
-                ORDER BY j.journal_id LIMIT ?
-                """, ApiSecurity.tenant(principal), after, after, Math.clamp(limit, 1, 200));
+                    j.event_id AS "eventId",j.adjustment_id AS "adjustmentId",j.reversal_of AS "reversalOf",
+                    j.shortfall_reversal_id AS "shortfallReversalId",j.rule_version AS "ruleVersion",
+                    j.effective_at AS "effectiveAt",j.posted_at AS "postedAt",e.event_type AS "eventType",
+                    e.source,e.source_event_id AS "sourceEventId",e.payment_ref AS "paymentRef",
+                    coalesce(e.payout_ref,a.payout_ref,r.payout_ref) AS "payoutRef",
+                    lines.debit,lines.credit,lines.amount AS "amountMinor",lines.dr::text AS "debitMinor",
+                    lines.cr::text AS "creditMinor",lines.n=2 AND coalesce(lines.dr=lines.cr,false) AS balanced
+                FROM page j
+                LEFT JOIN source_events e ON (e.tenant_id,e.event_id)=(j.tenant_id,j.event_id)
+                LEFT JOIN payout_shortfall_adjustments a ON (a.tenant_id,a.proposal_id)=(j.tenant_id,j.adjustment_id)
+                LEFT JOIN shortfall_reversal_proposals r ON (r.tenant_id,r.proposal_id)=(j.tenant_id,j.shortfall_reversal_id)
+                CROSS JOIN LATERAL (
+                    SELECT count(*) AS n,max(l.amount_minor) AS amount,
+                        max(l.account_code) FILTER (WHERE l.side='DEBIT') AS debit,
+                        max(l.account_code) FILTER (WHERE l.side='CREDIT') AS credit,
+                        sum(l.amount_minor) FILTER (WHERE l.side='DEBIT') AS dr,
+                        sum(l.amount_minor) FILTER (WHERE l.side='CREDIT') AS cr
+                    FROM journal_lines l
+                    WHERE (l.tenant_id,l.journal_id,l.currency)=(j.tenant_id,j.journal_id,j.currency)
+                ) lines
+                ORDER BY j.journal_id
+                """, ApiSecurity.tenant(principal), after, after, journalId, journalId, eventId, eventId, reverses, reverses,
+                Math.clamp(limit, 1, 200));
     }
 }

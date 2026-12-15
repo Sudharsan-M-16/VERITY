@@ -142,7 +142,7 @@ async function main() {
     const desktop = page.viewportSize();
     await page.setViewportSize({width: 390, height: 844});
     const nav = page.getByRole("navigation", {name: "Operations"});
-    const payments = nav.getByRole("button", {name: "Payments", exact: true});
+    const payments = nav.getByRole("button", {name: "Transactions", exact: true});
     const listUrl = "**/api/v1/console/payments?*";
     let unblock;
     const gate = new Promise(resolve => { unblock = resolve; });
@@ -223,7 +223,7 @@ async function main() {
     });
     assert.equal(makerReview.status(), 403);
     observed.paymentQueue = await checkQueue(context, auth, base, "payment", await paymentDraft);
-    await button("Payouts").click();
+    await button("Settlements").click();
     await label("Reference").fill(payout);
     await button("Find payout").click();
     await view("Payout");
@@ -318,7 +318,7 @@ async function main() {
     assert.equal(postgres("SELECT count(*) FROM journals WHERE adjustment_id IS NOT NULL"), "1");
     await signOut();
     await signIn("auditor-two");
-    await button("Payments").click();
+    await button("Transactions").click();
     await label("Reference").fill(reference);
     await button("Find payment").click();
     await page.getByText("No record found in this tenant.").waitFor();
@@ -452,6 +452,7 @@ async function main() {
     await label("Reversal reason").fill("Independent review requested");
     await button("Propose reversal").click();
     await view("Reversal proposal");
+    await page.getByText("View complete record",{exact:true}).click();
     const reversal = JSON.parse(await page.locator("section pre").filter({visible: true}).last().textContent());
     assert.equal(reversal.maker, "analyst");
     assert.equal(reversal.draft.evidenceId, bankId);

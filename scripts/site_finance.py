@@ -74,7 +74,7 @@ def check_lines(lines, ids):
     require(sorted(lines) == sorted(expected), "Journal links, lines or amounts differ")
 
 
-def run(root, port, batch):
+def connection(root, port):
     require(1024 <= port <= 65535, "Expected a loopback application port")
     config = root / "secrets"
     producers = keys((config / "api/VERITY_SIGNING_KEYS").read_text())
@@ -89,10 +89,13 @@ def run(root, port, batch):
                                         "-v", "ON_ERROR_STOP=1", "-U", "verity_bootstrap", "-d", "verity"],
                                        input=sql, text=True, timeout=30).splitlines()
 
-    events = fixture(batch)
+    return query, context, producers
+
+
+def admit(port, context, producers, query, events):
     first = [submit(port, context, producers[row["source"]], row) for row in events]
     ids = [event_id for _, event_id in first]
-    require(len(set(ids)) == 5, "Unexpected receipt count")
+    require(len(set(ids)) == len(events) > 0, "Unexpected receipt count")
     for row, event_id in zip(events, ids):
         require(submit(port, context, producers[row["source"]], row) == (200, event_id),
                 "Replay did not preserve receipt identity")
@@ -101,9 +104,37 @@ def run(root, port, batch):
     selected = ",".join(f"'{event_id}'" for event_id in ids)
     deadline = time.monotonic() + 60
     while query(f"SELECT count(*) FROM work_items WHERE tenant_id='{TENANT}' "
-                f"AND event_id IN ({selected}) AND status='DONE'") != ["5"]:
-        require(time.monotonic() < deadline, "Worker did not complete all five receipts")
+                f"AND event_id IN ({selected}) AND status='DONE'") != [str(len(events))]:
+        require(time.monotonic() < deadline, "Worker did not complete all fixture receipts")
         time.sleep(.5)
+    counts = dict(new=sum(status == 202 for status, _ in first), done=len(ids),
+                  receipt_sha256=hashlib.sha256("\n".join(ids).encode()).hexdigest(),
+                  verified_replays=len(ids))
+    return ids, selected, counts
+
+
+def product_demo(root, port):
+    """Use the first recorded order to replay the same 30 UTC dates on every run."""
+    from datetime import date, datetime, timedelta, timezone
+    from simulator.product import FIRST_RECORD, examples
+    from verify.product_fixture import verify
+
+    query, context, producers = connection(root, port)
+    stored = query(f"""SELECT (occurred_at AT TIME ZONE 'UTC')::date FROM source_events
+                       WHERE tenant_id='{TENANT}' AND source='MERCHANT'
+                       AND source_event_id='order_created-{FIRST_RECORD}'""")
+    require(len(stored) <= 1, "Inconsistent walkthrough anchor")
+    through = (date.fromisoformat(stored[0]) + timedelta(days=29) if stored
+               else datetime.now(timezone.utc).date() - timedelta(days=1))
+    events, payments, payouts = examples(through)
+    _, _, counts = admit(port, context, producers, query, events)
+    observed = verify(events, payments, payouts, query, (REPO / "verify/invariants.sql").read_text())
+    return dict(through=through.isoformat(), **counts, **observed)
+
+
+def run(root, port, batch):
+    query, context, producers = connection(root, port)
+    ids, selected, counts = admit(port, context, producers, query, fixture(batch))
     actual = {}
     for kind, ref in [("payment", "pay"), ("payout", "batch")]:
         status = query(f"SELECT status FROM {kind}_decisions WHERE tenant_id='{TENANT}' "
@@ -125,9 +156,7 @@ def run(root, port, batch):
     expected = re.findall("^SELECT '([a-z_]+)'", sql, re.M)
     require(len(expected) >= 8 and query(sql) == [name + "|0" for name in expected],
             "Site SQL invariants failed. Check queue drainage and integrity before retrying.")
-    return dict(batch=batch, new=sum(status == 202 for status, _ in first), done=5,
-                receipt_sha256=hashlib.sha256("\n".join(ids).encode()).hexdigest(),
-                verified_replays=5, zero_checks=len(expected), **actual)
+    return dict(batch=batch, zero_checks=len(expected), **counts, **actual)
 
 
 if __name__ == "__main__":

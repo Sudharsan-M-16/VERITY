@@ -1,5 +1,7 @@
 # docs/
 
+For the commercial product start with the [walkthrough](DEMO.md), [operator guide](PERSISTENT-DEPLOYMENT.md), [workflow definitions](product/ROUTES.md) and [screen gallery](product/DESIGN.md). Maintainers should read the [runtime diagrams](design/enterprise-console.md), [decisions](product/DECISIONS.md), [measurement report](product/performance.md) and [reproduction procedure](EXTERNAL-REPRODUCTION.md#commercial-checkout). Reviewers can go directly to the [verification ledger](product/verification.md), [frozen matrix](product/ACCEPTANCE_MATRIX.md), [scorecard](QUALITY-SCORECARD.md), [external actions](RESIDUAL-WORK.md) and [review package](EXTERNAL-REPRODUCTION.md#independent-acceptance-package).
+
 To operate a retained local site use the [persistent deployment guide](PERSISTENT-DEPLOYMENT.md), [signing instructions](operator-signing.md), [recovery procedure](site-backup.md) and [measured results](evidence/persistent-site.md).
 
 Start with the [current candidate](RELEASE-CANDIDATE.md), [Enterprise requirements](ENTERPRISE_PRD.md), [traceability](ENTERPRISE-TRACEABILITY.md) and [residual register](RESIDUAL-WORK.md). Use the [console guide](design/enterprise-console.md), [runbook](OPERATIONS-RUNBOOK.md) and [reproduction instructions](EXTERNAL-REPRODUCTION.md) for the implemented system.

@@ -1,5 +1,34 @@
 # VERITY Enterprise local release decision
 
+## Commercial application and review branch
+
+Branch `codex/commercial-product` starts at published `eb001ec7a5958740f5b260e0be0432352d35ad1c`. Use [the measured run](product/verification.md) for the candidate, [site operation](PERSISTENT-DEPLOYMENT.md) for the installed rehearsal and [remaining decisions](RESIDUAL-WORK.md) for approval. No change in this branch has been published.
+
+| Item | Identity |
+|---|---|
+| Application and source archive revision | `a963029569ceab2876c5d3e03f8fcd8d977dca9e` |
+| Image ID | `sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433` |
+| Site configuration | `89f63627739f155520755a23fcf69dff6849a9af` |
+| Compatible rollback | `3630245de3f773c0ed251a48c5421bb66f04a205` |
+| Artifact ledger | `60092779693b05a0a30c587794bbd243c0355450` |
+| Browser qualification | `252e9f4b525129daa13114ffc1dbc94a3df9c3be` |
+| Integrated regression | `8cdbef8f0879e473892d05ec41bd96e1a2a9837b` |
+| Site and test evidence | `41e4983871a6cfac7c56b6a9b1fcf5adae2a2935` |
+| Supplier comparison | `7d32d9dfae7d472e10393aa095c2019aeed5d068` |
+| Supplier evidence | `95f0fac6ddda53e9bed6803580954a3f30be4395` |
+| Evidence consistency check | `b31c726347910050eba086d8dbc423d64fdd403f` |
+| Operator and reviewer instructions | `e717468d3c7e76f987936a3cdabda02c6ecf869c` and `3b6e51b15e04d0822679d0b15364f71534cfd1c0` |
+| Clean integrated build and 42-dimension assessment | `862a652551439ca2e85aaae8f00ec9417ba4c8e0` |
+| Package comparison, [clean evidence](product/evidence/a963029-clean.json) and [range audit](product/verification.md#handoff-audit) | `71c33e5df0398cd8ca9ea480cca291fa7a6c0e1c` |
+
+**LOCALLY_COMPLETE** for the frozen commercial engineering scope. This is a handoff for review. The [matrix](product/ACCEPTANCE_MATRIX.md) records 39 verified and two protected requirements. G2 and X1 through X4 remain open. No further local engineering run is required on this unchanged scope. A supplier change, new review finding or different release candidate requires reassessment of the affected evidence. Unconditional V29 acceptance and production deployment remain withheld.
+
+Use `git rev-parse HEAD` for the checked-out review tree. Only build or select the signed application by its full pinned source revision. Verify the [archive, package and component hashes](product/verification.md#what-ran). A subsequent documentation commit cannot become a new release image by implication. The retained sites are stopped. The operational evidence permits local rehearsal only.
+
+## Previous persistent candidate
+
+The historical statement below describes the earlier branch before solo publication. It is not the current publication decision.
+
 **Local persistent deployment verified. V29 and publication of this branch remain on hold.** Use the [operator procedure](PERSISTENT-DEPLOYMENT.md) and [measured results](evidence/persistent-site.md). The [published baseline](evidence/owner-9535cbb.md) has its own CI and repository controls. No hosted test or approval of the new profile is implied.
 
 | Persistent deployment | Exact scope |

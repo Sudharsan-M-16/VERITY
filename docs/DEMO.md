@@ -2,11 +2,28 @@
 
 ## Persistent walkthrough
 
+Use synthetic data only. [Start Larch, enrol the site certificate and sign in](PERSISTENT-DEPLOYMENT.md). The [recording](product/walkthrough.webm) and [chapters](product/evidence/walkthrough.json) show a 42.4 second tour on `c89f720`. The [current screenshot gallery](product/DESIGN.md) and [role matrix](product/ROUTES.md) cover `a963029` after the keyboard fix. If recording a live demonstration, begin after sign-in. Pause before changing accounts, exporting data or opening a private terminal.
+
+### A ten-minute case study
+
+**Problem.** A capture, a bank credit and a human resolution answer three separate questions. Establish what the processor collected, what reached the bank and what an operator decided. Do not infer a financial correction from a change in case status.
+
+1. **Auditor, minutes 0–2.** Open Overview and expand the balance definitions. Compare the 7 and 14 day daily tables with the cumulative balances. The [recorded screen](product/screens/overview-1440.png) includes several synthetic batches. The `product-demo` fixture ends on 14 December 2026. An empty later activity window is legitimate. Use a report with the exact cutoff returned by the original preview to compare historical values.
+2. **Minutes 2–4.** In Transactions, enter `TXN-` and choose Amount mismatch. Open `TXN-80405`. Locate the [₹250.00 difference](product/screens/payment-evidence-1440.png). Return to results, clear filters, open `TXN-80436` and follow its capture receipt to [the recorded journal](product/screens/journal-evidence-1440.png). Explain why debits and credits agree even when an order and capture differ. In Reconciliation, inspect the ambiguous payouts `STL-7418` and `STL-7431`. Missing observed net cannot be treated as zero.
+3. **Minutes 4–5.** In Settlements inspect [STL-7407](product/screens/split-settlement-1440.png). Locate both bank movements and a zero difference. Open Allocations to inspect ownership. In Investigations filter on `STL-` and Shortfalls. [STL-7410](product/screens/investigation-detail-1440.png) records −₹125.00. Identify the evidence version before discussing a resolution.
+4. **Minutes 5–7.** For a read-only tour, choose any case status and review `payment:TXN-80414` on Larch. For a deliberate training write, sign out and sign in as analyst. Use Open investigations, filter `payment:TXN-80405`, verify that it is open with no pending proposal, inspect the capture, add a note and choose Propose resolution. Explain the shortfall and explicitly request classification only. Sign out. A different reviewer opens Approvals, reads the original receipt and impact, then selects Review proposal, supplies a verdict and reason and chooses Record review. Confirm that the review appears in the case history. A conflict means the evidence changed. Reload and reassess. Do not submit again blindly. If the case is already handled, inspect its history or choose an untouched `TXN-80423` or `TXN-80433` with the same discrepancy. These are durable writes. The automated journey needs an untouched example too.
+5. **Minutes 7–9.** Return as auditor. Compare Receipt audit with Operator audit. In Reports run the report with no cutoff, copy the full returned instant, enter it again and rerun. Compare fingerprints and use Download CSV. Check the saved bytes with `Get-FileHash -Algorithm SHA256 -LiteralPath (Read-Host 'Downloaded CSV path')` before opening a spreadsheet. Preserve the original file. A later case classification leaves the earlier cutoff intact.
+6. **Minute 10.** Sign in as admin and open Operations. Check queue progress. Use the dashboard link and its separate login for service observations. Compare the last scrape with site health. Stop with `.\scripts\site.ps1 verity-larch stop`. On the next start run `audit -ProductRehearsal` through the same wrapper to compare the saved cutoff.
+
+### Check the isolated five-event example
+
 For the already installed rehearsal, use the [PowerShell startup and enrollment steps](PERSISTENT-DEPLOYMENT.md). Sign in as the auditor, find `site-smoke-pay` and `site-smoke-batch` and inspect the three source-linked journals. Expect a 100,000-paise capture, 2,000-paise fee and 98,000-paise settlement, with no remaining processor receivable for this batch. Run `smoke` again and require five existing receipts. Compare the saved report using `audit`. The whole site's balances include separate governance scenarios.
 
 For an additional deliberate worked example run `governance` once. It adds nine events. Trace its four-movement approval, competing decision, late evidence, allocation release, stale shortfall decision and linked compensation. Review the dashboard queues and stop the site with `stop` when finished. The procedure below uses separate disposable data.
 
 ## Walkthrough setup
+
+**Historical compatibility path** for `3630245` and its original navigation. Run separately from Larch. Use the persistent walkthrough above for the commercial application.
 
 Use a fresh Fedora WSL Bash session at the repository root. This example uses the checked-in portable PostgreSQL image and the loopback console on a single host. Leave this shell open. Prepare the images before presenting. If the application image already matches the revision, skip its build. Image IDs can differ across local builds. Compare the recorded ID to the one in use and retain the new build manifest.
 
@@ -107,6 +124,8 @@ In Payouts find the declaration receipt. In Allocations the analyst enters its U
 As analyst open Approval history using the same IDs. Provide a supporting receipt, current policy and reason to propose release. The reviewer looks up Release proposal using its new ID and payout reference, inspects the evidence and records the release reason. Look up the same ID after an interrupted response. Historical approval remains visible after release. Fresh eligible evidence can trigger automatic matching. The operator must transfer IDs between roles. No financial reversal is implied.
 
 ## Extended walkthrough on the local candidate
+
+This retained walkthrough uses the earlier release and its existing harnesses. Compare the [current run](product/verification.md) separately.
 
 Pre-stage the synthetic fixture and reserve separate roles. The automated harness stops each stack, so use the retained checks for a short presentation and the [manifest](RELEASE-CANDIDATE.md) for live reruns. Do not present independent fixtures as one continuous login session.
 

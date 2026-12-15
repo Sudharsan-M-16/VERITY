@@ -1,0 +1,187 @@
+{
+  "revision": "862a652551439ca2e85aaae8f00ec9417ba4c8e0",
+  "tree": "db72980434dd36fe598959324612c91f167028af",
+  "application": "a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+  "siteConfig": "89f63627739f155520755a23fcf69dff6849a9af",
+  "parent": "eb001ec7a5958740f5b260e0be0432352d35ad1c",
+  "method": "git clone --no-local --quiet --single-branch --branch codex/commercial-product . <fresh-directory>",
+  "environment": "Windows 11, FedoraLinux-42 WSL, Maven offline (-o) with retained dependency cache. Separate verified PostgreSQL image, 58960 and 10.111.115.0/24. No source overlay or retained site data in checkout.",
+  "checks": {
+    "evidence": {
+      "command": "python -B verify/product/check_evidence.py",
+      "exit": 0,
+      "elapsed": 0.11,
+      "sha256": "d7231c517acf2bb2770bf782e573f09a17483854d3cbdf0fa210dc39adc6670c",
+      "localLog": ".local/product/clean-862a652-proof/evidence.log",
+      "results": [
+        "a963029569ceab2876c5d3e03f8fcd8d977dca9e: 10 console files, 219 components, 56 screenshots, tour, tool lock and report identities agree"
+      ]
+    },
+    "routes": {
+      "command": "python -B -m verify.api_matrix",
+      "exit": 0,
+      "elapsed": 0.094,
+      "sha256": "5c26b9750950a0cdce34299ca0a98c8dff2c27009ba32d37d2ce047f5103ae13",
+      "localLog": ".local/product/clean-862a652-proof/routes.log",
+      "results": [
+        "Matched 63 HTTP operations"
+      ]
+    },
+    "py": {
+      "command": "python -B -m unittest discover -s verify -p test_*.py -v",
+      "exit": 0,
+      "elapsed": 3.469,
+      "sha256": "08a6f0efdd55f80a2598dbe388f13325b526b68da9005701d52c91654fcc9585",
+      "localLog": ".local/product/clean-862a652-proof/py.log",
+      "results": [
+        "Ran 117 tests in 3.153s",
+        "OK"
+      ]
+    },
+    "node": {
+      "command": "node --test verify/test-console-pagination.cjs verify/product/*.test.mjs",
+      "exit": 0,
+      "elapsed": 0.281,
+      "sha256": "7b96f575f957c1c6c108c526ccd6e6247de9bd9c3e626ce2e5ca9b9cde92a286",
+      "localLog": ".local/product/clean-862a652-proof/node.log",
+      "results": [
+        "ℹ tests 14",
+        "ℹ pass 14",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0"
+      ]
+    },
+    "financial": {
+      "command": "python -B -m verify.financial_reproduction",
+      "exit": 0,
+      "elapsed": 0.141,
+      "sha256": "b03c24220dd95cf5614131306c9faee090cca6e615e25876a62e0eaa8c12418b",
+      "localLog": ".local/product/clean-862a652-proof/financial.log",
+      "referenceDigest": "869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108"
+    },
+    "mutations": {
+      "command": "python -B -m verify.governance_mutations docs/evidence/2026-12-14-governance",
+      "exit": 0,
+      "elapsed": 0.078,
+      "sha256": "30f8d97ddc282b48ee62d3feac9d658a07e82bdd913c8a0154b380e0e21d3a16",
+      "localLog": ".local/product/clean-862a652-proof/mutations.log",
+      "results": [
+        "Both governance exports verified and 10 deliberate mutations rejected"
+      ]
+    },
+    "full": {
+      "command": "pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -DbPort 58960 -NetworkSubnet 10.111.115.0/24",
+      "exit": 0,
+      "elapsed": 144.265,
+      "sha256": "a87099f339ddc339dce695d4613830f4f527707206974a27fe9177931e6c9273",
+      "localLog": ".local/product/clean-862a652-proof/full.log",
+      "results": [
+        "[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0",
+        "[INFO] BUILD SUCCESS"
+      ]
+    },
+    "allocation": {
+      "command": "python -B verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json",
+      "exit": 0,
+      "elapsed": 0.094,
+      "sha256": "69cf85a25080ce0eabca28f4706106aeacffac4ed94e6d0f398a6aeb773c8867",
+      "localLog": ".local/product/clean-862a652-proof/allocation.log",
+      "results": [
+        "Verified unchanged release journals and ownership across three cutoffs"
+      ]
+    },
+    "reversal": {
+      "command": "python -B verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json",
+      "exit": 0,
+      "elapsed": 0.078,
+      "sha256": "e8271cde82b990acf6a368985cfa134e00084a08e41dd37ca375a174547fdafa",
+      "localLog": ".local/product/clean-862a652-proof/reversal.log",
+      "results": [
+        "Verified compensating lines and final ledger balances"
+      ]
+    },
+    "history": {
+      "command": "python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json",
+      "exit": 0,
+      "elapsed": 0.125,
+      "sha256": "962e4f299934accc226e52dc54feb64a2bdf09371bcad100bc43f351f360465c",
+      "localLog": ".local/product/clean-862a652-proof/history.log",
+      "results": [
+        "Verified two historical report snapshots and one raw-evidence run",
+        "Verified three scoped payout totals and the recovered window provenance"
+      ]
+    }
+  },
+  "preflight": {
+    "availableWindowsKiB": 8323476,
+    "freeWindowsBytes": 240944226304,
+    "availableWslMiB": 15030,
+    "freeWslGiB": 789,
+    "portConflicts": 0,
+    "subnetConflicts": 0,
+    "runningContainers": 0
+  },
+  "prdSha256": "b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378",
+  "initialPorcelain": "",
+  "finalPorcelain": "",
+  "unchangedSinceApplication": [
+    "src",
+    "pom.xml",
+    ".mvn",
+    "Dockerfile",
+    "specs"
+  ],
+  "reports": {
+    "java": {
+      "tests": 12,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "postgres": {
+      "tests": 47,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "tests": {
+    "javaUnit": 12,
+    "postgres": 47,
+    "python": 117,
+    "node": 14,
+    "total": 190,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fixtures": {
+    "allocation-reacquisition-fixture.json": "3811285634cd2151e5d45d805d0d3a22e920d7a19d3e68669428987a17744105",
+    "historical-integrity-fixture.json": "36017db011c2d22691af7bb7afa0fa39faa11d7be6f6043eb659e3bc7cf21d2d",
+    "historical-run-fixture.json": "b149de94b39dd07c364cc0026b22b893f323d09bb4a76f804e701495edfcf7c8",
+    "historical-window-fixture.json": "83c4f0dc845b34bf774429c00ee148f8ff1f81d2522a19a9cc4512c25b32fec4",
+    "shortfall-reversal-fixture.json": "1dca5c4a5164d50aa47db4077bd5316f39b7fa804c013af44124952f83cf1210"
+  },
+  "outputs": {
+    "verity-0.1.0-SNAPSHOT.jar": "b94b1656db39495e19b3fdf014f470733bb53148ee2dc92d0fc8effa9d5e3035"
+  },
+  "packageComparison": {
+    "image": "sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433",
+    "releaseJar": "081847355fd2e3a05a8abd33f7b0267cae4b718a509d7bbfa5184fcefe858d46",
+    "testJar": "b94b1656db39495e19b3fdf014f470733bb53148ee2dc92d0fc8effa9d5e3035",
+    "testEntries": 340,
+    "signedEntries": 340,
+    "onlyTest": 0,
+    "onlyRelease": 0,
+    "different": 0,
+    "equalEntries": 340,
+    "matchedLibraries": 79,
+    "matchedConsoleFiles": 10,
+    "differentEntries": [],
+    "entries_sha256": "4eca74acc064afa55e7c56f8173419b03db7f0eaa0ea9a0c92e90a09beca426a",
+    "scope": "Compared the locally built jar with /app/app.jar read from the stopped verity-larch-api-1 after inspecting the image ID. Each name and uncompressed SHA-256 matched. Archive container bytes differ. Only the enrolled image is a deployment target."
+  },
+  "status": "VERIFIED_LOCALLY"
+}

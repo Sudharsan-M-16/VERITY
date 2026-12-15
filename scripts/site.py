@@ -14,13 +14,13 @@ import sys
 import time
 from uuid import UUID
 
-from site_config import CURRENT, OLD, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
+from site_config import CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
 from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
 import site_backup
 
 ACTIONS = """
 preflight install validate start serve stop restart recreate health status logs evidence public
-plan rollback upgrade backup snapshot verify restore retention smoke audit check qualify
+plan rollback upgrade backup snapshot verify restore retention smoke product-demo audit check qualify
 history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill
 """.split()
 
@@ -170,9 +170,20 @@ def log_levels(lines):
     return levels
 
 
+def target(action, revision):
+    """Only adjacent tested application changes. No reverse schema operations."""
+    if action == 'upgrade':
+        return {LEGACY: OLD, OLD: CURRENT, CURRENT: CURRENT}[revision]
+    if action == 'rollback':
+        return {LEGACY: LEGACY, OLD: LEGACY, CURRENT: OLD}[revision]
+    raise ValueError('Unknown transition')
+
+
 def observe(runtime,action,cfg):
     if action=='plan':
         print(cfg,'supported',APPS)
+        for change in ('upgrade','rollback'):
+            print(change,target(change,cfg['revision']))
     elif action=='stop':
         runtime.disarm()
         runtime.stop()
@@ -203,6 +214,9 @@ def verify_site(runtime,action,value):
     if action=='smoke':
         from site_finance import run as financial_check
         print(json.dumps(financial_check(root,port,'smoke'),sort_keys=True))
+    elif action=='product-demo':
+        from site_finance import product_demo
+        print(json.dumps(product_demo(root,port),sort_keys=True))
     elif action=='governance':
         from site_governance import exercise
         exercise(root,port)
@@ -244,7 +258,7 @@ def execute(runtime,cfg,args):
             require(all((root/'secrets/tls'/name).read_bytes()==data for name,data in supplied.items()),
                     'Installed certificates differ. Use rotate-tls for a planned replacement.')
     if action in ('rollback','upgrade'):
-        revision = OLD if action=='rollback' else CURRENT
+        revision = target(action,cfg['revision'])
         require(value==revision,'Supply the full target revision from plan')
         cfg['revision']=revision
     bootstrap = not (root/'initialized').exists()
@@ -253,7 +267,7 @@ def execute(runtime,cfg,args):
     verify_release(cfg['revision'],spec)
     if not bootstrap:
         runtime.volumes(spec)
-    if action in ('check','qualify','audit','mark','history','smoke','rewrap','governance'):
+    if action in ('check','qualify','audit','mark','history','smoke','product-demo','rewrap','governance'):
         require(not bootstrap,'Start the site first')
         return verify_site(runtime,action,value)
     if action=='health':

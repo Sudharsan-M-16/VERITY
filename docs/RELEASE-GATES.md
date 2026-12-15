@@ -1,5 +1,20 @@
 # Release gates
 
+[Commercial evidence](product/verification.md) is separate from the original persistent profile. Independent human review, supplier outcomes and production authority remain [open](RESIDUAL-WORK.md).
+
+## Commercial application gate
+
+Use the [frozen acceptance conditions](product/ACCEPTANCE_MATRIX.md) and [command ledger](product/verification.md). Bind each result to the application, image, site configuration and verification checkout separately.
+
+1. In a fresh copy run the [portable and PostgreSQL procedures](EXTERNAL-REPRODUCTION.md#commercial-checkout). Confirm the master digest, 63 operations, test counts with no unexpected skips, independent fixture results and expected model counterexamples. Preserve test output before another run.
+2. Require artifact, archive, BOM and nested library identity with an explicitly enrolled key. Compare the font and static asset hashes. The rehearsal key is ineligible for production authorization.
+3. Use an isolated site for the [signed case](DEMO.md#persistent-walkthrough), browser journeys, role-specific decisions, exact receipt identities, cutoff fingerprints, layout, access and [performance checks](product/performance.md). Retain any failures and corrections. A simulated browser response establishes only the display path.
+4. Verify service health and continuity through restart, application interruption and both signed version steps. Treat changed schema, backup format, database image or recovery compatibility as a trigger for restoration drills. [Earlier paired restores](evidence/persistent-site.md) have only the unchanged scope documented in the [verification ledger](product/verification.md).
+5. Run `python -B verify/product/check_evidence.py` and `python -B -m verify.outgoing eb001ec7a5958740f5b260e0be0432352d35ad1c` on the clean branch while that is the reviewed publication base. A changed upstream revision requires a new comparison. An outgoing check confers no publication authority.
+6. Hold unconditional V29 pending [remaining decisions](RESIDUAL-WORK.md). Earlier deployments, supplier checks, solo publication and local signatures cannot provide external review or new hosted results.
+
+The persistent gate below describes the original full installation and maintenance cycle. Apply its affected checks on a change. Preserve all historical runs.
+
 ## Persistent deployment gate
 
 Start at [installation](PERSISTENT-DEPLOYMENT.md) with a previously unused name and address block and separate trusted artifacts. Require every command to return zero unless a rejection is the expected outcome. Use a private Linux directory for records. First verify that an empty enrollment cannot deploy the application and that missing mandatory material prevents startup in the new fixture. Do not alter credentials on a populated deployment for this check.

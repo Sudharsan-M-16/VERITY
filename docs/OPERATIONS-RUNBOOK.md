@@ -1,5 +1,28 @@
 # Local operations runbook
 
+## Commercial console triage
+
+Use the [site and browser procedure](PERSISTENT-DEPLOYMENT.md). The commercial rehearsal is **verity-larch**. Preserve Spruce, Orchid and all retained sites. In a terminal at the product root check the target before acting.
+
+```powershell
+.\scripts\site.ps1 verity-larch status
+.\scripts\site.ps1 verity-larch logs
+.\scripts\site.ps1 verity-larch evidence
+.\scripts\site.ps1 verity-larch health -ProductRehearsal
+```
+
+| Observation | Check and response |
+|---|---|
+| Site stopped | A health failure is expected while stopped. Verify the pinned image, trust store, storage, free ports and last maintenance outcome. Resume with `serve -ProductRehearsal` in the foreground. Never recreate a volume to fix a missing mount. |
+| No activity bars, balances still present | Check UTC window, dates of effective journals and posted cutoff. Compare the daily table. The retained product cohort ends on 14 December 2026. Later windows may be empty. |
+| Difference remains after classification | Compare matching reason, case version, operator review and actual journals. An approved classification alone cannot alter bank cash. |
+| Submission result unknown or evidence changed | Refresh the specific receipt, current proposal, decision history or run. Check audit references before attempting the operation again. A lost response does not undo a commit. |
+| Empty queue or broken scrape | Check snapshot readiness and scrape timestamps first. [The storage interruption](product/evidence/a963029-regression.json) kept the API scrape at 1 while the database snapshot became 0 and the counts became unavailable. Do not treat this as a drained queue. |
+| One API or the identity provider unavailable | Inspect each target and the site journal before recovery. [The peer rehearsal](product/evidence/a963029-site.json) served a pinned report on the primary. It did not move arbitrary traffic automatically. Recheck login, worker and rule status before resuming. |
+| Browser trust warning or stale enrolment | Stop sign-in. Compare the live site and the independently verified CA, profile and system time. Use the dedicated profile for the current CA. Do not accept an exception. |
+
+Record redacted status, action, revision, timing, effect and verification. Preserve failed results. Supplier review, external notification and escalation authority are separate from a green panel. The detailed procedures below apply to the named profile in each section.
+
 ## Persistent site incidents
 
 Use the [site controller](PERSISTENT-DEPLOYMENT.md) from the checked-out worktree. Start with `status`, `logs` and `evidence` for the **named** site. Use `health` for signed release, storage, identity and dashboard checks. The controller journal in the private site directory contains only the command name, outcome, times and target revision or retry members. Keep raw service logs private. `logs` examines the last 100 lines per service. It reports counts by severity, grouping PANIC with FATAL, WARNING with WARN and LOG with INFO. OTHER includes stack continuations and lines without a recognized severity. These are line counts, not incident counts. If a command returns busy, wait for the maintenance action or first `Ready` to finish before retrying. One-time missing migration tables during first Keycloak initialization and the worked stale shortfall rejection appeared as database errors on this host. Check the time and operation before interpreting counts. Repeated errors or failed readiness require investigation.

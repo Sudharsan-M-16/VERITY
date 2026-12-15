@@ -224,10 +224,17 @@ async function main() {
     await admin.page.getByRole("button", {name: "Administration", exact: true}).click();
     await admin.page.getByLabel("Identity provider subject").fill(subject);
     await admin.page.getByLabel("Role", {exact: true}).selectOption("AUDITOR");
+    const grantAction = admin.page.getByRole("button", {name: "Grant operator access"});
+    const confirmation = admin.page.getByRole("dialog");
+    await grantAction.click();
+    await confirmation.getByText(subject, {exact:true}).waitFor();
+    await confirmation.getByRole("button", {name:"Cancel"}).click();
+    await confirmation.waitFor({state:"hidden"});
+    await grantAction.click();
     const [grant] = await Promise.all([
       admin.page.waitForResponse(response =>
         response.request().method() === "POST" && new URL(response.url()).pathname === "/api/v1/admin/operators"),
-      admin.page.getByRole("button", {name: "Grant operator access"}).click()
+      confirmation.getByRole("button", {name: "Confirm grant"}).click()
     ]);
     assert.ok(grant.ok(), "Grant operator access returned HTTP " + grant.status());
     await admin.page.getByRole("cell", {name: subject, exact: true}).waitFor();
@@ -236,10 +243,12 @@ async function main() {
     const revokedBrowser = await login("ungranted", "AUDITOR");
     assert.equal((await audited.context.request.get(base + pay)).status(), 200);
     await admin.page.getByRole("button", {name: "Revoke access to " + subject}).click();
+    await confirmation.getByText(subject, {exact:true}).waitFor();
+    await confirmation.getByRole("button", {name:"Confirm revocation"}).click();
     await admin.page.getByRole("row").filter({hasText: subject}).getByRole("cell", {name: "Revoked"}).waitFor();
     assert.equal((await audited.context.request.get(base + pay, {maxRedirects: 0})).status(), 401);
     const deniedList = revokedBrowser.page.waitForResponse("**/api/v1/console/payments?*");
-    await revokedBrowser.page.getByRole("button", {name: "Payments", exact: true}).press("Enter");
+    await revokedBrowser.page.getByRole("button", {name: "Transactions", exact: true}).press("Enter");
     assert.equal((await deniedList).status(), 401);
     await revokedBrowser.page.getByText("Sign-in failed. Check the credentials.").waitFor();
     assert.equal(await revokedBrowser.page.getByRole("table", {name: "Payment results"}).count(), 0);

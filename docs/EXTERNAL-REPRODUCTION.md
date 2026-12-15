@@ -1,8 +1,133 @@
 # Reproduce the scoped local candidate
 
+## Commercial checkout
+
+Start with an authorized **full** local checkout of `codex/commercial-product`. The published baseline `eb001ec7a5958740f5b260e0be0432352d35ad1c` does not contain these changes. Obtain the exact review commit and previously enrolled public trust material through the owner, separately. Compare it with the [decision and candidate record](RELEASE-CANDIDATE.md). Use a clean copy, dedicated synthetic tenant and one service fixture at a time. Never use retained owner data or sites for a new experiment.
+
+### Portable reproduction
+
+Use Windows PowerShell 7, Git, Python 3.12 or newer and Node 22 with the native test runner. These checks need no browser, Docker or service account. Check exit codes after each command. Stop at a failure. The fresh directory preserves existing reports.
+
+```powershell
+$source = (Get-Location).Path
+$expected = (git rev-parse HEAD).Trim()
+$copy = Join-Path $env:TEMP ("verity-review-" + [guid]::NewGuid().ToString("N"))
+git clone --no-local --quiet --single-branch --branch codex/commercial-product $source $copy
+if ($LASTEXITCODE) { throw 'Clone failed' }
+Set-Location -LiteralPath $copy
+if ((git rev-parse HEAD).Trim() -ne $expected -or (git status --porcelain)) { throw 'Wrong tree' }
+Get-FileHash docs/MASTER_PRD.md -Algorithm SHA256
+python -B verify/product/check_evidence.py
+python -B -m verify.api_matrix
+python -B -m unittest discover -s verify -p "test_*.py"
+node --test verify/test-console-pagination.cjs verify/product/*.test.mjs
+python -B -m verify.financial_reproduction
+python -B -m verify.governance_mutations docs/evidence/2026-12-14-governance
+git status --short
+```
+
+Compare the PRD digest with `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Expect 56 gallery files, 63 routes, 117 Python tests, 14 Node tests, the [archived financial digest](#offline-financial-check) and ten rejected governance mutations. The digest belongs to that earlier fixture only. The comparison reads checked-in files. It cannot verify the signature on a separately supplied image.
+
+### PostgreSQL and application reproduction
+
+Use the [resource check](#environment-and-resource-check), Java 21, the Maven wrapper and a working local Docker Compose engine inside FedoraLinux-42. Confirm the [image set](../scripts/site_config.py) locally. The [command ledger](product/evidence/a963029-regression.json) stores actual parameters for `full`, `basic-qa`, `business-qa`, `staging-qa` and `tlc-qa`. Use fresh subnets and ports after checking both Windows and Fedora. The historical coordinates in that ledger may still belong to stopped fixtures. Do not reuse a Docker project or run two stacks together.
+
+```powershell
+$db = 'sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97'
+pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage $db -DbPort 58960 -NetworkSubnet 10.111.208.0/24
+python -B verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
+python -B verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+python -B verify/product/check_evidence.py --built-jar target/verity-0.1.0-SNAPSHOT.jar
+git status --short
+```
+
+The example block and port must be free. The retained clean test used block 115. The example uses another block to avoid that network. Always check the local network inventory first. With the verified Maven cache the local run used `$env:MAVEN_ARGS='-o'`. A clean source checkout can still depend on an installed toolchain and a preloaded dependency cache. Expect 12 unit and 47 integration passes with no skips and 340 matching JAR payload files on the recorded toolchain. A Maven build without the integration database does not meet this gate. Review both XML report directories under `target`. For the [formal negative controls](#formal-negative-controls) use the pinned TLC runner. A failed counterexample assertion is a gate failure even when the intact model exits successfully.
+
+### Live product journey
+
+Use a new site as in [installation](PERSISTENT-DEPLOYMENT.md#install-another-local-site). Verify the precise signed image and the tenant before continuing. Keep the foreground supervisor open. The following Fedora commands assume the example `verity-office` on its unused coordinates, the verified site trust store and [development-only browser tools](product/REFERENCES.md). Chromium is expected at `/usr/bin/chromium-browser`. The qualification drill exercises a synthetic grant and managed keys. Governance adds nine source events. The journey writes a note and a reviewed proposal. Use an untouched case on a newly seeded fixture. Do not run it against the owner’s reference sites.
+
+```bash
+set -eu
+site=verity-office
+rev=a963029569ceab2876c5d3e03f8fcd8d977dca9e
+python3 scripts/site.py "$site" health
+python3 scripts/site.py "$site" smoke
+python3 scripts/site.py "$site" qualify
+python3 scripts/site.py "$site" audit
+python3 scripts/site.py "$site" governance
+python3 scripts/site.py "$site" product-demo
+umask 077
+mkdir -p .local/product
+out=$(mktemp -d .local/product/review-XXXXXXXX)
+node verify/product/performance.cjs "$site" "$out/timing.json" "$rev"
+python3 -B verify/product/read_lab.py "$site" "$rev" "$out/reads.json"
+PRODUCT_REVIEW=TXN-80414 node verify/product/journey.cjs "$site" "$out/journey" "$rev"
+node verify/product/lighthouse.cjs "$site" "$out/accessibility.json" "$rev"
+python3 scripts/site.py "$site" audit
+python3 scripts/site.py "$site" stop
+```
+
+Expect 186 verified replays, 13 browser flows, 149 layout checks, 83 axe observations and seven Lighthouse snapshots on the recorded tooling. Check issuer and CA selection if sign-in fails. Preserve the new directory on failure. Inspect case history before repeating a write. Compare exact financial amounts and decision effects rather than timestamped screenshots. A new site has different keys, report cutoffs and receipt IDs. See [lab methods](product/performance.md) for separate query and capacity checks. Commands that start services, change decisions or interrupt an instance require the appropriate isolated target and a maintenance window.
+
+## Independent acceptance package
+
+**No independent sign-off is included.** The owner describes the earlier main merge as a solo publication. Hosted success and local signing are scoped evidence. Neither supplies a second reviewer. Record conflicts of interest and require a reviewer with the corresponding authority for each decision.
+
+| Reviewer | Start here | Task and expected evidence |
+|---|---|---|
+| Engineering and architecture | [System and process diagrams](design/enterprise-console.md), [decisions](product/DECISIONS.md), [API matrix](API-COVERAGE.md), [measurements](product/performance.md) | Reproduce from the exact source. Explain receipt versus completion, concurrent ownership and latest decision ordering. Compare the plan cost and page boundaries. Attach the clean tree, runtime identities, counts, timings and any deviations. |
+| Financial accounting | [Worked journal](LEARNING.md), [accounting policy](adr/0008-confirmed-payout-shortfall.md), [signed outcomes](product/evidence/a963029-site.json), [historical report semantics](design/integrity-reporting.md) | Compute expected lines before running. Trace 100,000 paise capture, 2,000 fee and 98,000 bank. Find 27 matched of 36 in the additional batch. Explain why an ambiguous candidate cannot own cash. Check a ten-paise adjustment, linked opposite entry, separate authorization and unchanged earlier CSV. Report disagreement per receipt and account. |
+| Security and supplier review | [Trust boundaries](design/security-and-boundaries.md), [identity lifecycle](design/enterprise-oidc.md), [signer custody](operator-signing.md), [BOM](product/evidence/a963029-bom.json), [asset hashes](product/evidence/a963029-assets.json), [supplier limitations](product/REFERENCES.md) | Review the role map, approval separation, retained identity observations, exact artifact claims and every supplier hold. Record applicability, affected version, owner, action and independent risk decision. An unavailable assessment stays open. |
+| Accessibility and usability | [Task script](DEMO.md), [layout gallery and automation limits](product/DESIGN.md), [open manual items](product/evidence/a963029-accessibility.json) | Run the participant worksheet below. Cover a financial reader, analyst, reviewer and admin. State device and access needs with consent. Separate keyboard, screen-reader and sighted task evidence. |
+| Independent infrastructure operator | [Paired recovery](site-backup.md), [earlier restore evidence](evidence/persistent-site.md), [operations guide](OPERATIONS-RUNBOOK.md) | Use a second physical host and the procedure below. Record isolation, queue, every missing acknowledged ID, restored data and monitoring coverage. Distinguish a stopped drill from actual resumption of service. |
+| Release approver and trust custodian | [Release gates](RELEASE-GATES.md), [operator signatures](operator-signing.md), [external actions](RESIDUAL-WORK.md) | Identify the exact signed revision and artifact. Verify effective protection, approved branch, distinct approver and no self-approval. Check independently controlled signing, CA, key recovery, backup custody and policy decisions. Do not proceed on self-enrolment alone. |
+| Production approving authority | [Residual work](RESIDUAL-WORK.md), [claims](CLAIMS.md), [scorecard](QUALITY-SCORECARD.md) | Review remaining risk, intended data, operational staffing, availability and recovery objectives, observation evidence, incident delivery and organizational or regulatory decisions. Withhold authorization while required evidence is absent. |
+
+### Participant and reviewer worksheet
+
+Use a newly seeded isolated site and fresh users or synthetic fixtures, with consent. Keep participant identities and private data outside the repository. Read the problem aloud, without naming the target button. Ask the participant to explain the result and any uncertainty.
+
+1. Find the capture disagreement for `TXN-80405`, then return without losing filters. Check keyboard focus and announced result count or result heading.
+2. Identify the two movements in `STL-7407` and explain why a missing amount on `STL-7418` cannot be zero. Verify that the same facts can be read without inspecting chart colors.
+3. Distinguish the maker from the reviewer. Inspect the evidence before deciding. Explain how to recover after a stale review without submitting a second decision. Only make a durable training write in the designated exercise.
+4. Locate a source journal and export a fixed-time report. Compare the downloaded bytes. Explain how unavailable service data differs from a true empty queue.
+5. Repeat representative tasks keyboard-only, with a screen reader, at 400% zoom on a 1280 CSS px-wide desktop and at phone width. Observe focus order, dialog exit and return, scroll bounds, reflow, names, contrast, announcements and errors. Identify differences from the automated 320 px viewport. Include the provider screens in a human review.
+
+Record one row per task, including failures. A successful task requires the intended record, correct explanation and no unintended write. Count hints separately. Do not average away a blocking step.
+
+| Reviewer code, role, date | Exact revision, site and environment | Task and expected result | Observed result, time, errors and hints | Redacted evidence | Severity, owner, retest and verdict |
+|---|---|---|---|---|---|
+| To be recorded | Browser, viewport, input and assistive technology | Predeclare before trial | Include partial and abandoned tasks | Artifact ID and digest | Open until independently decided |
+
+### Second-host paired recovery exercise
+
+**External environment required.** Agree on a maintenance window, permitted data, recovery point, service target and isolation owner. Use two independent physical hosts. The command example uses the synthetic `verity-office` site on port 58820 and a previously unused `10.111.207.0/24`. Replace all three with approved values. An overlapping network or a busy port is a stop condition. This paired drill is separate from the [WAL and timeline exercise](#enterprise-recovery-and-bank-evidence-worksheet).
+
+1. On A, follow [paired recovery](site-backup.md). Confirm no backlog, create the fixed report, record the last acknowledged IDs and amounts, take a quiescent `backup`, verify its ID and stop the named source. Preserve it. The isolation owner records positive writer fencing before any target may accept a write. A shutdown command alone is insufficient evidence of fencing.
+2. On B provide an isolated full checkout, a private Linux directory at the same relative site path and the approved matching images. Have custodians supply the verified backup set under `backups/ID`, matching `site.json` and `compose.json` metadata, independently protected backup authentication key and current public signer records by approved private channels. Preserve private ownership, 0700 directories and 0600 key permissions. Check the metadata against the source record and confirm that no containers with the source project name exist on B. Do not initialize a new site over this directory. Never transfer a private release signing key. Do not enable an original writer here.
+3. Record the start of the declared outage. In Fedora on B run the following from the checkout. Use the site operator’s verified trust store and replace the example addresses as a unit. Capture exit codes and redacted results under separate review custody.
+
+```bash
+set -eu
+site=verity-office
+python3 scripts/site.py "$site" preflight
+read -r -p 'Verified backup ID: ' id
+python3 scripts/site.py "$site" verify "$id"
+python3 scripts/site.py "$site" restore "$id" --identity --posting-port 58820 --restore-subnet 10.111.207.0/24
+```
+
+4. Inspect the fresh `verity-recovery-*/result.json` under the site directory. Require equality for every source table manifest on both databases before new writes, all invariant rows zero, a fresh five-receipt posting, an authorized synthetic login and exact earlier cutoff digest, then stopped target containers. Compare missing or duplicate acknowledged IDs individually. Report data-loss interval against the chosen recovery point and elapsed time to each check. The target stops at the end. Do not report continuous availability or a return to service from this drill.
+5. Handle monitoring separately. The paired archive has no Prometheus or Grafana volumes. On a separately approved isolated installation, verify provisioned dashboards, fresh scrapes, rule evaluation and a supervised alert test. Record whether protected monitoring history was separately available and restored. Without that evidence mark historical monitoring recovery open. Keep writer ownership with the designated authority. Resumption, cutover and production incident delivery require their own decisions.
+
+## Historical reproduction paths
+
+The following persistent and integrated commands refer to earlier commits and their test counts. They are kept to explain the archived results. Use the commercial checkout instructions above for this branch.
+
 ## Reproduce the persistent profile
 
-For this branch use the [operator guide](PERSISTENT-DEPLOYMENT.md), [acceptance sequence](RELEASE-GATES.md#persistent-deployment-gate) and [expected observations](evidence/persistent-site.md). The named sites in the report are retained. Choose new ports, project and subnets. Obtain the approved offline images and independently verify issuer enrollment and image IDs. A Git checkout alone does not include any site's secrets or a trusted signing identity.
+For the earlier deployment see the [operator guide](PERSISTENT-DEPLOYMENT.md), [acceptance sequence](RELEASE-GATES.md#persistent-deployment-gate) and [expected observations](evidence/persistent-site.md). The named sites in the report are retained. Choose new ports, project and subnets. Obtain the approved offline images and independently verify issuer enrollment and image IDs. A Git checkout alone does not include any site's secrets or a trusted signing identity.
 
 Have a reviewer record their own full Git SHA, host versions, image hashes, backup manifest hash, restoration table counts, original receipt fingerprint, held report cutoff, actual CSV hash and pass or failure at each step. Expect identity values and exact timestamps to vary by site. Compare before and after **within** the same fixture. Keep authentication secrets, raw logs and dumps private. Report each observation independently of the [owner record](evidence/owner-9535cbb.md). The prior GitHub CI run covers the published tree only.
 
@@ -19,7 +144,7 @@ python -B -m verify.api_matrix
 python -B -m verify.governance_mutations docs/evidence/2026-12-14-governance
 ```
 
-On this branch expect 114 Python and six Node passes, 63 matched operations and ten rejected mutations. For the full Maven run below omit `-FinancialFixturesOnly` and expect 12 unit and 45 integration passes. Supply the pinned TLC JAR and run `pwsh -NoProfile -File scripts/check-models.ps1` for six model and six counterexample checks.
+On that archived checkout expect 114 Python and six Node passes, 63 matched operations and ten rejected mutations. For the full Maven run below omit `-FinancialFixturesOnly` and expect 12 unit and 45 integration passes. Supply the pinned TLC JAR and run `pwsh -NoProfile -File scripts/check-models.ps1` for six model and six counterexample checks.
 
 After building the release and service pair, use the recorded `results.*.cmd` entries in [local results](evidence/3630245-local.json) for the two console modes, business trial and provenance check. Prefix each with `pwsh -NoProfile -File`. Verify image IDs first and allocate unused ports and subnets. Run one stack at a time. The clean pressure run requires the seed-52 dominant source and the command in [pressure_command.cmd](evidence/3630245-recovery.json). From Fedora WSL run `python3 -m bench.tenant_evidence .local/PROJECT-workload .local/enterprise-dominant-1k` with PROJECT replaced by the printed project name. If any collector rejects the run, preserve that directory and rerun on a clean tree.
 
@@ -256,6 +381,6 @@ Build the 59b7160 rollback image too before running the recovery command from th
 
 ### Audit the unpublished range
 
-Start in a clean checkout. Compare `git remote get-url verity` with https://github.com/Sudharsan-M-16/VERITY.git and `git ls-remote verity refs/heads/main` with the approved baseline. Run `python -m verify.outgoing 9535cbb582b8d3bba8c9a818fcb6e25d89958be6` while that remains the published SHA. A changed base requires renewed ancestry and range review. This checks every included Git tree for the patterns and structural limits in verify/release_tree.py plus relative inline Markdown file targets in the checkout. It does not check external URLs, fragments, commit messages or all personal data. Privately review findings by tree position. Never publish flagged material.
+Start in a clean checkout. Compare `git remote get-url verity` with https://github.com/Sudharsan-M-16/VERITY.git and `git ls-remote verity refs/heads/main` with the approved baseline. Run `python -B -m verify.outgoing eb001ec7a5958740f5b260e0be0432352d35ad1c` while that remains the published SHA. A changed base requires renewed ancestry and range review. This checks every included Git tree for the patterns and structural limits in verify/release_tree.py plus relative inline Markdown file targets in the checkout. It does not check external URLs, fragments, commit messages or all personal data. Privately review findings by tree position. Never publish flagged material.
 
 Reproduce the [rebuilt application](RELEASE-CANDIDATE.md#v29-decision-for-build-c562bde) from a checkout containing the later test harness. Verify its metadata against [the BOM](evidence/c562bde-bom.json) and preserve outputs separately. References to 5debe80 elsewhere describe the earlier controls.

@@ -1,18 +1,21 @@
 # Persistent VERITY on Windows and Fedora WSL
 
-This profile keeps synthetic INR, identity and monitoring data on one host. Use it for local qualification and operator training. The [measured run](evidence/persistent-site.md) covers the two pinned application versions. [Release approval](RESIDUAL-WORK.md) remains open. The [disposable staging harness](design/enterprise-staging.md) has a separate lifecycle and does not own any of these volumes.
+This profile keeps synthetic INR, identity and monitoring data on one host. Use it for local qualification and operator training. The [commercial run](product/verification.md) covers the transition between `3630245` and `a963029`. The [original deployment evidence](evidence/persistent-site.md) describes the previous pair and infrastructure. The commercial checkout is separate. Do not use it to modify Spruce or Orchid. [Release approval](RESIDUAL-WORK.md) remains open. The [disposable staging harness](design/enterprise-staging.md) has a separate lifecycle and does not own any of these volumes.
 
 ## On the qualified host
 
-The branch `codex/persistent` has its own worktree. Use the same Windows account and FedoraLinux-42 user. `verity-spruce` is already installed. It holds the worked financial examples. Leave other projects stopped. The explicit `-Rehearsal` option selects the existing operator-enrolled **test** public identity. It cannot approve a release. Without that flag, provide the separate [operator trust store](operator-signing.md). No command enrolls a signer implicitly.
+Use this section only for the existing local **Larch** rehearsal. For a fresh host start with [installation](#install-another-local-site). The source checkout alone does not include the approved images, enrolment records, private state or identities.
+
+The branch `codex/commercial-product` has its own worktree. Use the same Windows account and FedoraLinux-42 user. `verity-larch` is already installed. It holds the worked financial examples. Keep the existing volumes. Leave other projects stopped. Check the site name, disk space and running containers before starting. No install, rotation or data generation is needed for ordinary use. The explicit `-ProductRehearsal` option selects the existing operator-enrolled **test** public identity. It cannot approve a release. Without that flag, provide the separate [operator trust store](operator-signing.md). No command enrolls a signer implicitly.
 
 In a PowerShell terminal run the following. Installation is also a repeatable check of an existing matching site.
 
 ```powershell
-Set-Location "$HOME\VERITY-persistent"
-.\scripts\site.ps1 verity-spruce preflight
-.\scripts\site.ps1 verity-spruce install -Port 58760 -Subnet 70 -Rehearsal
-.\scripts\site.ps1 verity-spruce serve -Rehearsal
+Set-Location "$HOME\VERITY-product"
+.\scripts\site.ps1 verity-larch preflight
+.\scripts\site.ps1 verity-larch status
+.\scripts\site.ps1 verity-larch validate -ProductRehearsal
+.\scripts\site.ps1 verity-larch serve -ProductRehearsal
 ```
 
 Keep that terminal open until you stop the site. Wait for `Ready`. Initial database setup, realm import, removal of the bootstrap mounts and the first Prometheus scrapes take time. A stopped migration container with exit code zero is normal. A running container alone is insufficient evidence of readiness.
@@ -20,10 +23,10 @@ Keep that terminal open until you stop the site. Wait for `Ready`. Initial datab
 In another PowerShell terminal use the same directory.
 
 ```powershell
-Set-Location "$HOME\VERITY-persistent"
-.\scripts\site.ps1 verity-spruce health -Rehearsal
-.\scripts\site.ps1 verity-spruce links
-.\scripts\site.ps1 verity-spruce browser-setup
+Set-Location "$HOME\VERITY-product"
+.\scripts\site.ps1 verity-larch health -ProductRehearsal
+.\scripts\site.ps1 verity-larch links
+.\scripts\site.ps1 verity-larch browser-setup
 ```
 
 ### Browser trust and login
@@ -31,15 +34,15 @@ Set-Location "$HOME\VERITY-persistent"
 `links` prints two loopback addresses and writes **only the public CA** under the per-user VERITY directory. The directory name is the SHA-256 of the DER certificate. Confirm the fingerprint against the operator's original CA before import. `browser-setup` opens a dedicated Firefox profile for that site and CA. In Privacy & Security, open Certificates, View Certificates, Authorities and Import. Select the printed `site-ca.crt`, allow it to identify websites and close that Firefox window. Do this once per local root. Keep that profile exclusively for this site. Neither the script nor the test modifies Windows trust. Never continue past a certificate warning.
 
 ```powershell
-.\scripts\site.ps1 verity-spruce open
+.\scripts\site.ps1 verity-larch open
 ```
 
-The [console](https://127.0.0.1:58760/console/index.html) and [operations dashboard](https://127.0.0.1:58763/d/verity-operations) open in the dedicated profile. If that profile is already open, follow the links there. The launcher expects Firefox in Program Files. Other browser installations require the equivalent isolated profile and certificate import. Use the primary API for login. The peer on 58761 shares a session after login. The identity issuer uses 58762. The URLs are specific to this site.
+The console at `https://127.0.0.1:58940/console/index.html` and operations dashboard at `https://127.0.0.1:58943/d/verity-operations` open in the dedicated profile. If that profile is already open, follow the links there. The launcher expects Firefox in Program Files. Other browser installations require the equivalent isolated profile and certificate import. Use the primary API for login. The peer on 58941 shares a session after login. The identity issuer uses 58942. The URLs are specific to this site.
 
 Open Fedora with `wsl.exe -d FedoraLinux-42`. On a private terminal outside transcription or screen sharing, inspect just the needed local enrollment file. Do not paste its contents into chat, tickets or evidence.
 
 ```bash
-cd "$HOME/.local/share/verity-sites/verity-spruce/secrets"
+cd "$HOME/.local/share/verity-sites/verity-larch/secrets"
 less enrollment/operator-auditor
 ```
 
@@ -47,45 +50,59 @@ Use the named synthetic user and initial password. Enter the setup key in a loca
 
 Both fixture factors are recoverable by the Linux site owner to support automated checks. They demonstrate the flow only. Never use these identities, the local CA or the rehearsal signer for real staff or funds. Before any separately authorized organizational operation, replace bootstrap administration with named administrators, enroll factors with their holders, control recovery custody and reassess the trust boundaries. The local regression uses the synthetic credentials in the original site directory.
 
+### First financial walkthrough
+
+Larch already contains synthetic records. Start with the [guided demonstration](DEMO.md). For a new site run these in order, substituting its name and trust option. On the retained Larch fixture these commands check existing receipt identities.
+
+```powershell
+.\scripts\site.ps1 verity-larch smoke -ProductRehearsal
+.\scripts\site.ps1 verity-larch audit -ProductRehearsal
+.\scripts\site.ps1 verity-larch product-demo -ProductRehearsal
+```
+
+The sample batch covers 36 transactions and 36 settlements. Look for 186 completed events, 186 verified replays and eight zero results. A repeat does not remove operator decisions. Use the separate governance drill only if you want new cases.
+
 ## Daily operation
 
 Run each PowerShell command in the worktree. The plain `start` action returns after readiness. Use `serve` for WSL to prevent inactivity from ending the Linux session. Control the site through the wrapper, including shutdown. Use one foreground terminal per site. Never stop an individual member behind the supervisor during planned maintenance. Closing a window alone does not perform a database shutdown.
 
 ```powershell
-.\scripts\site.ps1 verity-spruce status
-.\scripts\site.ps1 verity-spruce logs
-.\scripts\site.ps1 verity-spruce smoke -Rehearsal
-.\scripts\site.ps1 verity-spruce audit -Rehearsal
-.\scripts\site.ps1 verity-spruce snapshot -Rehearsal
-.\scripts\site.ps1 verity-spruce retention
-.\scripts\site.ps1 verity-spruce verify BACKUP_ID
-.\scripts\site.ps1 verity-spruce stop
+.\scripts\site.ps1 verity-larch status
+.\scripts\site.ps1 verity-larch logs
+.\scripts\site.ps1 verity-larch smoke -ProductRehearsal
+.\scripts\site.ps1 verity-larch audit -ProductRehearsal
+.\scripts\site.ps1 verity-larch snapshot -ProductRehearsal
+.\scripts\site.ps1 verity-larch retention
+.\scripts\site.ps1 verity-larch verify BACKUP_ID
+.\scripts\site.ps1 verity-larch stop
 ```
 
-Substitute the 32-character ID printed by `snapshot`. A snapshot interrupts admission, stops all writers, verifies both dumps and resumes only after success. If it fails, inspect `status` before deciding to restart. Do not run a snapshot concurrently with a foreground login or posting. For a quiescent backup without automatic resumption use `backup`. Next day run `serve -Rehearsal` again. For a planned in-place restart while the first terminal is open run `.\scripts\site.ps1 verity-spruce restart -Rehearsal`. No command prunes or expires stored data.
+Run the backup lines individually in a maintenance window. Substitute the 32-character ID printed by `snapshot`. A snapshot interrupts admission, stops all writers, verifies both dumps and resumes only after success. If it fails, inspect `status` before deciding to restart. Do not run a snapshot concurrently with a foreground login or posting. For a quiescent backup without automatic resumption use `backup`. Next day run `serve -ProductRehearsal` again. For a planned in-place restart while the first terminal is open run `.\scripts\site.ps1 verity-larch restart -ProductRehearsal`. No command prunes or expires stored data.
 
 `smoke` uses five stable synthetic inputs. Expect two matched decisions, three journals, INR 980 in bank cash, INR 20 in fees and zero processor receivable. It replays each receipt immediately. A repeat on this host reports `new=0`. In the console inspect `site-smoke-pay` and `site-smoke-batch`, their evidence and ledger entries. The auditor can view and export the integrity report. `audit` stores the first report and compares subsequent JSON and CSV at that exact cutoff. Run the smoke before creating this reference.
 
-For an additional worked scenario run `.\scripts\site.ps1 verity-spruce governance -Rehearsal`. **Each invocation adds nine synthetic receipts.** It uses signed admission, separate analyst and reviewer decisions, late evidence, split allocation and release, a ten-paise shortfall and a linked reversal. Inspect the printed payout references. `qualify` also writes durable administrative evidence, using a fresh synthetic grant and a temporary pair of managed producer keys. Both are retired when the check succeeds. These are deliberate drills, never part of ordinary startup.
+For an additional worked scenario run `.\scripts\site.ps1 verity-larch governance -ProductRehearsal`. **Each invocation adds nine synthetic receipts.** It uses signed admission, separate analyst and reviewer decisions, late evidence, split allocation and release, a ten-paise shortfall and a linked reversal. Inspect the printed payout references. `qualify` also writes durable administrative evidence, using a fresh synthetic grant and a temporary pair of managed producer keys. Both are retired when the check succeeds. These are deliberate drills, never part of ordinary startup.
 
 ### Optional browser qualification
 
-This separate regression uses Fedora Firefox, Node 22 with WebSocket support, a checked site with the standard synthetic accounts and a **dedicated** Firefox trust database. Run it after `smoke`, when the original examples are on the first page. Do not use a personal profile. Close the dedicated profile after importing the verified public CA. Use the full Linux path of that profile's `cert9.db`. For an isolated Linux profile with a graphical session, run `profile=$(mktemp -d)` then `firefox -no-remote -profile "$profile" about:preferences#privacy`. Import only this site's CA under Authorities as above.
+This separate regression uses Fedora Firefox, Node 22 with WebSocket support, a checked site with the standard synthetic accounts and a **dedicated** Firefox trust database. Run it after `smoke`, when the smoke examples are present. Do not use a personal profile. Close the dedicated profile after importing the verified public CA. Use the full Linux path of that profile's `cert9.db`. For an isolated Linux profile with a graphical session, run `profile=$(mktemp -d)` then `firefox -no-remote -profile "$profile" about:preferences#privacy`. Import only this site's CA under Authorities as above.
 
 ```bash
-export VERITY_TRUST_STORE="$HOME/.local/share/verity-rehearsal-9535cbb"
-node verify/site-browser.cjs verity-spruce "$profile/cert9.db"
+export VERITY_TRUST_STORE="$HOME/.local/share/verity-product-a963029"
+node verify/site-browser.cjs verity-larch "$profile/cert9.db"
 ```
 
-The test copies only the trust database to a new private profile, runs the real auditor and dashboard flow, and requires 13 observations. It never accepts an invalid certificate. Reserve the site for this run, avoid concurrent actor logins and keep the entire generated profile private. The result contains step names only. An independently managed install uses its own enrollment directory and site name. See [Mozilla's local automation boundary](https://firefox-source-docs.mozilla.org/remote/Security.html).
+The test copies only the trust database to a new private profile, runs the real auditor and dashboard flow, and reported 15 observations on the product site. It never accepts an invalid certificate. Reserve the site for this run, avoid concurrent actor logins and keep the entire generated profile private. The result contains step names only. An independently managed install uses its own enrollment directory and site name. See [Mozilla's local automation boundary](https://firefox-source-docs.mozilla.org/remote/Security.html).
 
 ## Install another local site
+
+The Larch installation used `.\scripts\site.ps1 verity-larch install -Port 58940 -Subnet 120 -ProductRehearsal`. Repeating this with identical coordinates checked the retained site. Never assign these coordinates to a second deployment. The earlier `-Rehearsal` flag selects a different trust store. Do not mix the flags.
 
 Use an isolated checkout and a trusted local Unix Docker socket inside Fedora. On this host the verified tools were Windows PowerShell 5.1, FedoraLinux-42, Python 3.13, Docker 29.5.3, Compose 5.1.4, Git and OpenSSH. Java, OpenSSL and keytool for the service runtime and certificate helper come from the image. No proxy, extra database engine, host port for PostgreSQL or public listener is needed. The test uses linux/amd64. Windows PowerShell 7, Java 21 and the existing Maven cache are needed for the separate [developer regression](EXTERNAL-REPRODUCTION.md).
 
 1. Use a **full** Git checkout containing the source commits. The controller verifies the build archive from Git each time. Confirm Docker, available disk and WSL memory, Windows headroom and existing services with `preflight`. Verify the four consecutive loopback ports and four private /24 networks are available, including Windows and VPN routes. The `-Subnet` number N selects `10.111.N.0/24` through N+3. Use one heavy stack at a time. At first install Spruce had about 5.5 GiB Windows memory available, 142.5 GiB free on C and 14,752 MiB available inside WSL. These are observations. Reserve separate headroom for database growth, WAL, archives and restore volumes. The long-running service ceilings total 6 GiB. Migration, WSL and Docker need additional overhead.
-2. Check the exact [local image pins](evidence/persistent-site.md) and [operator signing guide](operator-signing.md). On a replacement host securely transfer the approved image set with authorized offline Docker save/load and validate the images before use. Keep the image IDs, archive and signer records. Do not distribute private site files with source or image archives. If a rebuilt image differs, qualify and sign it separately before changing the allowlist. Neither a mutable tag nor a freshly generated key is an installation credential. The local rehearsal store and images are outside Git.
-3. Run `install` once with a new name, base port and network block. Repeat the same coordinates to validate. For an independent installation omit `-Rehearsal` and enroll trusted public keys separately. In Fedora from the repository root the equivalent commands are as follows.
+2. Check the exact [application and service pins](../scripts/site_config.py) and [operator signing guide](operator-signing.md). On a replacement host securely transfer the approved image set with authorized offline Docker save/load and validate the images before use. Keep the image IDs, archive and signer records. Do not distribute private site files with source or image archives. If a rebuilt image differs, qualify and sign it separately before changing the allowlist. Neither a mutable tag nor a freshly generated key is an installation credential. The local rehearsal store and images are outside Git.
+3. Run `install` once with a new name, base port and network block. Repeat the same coordinates to validate. For an independent installation omit `-ProductRehearsal` and enroll trusted public keys separately. In Fedora from the repository root the equivalent commands are as follows.
 
 ```bash
 python3 scripts/site.py verity-office preflight
@@ -120,6 +137,6 @@ Schedule maintenance, verify an isolated restore and record the existing revisio
 | Producer keys | Use separate scoped signing keys. Provision a successor from the administrator console, move the synthetic producer during overlap, verify replay identity, then revoke the old ID. `qualify` exercises this sequence with temporary managed bank keys. Do not retire the bootstrap keys used by the worked example if you intend to repeat it. |
 | Wrapping key | Run `rotate-wrap` followed by `rewrap`, then `audit`. The previous material remains readable during the transition. Run `rewrap` again and require zero changes. A further rotation refuses an unfinished transition. Protect the private backups with storage encryption and retain the key set for each generation. The local archives are not encrypted by the controller. |
 | TLS | `rotate-tls` generates a new local CA and server certificate. Re-run `links` and `browser-setup` and verify the new CA before using the new profile. Keep earlier profiles separate. For a supplied certificate use `install --certificates /private/directory` in Fedora, or `rotate-tls /private/directory`. Use an absolute Linux path owned by the site operator outside the repository. Set the directory to mode 0700 and the server key to 0600. Provide a single PEM authority in `ca.crt`, its issued certificate in `server.crt` and the matching unencrypted server key in `server.key` in a private Linux folder. Do not supply an external CA signing key. The local contract requires IP SAN `127.0.0.1` and DNS SANs `api`, `peer` and `idp`. Check the service names, chain, server purpose and dates before rollout. A repeat install with identical certificate bytes is accepted. Replacement requires an explicit rotation. Local leaves last 180 days, the local CA 730. Review expiry monthly and rotate at least 30 days early. |
-| Application | `plan` shows the allowlist. Explicitly target the entire revision. `rollback fa79a57903805060b926f9da59424b091baf7d2f` and `upgrade 3630245de3f773c0ed251a48c5421bb66f04a205` select the two qualified images. Verify `history`, `audit` and `smoke` before reopening. These operations never downgrade a schema. A different release needs separate compatibility evidence, signing, review and authorization. |
+| Application | `plan` shows the allowlist. Explicitly target the entire revision. `rollback 3630245de3f773c0ed251a48c5421bb66f04a205` and `upgrade a963029569ceab2876c5d3e03f8fcd8d977dca9e` select the adjacent commercial pair. Verify both signed claims before starting. The older `fa79a57` pin exists only for its separate adjacent transition on a suitable site. Verify `history`, `audit` and `smoke` before reopening. These operations never downgrade a schema. A different release needs separate compatibility evidence, signing, review and authorization. |
 
-Use `.\scripts\site.ps1 verity-spruce ACTION -Rehearsal` for these local actions. Do not change one side of a service credential pair by hand. The monitor, producer and wrapping-key procedures have distinct consumers. Database roles and permanent staff identities require their administrators' coordinated owner-controlled process. No organization-wide key manager, automatic staff enrollment, independent production signer, external certificate authority or protected deployment approval is implied. For production CA integration have the organization's PKI owner issue and approve certificates for the actual service names, define renewal and revocation custody and requalify the changed hostname, issuer, redirect and trust configuration. Do not republish these loopback endpoints.
+Use `.\scripts\site.ps1 verity-larch ACTION -ProductRehearsal` for these local actions. Do not change one side of a service credential pair by hand. The monitor, producer and wrapping-key procedures have distinct consumers. Database roles and permanent staff identities require their administrators' coordinated owner-controlled process. No organization-wide key manager, automatic staff enrollment, independent production signer, external certificate authority or protected deployment approval is implied. For production CA integration have the organization's PKI owner issue and approve certificates for the actual service names, define renewal and revocation custody and requalify the changed hostname, issuer, redirect and trust configuration. Do not republish these loopback endpoints.

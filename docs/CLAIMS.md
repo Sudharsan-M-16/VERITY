@@ -1,5 +1,18 @@
 # Verified portfolio claims
 
+## Commercial console
+
+Defensible description for application `a963029569ceab2876c5d3e03f8fcd8d977dca9e`
+
+> VERITY follows synthetic INR receipts to double-entry journals, reconciles processor and bank evidence and separates proposals from independent decisions. Its role-based console connects transaction search, settlement differences, allocation history, approvals and cutoff-matched exports. Local browser and database tests exercised those workflows on a persistent single-host deployment.
+
+- [Real screen captures](product/DESIGN.md) cover 320–1920 CSS px. [Browser automation](product/evidence/a963029-browser.json) recorded 13 flows, 149 layouts and 83 axe checks. No WCAG conformance or user adoption claim follows.
+- The [signed product batch](product/evidence/a963029-site.json) recorded 186 new receipts and verified 186 replays. Its 36 payouts include 27 matches. The dashboard screenshot also includes smoke and governance records. Never present the site's percentage as the fixture's match rate.
+- [Actual qualification](product/verification.md) distinguishes the current application, previous images, dated supplier records, model bounds and trial failures. Report [lab measurements](product/performance.md) with their population and browser. The 100,000-payment trial remains `1d6311b` only.
+- The [remaining holds](RESIDUAL-WORK.md) prevent a claim of unconditional V29 approval, independent audit, trusted production operation, guaranteed uptime or legal compliance.
+
+The sections below describe earlier candidate evidence.
+
 ## Persistent deployment evidence
 
 An isolated local deployment retained the original synthetic receipts, identity grants and three monitoring samples through service recreation. A separate [recovery drill](evidence/persistent-site.md) matched 145 table summaries, posted fresh signed INR events and reproduced a fixed-cutoff report. These results concern a specific local profile on one machine. The [published checkpoint](evidence/owner-9535cbb.md) has a separate hosted CI result. No production deployment or independent approval follows.

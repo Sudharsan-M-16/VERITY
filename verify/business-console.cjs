@@ -104,10 +104,19 @@ function ui(page) {
     await label("Username").fill(user);
     await label("Password").fill(passwords[user]);
     await button("Sign in").click();
-    await button(user === "ingestor" ? "Submit event" : "Payments").waitFor();
+    await button(user === "ingestor" ? "Submit event" : "Transactions").waitFor();
   }
   async function fits() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+    // A long reference can paint over adjacent amounts without causing page overflow.
+    const spill = await page.locator("#body td button:visible").evaluateAll(buttons =>
+      buttons.filter(button => {
+        const bounds = button.closest("td").getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        return rect.width && (rect.left < bounds.left-1 || rect.right > bounds.right+1
+          || button.scrollWidth > button.clientWidth+1);
+      }).length);
+    assert.equal(spill, 0, "Table action painted outside its cell");
   }
   return {button, label, grid, login, fits};
 }
@@ -118,7 +127,7 @@ async function collections(page, items) {
     const resource = kind.toLowerCase() + "s";
     const title = kind + " results";
     const refs = items.map(r => r[kind.toLowerCase() + "Ref"]);
-    await button(kind + "s").click();
+    await button(kind === "Payment" ? "Transactions" : "Settlements").click();
     await grid(title).waitFor();
     for (const [suffix, count] of [["aaaa", 24], ["aaab", 1], ["aaa", 25], ["aa", 26], ["a", 50], ["", 51]]) {
       const prefix = (kind === "Payment" ? "pay-" : "out-") + suffix;
@@ -162,6 +171,7 @@ async function collections(page, items) {
     }
     await page.waitForFunction(ref => Array.from(document.querySelectorAll("td button"))
       .some(b => b.textContent === ref && !b.disabled), refs[0]);
+    await page.getByText("Original decision · Rule", {exact:false}).click();
     assert.equal(JSON.parse(await page.locator("#body pre").innerText())[kind.toLowerCase() + "Ref"], refs[1]);
     assert.deepEqual(await grid("Reconciliation in INR").locator("tbody td").allTextContents(),
       [refs[1], "AMOUNT_MISMATCH", kind === "Payment" ? "₹1.00" : "₹0.90",
@@ -292,6 +302,7 @@ async function reversal(page, item) {
   await label("Reversal reason").fill("Restore the receivable pending statement review");
   await button("Propose reversal").click();
   await page.getByRole("heading", {name: "Reversal proposal"}).waitFor();
+  await page.getByText("View complete record",{exact:true}).click();
   const proposal = JSON.parse(await page.locator("#body pre:visible").last().textContent());
   await open("reviewer");
   await label("Reversal proposal ID").fill(proposal.draft.proposalId);
@@ -352,7 +363,15 @@ async function continuation(page, title, path, columns) {
   async function compare(offset) {
     const expected = rows.slice(offset, offset + 25).map(r => columns.map(([, key]) => String(r[key] ?? "—")));
     const rendered = await table.locator("tbody tr").evaluateAll((tr, indices) =>
-      tr.map(row => indices.map(i => row.cells[i].textContent)), columns.map(([i]) => i));
+      tr.map(row => indices.map(i => {
+        const cell = row.cells[i];
+        const time = cell.querySelector("time");
+        if (!time) return cell.textContent;
+        const expectedTime = new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"short",year:"numeric",
+          hour:"2-digit",minute:"2-digit",timeZone:"UTC",hourCycle:"h23"}).format(new Date(time.dateTime)) + " UTC";
+        if (cell.textContent !== expectedTime) throw new Error("Rendered UTC timestamp differs");
+        return time.dateTime;
+      })), columns.map(([i]) => i));
     assert.deepEqual(rendered, expected, title + " at " + offset);
     await fits();
   }
@@ -376,7 +395,7 @@ async function activityPages(page, {paymentRef}) {
   await button("Operator audit").click();
   await continuation(page, "Operator activity", "console/operator-audit",
     [[0,"action"],[1,"reference"],[2,"actor"],[3,"at"]]);
-  await button("Payments").click();
+  await button("Transactions").click();
   await label("Reference").fill(paymentRef);
   await button("Find payment").click();
   await continuation(page, "Evidence lifecycle", "console/payments/" + paymentRef + "/lifecycle",
@@ -476,7 +495,7 @@ async function exactAmounts(page) {
     await until(() => api("auditor", "events/" + receipt.eventId), r => r.processingStatus === "DONE", "intake");
   }
   await login("auditor");
-  await button("Payments").click();
+  await button("Transactions").click();
   await label("Reference").fill("large-pay");
   await button("Find payment").press("Enter");
   const table = grid("Reconciliation in INR");

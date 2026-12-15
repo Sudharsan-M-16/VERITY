@@ -23,18 +23,20 @@ import org.springframework.web.bind.annotation.RestController;
 class ConsoleIdentityController {
     record Identity(String username, String tenant, List<String> roles) {}
     record Session(String username, String tenant, List<String> roles, String csrfToken) {}
-    private enum Projection { PAYMENT, PAYOUT }
     private final JdbcTemplate jdbc;
     private final SignedIngestion signedIngestion;
     private final InMemoryUserDetailsManager principals;
     private final boolean oidc;
+    private final int dashboardPort;
 
     ConsoleIdentityController(JdbcTemplate jdbc, SignedIngestion signedIngestion, InMemoryUserDetailsManager principals,
-                              @Value("${VERITY_OIDC_ENABLED:false}") boolean oidc) {
+                              @Value("${VERITY_OIDC_ENABLED:false}") boolean oidc,
+                              @Value("${VERITY_CONSOLE_DASHBOARD_PORT:0}") int dashboardPort) {
         this.jdbc = jdbc;
         this.signedIngestion = signedIngestion;
         this.principals = principals;
         this.oidc = oidc;
+        this.dashboardPort = dashboardPort;
     }
 
     @GetMapping("/api/v1/console/login-mode")
@@ -48,6 +50,7 @@ class ConsoleIdentityController {
         return new Session(authentication.getName(), ApiSecurity.tenant(authentication),
                 authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
+                        .filter(role -> role.startsWith("ROLE_"))
                         .map(role -> role.substring("ROLE_".length()))
                         .toList(), authentication.getPrincipal() instanceof OperatorIdentity.Operator && token != null
                                 ? token.getToken() : null);
@@ -106,7 +109,10 @@ class ConsoleIdentityController {
     }
 
     @GetMapping("/api/v1/console/admin/queue")
-    List<Map<String, Object>> queue(Authentication authentication) {
+    List<Map<String, Object>> queue(Authentication authentication, jakarta.servlet.http.HttpServletResponse response) {
+        if (dashboardPort >= 1024 && dashboardPort <= 65535) {
+            response.setIntHeader("X-Verity-Dashboard-Port", dashboardPort);
+        }
         return jdbc.queryForList("""
                 SELECT w.status,count(*) AS count,
                     min(e.received_at) FILTER (WHERE w.status NOT IN ('DONE','QUARANTINED')) AS "oldestPendingReceivedAt"
@@ -122,61 +128,50 @@ class ConsoleIdentityController {
             @RequestParam(defaultValue = "25") int limit) {
         String tenant = ApiSecurity.tenant(authentication);
         return jdbc.queryForList("""
-                WITH activity AS (
+                WITH scope AS (SELECT ?::text AS tenant), activity AS (
                     SELECT 'PAYMENT_PROPOSED' AS action,payment_ref AS reference,maker AS actor,
-                        proposed_at AS at,'payment-proposal:' || proposal_id AS id FROM payment_case_proposals WHERE tenant_id=?
+                        proposed_at AS at,'payment-proposal:' || proposal_id AS id FROM payment_case_proposals WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT 'PAYMENT_' || verdict,payment_ref,reviewer,reviewed_at,'payment-review:' || proposal_id
-                        FROM payment_case_reviews WHERE tenant_id=?
+                        FROM payment_case_reviews WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT 'PAYOUT_PROPOSED',payout_ref,maker,proposed_at,'payout-proposal:' || proposal_id
-                        FROM payout_resolution_proposals WHERE tenant_id=?
+                        FROM payout_resolution_proposals WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT 'PAYOUT_' || verdict,payout_ref,reviewer,reviewed_at,'payout-review:' || proposal_id
-                        FROM payout_resolution_reviews WHERE tenant_id=?
+                        FROM payout_resolution_reviews WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT 'PAYMENT_NOTE',payment_ref,actor,recorded_at,'payment-note:' || note_id
-                        FROM payment_investigation_notes WHERE tenant_id=?
+                        FROM payment_investigation_notes WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'ALLOCATION_RECOMMENDED',payout_ref,created_by,created_at,
+                        'recommendation:' || recommendation_id FROM payout_recommendations WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'ALLOCATION_APPROVED',payout_ref,reviewer,approved_at,
+                        'approval:' || recommendation_id FROM payout_recommendation_approvals WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'RELEASE_PROPOSED',payout_ref,maker,proposed_at,
+                        'release-proposal:' || release_id FROM payout_release_proposals WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'ALLOCATION_RELEASED',payout_ref,reviewer,released_at,
+                        'release:' || release_id FROM payout_allocation_releases WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'REVERSAL_PROPOSED',payout_ref,maker,proposed_at,
+                        'reversal-proposal:' || proposal_id FROM shortfall_reversal_proposals WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'REVERSAL_APPROVED',p.payout_ref,r.reviewer,r.approved_at,
+                        'reversal:' || r.proposal_id FROM shortfall_reversal_approvals r
+                        JOIN shortfall_reversal_proposals p USING (tenant_id,proposal_id) WHERE r.tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'RUN_ACCEPTED',run_id::text,requested_by,accepted_at,'run:' || run_id
+                        FROM reconciliation_runs WHERE tenant_id=(SELECT tenant FROM scope)
+                    UNION ALL SELECT 'POLICY_PUBLISHED',version::text,published_by,published_at,'policy:' || version
+                        FROM payout_policies WHERE tenant_id=(SELECT tenant FROM scope) AND version>1
                     UNION ALL SELECT 'KEY_REVOKED',key_id,revoked_by,revoked_at,'signing-key:' || key_id
-                        FROM signed_ingest_revocations WHERE tenant_id=?
+                        FROM signed_ingest_revocations WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT CASE WHEN replaces_key_id IS NULL THEN 'KEY_PROVISIONED' ELSE 'KEY_ROTATED' END,
                         key_id,created_by,created_at,'managed-key:' || key_id
-                        FROM provisioned_source_keys WHERE tenant_id=?
+                        FROM provisioned_source_keys WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT 'OPERATOR_GRANTED',operator_id::text,granted_by,granted_at,'operator-grant:' || operator_id
-                        FROM operator_grants WHERE tenant_id=?
+                        FROM operator_grants WHERE tenant_id=(SELECT tenant FROM scope)
                     UNION ALL SELECT 'OPERATOR_REVOKED',r.operator_id::text,r.revoked_by,r.revoked_at,'operator-revoke:' || r.operator_id
-                        FROM operator_revocations r JOIN operator_grants g USING (operator_id) WHERE g.tenant_id=?
+                        FROM operator_revocations r JOIN operator_grants g USING (operator_id) WHERE g.tenant_id=(SELECT tenant FROM scope)
                 )
-                SELECT action,reference,actor,at,id FROM activity
+                SELECT action,reference,actor,to_char(at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at,id
+                FROM activity
                 WHERE (?::timestamptz IS NULL OR (at,id)<(?,?)) AND starts_with(action,?)
-                ORDER BY at DESC,id DESC LIMIT ?
-                """, tenant, tenant, tenant, tenant, tenant, tenant, tenant, tenant, tenant,
+                ORDER BY activity.at DESC,id DESC LIMIT ?
+                """, tenant,
                 before, before, cursor, action, Math.clamp(limit, 1, 100));
-    }
-
-    @GetMapping("/api/v1/console/payments")
-    List<Map<String, Object>> payments(Authentication authentication, @RequestParam(defaultValue = "") String after,
-            @RequestParam(defaultValue = "") String prefix, @RequestParam(defaultValue = "") String status,
-            @RequestParam(defaultValue = "25") int limit) {
-        return projections(Projection.PAYMENT, authentication, after, prefix, status, limit);
-    }
-
-    @GetMapping("/api/v1/console/payouts")
-    List<Map<String, Object>> payouts(Authentication authentication, @RequestParam(defaultValue = "") String after,
-            @RequestParam(defaultValue = "") String prefix, @RequestParam(defaultValue = "") String status,
-            @RequestParam(defaultValue = "25") int limit) {
-        return projections(Projection.PAYOUT, authentication, after, prefix, status, limit);
-    }
-
-    private List<Map<String, Object>> projections(Projection projection, Authentication authentication, String after,
-                                                  String prefix, String status, int limit) {
-        String entity = projection == Projection.PAYMENT ? "payment" : "payout";
-        return jdbc.queryForList("""
-                SELECT reference,status,currency FROM (
-                    SELECT DISTINCT ON (%1$s_ref) %1$s_ref AS reference,status,details->>'currency' AS currency
-                    FROM %1$s_decisions
-                    WHERE tenant_id=? AND %1$s_ref>? AND starts_with(%1$s_ref,?)
-                    ORDER BY %1$s_ref,decision_id DESC
-                ) heads
-                WHERE (?='' OR status=?) ORDER BY reference LIMIT ?
-                """.formatted(entity), ApiSecurity.tenant(authentication), after, prefix,
-                status, status, Math.clamp(limit, 1, 100));
     }
 
     @GetMapping("/api/v1/console/{collection:payments|payouts}/{reference}/lifecycle")
@@ -187,6 +182,7 @@ class ConsoleIdentityController {
         return jdbc.queryForList("""
                 SELECT a.audit_id AS "auditId",e.event_id AS "eventId",e.source,
                     e.source_event_id AS "sourceEventId",e.event_type AS "eventType",a.action,
+                    e.payment_ref AS "paymentRef",e.payout_ref AS "payoutRef",
                     e.amount_minor AS "amountMinor",e.currency,e.occurred_at AS "occurredAt",a.recorded_at AS "recordedAt"
                 FROM source_events e JOIN audit_events a USING (tenant_id,event_id)
                 WHERE e.tenant_id=? AND e.%s=? AND a.audit_id>?
@@ -200,10 +196,12 @@ class ConsoleIdentityController {
             @RequestParam(defaultValue = "0") long after, @RequestParam(defaultValue = "") String action,
             @RequestParam(defaultValue = "25") int limit) {
         return jdbc.queryForList("""
-                SELECT audit_id AS "auditId",event_id AS "eventId",action,actor,
-                    correlation_id AS "correlationId",recorded_at AS "recordedAt"
-                FROM audit_events
-                WHERE tenant_id=? AND audit_id>? AND starts_with(action,?)
+                SELECT a.audit_id AS "auditId",a.event_id AS "eventId",a.action,a.actor,
+                    a.correlation_id AS "correlationId",a.recorded_at AS "recordedAt",
+                    e.payment_ref AS "paymentRef",e.payout_ref AS "payoutRef",
+                    e.source,e.event_type AS "eventType",e.source_event_id AS "sourceEventId"
+                FROM audit_events a LEFT JOIN source_events e USING (tenant_id,event_id)
+                WHERE a.tenant_id=? AND a.audit_id>? AND starts_with(a.action,?)
                 ORDER BY audit_id LIMIT ?
                 """, ApiSecurity.tenant(authentication), Math.max(after, 0), action, Math.clamp(limit, 1, 100));
     }

@@ -119,7 +119,10 @@ class ApiSecurity {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/login-mode")
                                 .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(console))
-                        .requestMatchers(HttpMethod.GET, "/console/index.html", "/console/console.css", "/console/console.js")
+                        .requestMatchers(HttpMethod.GET, "/console/index.html", "/console/console.css", "/console/console.js",
+                                "/console/ui.js", "/console/shell.js", "/console/workspace.js",
+                                "/console/records.js", "/console/insights.js",
+                                "/console/InterVariable.woff2", "/console/Inter-OFL.txt")
                                 .access((authentication, context) ->
                                         new org.springframework.security.authorization.AuthorizationDecision(console))
                         .requestMatchers(HttpMethod.GET, "/api/v1/console/identity")

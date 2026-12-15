@@ -1,0 +1,148 @@
+{
+  "revision": "a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+  "site": "verity-larch",
+  "browser": "Chrome/148.0.7778.96",
+  "views": [
+    {
+      "name": "Sign in",
+      "score": 1,
+      "passes": 21,
+      "excluded": 46,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    },
+    {
+      "name": "Overview",
+      "score": 1,
+      "passes": 27,
+      "excluded": 40,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    },
+    {
+      "name": "Transactions",
+      "score": 1,
+      "passes": 28,
+      "excluded": 39,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    },
+    {
+      "name": "Investigations",
+      "score": 1,
+      "passes": 28,
+      "excluded": 39,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    },
+    {
+      "name": "Ledger",
+      "score": 1,
+      "passes": 28,
+      "excluded": 39,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    },
+    {
+      "name": "Reports",
+      "score": 1,
+      "passes": 24,
+      "excluded": 43,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    },
+    {
+      "name": "Help",
+      "score": 1,
+      "passes": 25,
+      "excluded": 42,
+      "manual": [
+        "focusable-controls",
+        "interactive-element-affordance",
+        "logical-tab-order",
+        "visual-order-follows-dom",
+        "focus-traps",
+        "managed-focus",
+        "use-landmarks",
+        "offscreen-content-hidden",
+        "custom-controls-labels",
+        "custom-controls-roles"
+      ],
+      "incomplete": [],
+      "failed": []
+    }
+  ],
+  "lighthouse": "13.8.0"
+}

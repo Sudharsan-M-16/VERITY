@@ -1,0 +1,1571 @@
+{
+  "absent_tracker_sources": [
+    "cdebconf",
+    "debconf",
+    "debian-archive-keyring",
+    "debianutils",
+    "gdbm",
+    "hostname",
+    "init-system-helpers",
+    "keyutils",
+    "libassuan",
+    "libcap-ng",
+    "libedit",
+    "libgpg-error",
+    "libjson-perl",
+    "libmd",
+    "libselinux",
+    "libsemanage",
+    "libtext-charwidth-perl",
+    "libtext-wrapi18n-perl",
+    "libunistring",
+    "liburing",
+    "mawk",
+    "netbase",
+    "npth",
+    "nss-wrapper",
+    "numactl",
+    "readline",
+    "rust-sequoia-sqv",
+    "ssl-cert",
+    "tzdata",
+    "ucf",
+    "xxhash",
+    "z3"
+  ],
+  "checked": "2026-12-15T14:44:05.014997+00:00",
+  "coverage": {
+    "FILE_PRESENT_USE_UNCONFIRMED": 7,
+    "INDIRECT_USE_UNVERIFIED": 79,
+    "LINKED_SOURCE_ONLY": 63,
+    "NAMED_PROGRAM_ABSENT": 7,
+    "NO_ARM_TARGET_IN_AMD64_FIXTURE": 1,
+    "PROTOCOL_OR_SERVICE_NOT_CONFIGURED": 4
+  },
+  "disposition": "UPSTREAM_BLOCKED for newer signed packages. No fixed trixie threshold in these rows. A missing source, undetermined row or unmatched branch remains unresolved. Source matches, file presence and linkage do not establish runtime execution. Keep the isolated synthetic fixture and reassess before deployment.",
+  "image": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+  "inventory_sha256": "77188b34e05bcdf29ccc893eb1308f7750f4fdba1b45764b71ce6facaa3b6f29",
+  "pgdg": {
+    "fixes": {
+      "CVE-2016-1255": {
+        "disposition": "FIX_RECORDED_IN_SOURCE_HISTORY",
+        "fixed": "178",
+        "mentioned": [
+          "188",
+          "178"
+        ]
+      },
+      "CVE-2017-8806": {
+        "disposition": "FIX_RECORDED_IN_SOURCE_HISTORY",
+        "fixed": "188",
+        "mentioned": [
+          "188"
+        ]
+      },
+      "CVE-2019-3466": {
+        "disposition": "FIX_RECORDED_IN_SOURCE_HISTORY",
+        "fixed": "210",
+        "mentioned": [
+          "226",
+          "210"
+        ]
+      }
+    },
+    "index": {
+      "artifacts": {
+        "main/binary-amd64/Packages.gz": "1719e55096f645a0c7eaa9779fafe4fc168268e6c530e809f48250991147c5dc",
+        "main/source/Sources.gz": "dfd3f3088c6c9968bcf3905ebf5009eb05a5c52e3a544ec08aec0a9d3aa754be",
+        "pool/main/p/postgresql-common/postgresql-common_297.pgdg13+1.tar.xz": "08552a1b677af701ee96728055d5af0e9d45c3e75305b72293c256aec79b2857"
+      },
+      "date": "2026-12-15T13:30:50+00:00",
+      "key": "https://www.postgresql.org/media/keys/ACCC4CF8.asc",
+      "sha256": "3d6619bda7ff9f9589877596fe12cb243ed7e8488b09808e8fb36b62c5233abd",
+      "signer": "B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8",
+      "url": "https://apt.postgresql.org/pub/repos/apt/dists/trixie-pgdg/InRelease"
+    },
+    "packages": {
+      "libpq5": {
+        "available": [
+          "18.7-1.pgdg13+2",
+          "19.0-1.pgdg13+1",
+          "19.0-2.pgdg13+1"
+        ],
+        "binary": "libpq5:amd64",
+        "installed": "19.0-2.pgdg13+1",
+        "revision": "19.0-2.pgdg13+1",
+        "sha256": "59bbd0c699f9f08567afbfe080d8db70b386a27562e0f3b47a214e7a39ee40ac",
+        "source": "postgresql-19",
+        "status": "NO_BRANCH_ENTRIES_UNRESOLVED",
+        "usage": "Branch 19 client library linked by psql, pg_dump, pg_restore and pg_basebackup. The server remains 18."
+      },
+      "postgresql-18": {
+        "available": [
+          "18.6-1.pgdg13+2",
+          "18.7-1.pgdg13+2",
+          "18.7-1.pgdg13+5"
+        ],
+        "binary": "postgresql-18",
+        "installed": "18.7-1.pgdg13+5",
+        "revision": "18.7-1.pgdg13+5",
+        "sha256": "c3c67b3eff04872768ba8f001dfd1c71486ec0f0c77d67afc0fe7943930ce3c7",
+        "source": "postgresql-18",
+        "status": "LISTED_FIX_THRESHOLDS_MET",
+        "usage": "Server used by the API, workers, migration, restore and replication."
+      },
+      "postgresql-18-jit": {
+        "available": [
+          "18.6-1.pgdg13+2",
+          "18.7-1.pgdg13+2",
+          "18.7-1.pgdg13+5"
+        ],
+        "binary": "postgresql-18-jit",
+        "installed": "18.7-1.pgdg13+5",
+        "revision": "18.7-1.pgdg13+5",
+        "sha256": "34cacca1d601b4290dabf9360ab8b89c3409b5cfb2eaadd422195e042209b998",
+        "source": "postgresql-18",
+        "status": "LISTED_FIX_THRESHOLDS_MET",
+        "usage": "JIT module installed. Execution depends on PostgreSQL plans and settings."
+      },
+      "postgresql-client-18": {
+        "available": [
+          "18.6-1.pgdg13+2",
+          "18.7-1.pgdg13+2",
+          "18.7-1.pgdg13+5"
+        ],
+        "binary": "postgresql-client-18",
+        "installed": "18.7-1.pgdg13+5",
+        "revision": "18.7-1.pgdg13+5",
+        "sha256": "7fe43472fc8eb12f7d3f376fcb2c809f659c3d5722e4d13dd8834066cd6a289b",
+        "source": "postgresql-18",
+        "status": "LISTED_FIX_THRESHOLDS_MET",
+        "usage": "Command line clients and backup utilities used in administration and drills."
+      },
+      "postgresql-client-common": {
+        "available": [
+          "294.pgdg13+2",
+          "295.pgdg13+1",
+          "297.pgdg13+1"
+        ],
+        "binary": "postgresql-client-common",
+        "installed": "297.pgdg13+1",
+        "revision": "297.pgdg13+1",
+        "sha256": "450b72119c9169656a4043daca9a80c31eea60e4921f42b4657d68c3886a3d4a",
+        "source": "postgresql-common",
+        "status": "THREE_FIXES_IN_SIGNED_HISTORY",
+        "usage": "Client wrappers present. Common source history applies to packaging."
+      },
+      "postgresql-common": {
+        "available": [
+          "294.pgdg13+2",
+          "295.pgdg13+1",
+          "297.pgdg13+1"
+        ],
+        "binary": "postgresql-common",
+        "installed": "297.pgdg13+1",
+        "revision": "297.pgdg13+1",
+        "sha256": "4a0a08e28828a1dd2545b7484ec814e656e032ff4eea6c82881f903a0cee68a7",
+        "source": "postgresql-common",
+        "status": "THREE_FIXES_IN_SIGNED_HISTORY",
+        "usage": "Cluster management helpers present. Common source history applies to packaging."
+      }
+    },
+    "upstream": {
+      "18": {
+        "highest_listed_fix": "18.7",
+        "records": 98,
+        "sha256": "7292293047ed43c0575beeae3ce4d0a01c602badb322299028dae1efe8fac4d8",
+        "url": "https://www.postgresql.org/support/security/18/"
+      },
+      "19": {
+        "highest_listed_fix": null,
+        "records": 0,
+        "sha256": "406720ea5ba3a9c170b56b24053a4fdc8dc3080e74621f5b93f444c081995c7f",
+        "url": "https://www.postgresql.org/support/security/19/"
+      }
+    }
+  },
+  "policy": {
+    "binaries": 142,
+    "candidates": "f429cd5-debian-policy.json#candidate_by_binary",
+    "command": "sh verify/debian_candidates.sh",
+    "in_release": {
+      "deb.debian.org_debian-security_dists_trixie-security_InRelease": "50347a49e74bf09f699b3c411c530050c05089c0f33eeb80ba33062fc8374a97",
+      "deb.debian.org_debian_dists_trixie-updates_InRelease": "63e8383f36175a367f9426ac192151dc5e0739b92d671bad8e0e66ae5f4ec1d1",
+      "deb.debian.org_debian_dists_trixie_InRelease": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870"
+    },
+    "newer": [],
+    "note": "Native APT and dpkg. SAME can include an installed-only version."
+  },
+  "sources": {
+    "acl": {
+      "binaries": {
+        "libacl1:amd64": "2.3.2-2+b1"
+      },
+      "context": "File metadata libraries. No financial API accepts file attributes.",
+      "findings": {
+        "CVE-2026-54369": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "path ACL",
+          "sid_only": "2.4.0-1",
+          "trixie": "open"
+        },
+        "CVE-2026-54370": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "ACL updates",
+          "sid_only": "2.4.0-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "2.3.2-2"
+    },
+    "apt": {
+      "binaries": {
+        "apt": "3.0.4",
+        "libapt-pkg7.0:amd64": "3.0.4"
+      },
+      "context": "Package installation and signing tools. No runtime package upload or install route.",
+      "findings": {
+        "CVE-2011-3374": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "apt-key",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Install only through signed repositories in an isolated build. Keep the deployed image fixed.",
+      "revision": "3.0.4"
+    },
+    "attr": {
+      "binaries": {
+        "libattr1:amd64": "1:2.5.2-3"
+      },
+      "context": "File metadata libraries. No financial API accepts file attributes.",
+      "findings": {
+        "CVE-2026-54371": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "getfattr and setfattr",
+          "sid_only": "1:2.6.0-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "1:2.5.2-3"
+    },
+    "bash": {
+      "binaries": {
+        "bash": "5.2.37-2+b10"
+      },
+      "context": "Shell used by image initialization. No shell input provided through the financial contract.",
+      "findings": {
+        "TEMP-0841856-B18BAF": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "5.2.37-2"
+    },
+    "bzip2": {
+      "binaries": {
+        "libbz2-1.0:amd64": "1.0.8-6"
+      },
+      "context": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "findings": {
+        "CVE-2026-42250": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "bzip2recover",
+          "sid_only": "1.0.8-7",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Validate backup origin and digest before restoring into an isolated cluster.",
+      "revision": "1.0.8-6"
+    },
+    "coreutils": {
+      "binaries": {
+        "coreutils": "9.7-3"
+      },
+      "context": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "findings": {
+        "CVE-2017-18018": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "chown and chgrp",
+          "trixie": "open"
+        },
+        "CVE-2025-5278": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "sort",
+          "trixie": "open"
+        },
+        "CVE-2026-56391": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "uniq",
+          "trixie": "open"
+        },
+        "CVE-2026-56392": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "unexpand",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "9.7-3"
+    },
+    "cyrus-sasl2": {
+      "binaries": {
+        "libsasl2-2:amd64": "2.1.28+dfsg1-9",
+        "libsasl2-modules-db:amd64": "2.1.28+dfsg1-9"
+      },
+      "context": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "findings": {
+        "CVE-2026-107161": {
+          "evidence": "PROTOCOL_OR_SERVICE_NOT_CONFIGURED",
+          "feature": "SASL DIGEST",
+          "next_point_update": true,
+          "sid_only": "2.1.28+dfsg1-12",
+          "trixie": "open"
+        },
+        "CVE-2026-129483": {
+          "evidence": "PROTOCOL_OR_SERVICE_NOT_CONFIGURED",
+          "feature": "SASL SRP",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "mitigation": "Restrict database login to the configured methods. Reassess any directory or PAM integration.",
+      "revision": "2.1.28+dfsg1-9"
+    },
+    "dash": {
+      "binaries": {
+        "dash": "0.5.12-12"
+      },
+      "context": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "findings": {
+        "CVE-2026-102473": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "shell glob",
+          "trixie": "open"
+        },
+        "CVE-2026-102474": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "shell printf",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "0.5.12-12"
+    },
+    "diffutils": {
+      "binaries": {
+        "diffutils": "1:3.10-4"
+      },
+      "context": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "findings": {
+        "CVE-2026-53910": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "diff3",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "1:3.10-4"
+    },
+    "dpkg": {
+      "binaries": {
+        "dpkg": "1.22.22"
+      },
+      "context": "Package installation and signing tools. No runtime package upload or install route.",
+      "findings": {
+        "CVE-2026-91094": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "source unpack",
+          "next_point_update": true,
+          "sid_only": "1.23.12",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Install only through signed repositories in an isolated build. Keep the deployed image fixed.",
+      "revision": "1.22.22"
+    },
+    "gcc-14": {
+      "binaries": {
+        "gcc-14-base:amd64": "14.2.0-19",
+        "libgcc-s1:amd64": "14.2.0-19",
+        "libstdc++6:amd64": "14.2.0-19"
+      },
+      "context": "Compiler runtimes present. No compiler service in the deployment.",
+      "findings": {
+        "CVE-2026-102010": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "C++ priority queue",
+          "sid_only": "14.4.0-3",
+          "trixie": "open"
+        },
+        "CVE-2026-114690": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "parallel algorithms",
+          "sid_only": "14.4.0-4",
+          "trixie": "open"
+        },
+        "CVE-2026-114691": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "C++ element storage",
+          "sid_only": "14.4.0-4",
+          "trixie": "open"
+        },
+        "CVE-2026-115455": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "wide bitset input",
+          "sid_only": "14.4.0-4",
+          "trixie": "open"
+        },
+        "CVE-2026-115456": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "C++ string processing",
+          "sid_only": "14.4.0-4",
+          "trixie": "open"
+        },
+        "CVE-2026-125709": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "C++ file streams",
+          "sid_only": "14.4.0-6",
+          "trixie": "open"
+        },
+        "CVE-2026-95619": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "aligned allocation",
+          "sid_only": "14.4.0-3",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "postgres"
+      ],
+      "mitigation": "Keep database settings and locale fixed. Requalify indexing, JIT and recovery after updates.",
+      "revision": "14.2.0-19"
+    },
+    "glibc": {
+      "binaries": {
+        "libc-bin": "2.41-12+deb13u6",
+        "libc-l10n": "2.41-12+deb13u6",
+        "libc6:amd64": "2.41-12+deb13u6",
+        "locales": "2.41-12+deb13u6"
+      },
+      "context": "Process runtime and locale data used by PostgreSQL. Retain collation regression gate.",
+      "findings": {
+        "CVE-2010-4756": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "glob",
+          "trixie": "open"
+        },
+        "CVE-2018-20796": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "regex",
+          "trixie": "open"
+        },
+        "CVE-2019-1010022": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "stack guard",
+          "trixie": "open"
+        },
+        "CVE-2019-1010023": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "ELF remapping",
+          "trixie": "open"
+        },
+        "CVE-2019-1010024": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "runtime layout",
+          "trixie": "open"
+        },
+        "CVE-2019-1010025": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "heap layout",
+          "trixie": "open"
+        },
+        "CVE-2019-9192": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "regex",
+          "trixie": "open"
+        },
+        "CVE-2026-145112": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "regex",
+          "trixie": "open"
+        },
+        "CVE-2026-146837": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "locale catalog",
+          "trixie": "open"
+        },
+        "CVE-2026-146838": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "CP1255 conversion",
+          "trixie": "open"
+        },
+        "CVE-2026-148716": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "resolver",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "mitigation": "Keep database settings and locale fixed. Requalify indexing, JIT and recovery after updates.",
+      "revision": "2.41-12+deb13u6"
+    },
+    "gnupg2": {
+      "binaries": {
+        "dirmngr": "2.4.7-21+deb13u1+b5",
+        "gnupg": "2.4.7-21+deb13u1",
+        "gnupg-l10n": "2.4.7-21+deb13u1",
+        "gpg": "2.4.7-21+deb13u1+b5",
+        "gpg-agent": "2.4.7-21+deb13u1+b5",
+        "gpgconf": "2.4.7-21+deb13u1+b5",
+        "gpgsm": "2.4.7-21+deb13u1+b5"
+      },
+      "context": "Package installation and signing tools. No runtime package upload or install route.",
+      "findings": {
+        "CVE-2022-3219": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "public key handling",
+          "trixie": "open"
+        },
+        "CVE-2025-68972": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "cleartext signatures",
+          "trixie": "open"
+        },
+        "CVE-2026-105712": {
+          "absent": "gpgtar",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "gpgtar",
+          "next_point_update": true,
+          "sid_only": "2.4.9-8",
+          "trixie": "open"
+        },
+        "CVE-2026-24882": {
+          "absent": "tpm2daemon",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "tpm2daemon",
+          "next_point_update": true,
+          "sid_only": "2.4.9-4",
+          "trixie": "open"
+        },
+        "CVE-2026-57062": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "GPG CMS",
+          "next_point_update": true,
+          "sid_only": "2.4.9-5",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Install only through signed repositories in an isolated build. Keep the deployed image fixed.",
+      "revision": "2.4.7-21+deb13u1"
+    },
+    "gnutls28": {
+      "binaries": {
+        "libgnutls30t64:amd64": "3.8.9-3+deb13u4"
+      },
+      "context": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "findings": {
+        "CVE-2011-3389": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "legacy TLS",
+          "trixie": "open"
+        },
+        "CVE-2026-127039": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "TLS certificate state",
+          "next_point_update": true,
+          "sid_only": "3.8.14-2",
+          "trixie": "open"
+        },
+        "CVE-2026-127040": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "RSA-PSK",
+          "next_point_update": true,
+          "sid_only": "3.8.14-2",
+          "trixie": "open"
+        },
+        "CVE-2026-127231": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "certificate constraints",
+          "sid_only": "3.8.14-2",
+          "trixie": "open"
+        },
+        "CVE-2026-67693": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "X.509 extensions",
+          "trixie": "open"
+        },
+        "CVE-2026-88647": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "X.509 names",
+          "trixie": "open"
+        },
+        "CVE-2026-88648": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "X.509 otherName",
+          "trixie": "open"
+        },
+        "CVE-2026-95184": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "certificate subtrees",
+          "trixie": "open"
+        },
+        "CVE-2026-95210": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "X.509 key usage",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Restrict trust stores and protocol settings to deployment inputs. Review indirect library users.",
+      "revision": "3.8.9-3+deb13u4"
+    },
+    "krb5": {
+      "binaries": {
+        "libgssapi-krb5-2:amd64": "1.21.3-5+deb13u2",
+        "libk5crypto3:amd64": "1.21.3-5+deb13u2",
+        "libkrb5-3:amd64": "1.21.3-5+deb13u2",
+        "libkrb5support0:amd64": "1.21.3-5+deb13u2"
+      },
+      "context": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "findings": {
+        "CVE-2018-5709": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "Kerberos database",
+          "trixie": "open"
+        },
+        "CVE-2024-26458": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "RPC",
+          "sid_only": "1.22.1-2",
+          "trixie": "open"
+        },
+        "CVE-2024-26461": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "GSSAPI",
+          "sid_only": "1.22.1-2",
+          "trixie": "open"
+        },
+        "CVE-2026-107708": {
+          "evidence": "PROTOCOL_OR_SERVICE_NOT_CONFIGURED",
+          "feature": "Kerberos KDC",
+          "sid_only": "1.22.3-1",
+          "trixie": "open"
+        },
+        "CVE-2026-107778": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "Kerberos credentials",
+          "sid_only": "1.22.3-1",
+          "trixie": "open"
+        },
+        "CVE-2026-131917": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "kadmind password service",
+          "trixie": "open"
+        },
+        "CVE-2026-131918": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "KDC ticket-granting policy",
+          "trixie": "open"
+        },
+        "CVE-2026-137717": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "KDC request processing",
+          "sid_only": "1.22.1-2",
+          "trixie": "open"
+        },
+        "CVE-2026-138338": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "KDC lockout accounting",
+          "trixie": "open"
+        },
+        "CVE-2026-144713": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "cross-realm authentication",
+          "trixie": "open"
+        },
+        "CVE-2026-144714": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "KDC principal handling",
+          "trixie": "open"
+        },
+        "CVE-2026-144716": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "kadmind incremental propagation",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "mitigation": "Restrict database login to the configured methods. Reassess any directory or PAM integration.",
+      "revision": "1.21.3-5+deb13u2"
+    },
+    "less": {
+      "binaries": {
+        "less": "668-1"
+      },
+      "context": "Pager installed. Noninteractive JDBC and batch psql have no intended interactive page display.",
+      "findings": {
+        "CVE-2026-145754": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "less terminal output, upstream before 713",
+          "path": "/usr/bin/less",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Disable interactive paging for database diagnostics. Keep raw terminal control sequences out of reports.",
+      "revision": "668-1"
+    },
+    "libgcrypt20": {
+      "binaries": {
+        "libgcrypt20:amd64": "1.11.0-7+deb13u1"
+      },
+      "context": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "findings": {
+        "CVE-2018-6829": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "ElGamal",
+          "trixie": "open"
+        },
+        "CVE-2024-2236": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "RSA",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Restrict trust stores and protocol settings to deployment inputs. Review indirect library users.",
+      "revision": "1.11.0-7+deb13u1"
+    },
+    "libseccomp": {
+      "binaries": {
+        "libseccomp2:amd64": "2.6.0-2"
+      },
+      "context": "Container syscall policy and host runtime require independent assessment.",
+      "findings": {
+        "TEMP-0000000-402D17": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.1-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-414660": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.2-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-43231F": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.1-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-AE2C66": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.2-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-ED49F3": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.2-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-F88C7E": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.2-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-FCA4C0": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "2.6.1-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep runtime isolation enabled. Check the host runtime and its policy independently.",
+      "revision": "2.6.0-2"
+    },
+    "libxml2": {
+      "binaries": {
+        "libxml2:amd64": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+      },
+      "context": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "findings": {
+        "CVE-2026-11979": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "xmlcatalog",
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-137067": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML validation",
+          "trixie": "open"
+        },
+        "CVE-2026-137068": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML parsing",
+          "trixie": "open"
+        },
+        "CVE-2026-137069": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML reader setup",
+          "trixie": "open"
+        },
+        "CVE-2026-137072": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML parsing",
+          "trixie": "open"
+        },
+        "CVE-2026-137073": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML walker",
+          "trixie": "open"
+        },
+        "CVE-2026-137074": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML reader",
+          "trixie": "open"
+        },
+        "CVE-2026-137075": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML buffer",
+          "trixie": "open"
+        },
+        "CVE-2026-137082": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML start tag",
+          "trixie": "open"
+        },
+        "CVE-2026-6653": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML internal subset",
+          "sid_only": "2.14.5+dfsg-0.1",
+          "trixie": "open"
+        },
+        "CVE-2026-74860": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML Python bindings",
+          "next_point_update": true,
+          "sid_only": "2.15.3+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-76781": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML catalog",
+          "next_point_update": true,
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-86138": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML qualified names",
+          "next_point_update": true,
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-86140": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML validation",
+          "next_point_update": true,
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-86141": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML regex",
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-86142": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XPointer",
+          "next_point_update": true,
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-86143": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XML output",
+          "next_point_update": true,
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        },
+        "CVE-2026-86144": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "XInclude",
+          "next_point_update": true,
+          "sid_only": "2.15.4+dfsg-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "postgres"
+      ],
+      "mitigation": "Restrict SQL and extension loading to the reviewed database workflows. Keep alternate file importers disabled.",
+      "revision": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+    },
+    "libxslt": {
+      "binaries": {
+        "libxslt1.1:amd64": "1.1.35-1.2+deb13u3"
+      },
+      "context": "XML processing libraries. Source contracts are JSON and bounded CSV. SQL and tools are separate surfaces.",
+      "findings": {
+        "CVE-2015-9019": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "EXSLT random",
+          "trixie": "open"
+        },
+        "CVE-2025-10911": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "XSL node handling",
+          "sid_only": "1.1.43-0.3",
+          "trixie": "open"
+        },
+        "CVE-2025-11731": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "EXSLT functions",
+          "sid_only": "1.1.43-0.3",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Restrict SQL and extension loading to the reviewed database workflows. Keep alternate file importers disabled.",
+      "revision": "1.1.35-1.2+deb13u3"
+    },
+    "llvm-toolchain-19": {
+      "binaries": {
+        "libllvm19:amd64": "1:19.1.7-3+b1"
+      },
+      "context": "PostgreSQL JIT package installed. Runtime loading cannot be excluded by a link inventory.",
+      "findings": {
+        "CVE-2024-7883": {
+          "evidence": "NO_ARM_TARGET_IN_AMD64_FIXTURE",
+          "feature": "ARM Cortex-M CMSE",
+          "trixie": "open"
+        },
+        "CVE-2026-13573": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "LLVM StringMap",
+          "trixie": "open"
+        },
+        "CVE-2026-13574": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "LLVM relocation",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep database settings and locale fixed. Requalify indexing, JIT and recovery after updates.",
+      "revision": "1:19.1.7-3"
+    },
+    "ncurses": {
+      "binaries": {
+        "libncursesw6:amd64": "6.5+20250216-2",
+        "libtinfo6:amd64": "6.5+20250216-2",
+        "ncurses-base": "6.5+20250216-2",
+        "ncurses-bin": "6.5+20250216-2"
+      },
+      "context": "Terminal and client tools. Include administrator sessions in review.",
+      "findings": {
+        "CVE-2025-6141": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "ncurses utilities",
+          "sid_only": "6.5+20251115-2",
+          "trixie": "open"
+        },
+        "CVE-2025-69720": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "infocmp",
+          "sid_only": "6.6+20251231-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "psql"
+      ],
+      "mitigation": "Disable interactive paging for database diagnostics. Keep raw terminal control sequences out of reports.",
+      "revision": "6.5+20250216-2"
+    },
+    "openldap": {
+      "binaries": {
+        "libldap2:amd64": "2.6.10+dfsg-1"
+      },
+      "context": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "findings": {
+        "CVE-2015-3276": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "LDAP TLS options",
+          "trixie": "open"
+        },
+        "CVE-2017-14159": {
+          "absent": "slapd",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "slapd",
+          "trixie": "open"
+        },
+        "CVE-2017-17740": {
+          "absent": "slapd",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "slapd modules",
+          "trixie": "open"
+        },
+        "CVE-2020-15719": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "LDAP certificates",
+          "trixie": "open"
+        },
+        "CVE-2026-22185": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "LMDB",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "mitigation": "Restrict database login to the configured methods. Reassess any directory or PAM integration.",
+      "revision": "2.6.10+dfsg-1"
+    },
+    "openssl": {
+      "binaries": {
+        "libssl3t64:amd64": "3.5.10-1~deb13u1",
+        "openssl": "3.5.10-1~deb13u1",
+        "openssl-provider-legacy": "3.5.10-1~deb13u1"
+      },
+      "context": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "findings": {
+        "CVE-2026-121481": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "EVP encoding",
+          "trixie": "open"
+        },
+        "CVE-2026-95690": {
+          "evidence": "PROTOCOL_OR_SERVICE_NOT_CONFIGURED",
+          "feature": "DTLS",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "pg_basebackup",
+        "pg_dump",
+        "pg_restore",
+        "postgres",
+        "psql"
+      ],
+      "mitigation": "Restrict trust stores and protocol settings to deployment inputs. Review indirect library users.",
+      "revision": "3.5.10-1~deb13u1"
+    },
+    "p11-kit": {
+      "binaries": {
+        "libp11-kit0:amd64": "0.25.5-3"
+      },
+      "context": "Crypto or trust libraries. Library presence alone does not select a protocol or parser.",
+      "findings": {
+        "CVE-2026-13757": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "token RPC",
+          "sid_only": "0.26.4-1",
+          "trixie": "open"
+        },
+        "CVE-2026-18938": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "token RPC",
+          "sid_only": "0.26.5-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Restrict trust stores and protocol settings to deployment inputs. Review indirect library users.",
+      "revision": "0.25.5-3"
+    },
+    "pam": {
+      "binaries": {
+        "libpam-modules-bin": "1.7.0-5",
+        "libpam-modules:amd64": "1.7.0-5",
+        "libpam-runtime": "1.7.0-5",
+        "libpam0g:amd64": "1.7.0-5"
+      },
+      "context": "Authentication libraries. Local JDBC uses password authentication, not LDAP, GSS or PAM.",
+      "findings": {
+        "CVE-2025-8941": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "PAM namespace",
+          "trixie": "undetermined"
+        },
+        "CVE-2026-137898": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "PAM econf",
+          "trixie": "open"
+        },
+        "CVE-2026-54411": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "PAM userdb",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "postgres"
+      ],
+      "mitigation": "Restrict database login to the configured methods. Reassess any directory or PAM integration.",
+      "revision": "1.7.0-5"
+    },
+    "perl": {
+      "binaries": {
+        "libperl5.40:amd64": "5.40.1-6+deb13u1",
+        "perl": "5.40.1-6+deb13u1",
+        "perl-base": "5.40.1-6+deb13u1",
+        "perl-modules-5.40": "5.40.1-6+deb13u1"
+      },
+      "context": "Interpreter and modules present. Distribution wrapper and maintenance scripts remain in scope.",
+      "findings": {
+        "CVE-2011-4116": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "File::Temp",
+          "trixie": "open"
+        },
+        "CVE-2026-139841": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "File::Path make_path",
+          "trixie": "open"
+        },
+        "CVE-2026-139842": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "File::Path make_path",
+          "trixie": "open"
+        },
+        "CVE-2026-139843": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "File::Path remove_tree",
+          "trixie": "open"
+        },
+        "CVE-2026-139845": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "File::Path remove_tree",
+          "trixie": "open"
+        },
+        "CVE-2026-148636": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "CPAN YAML",
+          "trixie": "open"
+        },
+        "CVE-2026-151128": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "Perl Module::Load before 0.40",
+          "path": "/usr/share/perl/5.40.1/Module/Load.pm",
+          "trixie": "open"
+        },
+        "CVE-2026-151129": {
+          "evidence": "FILE_PRESENT_USE_UNCONFIRMED",
+          "feature": "Perl Module::Load 0.22 to before 0.40",
+          "path": "/usr/share/perl/5.40.1/Module/Load.pm",
+          "trixie": "open"
+        },
+        "CVE-2026-15534": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Perl regex",
+          "trixie": "open"
+        },
+        "CVE-2026-40558": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Net::FTP",
+          "trixie": "open"
+        },
+        "CVE-2026-82560": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Pod::Text",
+          "trixie": "open"
+        },
+        "CVE-2026-9538": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Perl Archive::Tar",
+          "sid_only": "5.42.3-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Use only fixed, packaged maintenance scripts and modules. Do not load modules from operator data.",
+      "revision": "5.40.1-6+deb13u1"
+    },
+    "shadow": {
+      "binaries": {
+        "login.defs": "1:4.17.4-2+deb13u1",
+        "passwd": "1:4.17.4-2+deb13u1"
+      },
+      "context": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "findings": {
+        "CVE-2007-5686": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "login history",
+          "trixie": "open"
+        },
+        "CVE-2024-56433": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "subordinate IDs",
+          "trixie": "open"
+        },
+        "TEMP-0628843-DBAD28": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "1:4.17.4-2+deb13u1"
+    },
+    "sqlite3": {
+      "binaries": {
+        "libsqlite3-0:amd64": "3.46.1-7+deb13u2"
+      },
+      "context": "Library installed. Authoritative storage is PostgreSQL. Check indirect library consumers.",
+      "findings": {
+        "CVE-2021-45346": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQL engine",
+          "trixie": "open"
+        },
+        "CVE-2025-70873": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "ZIP extension",
+          "trixie": "open"
+        },
+        "CVE-2026-119371": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQL expression depth",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119372": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "FTS3/4",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119373": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "FTS5 merge",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119374": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "FTS5 deletion",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119375": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQLite memory",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119376": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQL collation",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119377": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQL name lookup",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119378": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "R-tree",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119379": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "session extension",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-119586": {
+          "absent": "sqlite3",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "SQLite shell",
+          "trixie": "undetermined"
+        },
+        "CVE-2026-119591": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "view optimizer",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-145576": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "ZIP extension",
+          "sid_only": "3.53.2-1",
+          "trixie": "open"
+        },
+        "CVE-2026-145577": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQL transfer",
+          "sid_only": "3.54.1-1",
+          "trixie": "open"
+        },
+        "CVE-2026-50812": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "session extension",
+          "sid_only": "3.53.2-1",
+          "trixie": "open"
+        },
+        "CVE-2026-50813": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "SQLite library",
+          "sid_only": "3.53.4-2",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Restrict SQL and extension loading to the reviewed database workflows. Keep alternate file importers disabled.",
+      "revision": "3.46.1-7+deb13u2"
+    },
+    "systemd": {
+      "binaries": {
+        "libsystemd-shared:amd64": "257.13-1~deb13u1",
+        "libsystemd0:amd64": "257.13-1~deb13u1",
+        "libudev1:amd64": "257.13-1~deb13u1",
+        "systemd": "257.13-1~deb13u1"
+      },
+      "context": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "findings": {
+        "CVE-2013-4392": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "file permissions",
+          "trixie": "open"
+        },
+        "CVE-2023-31437": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "sealed journal",
+          "trixie": "open"
+        },
+        "CVE-2023-31438": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "sealed journal",
+          "trixie": "open"
+        },
+        "CVE-2023-31439": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "sealed journal",
+          "trixie": "open"
+        },
+        "CVE-2026-15059": {
+          "absent": "systemd-oomd",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "systemd-oomd",
+          "sid_only": "261~rc3-1",
+          "trixie": "open"
+        },
+        "CVE-2026-16742": {
+          "absent": "systemd-homed",
+          "evidence": "NAMED_PROGRAM_ABSENT",
+          "feature": "systemd-homed",
+          "sid_only": "261.2-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "postgres"
+      ],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "257.13-1~deb13u1"
+    },
+    "sysvinit": {
+      "binaries": {
+        "sysvinit-utils": "3.14-4"
+      },
+      "context": "Database container runs PostgreSQL, not a general host init service. Shared libraries still apply.",
+      "findings": {
+        "TEMP-0517018-A83CE6": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "3.14-4"
+    },
+    "tar": {
+      "binaries": {
+        "tar": "1.35+dfsg-3.1"
+      },
+      "context": "Archive utilities and libraries. Review backup handling separately from API ingestion.",
+      "findings": {
+        "CVE-2005-2541": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "archive permissions",
+          "trixie": "open"
+        },
+        "CVE-2026-18477": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "incremental tar",
+          "trixie": "open"
+        },
+        "CVE-2026-18508": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "tar extraction",
+          "trixie": "open"
+        },
+        "CVE-2026-5704": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "tar extraction",
+          "trixie": "open"
+        },
+        "TEMP-0290435-0B57B5": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Validate backup origin and digest before restoring into an isolated cluster.",
+      "revision": "1.35+dfsg-3.1"
+    },
+    "util-linux": {
+      "binaries": {
+        "bsdutils": "1:2.41.5-0+deb13u1",
+        "libblkid1:amd64": "2.41.5-0+deb13u1",
+        "liblastlog2-2:amd64": "2.41.5-0+deb13u1",
+        "libmount1:amd64": "2.41.5-0+deb13u1",
+        "libsmartcols1:amd64": "2.41.5-0+deb13u1",
+        "libuuid1:amd64": "2.41.5-0+deb13u1",
+        "login": "1:4.16.0-2+really2.41.5-0+deb13u1",
+        "mount": "2.41.5-0+deb13u1",
+        "util-linux": "2.41.5-0+deb13u1"
+      },
+      "context": "Operating system utilities. Container entry and maintenance can invoke utilities.",
+      "findings": {
+        "CVE-2022-0563": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "chfn/chsh",
+          "trixie": "open"
+        },
+        "CVE-2026-3184": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "login",
+          "next_point_update": true,
+          "sid_only": "2.42-1",
+          "trixie": "open"
+        },
+        "CVE-2026-76642": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "mount helper",
+          "next_point_update": true,
+          "sid_only": "2.42.3-1",
+          "trixie": "open"
+        },
+        "CVE-2026-78408": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "nsenter",
+          "next_point_update": true,
+          "sid_only": "2.42.4-1",
+          "trixie": "open"
+        },
+        "CVE-2026-78409": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "mount subdirectory",
+          "next_point_update": true,
+          "sid_only": "2.42.3-1",
+          "trixie": "open"
+        },
+        "CVE-2026-78410": {
+          "evidence": "INDIRECT_USE_UNVERIFIED",
+          "feature": "bind mounts",
+          "next_point_update": true,
+          "sid_only": "2.42.3-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [],
+      "mitigation": "Keep the data and setup paths under operator control. Allow no unrelated files or shell work in the database container.",
+      "revision": "2.41.5-0+deb13u1"
+    },
+    "xz-utils": {
+      "binaries": {
+        "liblzma5:amd64": "5.8.1-1+deb13u2",
+        "xz-utils": "5.8.1-1+deb13u2"
+      },
+      "context": "Compression tools and libraries. Check archive provenance before restoration.",
+      "findings": {
+        "TEMP-0000000-071C74": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "5.8.5-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-6EAC3E": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "5.8.5-1",
+          "trixie": "open"
+        },
+        "TEMP-0000000-BA0480": {
+          "evidence": "LINKED_SOURCE_ONLY",
+          "feature": "Debian temporary record, no upstream CVE label",
+          "sid_only": "5.8.5-1",
+          "trixie": "open"
+        }
+      },
+      "linked_from": [
+        "postgres"
+      ],
+      "mitigation": "Validate backup origin and digest before restoring into an isolated cluster.",
+      "revision": "5.8.1-1+deb13u2"
+    }
+  },
+  "status_counts": {
+    "open": 159,
+    "undetermined": 2
+  },
+  "tracker": {
+    "sha256": "745ba61e4115b0ba0a884da11da03bd905283bc3aed834d0c4367f2a47eadb79",
+    "url": "https://security-tracker.debian.org/tracker/data/json"
+  }
+}

@@ -1,3 +1,11 @@
+# Research evidence by application revision
+
+## Commercial console and tenant reads
+
+The [commercial measurements](product/performance.md) compare the `3630245` and `a963029` applications on separate signed local sites with the same synthetic cohort. The new shell improved the initial layout-shift result and increased the transferred bytes. Read samples involve one and four clients, not sustained writes. The [PostgreSQL comparison](product/evidence/a963029-queries.json) uses both sets of SQL on one snapshot, with two warmups and twelve measured rounds. These short trials establish neither a maximum tenant size nor a production latency budget.
+
+The earlier studies below retain their own revisions, failures, resource constraints, methods and populations. In particular the 100,000-payment result with 365,000 source events, 245,000 journals and 20,000 payouts belongs to `1d6311b`. Admission and durable completion are different rates. No commercial artifact was assigned its throughput. The optional million-payment trial remains outside this run.
+
 ## Persistence and monitoring on one host
 
 The [persistent runs](evidence/persistent-site.md) tested application 3630245 with dedicated identity storage and two APIs. Four isolated restores from three paired backups agreed on 44 financial and 101 identity tables before new activity. One pair was restored twice. These runs share one host and fixtures. They do not estimate a failure probability or independent-host RPO.

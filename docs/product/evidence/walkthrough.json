@@ -1,0 +1,66 @@
+{
+  "revision": "c89f720573598a066b681feb3097cf4e45904d7e",
+  "browser": "148.0.7778.96",
+  "captions": [
+    {
+      "second": 0,
+      "title": "Overview · INR balances and latest payout decisions"
+    },
+    {
+      "second": 3.8,
+      "title": "Seven effective days of captures and bank receipts"
+    },
+    {
+      "second": 5.9,
+      "title": "Transactions · decisions and reference search"
+    },
+    {
+      "second": 8.3,
+      "title": "Four payment amount discrepancies"
+    },
+    {
+      "second": 11.4,
+      "title": "TXN-80405 · trace the ₹250 capture difference"
+    },
+    {
+      "second": 15.1,
+      "title": "Reconciliation · two ambiguous payouts"
+    },
+    {
+      "second": 17.2,
+      "title": "STL-7418 · multiple possible credits, no automatic choice"
+    },
+    {
+      "second": 20.3,
+      "title": "Inspect the case and decision history"
+    },
+    {
+      "second": 23.6,
+      "title": "STL-7407 · two bank credits reconcile exactly"
+    },
+    {
+      "second": 28.1,
+      "title": "TXN-80436 · follow the capture receipt"
+    },
+    {
+      "second": 30.3,
+      "title": "One journal for the selected receipt"
+    },
+    {
+      "second": 32.3,
+      "title": "Ledger · equal debit and credit for the capture"
+    },
+    {
+      "second": 36.6,
+      "title": "Report · inspect the fixed cutoff and CSV fingerprint"
+    },
+    {
+      "second": 40.2,
+      "title": "Help · definitions and guided tasks"
+    }
+  ],
+  "seconds": 42.4,
+  "frames": 424,
+  "fps": 10,
+  "sha256": "8d293bd72f6422a4978075c6ae097f0ba1be226eb0dc0d92db49dc51fc8f6919"
+}

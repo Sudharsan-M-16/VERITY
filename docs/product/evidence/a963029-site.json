@@ -1,0 +1,247 @@
+{
+  "application": "a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+  "peerRevision": "3630245de3f773c0ed251a48c5421bb66f04a205",
+  "tooling": "89f63627739f155520755a23fcf69dff6849a9af",
+  "image": "sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433",
+  "trust": "Temporary local enrollment only",
+  "environment": "Fedora 42 under WSL on one Windows 11 host, Docker Compose. Private log names are relative to .local/product and identify retained local files only.",
+  "runs": [
+    {
+      "revision": "252e9f4b525129daa13114ffc1dbc94a3df9c3be",
+      "log": "larch-signed-qualification-1797343005.log",
+      "sha256": "e5cac814e5142cd9604b4b24bcf4b80d7b61033db81da0fe2ec808c3e6fffb4d",
+      "exit": 0,
+      "commands": [
+        "python3 -Bu scripts/site.py verity-larch smoke",
+        "python3 -Bu scripts/site.py verity-larch qualify",
+        "python3 -Bu scripts/site.py verity-larch audit",
+        "python3 -Bu scripts/site.py verity-larch governance",
+        "python3 -Bu scripts/site.py verity-larch product-demo",
+        "python3 -Bu scripts/site.py verity-larch audit",
+        "python3 -Bu scripts/site.py verity-larch mark"
+      ],
+      "observations": [
+        "Synthetic grant and repeated revocation passed",
+        "Managed overlap, retirement and replacement replay passed",
+        "Verified cutoff and export fingerprint f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37",
+        "Verified second tenant report",
+        "Verified separate operators, release, linked compensation and idempotent approvals",
+        "Verified cutoff and export fingerprint f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37",
+        "Verified second tenant report",
+        "Recorded continuity mark 1797343054"
+      ],
+      "governance": [
+        {
+          "unique_candidates": 2,
+          "overlap": true,
+          "approved_movements": 4,
+          "competing_approval": 409,
+          "historical_replay": "STALE",
+          "late_outcome": "AMBIGUOUS"
+        },
+        {
+          "stale_approval_http": 409,
+          "amount_minor": 10,
+          "review_history_entries": 2
+        }
+      ],
+      "fixtures": [
+        {
+          "bank_minor": 98000,
+          "batch": "smoke",
+          "done": 5,
+          "fees_minor": 2000,
+          "journal_count": 3,
+          "new": 5,
+          "payment_status": "MATCHED",
+          "payout_status": "MATCHED",
+          "receipt_sha256": "d1a60d9a5a0f28d10225647d53d09c51cd8494a0b115794bd4f789a541a20b41",
+          "receivable_minor": 0,
+          "verified_replays": 5,
+          "zero_checks": 8
+        },
+        {
+          "done": 186,
+          "exact_lines": 218,
+          "journals": 109,
+          "new": 186,
+          "outcomes": {
+            "AMBIGUOUS": 2,
+            "AMOUNT_MISMATCH": 3,
+            "MATCHED": 27,
+            "MISSING_BANK": 2,
+            "PENDING": 2
+          },
+          "payments": 36,
+          "payouts": 36,
+          "receipt_sha256": "e4623d3df6b12120a05832d9a9103eaf8216e183e7bcba42deb2d03977d645cf",
+          "receipts": 186,
+          "single_bank_oracle": 27,
+          "sums_minor": {
+            "BANK_SETTLEMENT": 110142007,
+            "CAPTURE": 127671350,
+            "PROCESSING_FEE": 2170412
+          },
+          "through": "2026-12-14",
+          "verified_replays": 186,
+          "zero_checks": 8
+        }
+      ],
+      "totpSessionLogoutChecks": 8,
+      "panelChecks": 7
+    },
+    {
+      "revision": "252e9f4b525129daa13114ffc1dbc94a3df9c3be",
+      "log": "larch-first-resume-1797343986.log",
+      "sha256": "77bf4536e48de783f18f5a62ad72934c05d76cc31580c570ee0c6d7b6e7523ca",
+      "exit": 0,
+      "commands": [
+        "python3 -Bu scripts/site.py verity-larch history 1797343054",
+        "python3 -Bu scripts/site.py verity-larch audit",
+        "python3 -Bu scripts/site.py verity-larch product-demo"
+      ],
+      "observations": [
+        "Reproduced three historical scrapes 1797343054",
+        "Preserved volumes, private file set, identities, grants, receipts, postings and ownership",
+        "Verified cutoff and export fingerprint f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37",
+        "Verified second tenant report"
+      ],
+      "fixtures": [
+        {
+          "done": 186,
+          "exact_lines": 218,
+          "journals": 109,
+          "new": 0,
+          "outcomes": {
+            "AMBIGUOUS": 2,
+            "AMOUNT_MISMATCH": 3,
+            "MATCHED": 27,
+            "MISSING_BANK": 2,
+            "PENDING": 2
+          },
+          "payments": 36,
+          "payouts": 36,
+          "receipt_sha256": "e4623d3df6b12120a05832d9a9103eaf8216e183e7bcba42deb2d03977d645cf",
+          "receipts": 186,
+          "single_bank_oracle": 27,
+          "sums_minor": {
+            "BANK_SETTLEMENT": 110142007,
+            "CAPTURE": 127671350,
+            "PROCESSING_FEE": 2170412
+          },
+          "through": "2026-12-14",
+          "verified_replays": 186,
+          "zero_checks": 8
+        }
+      ],
+      "totpSessionLogoutChecks": 2,
+      "panelChecks": 3
+    },
+    {
+      "revision": "c67baa62fae230a7b822e572375076066218c006",
+      "log": "larch-replica-1797344304.log",
+      "sha256": "13f381966441ca41b4d9abd7f0c358bf69e6690b193424d88947dc30f20cd612",
+      "exit": 0,
+      "commands": [
+        "python3 -Bu verify/product/replica.py verity-larch a963029569ceab2876c5d3e03f8fcd8d977dca9e"
+      ],
+      "observations": [
+        "Primary served the same cutoff and CSV during peer maintenance",
+        "Same session on recovered peer f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37",
+        "Seconds from stop request to full readiness including monitoring 17.96"
+      ],
+      "fixtures": [],
+      "totpSessionLogoutChecks": 1,
+      "panelChecks": 2
+    },
+    {
+      "revision": "c67baa62fae230a7b822e572375076066218c006",
+      "log": "larch-ops-1797344339.log",
+      "sha256": "3b926476732baa352f6f7bf470dbaa56bbeb31907a2bfe078d82a920250c9fa1",
+      "exit": 0,
+      "commands": [
+        "python3 -Bu scripts/site.py verity-larch alert-drill",
+        "python3 -Bu scripts/site.py verity-larch restart",
+        "python3 -Bu scripts/site.py verity-larch history 1797343054",
+        "python3 -Bu scripts/site.py verity-larch audit",
+        "python3 -Bu scripts/site.py verity-larch health",
+        "python3 -Bu scripts/site.py verity-larch stop"
+      ],
+      "observations": [
+        "Identity alert fired after 80.2 s polling",
+        "Identity alert cleared after 8.0 s polling",
+        "Reproduced three historical scrapes 1797343054",
+        "Preserved volumes, private file set, identities, grants, receipts, postings and ownership",
+        "Verified cutoff and export fingerprint f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37",
+        "Verified second tenant report"
+      ],
+      "fixtures": [],
+      "totpSessionLogoutChecks": 2,
+      "panelChecks": 6
+    },
+    {
+      "revision": "8cdbef8f0879e473892d05ec41bd96e1a2a9837b",
+      "log": "maple-release-1797344546.log",
+      "sha256": "bbb4d0ac0f2720c4243d2f69abcbcd8f93622a1de8ac99e00c8ddeab07a00333",
+      "exit": 0,
+      "commands": [
+        "python3 -Bu scripts/site.py verity-maple upgrade a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+        "python3 -Bu scripts/site.py verity-maple history 1797337583",
+        "python3 -Bu scripts/site.py verity-maple audit",
+        "python3 -Bu scripts/site.py verity-maple rollback 3630245de3f773c0ed251a48c5421bb66f04a205",
+        "python3 -Bu scripts/site.py verity-maple history 1797337583",
+        "python3 -Bu scripts/site.py verity-maple audit",
+        "python3 -Bu scripts/site.py verity-maple upgrade a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+        "python3 -Bu scripts/site.py verity-maple history 1797337583",
+        "python3 -Bu scripts/site.py verity-maple product-demo",
+        "python3 -Bu scripts/site.py verity-maple health",
+        "python3 -Bu scripts/site.py verity-maple audit",
+        "python3 -Bu scripts/site.py verity-maple stop"
+      ],
+      "observations": [
+        "Reproduced three historical scrapes 1797337583",
+        "Preserved volumes, private file set, identities, grants, receipts, postings and ownership",
+        "Verified cutoff and export fingerprint b8ca723c211b319292d0c8116283209cbf58ccf227aabe80fe0ca8dd40b56c60",
+        "Verified second tenant report",
+        "Reproduced three historical scrapes 1797337583",
+        "Preserved volumes, private file set, identities, grants, receipts, postings and ownership",
+        "Verified cutoff and export fingerprint b8ca723c211b319292d0c8116283209cbf58ccf227aabe80fe0ca8dd40b56c60",
+        "Verified second tenant report",
+        "Reproduced three historical scrapes 1797337583",
+        "Preserved volumes, private file set, identities, grants, receipts, postings and ownership",
+        "Verified cutoff and export fingerprint b8ca723c211b319292d0c8116283209cbf58ccf227aabe80fe0ca8dd40b56c60",
+        "Verified second tenant report"
+      ],
+      "fixtures": [
+        {
+          "done": 186,
+          "exact_lines": 218,
+          "journals": 109,
+          "new": 0,
+          "outcomes": {
+            "AMBIGUOUS": 2,
+            "AMOUNT_MISMATCH": 3,
+            "MATCHED": 27,
+            "MISSING_BANK": 2,
+            "PENDING": 2
+          },
+          "payments": 36,
+          "payouts": 36,
+          "receipt_sha256": "99c137755ec84105dc0199aa552a1cf045f88c8333a437f5f3c471e4376e475e",
+          "receipts": 186,
+          "single_bank_oracle": 27,
+          "sums_minor": {
+            "BANK_SETTLEMENT": 110142007,
+            "CAPTURE": 127671350,
+            "PROCESSING_FEE": 2170412
+          },
+          "through": "2026-12-14",
+          "verified_replays": 186,
+          "zero_checks": 8
+        }
+      ],
+      "totpSessionLogoutChecks": 6,
+      "panelChecks": 11
+    }
+  ]
+}

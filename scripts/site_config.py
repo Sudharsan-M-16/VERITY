@@ -9,10 +9,15 @@ import subprocess
 import uuid
 
 REPO = Path(__file__).resolve().parents[1]
-CURRENT = '3630245de3f773c0ed251a48c5421bb66f04a205'
-OLD = 'fa79a57903805060b926f9da59424b091baf7d2f'
+CURRENT = 'a963029569ceab2876c5d3e03f8fcd8d977dca9e'
+OLD = '3630245de3f773c0ed251a48c5421bb66f04a205'
+LEGACY = 'fa79a57903805060b926f9da59424b091baf7d2f'
 IMAGES = json.loads((REPO/'docs/evidence/3630245-local.json').read_bytes())['images']
-APPS = {CURRENT: IMAGES['api'], OLD: 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03'}
+APPS = {
+    CURRENT: 'sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433',
+    OLD: IMAGES['api'],
+    LEGACY: 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03',
+}
 KC = 'quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43'
 
 
@@ -204,6 +209,7 @@ def profile(root,port,revision,subnet,bootstrap):
         mounts=[f'{s/folder}:/private:ro']
         if api:
             env.update(VERITY_CONSOLE_ENABLED='true',VERITY_REQUIRE_SIGNED_INGEST='true',
+                VERITY_CONSOLE_DASHBOARD_PORT=str(port+3),
                 VERITY_OIDC_ENABLED='true',VERITY_OIDC_ISSUER=issuer,VERITY_OIDC_CLIENT_ID='verity-console',
                 VERITY_OIDC_AUTHORIZATION_URI=issuer+path+'auth',VERITY_OIDC_LOGOUT_URI=issuer+path+'logout',
                 VERITY_OIDC_TOKEN_URI=back+'token',VERITY_OIDC_JWK_URI=back+'certs',VERITY_OIDC_PRIVILEGED_ACR='2',

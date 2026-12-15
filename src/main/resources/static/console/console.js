@@ -1,36 +1,33 @@
-const byId = id => document.getElementById(id);
+import {UserMessage, byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts, dialog} from "./ui.js";
+import {shell} from "./shell.js";
+import {insights} from "./insights.js";
+import {records, reasoning, disclosure} from "./records.js";
+import {guide, operations} from "./workspace.js";
+
 const body = byId("body");
 const notice = byId("notice");
-const navigation = byId("navigation");
+const layout = shell(openPage);
+const requestHeaders = {"X-Requested-With":"XMLHttpRequest"};
 let session;
 let controller;
 let investigationRead;
+let currentCaseFilter;
 let currentOperation;
-
-function node(tag, text) {
-  const element = document.createElement(tag);
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
 
 function say(text, error = false) {
   notice.textContent = text;
+  const loading = text === "Loading…" || text === "Checking the sign-in method…";
+  if (text && !loading) {
+    const dismiss = button("", () => { say(""); (session?.roles ? byId("heading") : byId("login").querySelector("a:not([hidden]),form:not([hidden]) input,button:not([hidden])"))?.focus(); }, "close", "icon-only");
+    dismiss.setAttribute("aria-label","Dismiss message");
+    notice.replaceChildren(node("span", text), dismiss);
+  }
+  notice.classList.toggle("loading", loading);
   notice.classList.toggle("error", error);
 }
 
-function exactJson(text) {
-  return JSON.parse(text, (key, value, context) => {
-    if (typeof value !== "number") return value;
-    if (context && /^-?\d+$/.test(context.source)) {
-      return key.endsWith("Minor") || !Number.isSafeInteger(value) ? context.source : value;
-    }
-    if (!Number.isSafeInteger(value)) throw new Error("The browser could not read an exact integer.");
-    return key.endsWith("Minor") ? String(value) : value;
-  });
-}
-
-async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) {
-  const headers = {"Content-Type": "application/json"};
+async function api(path, {data, raw, csv = false, signal, idempotencyKey, onHeaders} = {}) {
+  const headers = {...requestHeaders, "Content-Type": "application/json"};
   if (session.authorization) headers.Authorization = session.authorization;
   if (session.csrfToken) headers["X-CSRF-TOKEN"] = session.csrfToken;
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
@@ -39,37 +36,58 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) 
     method: data === undefined && raw === undefined ? "GET" : "POST",
     headers,
     body: raw ?? JSON.stringify(data)
+  }).catch(error => {
+    if (signal?.aborted) throw error;
+    throw new UserMessage("Connection failed. Check the service, then try again.");
   });
   if (!response.ok) {
+    if ((response.status === 401 || response.status === 403) && session?.roles && !signal?.aborted) {
+      const text = response.status === 403 ? "Permission denied for this operation." : "Sign-in failed. Check the credentials.";
+      clearSession(text, true);
+      byId("entry-note").textContent = "Your session expired or access changed. Sign in again with an active account.";
+    }
     const message = {400: "Check the submitted values.", 401: "Sign-in failed. Check the credentials.",
       403: "Permission denied for this operation.", 404: "No record found in this tenant.",
       409: "Evidence or workflow state changed. Reload before trying again.",
       422: "The request is outside the supported range. Check the values or narrow the scope.",
       503: "The service is unavailable. Try again after recovery."}[response.status];
-    throw new Error(message ?? `Request failed (HTTP ${response.status}).`);
+    throw new UserMessage(message ?? `Request failed (HTTP ${response.status}).`);
   }
+  onHeaders?.(response.headers);
   if (response.status === 204) return null;
   return csv ? response.blob() : exactJson(await response.text());
 }
 
-async function perform(operation, button) {
+async function perform(operation, trigger) {
   const signal = controller.signal;
   const ticket = Symbol();
   currentOperation = ticket;
-  if (button) button.disabled = true;
+  byId("view").setAttribute("aria-busy","true");
   say("Loading…");
   try {
-    await operation(signal);
+    // Let a detail view capture the trigger before disabling moves focus.
+    const pending = operation(signal);
+    if (trigger) trigger.disabled = true;
+    await pending;
     if (ticket === currentOperation && !signal.aborted && notice.textContent === "Loading…") say("");
   } catch (error) {
-    if (!signal.aborted && error.name !== "AbortError") say(error.message, true);
+    if (!signal.aborted && ticket === currentOperation && error.name !== "AbortError") {
+      say(error instanceof UserMessage ? error.message :
+        error instanceof SyntaxError ? "The response was unreadable. Refresh the view or contact operations." :
+          "Could not complete this action. Reopen the workspace and check the recorded outcome.", true);
+      if (session?.roles && !body.childElementCount) {
+        body.append(button("Reload workspace", () => openPage(byId("heading").textContent), "refresh"));
+      }
+    }
   } finally {
-    if (button) button.disabled = false;
+    if (ticket === currentOperation) byId("view").setAttribute("aria-busy","false");
+    if (trigger) trigger.disabled = false;
   }
 }
 
-function action(label, handler) {
-  const button = node("button", label);
+function action(label, handler, symbol, style = "") {
+  const button = node("button", label, style);
+  if (symbol) button.prepend(icon(symbol));
   button.type = "button";
   button.onclick = () => perform(handler, button);
   return button;
@@ -87,6 +105,8 @@ function form(fields, label, submit) {
     }
     field.setAttribute("aria-label", caption);
     field.required = options.required !== false;
+    if (options.type) field.type = options.type;
+    if (options.placeholder) field.placeholder = options.placeholder;
     if (options.max) field.maxLength = options.max;
     if (options.choices) {
       for (const [value, text] of options.choices) {
@@ -95,13 +115,15 @@ function form(fields, label, submit) {
         field.append(option);
       }
     }
+    if (options.initial != null) field.value = options.initial;
     wrapper.append(field);
     element.append(wrapper);
   }
-  const button = node("button", label);
+  const button = node("button", label, "primary");
   element.append(button);
   element.onsubmit = event => {
     event.preventDefault();
+    if (button.disabled) return;
     const values = Object.fromEntries(new FormData(element));
     perform(signal => submit(values, signal, element), button);
   };
@@ -109,10 +131,12 @@ function form(fields, label, submit) {
 }
 
 function table(title, columns, rows, parent = body) {
-  parent.append(node("h2", title));
+  const block = group("table-block", node("h2",title));
+  parent.append(block);
   if (!rows.length) {
-    parent.append(node("p", "No records found."));
-    return;
+    block.append(group("empty",icon("search"),node("p","No records found."),
+      node("p","Check the current filters or return when records are available.", "hint")));
+    return block;
   }
   const box = node("div");
   box.className = "table-wrap";
@@ -122,9 +146,12 @@ function table(title, columns, rows, parent = body) {
   const grid = node("table");
   grid.setAttribute("aria-label", title);
   const headers = node("tr");
-  columns.forEach(label => {
+  const right = columns.map((label,i) => rows.some(row => row[i]?.classList?.contains("money"))
+    || /\(minor|^Exact paise$|^Count$|^Received$|^Completed$|^Pending$|^Quarantined$/.test(label));
+  columns.forEach((label,i) => {
     const cell = node("th", label);
     cell.scope = "col";
+    if (right[i]) cell.className = "numeric";
     headers.append(cell);
   });
   const head = node("thead");
@@ -133,25 +160,42 @@ function table(title, columns, rows, parent = body) {
   const content = node("tbody");
   rows.forEach(row => {
     const tr = node("tr");
-    row.forEach(value => {
-      const cell = node("td");
+    row.forEach((value,i) => {
+      const cell = node("td", null, right[i] ? "numeric" : "");
       cell.append(value instanceof Node ? value : String(value ?? "—"));
+      if (!right[i] && !cell.querySelector("time,.badge") && cell.textContent.length>20)
+        cell.classList.add("long-value");
+      if (typeof value==="string" && value.length<=20 && !value.includes(" "))
+        cell.classList.add("compact-value");
       tr.append(cell);
     });
     content.append(tr);
   });
   grid.append(content);
   box.append(grid);
-  parent.append(box);
+  block.append(box);
+  return block;
 }
 
 const encoded = encodeURIComponent;
-const has = (...roles) => roles.some(role => session.roles.includes(role));
+const has = (...roles) => roles.some(role => session?.roles?.includes(role));
 const params = entries => new URLSearchParams(entries).toString();
 const paymentPath = ref => "payments/" + encoded(ref) + "/investigation/";
 
-function snapshot(parent, title, data) {
-  parent.append(node("h2", title), node("pre", JSON.stringify(data, null, 2)));
+// Present recorded values first. Keep the complete response available for inspection.
+function summaryCard(parent, title, entries, record) {
+  const card = group("panel stack",node("h2",title),facts(entries),disclosure("View complete record",record));
+  parent.append(card);
+  return card;
+}
+
+function policyCard(result, data, title="Policy") {
+  summaryCard(result,title,[
+    ["Version",data.version],["Bank candidate limit",data.maxBankCandidates ?? "No configured limit"],
+    ["Published by",data.publishedBy],["Published",moment(data.publishedAt)],
+    ["Preview payout",data.previewPayoutRef],["Preview cutoff",moment(data.previewAsOf)],
+    ["Preview digest",data.previewDigest]
+  ],data);
 }
 
 const pageSize = 25;
@@ -162,21 +206,27 @@ function focusHeading(result) {
   heading.focus();
 }
 
-function pageCollection(parent, title, path, cursorKey, columns, asRow, query = {}) {
+function pageCollection(parent, title, path, cursorKey, columns, asRow, query = {}, beforeMove = () => {}) {
   const result = node("div");
   parent.append(result);
   let generation = 0;
   async function load(cursor, signal, moveFocus = true) {
+    if (moveFocus) beforeMove();
     const request = ++generation;
     const rows = await api(path + "?" + params({...query, ...cursor, limit: pageSize + 1}), {signal});
     if (signal.aborted || request !== generation || !result.isConnected) return;
     result.replaceChildren();
-    table(title, columns, rows.slice(0, pageSize).map(asRow), result);
-    if (Object.keys(cursor).length) result.append(action("First page", next => load({}, next)));
+    const block = table(title, columns, rows.slice(0, pageSize).map(asRow), result);
+    const pager = group("pager");
+    if (Object.keys(cursor).length) pager.append(action("First page", next => load({}, next), "back"));
     if (rows.length > pageSize) {
       const last = rows[pageSize - 1];
       const nextCursor = typeof cursorKey === "function" ? cursorKey(last) : {after: last[cursorKey]};
-      result.append(action("Next page", next => load(nextCursor, next)));
+      pager.append(action("Next page", next => load(nextCursor, next), "next"));
+    }
+    if (pager.childElementCount) {
+      pager.prepend(node("span","Showing " + Math.min(rows.length,pageSize) + (rows.length > pageSize ? " · More available" : " · Last page")));
+      block.append(pager);
     }
     if (moveFocus) focusHeading(result);
   }
@@ -205,52 +255,13 @@ function selection(panel) {
   return {clear, show};
 }
 
-function lookup(label, path, render = async (result, data) => snapshot(result, label, data)) {
+function lookup(label, path, render) {
   const result = node("div");
   body.append(form([["ref", "Reference", {max: 150}]], "Find " + label.toLowerCase(), async ({ref}, signal) => {
     result.replaceChildren();
     const data = await api(path + encoded(ref.trim()), {signal});
     if (!signal.aborted) await render(result, data, ref.trim());
   }), result);
-}
-
-function inr(minor) {
-  if (minor == null) return "Unknown";
-  const amount = BigInt(minor);
-  const value = amount < 0n ? -amount : amount;
-  return (amount < 0n ? "−" : "") + "₹" + (value / 100n).toLocaleString("en-IN") +
-    "." + String(value % 100n).padStart(2, "0");
-}
-
-function projections(label, route) {
-  async function display(target, data, reference) {
-    const amounts = [data.expectedMinor ?? data.expectedNetMinor,
-      data.observedMinor ?? data.observedNetMinor, data.deltaMinor];
-    table("Reconciliation in INR", ["Reference", "Status", "Expected", "Observed", "Observed minus expected"],
-      [[reference, data.status, ...amounts.map(inr)]], target);
-    snapshot(target, label, data);
-    await pageCollection(target, "Evidence lifecycle", "console/" + route + "/" + encoded(reference) + "/lifecycle",
-      "auditId", ["Recorded at", "Occurred at", "Source", "Delivery", "Event", "Action", "Amount (minor)", "Currency", "Receipt"],
-      row => [row.recordedAt, row.occurredAt, row.source, row.sourceEventId, row.eventType, row.action,
-        row.amountMinor, row.currency, row.eventId]);
-  }
-  lookup(label, route + "/", display);
-  const results = node("div");
-  const evidence = node("div");
-  const detail = selection(evidence);
-  body.append(form([["prefix", "Reference prefix", {required: false, max: 150}],
-    ["status", "Matching status", {required: false, max: 50}]], "Filter " + route, async query => {
-    results.replaceChildren();
-    detail.clear();
-    await load(query);
-  }), results, evidence);
-  function load(query) {
-    return pageCollection(results, label + " results", "console/" + route, "reference",
-      ["Reference", "Status", "Currency"], entry =>
-        [action(entry.reference, signal => detail.show(route + "/" + encoded(entry.reference), signal,
-          result => display(evidence, result, entry.reference))), entry.status, entry.currency], query);
-  }
-  return load({});
 }
 
 async function investigation(caseId, signal) {
@@ -264,14 +275,28 @@ async function investigation(caseId, signal) {
   const route = "cases/" + encoded(caseId);
   const detail = await api(route + "?limit=26", {signal});
   if (signal.aborted) return;
-  body.replaceChildren(action("Back to investigations", () => openPage("Investigations")), result);
+  const filters = byId("case-filter");
+  const query = filters ? Object.fromEntries(new FormData(filters)) : currentCaseFilter;
+  currentCaseFilter = query;
+  const approvals = byId("view").dataset.route === "Approvals";
+  const back = approvals ? button("Back to approvals",()=>openPage("Approvals"),"back") :
+    button("Back to investigations",()=>openPage("Investigations",{query}),"back");
+  const ref = detail.scope === "PAYMENT" ? caseId.slice("payment:".length) : caseId;
+  const record = detail.scope === "PAYMENT" ? "Transactions" : "Settlements";
+  const actions = group("actions",back,button("View source record",()=>openPage(record,{ref}),"receipt"));
+  if (has("AUDITOR")) actions.append(button("Review operator activity",()=>openPage("Operator audit"),"history"));
+  if (has("REVIEWER") && !approvals) actions.append(button("Open approvals",()=>openPage("Approvals"),"approved"));
+  body.replaceChildren(actions, result);
   const heading = node("h2", caseId);
   heading.tabIndex = -1;
   result.append(heading);
   heading.focus();
-  const history = node("div");
-  const governance = node("div");
-  result.append(history, governance);
+  result.className = "stack";
+  const history = group("stack");
+  const governance = group("stack");
+  const summary = group("panel stack");
+  summary.append(callout("Earlier evidence","Load remaining history before reviewing a proposal. The current version has not yet been reached."));
+  result.append(summary,history,governance);
   let latest;
   function displayHistory(page, previous) {
     const entries = page.slice(0, 25);
@@ -281,7 +306,7 @@ async function investigation(caseId, signal) {
     table("Decision history", ["Version", "Status", "Reason", "Rule", "Currency", "Expected (minor)",
       "Observed (minor)", "Delta (minor)", "Recorded at"], entries.map(row =>
       [row.version, row.caseStatus, row.reason, row.ruleVersion, row.currency, row.expectedMinor ?? row.expectedNetMinor,
-        row.observedMinor ?? row.observedNetMinor, row.deltaMinor, row.decidedAt]), section);
+        row.observedMinor ?? row.observedNetMinor, row.deltaMinor, moment(row.decidedAt)]), section);
     entries.forEach(row => {
       const evidence = node("details");
       evidence.append(node("summary", "Source evidence for version " + row.version),
@@ -294,13 +319,22 @@ async function investigation(caseId, signal) {
         const response = await api(route + "?" + params({limit: 26, after: cursor}), {signal: next});
         if (next.aborted || !more.isConnected) return;
         if (!response.history.length || response.history[0].version !== page[25].version) {
-          throw new Error("History changed. Reopen this investigation.");
+          throw new UserMessage("History changed. Reopen this investigation.");
         }
         displayHistory(response.history, more);
       });
       section.append(more);
     } else {
       latest = entries.at(-1);
+      const expected = latest.expectedMinor ?? latest.expectedNetMinor;
+      const observed = latest.observedMinor ?? latest.observedNetMinor;
+      summary.replaceChildren(group("split",group("record-title",badge(latest.caseStatus),node("strong",human(latest.reason))),
+        node("p","Current decision · v" + latest.version,"muted")),
+        node("p",reasoning(latest.reason),"muted"),
+        group("amount-summary",...[[payment ? "Order" : "Expected net",expected], [payment ? "Capture" : "Observed net",observed],
+          ["Difference",latest.deltaMinor]].map(([name,value])=>group("",node("span",name),amount(value,latest.currency)))));
+      if (latest.caseStatus !== "OPEN")
+        summary.append(node("p","Resolved cases retain their original evidence. A manual resolution does not replace a bank or processor record.","hint"));
       governance.querySelectorAll("[data-proposal-version]").forEach(updateReview);
       investigationForms(governance, caseId, payment, base, proposals, latest);
     }
@@ -324,6 +358,7 @@ async function investigation(caseId, signal) {
   }
   function reviewAction(entry) {
     if (entry.verdict || !has("REVIEWER")) return "—";
+    if (entry.maker === session.username) return "Another reviewer is required";
     const cell = node("span");
     const button = action("Load remaining history to review", () => reviewProposal(proposals, caseId, entry));
     button.disabled = true;
@@ -342,7 +377,7 @@ async function investigation(caseId, signal) {
       [entry.maker, entry.decisionVersion, entry.evidenceEventId, entry.reason, entry.reviewer, entry.verdict, entry.reviewReason,
         entry.shortfallMinor, entry.adjustmentJournalId,
         !payment && entry.adjustmentJournalId ? action("Shortfall reversal", () => {
-          if (!latest) throw new Error("Load the remaining history before reversing a shortfall.");
+          if (!latest) throw new UserMessage("Load the remaining history before reversing a shortfall.");
           return shortfallPanel(reversal, base, entry, latest.evidenceEventIds ?? []);
         }) :
           reviewAction(entry)]);
@@ -388,9 +423,17 @@ function shortfallPanel(parent, base, adjustment, evidence) {
   parent.replaceChildren(title, node("p", "Original journal " + originalJournalId), panel);
   title.focus();
   function show(entry) {
-    if (entry.draft.originalJournalId !== originalJournalId) throw new Error("Different original journal.");
+    if (entry.draft.originalJournalId !== originalJournalId) throw new UserMessage("Different original journal.");
     panel.replaceChildren();
-    snapshot(panel, entry.reviewer ? "Reversal posted" : "Reversal proposal", entry);
+    const draft = entry.draft;
+    const card = summaryCard(panel,entry.reviewer ? "Reversal posted" : "Reversal proposal",[
+      ["Proposal",draft.proposalId],["Original journal",originalJournalId],
+      ["Amount",amount(adjustment.shortfallMinor,"INR")],["Evidence receipt",draft.evidenceId],
+      ["Policy version",draft.policyVersion],["Maker",entry.maker],["Reason",draft.reason],
+      ["Reviewer",entry.reviewer],["Review reason",entry.reviewReason],["Compensating journal",entry.reversingJournalId]
+    ],entry);
+    if (has("AUDITOR") && entry.reversingJournalId)
+      card.append(button("Trace reversal",()=>openPage("Ledger",{journalId:entry.reversingJournalId}),"book"));
     if (entry.reviewer || !has("REVIEWER") || entry.maker === session.username) return;
     panel.append(node("p", "Approval posts an equal and opposite journal. The original remains in the ledger."),
       form([["reason", "Reversal review reason", {max: 500}]], "Approve and post reversal", async (data, signal) => {
@@ -405,7 +448,7 @@ function shortfallPanel(parent, base, adjustment, evidence) {
       ["version", "Current payout policy version", {max: 10}],
       ["reason", "Reversal reason", {multiline: true, max: 500}]
     ], "Propose reversal", async ({evidenceId, version, reason}, signal) => {
-      if (!/^[1-9]\d*$/.test(version) || Number(version) > 2147483647) throw new Error("Invalid policy version.");
+      if (!/^[1-9]\d*$/.test(version) || Number(version) > 2147483647) throw new UserMessage("Invalid policy version.");
       const data = {originalJournalId, evidenceId, policyVersion: Number(version), reason};
       const key = JSON.stringify(data);
       if (previous !== key) proposalId = crypto.randomUUID();
@@ -415,7 +458,7 @@ function shortfallPanel(parent, base, adjustment, evidence) {
     }));
   }
   panel.append(form([["id", "Reversal proposal ID", {max: 36}]], "Inspect reversal", async ({id}, signal) => {
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)) throw new Error("Invalid proposal ID.");
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)) throw new UserMessage("Invalid proposal ID.");
     const entry = await api(path + "/" + encoded(id), {signal});
     if (!signal.aborted) show(entry);
   }));
@@ -425,6 +468,10 @@ function reviewProposal(proposals, caseId, entry) {
   body.querySelector("[data-review]")?.remove();
   const panel = node("section");
   panel.dataset.review = "";
+  panel.className = "panel stack";
+  panel.append(callout("Confirm an independent decision",entry.shortfallMinor != null
+    ? "Approving posts " + inr(entry.shortfallMinor) + " to shortfall expense and reduces the processor receivable. Rejection posts nothing."
+    : "Approval records a classification for this version. It does not post a financial adjustment."));
   if (entry.shortfallMinor != null) panel.append(node("p", "Approval posts a shortfall journal for " + entry.shortfallMinor + " INR minor units."));
   panel.append(node("h2", "Review " + entry.proposalId),
     node("p", "Version " + entry.decisionVersion + " · Receipt " + entry.evidenceEventId),
@@ -432,7 +479,7 @@ function reviewProposal(proposals, caseId, entry) {
     ["verdict", "Verdict", {choices: [["APPROVED", "Approve"], ["REJECTED", "Reject"]]}],
     ["reason", "Review reason", {max: 500}]
   ], "Record review", async ({verdict, reason}, signal) => {
-    if (!Number.isSafeInteger(entry.decisionVersion)) throw new Error("The version exceeds the review form's exact range.");
+    if (!Number.isSafeInteger(entry.decisionVersion)) throw new UserMessage("The version exceeds the review form's exact range.");
     await api(proposals + "/" + encoded(entry.proposalId) + "/review",
       {signal, data: {verdict, reason, expectedVersion: entry.decisionVersion}});
     if (!signal.aborted) {
@@ -444,11 +491,11 @@ function reviewProposal(proposals, caseId, entry) {
   panel.querySelector("select").focus();
 }
 
-function allocations() {
-  const payout = ["payout", "Payout reference", {max: 128}];
+function allocations(signal,{ref="",id=""}={}) {
+  const payout = ["payout", "Payout reference", {max:128,initial:ref}];
   const policy = ["version", "Payout policy version", {max: 10}];
-  const panel = node("div");
-  body.append(node("p", "Review bank movements against a payout. Allocation and release do not post journals."), panel);
+  const panel = group("stack");
+  body.append(callout("Recommendation and ownership","Review bank movements against a payout. A recommendation is not an approval. Allocation and release do not post journals."), panel);
   function display(title, ...items) {
     const heading = node("h2", title);
     heading.tabIndex = -1;
@@ -456,15 +503,15 @@ function allocations() {
     heading.focus();
   }
   function version(value) {
-    if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) throw new Error("Invalid policy version.");
+    if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) throw new UserMessage("Invalid policy version.");
     return Number(value);
   }
   function uuid(value) {
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) throw new Error("Enter a complete receipt or proposal UUID.");
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) throw new UserMessage("Enter a complete receipt or proposal UUID.");
     return value;
   }
   function root(ref) {
-    if (!ref.trim() || ref === "." || ref === "..") throw new Error("Enter a payout reference.");
+    if (!ref.trim() || ref === "." || ref === "..") throw new UserMessage("Enter a payout reference.");
     return "payouts/" + encoded(ref) + "/";
   }
   function draft(fields, label, submit) {
@@ -476,11 +523,12 @@ function allocations() {
       return submit(values, id, signal);
     });
   }
-  function evidence(data) {
-    return node("pre", JSON.stringify(data, null, 2));
-  }
   function release(ref, entry) {
-    display(entry.releasedAt ? "Allocation released" : "Release proposal", node("p", ref), evidence(entry));
+    display(entry.releasedAt ? "Allocation released" : "Release proposal",
+      group("panel stack",facts([["Payout",ref],["Release",entry.releaseId],["Recommendation",entry.recommendationId],
+        ["Maker",entry.maker],["Reason",entry.reason],["Evidence receipt",entry.evidenceId],
+        ["Reviewer",entry.reviewer],["Review reason",entry.reviewReason],["Released",moment(entry.releasedAt)]]),
+        disclosure("View release record",entry)));
     if (!entry.releasedAt && has("REVIEWER") && session.username !== entry.maker) {
       panel.append(node("p", "Releases manual ownership. Automatic matching may reclaim eligible movements."),
         form([["reason", "Release review reason", {max: 500}]], "Approve release", async (data, signal) => {
@@ -491,7 +539,11 @@ function allocations() {
   }
   function approval(ref, approved) {
     display("Approval history", node("p", ref + " · Original approval. Current ownership may have changed."),
-      evidence(approved));
+      group("panel stack",facts([["Recommendation",approved.recommendationId],["Maker",approved.maker],
+        ["Reviewer",approved.reviewer],["Note",approved.note],["Approved",moment(approved.approvedAt)]]),
+        disclosure("View approval record",approved)));
+    table("Approved movements",["Receipt","Event","Amount","Exact paise"],approved.movements.map(row =>
+      [row.eventId,human(row.eventType),amount(row.amountMinor,"INR"),row.amountMinor]),panel);
     if (has("ANALYST")) panel.append(draft([
       ["evidenceId", "Supporting receipt ID", {max: 36}], policy, ["reason", "Release reason", {max: 500}]
     ], "Propose release", async (values, releaseId, signal) => {
@@ -513,9 +565,7 @@ function allocations() {
         row.id === view.request.anchorId ? "Anchor" : view.outcome.candidates.includes(row.id) ? "Candidate" : "—"]), panel);
     if (view.overlaps.length) panel.append(node("p", "Overlapping recommendations require review: " + view.overlaps.join(", ")));
     if (status !== "UNIQUE") panel.append(node("p", "No unique allocation. No approval is available."));
-    const details = node("details");
-    details.append(node("summary", "Pinned evidence and search settings"), evidence(view));
-    panel.append(details);
+    panel.append(disclosure("Pinned evidence and search settings",view));
     if (view.current && status === "UNIQUE" && has("REVIEWER") && view.createdBy !== session.username) {
       panel.append(form([["note", "Allocation review note", {max: 500}]], "Approve allocation", async ({note}, signal) => {
         const entry = await api(path + "/approval", {signal, data: {note, expectedRuleVersion: view.ruleVersion,
@@ -526,7 +576,7 @@ function allocations() {
   }
   function start() {
     display("Review an allocation");
-    if (has("ANALYST")) panel.append(node("p", "Use the declaration or bank receipt ID from Payouts. Exact amount and time, up to six candidates."),
+    if (has("ANALYST")) panel.append(node("p", "Use the declaration or bank receipt ID from Settlements. Exact amount and time, up to six candidates."),
       draft([payout, ["anchor", "Anchor receipt ID", {max: 36}], policy], "Generate recommendation",
         async (values, recommendationId, signal) => {
           const view = await api(root(values.payout) + "recommendations", {signal, data: {
@@ -534,7 +584,7 @@ function allocations() {
             candidateLimit: 6, amountToleranceMinor: 0, timeToleranceMinutes: 0}});
           if (!signal.aborted) recommendation(view);
         }));
-    panel.append(form([["ref", "Lookup payout", {max: 128}], ["id", "Record ID", {max: 36}],
+    panel.append(form([["ref", "Lookup payout", {max:128,initial:ref}], ["id", "Record ID", {max:36,initial:id}],
       ["kind", "Record type", {choices: [["recommendation", "Replay recommendation"],
         ["approval", "Approval history"], ["release", "Release proposal"]]}]], "Inspect allocation",
       async ({ref, id, kind}, signal) => {
@@ -548,29 +598,38 @@ function allocations() {
   start();
 }
 
+const services = {body,api,params,has,openPage,table,pageCollection,selection,form,action,say};
+const {overview,reporting,health} = insights(services);
+const {projections,reconciliation,ledger,audit} = records(services);
+const financialReaders = ["AUDITOR","ANALYST","REVIEWER"];
+
 const pages = {
-  Overview: [[], async signal => {
-    const health = await fetch("/actuator/health", {credentials: "omit", signal}).then(response => response.json());
-    if (!signal.aborted) body.append(node("p", "API status " + health.status));
-    if (has("AUDITOR")) await report(body, "", signal);
-  }],
-  Payments: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payment", "payments")],
-  Payouts: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payout", "payouts")],
-  Allocations: [["AUDITOR", "ANALYST", "REVIEWER"], allocations],
-  Investigations: [["AUDITOR", "ANALYST", "REVIEWER"], () => {
+  Help: [[], () => guide(body, available(), openPage)],
+  Overview: [[], overview],
+  Transactions: [financialReaders, (signal,options) => projections("payments",{...options,signal})],
+  Settlements: [financialReaders, (signal,options) => projections("payouts",{...options,signal})],
+  Reconciliation: [financialReaders, reconciliation],
+  Allocations: [financialReaders, allocations],
+  Investigations: [financialReaders, (signal,{id,query}={}) => {
+    if (id) return investigation(id,signal);
     const result = node("div");
     const filter = form([
-      ["status", "Status", {choices: [["OPEN", "Open"], ["", "Any status"], ["RESOLVED", "Resolved"], ["MANUALLY_RESOLVED", "Manually resolved"]]}],
-      ["reason", "Reason code", {required: false, max: 150}]
+      ["prefix","Case reference prefix",{max:150,required:false,type:"search",initial:query?.prefix}],
+      ["status", "Status", {initial:query?.status,choices: [["OPEN", "Open"], ["", "Any status"], ["RESOLVED", "Resolved"], ["MANUALLY_RESOLVED", "Manually resolved"]]}],
+      ["attention","Focus",{required:false,initial:query?.attention,choices:[["","All exceptions"],["shortfall","Shortfalls"],
+        ["excess","Excess amounts"],["unknown","Unknown difference"],["ambiguous","Ambiguous"]]}],
+      ["reason", "Reason code", {required:false,max:150,initial:query?.reason}]
     ], "Filter cases", async query => load(query));
+    filter.id = "case-filter";
     body.append(filter, result);
     function load(query) {
       investigationRead?.abort();
       result.replaceChildren();
-      return pageCollection(result, "Cases", "cases", "caseId", ["Reference", "Scope", "Reason", "Status"], row =>
-        [action(row.caseId, signal => investigation(row.caseId, signal)), row.scope, row.reason, row.caseStatus], query);
+      return pageCollection(result, "Cases", "cases", "caseId", ["Reference", "Scope", "Reason", "Status","Difference","Decision time"], row =>
+        [action(row.caseId, next => investigation(row.caseId,next),null,"link"),row.scope,row.reason,
+          badge(row.caseStatus,true),amount(row.deltaMinor,row.currency),moment(row.decidedAt)],query);
     }
-    return load({status: "OPEN"});
+    return load(query || {status: "OPEN"});
   }],
   Approvals: [["REVIEWER"], () => Promise.all([pageCollection(body, "Pending payment proposals",
     "console/payment-approvals", "proposalId", ["Payment", "Maker", "Version", "Reason", "Action"], row =>
@@ -580,7 +639,7 @@ const pages = {
     ["Payout", "Maker", "Version", "Reason", "Write-off (minor)", "Action"], row =>
       [row.payoutRef, row.maker, row.decisionVersion, row.reason, row.shortfallMinor,
         action("Inspect payout case", signal => investigation(row.payoutRef, signal))])])],
-  "Reconciliation runs": [["AUDITOR", "ANALYST", "ADMIN"], () => {
+  "Reconciliation runs": [["AUDITOR", "ANALYST", "ADMIN"], async (signal,{id}={}) => {
     const result = node("div");
     const runs = "reconciliation/runs";
     const recoveryKeys = new Map();
@@ -588,7 +647,23 @@ const pages = {
       const path = runs + "/" + encoded(run.runId);
       result.replaceChildren();
       const results = run.results.slice(0, pageSize);
-      snapshot(result, "Run " + run.runId, {...run, results});
+      const scope = run.scope;
+      const card = summaryCard(result,"Run " + run.runId,[
+        ["State",badge(run.status)],["Scope",human(scope.kind)],["Reference",scope.reference],
+        ["Mode",human(scope.mode)],["Evidence cutoff",moment(scope.asOf)],
+        ["Start",moment(scope.from)],["End (excluded)",moment(scope.until)],
+        ["Accepted",moment(run.acceptedAt)],["Finished",moment(run.finishedAt)],
+        ["Result count",run.summary?.resultCount],["Recovered from",run.recoveredFrom]
+      ],{...run,results});
+      card.querySelector("summary").textContent = "View run record and this page of results";
+      if (run.status === "COMPLETED") {
+        card.append(node("p","These decisions reflect the specified scope and cutoff. Later evidence can change current results.","hint"));
+        table("Historical decisions",["Row","Reference","Status","Reason","Difference","Rule"],results.map(row=>[
+          row.ordinal,row.reference,badge(row.status),human(row.decision?.reason),
+          amount(row.decision?.deltaMinor,row.decision?.currency),row.ruleVersion]),result);
+      } else if (run.status === "FAILED") {
+        card.append(callout("Run failed","Record the run ID and contact operations. Recovery uses the original evidence snapshot.","error"));
+      }
       if (moveFocus) focusHeading(result);
       result.append(action("Refresh run", async signal => {
         const updated = await api(path + "?limit=" + (pageSize + 1), {signal});
@@ -610,7 +685,8 @@ const pages = {
         if (!signal.aborted) show(updated);
       }));
     }
-    body.append(form([["id", "Run ID", {max: 36}]], "Find run", async ({id}, signal) => {
+    body.append(callout("Historical review","Use a known run ID to inspect its original scope. Review reads recorded decisions. Recomputation uses only evidence available at the cutoff and does not change the ledger."));
+    body.append(form([["id", "Run ID", {max:36,initial:id}]], "Find run", async ({id}, signal) => {
       const run = await api(runs + "/" + encoded(id.trim()) + "?limit=" + (pageSize + 1), {signal});
       if (!signal.aborted) show(run);
     }));
@@ -629,7 +705,7 @@ const pages = {
       if (scope.mode === "RECOMPUTE") {
         scope.ruleVersion = 1;
         scope.policyVersion = Number(values.policyVersion);
-        if (!Number.isSafeInteger(scope.policyVersion) || scope.policyVersion < 1) throw new Error("Specify a policy version.");
+        if (!Number.isSafeInteger(scope.policyVersion) || scope.policyVersion < 1) throw new UserMessage("Specify a policy version.");
       }
       const signature = JSON.stringify(scope);
       if (signature !== prior) key = crypto.randomUUID();
@@ -638,9 +714,13 @@ const pages = {
       if (!signal.aborted) show(run);
     }));
     body.append(result);
+    if (id) {
+      const record = await api(runs + "/" + encoded(id) + "?limit=" + (pageSize + 1),{signal});
+      if (!signal.aborted) show(record);
+    }
   }],
   Policies: [["AUDITOR", "ADMIN"], () => {
-    lookup("Policy", "reconciliation/payout-policies/");
+    lookup("Policy", "reconciliation/payout-policies/",(target,data)=>policyCard(target,data));
     if (!has("ADMIN")) return;
     const target = node("div");
     let generation = 0;
@@ -654,11 +734,16 @@ const pages = {
       const requested = generation;
       const draft = {...values, expectedVersion: Number(values.expectedVersion), maxBankCandidates: Number(values.maxBankCandidates)};
       if (!Number.isSafeInteger(draft.expectedVersion) || !Number.isSafeInteger(draft.maxBankCandidates)) {
-        throw new Error("Provide exact integer values for policy version and candidate limit.");
+        throw new UserMessage("Provide exact integer values for policy version and candidate limit.");
       }
       const preview = await api("reconciliation/payout-policies/preview", {data: draft, signal});
       if (signal.aborted || generation !== requested) return;
-      snapshot(target, "Policy preview", preview);
+      const outcome = preview.decision;
+      summaryCard(target,"Policy preview",[
+        ["Preview payout", preview.draft.payoutRef],["Candidate limit",preview.draft.maxBankCandidates],
+        ["Expected version",preview.draft.expectedVersion],["Cutoff",moment(preview.draft.asOf)],
+        ["Proposed outcome",badge(outcome.status)],["Reason",reasoning(outcome.reason)],["Digest",preview.digest]
+      ],preview);
       target.append(action("Publish previewed policy", async next => {
         if (generation !== requested) return;
         policyForm.inert = true;
@@ -667,7 +752,7 @@ const pages = {
             data: {draft: preview.draft, previewDigest: preview.digest}});
           if (!next.aborted) {
             invalidatePreview();
-            snapshot(target, "Published policy", published);
+            policyCard(target,published,"Published policy");
           }
         } finally {
           policyForm.inert = false;
@@ -677,53 +762,12 @@ const pages = {
     policyForm.addEventListener("input", invalidatePreview);
     body.append(policyForm, target);
   }],
-  Ledger: [["AUDITOR"], async signal => {
-    const accounts = await api("ledger/accounts", {signal});
-    if (signal.aborted) return;
-    const balance = node("div");
-    const account = selection(balance);
-    table("Accounts", ["Account", "Currency", "Normal side"], accounts.map(row => [
-      action(row.accountCode, next => account.show("ledger/accounts/" + encoded(row.accountCode) + "/balance", next,
-        data => snapshot(balance, row.accountCode + " balance", data))), row.currency, row.normalSide]));
-    body.append(balance);
-    await pageCollection(body, "Posted journals", "ledger/journals", "journalId",
-      ["Journal", "Debit", "Credit", "Amount (minor units)", "Currency", "Effective at", "Evidence", "Reverses journal"], row =>
-        [row.journalId, row.debit, row.credit, row.amountMinor, row.currency, row.effectiveAt,
-          row.eventId ?? row.adjustmentId, row.reversalOf]);
-  }],
-  Reports: [["AUDITOR"], () => {
-    const result = node("div");
-    body.append(form([["asOf", "Cutoff (ISO 8601, optional)", {required: false, max: 40}]],
-      "Run report", ({asOf}, signal) => report(result, asOf.trim(), signal)), result);
-  }],
-  "Receipt audit": [["AUDITOR"], () => {
-    const result = node("div");
-    body.append(form([["action", "Action prefix", {required: false, max: 50}]],
-      "Filter audit", async query => {
-        result.replaceChildren();
-        await load(query);
-      }), result);
-    function load(query) {
-      return pageCollection(result, "Receipt audit events", "console/audit", "auditId",
-        ["Action", "Receipt", "Actor", "Recorded at", "Correlation ID"],
-        row => [row.action, row.eventId, row.actor, row.recordedAt, row.correlationId], query);
-    }
-    return load({});
-  }],
-  "Operator audit": [["AUDITOR"], () => {
-    const result = node("div");
-    body.append(form([["action", "Operator action prefix", {required: false, max: 50}]], "Filter operator audit",
-      async query => {
-        result.replaceChildren();
-        await load(query);
-      }), result);
-    function load(query) {
-      return pageCollection(result, "Operator activity", "console/operator-audit", row => ({before: row.at, cursor: row.id}),
-        ["Action", "Reference", "Actor", "Recorded at"], row => [row.action, row.reference, row.actor, row.at], query);
-    }
-    return load({});
-  }],
+  Ledger: [["AUDITOR"], ledger],
+  Reports: [["AUDITOR"], reporting],
+  "Receipt audit": [["AUDITOR"], () => audit(false)],
+  "Operator audit": [["AUDITOR"], () => audit(true)],
   Sources: [["ADMIN"], () => {
+    body.append(callout("Source signing keys","Share producer secrets only through your approved custody channel. This list shows key identifiers. Confirm producer migration before revoking a key."));
     const keyId = ["keyId", "New key ID", {max: 64}];
     const keySecret = ["secret", "Producer key (base64)", {max: 44, secret: true}];
     if (session.oidc) body.append(form([keyId, ["source", "Source", {choices:
@@ -759,32 +803,47 @@ const pages = {
       })]);
   }],
   Administration: [["ADMIN"], async signal => {
+    body.append(callout("Tenant access · " + session.tenant,session.oidc
+      ? "Use the exact identity provider subject. Keycloak manages accounts and MFA. Verity records grants and revocations. The site operator manages administrators separately."
+      : "This profile uses configured local principals. The list is read-only. Contact the site operator for changes."));
     if (session.oidc) {
+      let saving = false;
+      function confirmAccess({subject,role,id}) {
+        if (saving) throw new UserMessage("An access change is already being recorded. Check the list before continuing.");
+        const revoke = id != null;
+        dialog(revoke ? "Revoke operator access?" : "Grant operator access?", pane => {
+          const cancel = button("Cancel",()=>pane.close());
+          cancel.autofocus = true;
+          const confirm = action(revoke ? "Confirm revocation" : "Confirm grant", async next => {
+            pane.close();
+            saving = true;
+            try {
+              await api("admin/operators" + (revoke ? "/" + encoded(id) + "/revoke" : ""),
+                {data:revoke ? {} : {subject,role}, signal:next});
+              if (!next.aborted) {
+                await openPage("Administration");
+                if (byId("view").dataset.route === "Administration" && !notice.classList.contains("error"))
+                  say(revoke ? "Access revoked." : "Access granted.");
+              }
+            } finally { saving = false; }
+          },null,revoke ? "danger" : "primary");
+          pane.append(facts([["Tenant",session.tenant],["Subject",subject],["Role",human(role)]]),
+            node("p",revoke ? "The operator will lose this grant. This does not delete their identity or history." :
+              "Check the identity provider subject and intended role before granting access to this tenant."),
+            group("actions",cancel,confirm));
+        });
+      }
       body.append(form([["subject", "Identity provider subject", {max: 255}], ["role", "Role", {choices:
-        [["ANALYST", "Analyst"], ["REVIEWER", "Reviewer"], ["AUDITOR", "Auditor"]]}]], "Grant operator access",
-        async (data, next) => {
-          await api("admin/operators", {data, signal: next});
-          if (!next.aborted) await openPage("Administration");
-        }));
+        [["ANALYST", "Analyst"], ["REVIEWER", "Reviewer"], ["AUDITOR", "Auditor"]]}]], "Grant operator access",confirmAccess));
       return pageCollection(body, "Operator access", "admin/operators", "id", ["Subject", "Role", "Status", "Action"],
         row => [row.subject, row.role, row.revoked ? "Revoked" : "Active", row.revoked || row.role === "ADMIN" ? "—"
-          : action("Revoke access to " + row.subject, async next => {
-            await api("admin/operators/" + encoded(row.id) + "/revoke", {data: {}, signal: next});
-            if (!next.aborted) await openPage("Administration");
-          })]);
+          : action("Revoke access to " + row.subject, () => confirmAccess(row),null,"danger")]);
     }
     const records = await api("console/admin/principals", {signal});
     if (!signal.aborted) table("Configured local principals", ["Username", "Tenant", "Roles"],
       records.map(row => [row.username, row.tenant, row.roles.join(", ")]));
   }],
-  Operations: [["ADMIN"], async signal => {
-    const health = await fetch("/actuator/health", {credentials: "omit", signal}).then(response => response.json());
-    const rows = await api("console/admin/queue", {signal});
-    if (signal.aborted) return;
-    body.append(node("p", "API status " + health.status), action("Refresh operations", () => openPage("Operations")));
-    table("Tenant worker queue", ["Work status", "Count", "Oldest pending receipt"], rows.map(row =>
-      [row.status, row.count, row.oldestPendingReceivedAt]));
-  }],
+  Operations: [["ADMIN"], signal => operations({...services,session,signal,health})],
   Intake: [["INGESTOR"], () => {
     const result = node("div");
     body.append(form([["event", "Synthetic event JSON", {multiline: true, max: 262144}]],
@@ -792,80 +851,67 @@ const pages = {
         const receipt = await api("events", {raw: event, signal});
         if (!signal.aborted) {
           result.replaceChildren();
-          snapshot(result, "Receipt", receipt);
+          function processing(state) {
+            return summaryCard(result,"Receipt",[
+              ["Event ID",state.eventId],["Admission",human(receipt.disposition)],
+              ["Processing",badge(state.processingStatus)],["Received",moment(state.receivedAt)],
+              ["Reason",state.reason],["Correlation",state.correlationId]
+            ],state);
+          }
+          let latest = processing(receipt);
           result.append(action("Check processing", async next => {
             const state = await api("events/" + encoded(receipt.eventId), {signal: next});
-            if (!next.aborted) result.querySelector("pre").textContent = JSON.stringify(state, null, 2);
+            if (!next.aborted && latest.isConnected) {
+              latest.remove();
+              latest = processing(state);
+              result.prepend(latest);
+            }
           }));
         }
       }), result);
   }]
 };
 
-async function report(parent, cutoff, signal) {
-  if (parent !== body) parent.replaceChildren();
-  const query = cutoff ? "?" + params({asOf: cutoff}) : "";
-  const data = await api("reports/integrity" + query, {signal});
-  if (signal.aborted) return;
-  const result = node("section");
-  table("Source and queue totals", ["Source", "Currency", "Received", "Completed", "Pending", "Quarantined"],
-    data.sources.map(row => [row.source, row.currency, row.received, row.completed, row.pending, row.quarantined]), result);
-  table("Payout totals", ["Status", "Currency", "Count", "Expected (minor)", "Observed (minor)", "Unresolved (minor)"],
-    data.payouts.map(row => [row.status, row.currency, row.payouts, row.expectedMinor, row.observedMinor,
-      row.unresolvedAbsoluteDeltaMinor]), result);
-  table("Ledger balances", ["Account", "Currency", "Balance (minor)"],
-    data.balances.map(row => [row.accountCode, row.currency, row.balanceMinor]), result);
-  table("Shortfall adjustments", ["Currency", "Count", "Amount (minor)"],
-    data.adjustments.map(row => [row.currency, row.adjustments, row.amountMinor]), result);
-  result.prepend(node("p", "As of " + data.asOf));
-  result.append(action("Download CSV", async next => {
-    const blob = await api("reports/integrity.csv?" + params({asOf: data.asOf}), {signal: next, csv: true});
-    const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
-    const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (next.aborted || !result.isConnected) return;
-    if (hex !== data.csvSha256) {
-      throw new Error("The report changed before export. Refresh the report and review the totals before downloading.");
-    }
-    const link = node("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "verity-integrity.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  }));
-  if (parent === body) parent.append(result);
-  else parent.replaceChildren(result);
+function available() {
+  return Object.keys(pages).filter(name => !pages[name][0].length || has(...pages[name][0]));
 }
 
-function openPage(name) {
+function openPage(name, options = {}) {
   controller?.abort();
   controller = new AbortController();
   body.replaceChildren();
-  for (const button of navigation.children) {
-    if (button.textContent === name) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  }
-  const heading = byId("heading");
-  heading.textContent = name;
-  heading.focus();
-  return perform(signal => pages[name][1](signal));
+  currentCaseFilter = undefined;
+  layout.current(name);
+  return perform(signal => pages[name][1](signal, options));
 }
 
 async function showSession(identity) {
   Object.assign(session, identity);
-  byId("identity").textContent = identity.username + " · " + identity.tenant;
   byId("login").hidden = true;
-  byId("sign-out").hidden = false;
   byId("view").hidden = false;
-  navigation.hidden = false;
-  for (const [name, [roles]] of Object.entries(pages)) {
-    if (!roles.length || has(...roles)) navigation.append(action(name, () => openPage(name)));
-  }
+  layout.signedIn(session, available());
   await openPage(has("INGESTOR") ? "Intake" : "Overview");
+}
+
+function clearSession(message, error = false) {
+  controller?.abort();
+  session = undefined;
+  currentCaseFilter = undefined;
+  layout.clear();
+  byId("view").hidden = true;
+  byId("view").removeAttribute("data-route");
+  byId("view").removeAttribute("aria-busy");
+  body.replaceChildren();
+  byId("login").hidden = false;
+  byId("sign-in").reset();
+  (byId("sign-in").hidden ? byId("oidc-sign-in") : byId("sign-in").elements.username).focus();
+  say(message, error);
 }
 
 byId("sign-in").onsubmit = async event => {
   event.preventDefault();
   const element = event.currentTarget;
+  if (element.querySelector("button").disabled) return;
   const {username, password} = Object.fromEntries(new FormData(element));
   element.reset();
   const button = element.querySelector("button");
@@ -875,52 +921,66 @@ byId("sign-in").onsubmit = async event => {
   if (!session?.roles) session = undefined;
 };
 
-byId("sign-out").onclick = async () => {
-  if (session.oidc) {
-    try {
+byId("sign-out").onclick = async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    if (session.oidc) {
       const response = await fetch("/api/v1/console/logout", {method: "POST", redirect: "error",
-        headers: {"X-CSRF-TOKEN": session.csrfToken}, credentials: "same-origin", cache: "no-store"});
-      if (!response.ok) throw new Error("Sign-out failed.");
-      if (response.status === 200) {
-        window.location.assign(await response.text());
-        return;
-      }
-    } catch (error) {
-      say(error.message, true);
-      return;
-    }
+        headers: {...requestHeaders, "X-CSRF-TOKEN": session.csrfToken}, credentials: "same-origin", cache: "no-store"});
+      if (!response.ok) throw new UserMessage("Sign-out failed.");
+      const destination = response.status === 200 ? await response.text() : null;
+      clearSession("Signed out.");
+      if (destination) window.location.assign(destination);
+    } else clearSession("Signed out.");
+  } catch {
+    clearSession("Sign-out could not be confirmed. Close this browser and contact your operator.", true);
+  } finally {
+    button.disabled = false;
   }
-  controller.abort();
-  session = undefined;
-  navigation.replaceChildren();
-  navigation.hidden = true;
-  body.replaceChildren();
-  byId("identity").textContent = "";
-  byId("view").hidden = true;
-  byId("sign-out").hidden = true;
-  byId("login").hidden = false;
-  (byId("sign-in").hidden ? byId("oidc-sign-in") : byId("sign-in").elements.username).focus();
-  say("Signed out.");
 };
 
 async function restoreOperatorSession() {
+  const basic = byId("sign-in"), oidc = byId("oidc-sign-in"), retry = byId("retry-sign-in");
+  const note = byId("entry-note");
+  basic.hidden = oidc.hidden = retry.hidden = true;
+  say("Checking the sign-in method…");
   try {
-    const mode = await fetch("/api/v1/console/login-mode", {credentials: "omit", cache: "no-store"});
-    if (!mode.ok || (await mode.json()).mode !== "oidc") return;
-    byId("sign-in").hidden = true;
-    byId("oidc-sign-in").hidden = false;
+    const response = await fetch("/api/v1/console/login-mode", {credentials:"omit", cache:"no-store", headers:requestHeaders});
+    if (!response.ok) throw new UserMessage();
+    const {mode} = await response.json();
+    if (mode === "basic") {
+      basic.hidden = false;
+      note.textContent = "Enter your assigned credentials to access Verity.";
+      return;
+    }
+    if (mode !== "oidc") throw new UserMessage();
+    note.textContent = "Continue securely with your organisation’s identity provider.";
     if (new URLSearchParams(location.search).get("oidc") === "denied") {
+      oidc.hidden = false;
       say("This identity has no active VERITY access.", true);
       return;
     }
-    const response = await fetch("/api/v1/console/identity", {credentials: "same-origin", cache: "no-store",
-      redirect: "manual"});
-    if (!response.ok) return;
-    session = {oidc: true};
-    await showSession(exactJson(await response.text()));
+    const identity = await fetch("/api/v1/console/identity", {credentials:"same-origin", cache:"no-store",
+      headers:requestHeaders, redirect:"manual"});
+    if (!identity.ok && ![401,403].includes(identity.status)) throw new UserMessage();
+    oidc.hidden = false;
+    if (!identity.ok) return;
+    session = {oidc:true};
+    await showSession(exactJson(await identity.text()));
   } catch {
+    session = undefined;
+    oidc.hidden = true;
+    retry.hidden = false;
+    note.textContent = "Check the connection and service status, then retry.";
     say("Unable to load the console sign-in state.", true);
+  } finally {
+    if (!session?.roles) byId("login").hidden = false;
+    if (notice.textContent === "Checking the sign-in method…") say("");
   }
 }
 
+// Keep a restored browser history entry from redisplaying an old session.
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+byId("retry-sign-in").onclick = restoreOperatorSession;
 restoreOperatorSession();

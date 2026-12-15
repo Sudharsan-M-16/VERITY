@@ -114,14 +114,19 @@
     },
     "/api/v1/console/operator-audit": {
       "get": {
-        "summary": "List tenant-scoped notes, proposals, reviews, and key revocations",
+        "summary": "List tenant-scoped financial, administrative and reconciliation activity",
         "parameters": [
           {"name":"before","in":"query","schema":{"type":"string","format":"date-time"}},
           {"name":"cursor","in":"query","schema":{"type":"string"}},
           {"name":"action","in":"query","schema":{"type":"string"}},
           {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
         ],
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"400":{"description":"Malformed typed query parameter or integer overflow"},"200":{"description":"Reverse-chronological operator records with a compound timestamp and ID cursor"},"403":{"description":"Auditor required"}}
+        "responses": {
+          "401": {"description":"Authentication required or invalid credentials"},
+          "400": {"description":"Malformed typed query parameter or integer overflow"},
+          "200": {"description":"Reverse chronological activity and id, including recommendations, approvals, release, reversal, policy and run acceptance. Continue using exact at and id."},
+          "403": {"description":"Auditor required"}
+        }
       }
     },
     "/api/v1/console/admin/signing-keys": {
@@ -143,7 +148,7 @@
     "/api/v1/console/admin/queue": {
       "get": {
         "summary": "Read work counts and oldest pending receipt times for the administrator's tenant",
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Tenant queue snapshot grouped by work state"},"403":{"description":"Administrator required"}}
+        "responses":{"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Tenant queue snapshot grouped by work state","headers":{"X-Verity-Dashboard-Port":{"description":"Optional loopback Grafana port for the administrator on a configured local site. Does not attest availability.","schema":{"type":"integer","minimum":1024,"maximum":65535}}}},"403":{"description":"Administrator required"}}
       }
     },
     "/api/v1/console/payments": {
@@ -153,9 +158,18 @@
           {"name":"after","in":"query","schema":{"type":"string"}},
           {"name":"prefix","in":"query","schema":{"type":"string"}},
           {"name":"status","in":"query","schema":{"type":"string"}},
-          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}},
+          {"name":"sort","in":"query","description":"Newest uses descending decision time, then descending reference","schema":{"type":"string","enum":["reference_asc","reference_desc","newest"],"default":"reference_asc"}},
+          {"name":"from","in":"query","description":"Inclusive UTC decision day","schema":{"type":"string","format":"date"}},
+          {"name":"to","in":"query","description":"Exclusive UTC decision day after from","schema":{"type":"string","format":"date"}},
+          {"name":"before","in":"query","description":"Newest continuation only. Send previous decidedAt verbatim with after=reference.","schema":{"type":"string","format":"date-time"}}
         ],
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"400":{"description":"Malformed typed query parameter or integer overflow"},"200":{"description":"Latest decisions sorted by payment reference"},"403":{"description":"Insufficient permission"}}
+        "responses": {
+          "401": {"description":"Authentication required or invalid credentials"},
+          "400": {"description":"Malformed typed query parameter or integer overflow"},
+          "200": {"description":"Latest decision per reference, then filter. Monetary fields are exact paise strings. Unknown amounts and absent cases are null. Refresh if concurrent changes move results.","content":{"application/json":{"schema":{"type":"array","items":{"type":"object","properties":{"reference":{"type":"string"},"status":{"type":"string"},"reason":{"type":"string"},"currency":{"const":"INR"},"decidedAt":{"type":"string","format":"date-time"},"version":{"type":"string"},"expectedMinor":{"type":["string","null"],"pattern":"^-?[0-9]+$"},"observedMinor":{"type":["string","null"],"pattern":"^-?[0-9]+$"},"deltaMinor":{"type":["string","null"],"pattern":"^-?[0-9]+$"},"caseId":{"type":["string","null"]}},"required":["reference","status","reason","currency","decidedAt","version","expectedMinor","observedMinor","deltaMinor","caseId"]}}}}},
+          "403": {"description":"Insufficient permission"}
+        }
       }
     },
     "/api/v1/console/payouts": {
@@ -165,9 +179,18 @@
           {"name":"after","in":"query","schema":{"type":"string"}},
           {"name":"prefix","in":"query","schema":{"type":"string"}},
           {"name":"status","in":"query","schema":{"type":"string"}},
-          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
+          {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}},
+          {"name":"sort","in":"query","description":"Newest uses descending decision time, then descending reference","schema":{"type":"string","enum":["reference_asc","reference_desc","newest"],"default":"reference_asc"}},
+          {"name":"from","in":"query","description":"Inclusive UTC decision day","schema":{"type":"string","format":"date"}},
+          {"name":"to","in":"query","description":"Exclusive UTC decision day after from","schema":{"type":"string","format":"date"}},
+          {"name":"before","in":"query","description":"Newest continuation only. Send previous decidedAt verbatim with after=reference.","schema":{"type":"string","format":"date-time"}}
         ],
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"400":{"description":"Malformed typed query parameter or integer overflow"},"200":{"description":"Latest decisions sorted by payout reference"},"403":{"description":"Insufficient permission"}}
+        "responses": {
+          "401": {"description":"Authentication required or invalid credentials"},
+          "400": {"description":"Malformed typed query parameter or integer overflow"},
+          "200": {"description":"Latest decision per reference, then filter. Monetary fields are exact paise strings. Unknown amounts and absent cases are null. Refresh if concurrent changes move results.","content":{"application/json":{"schema":{"type":"array","items":{"type":"object","properties":{"reference":{"type":"string"},"status":{"type":"string"},"reason":{"type":"string"},"currency":{"const":"INR"},"decidedAt":{"type":"string","format":"date-time"},"version":{"type":"string"},"expectedMinor":{"type":["string","null"],"pattern":"^-?[0-9]+$"},"observedMinor":{"type":["string","null"],"pattern":"^-?[0-9]+$"},"deltaMinor":{"type":["string","null"],"pattern":"^-?[0-9]+$"},"caseId":{"type":["string","null"]}},"required":["reference","status","reason","currency","decidedAt","version","expectedMinor","observedMinor","deltaMinor","caseId"]}}}}},
+          "403": {"description":"Insufficient permission"}
+        }
       }
     },
     "/api/v1/console/{collection}/{reference}/lifecycle": {
@@ -179,7 +202,12 @@
           {"name":"after","in":"query","schema":{"type":"integer","format":"int64","default":0}},
           {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
         ],
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"400":{"description":"Malformed typed query parameter or integer overflow"},"200":{"description":"Tenant-scoped evidence transitions ordered by durable audit ID"},"403":{"description":"Insufficient permission"}}
+        "responses": {
+          "401": {"description":"Authentication required or invalid credentials"},
+          "400": {"description":"Malformed typed query parameter or integer overflow"},
+          "200": {"description":"Transitions by auditId with originating paymentRef and payoutRef where present."},
+          "403": {"description":"Insufficient permission"}
+        }
       }
     },
     "/api/v1/console/audit": {
@@ -190,7 +218,12 @@
           {"name":"action","in":"query","schema":{"type":"string"}},
           {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":25}}
         ],
-        "responses":{"401":{"description":"Authentication required or invalid credentials"},"400":{"description":"Malformed typed query parameter or integer overflow"},"200":{"description":"Receipt audit events ordered by audit ID"},"403":{"description":"Auditor required"}}
+        "responses": {
+          "401": {"description":"Authentication required or invalid credentials"},
+          "400": {"description":"Malformed typed query parameter or integer overflow"},
+          "200": {"description":"Receipt actions by auditId with paymentRef, payoutRef, source, eventType and sourceEventId when recorded."},
+          "403": {"description":"Auditor required"}
+        }
       }
     },
     "/api/v1/signed-events": {
@@ -363,8 +396,16 @@
       "get": {
         "summary": "Read a tenant-scoped integrity snapshot",
         "description": "Auditor only. As of the evidence cutoff, returns source processing counts, payout totals grouped by currency and status, posted balances and adjustments. csvSha256 is the lowercase SHA-256 of the exact UTF-8 CSV for the returned snapshot. Compare it with the downloaded bytes before using an export.",
-        "parameters": [{"name":"asOf","in":"query","schema":{"type":"string","format":"date-time"}}],
-        "responses": {"401":{"description":"Authentication required or invalid credentials"},"200":{"description":"Integrity snapshot"},"400":{"description":"Invalid cutoff"},"403":{"description":"Forbidden"}}
+        "parameters": [
+          {"name":"asOf","in":"query","schema":{"type":"string","format":"date-time"}},
+          {"name":"activityDays","in":"query","description":"Optional UTC effective-day window ending on the cutoff day. The existing CSV and fingerprint cover the core snapshot only.","schema":{"type":"integer","enum":[7,14,30]}}
+        ],
+        "responses": {
+          "401": {"description":"Authentication required or invalid credentials"},
+          "200": {"description":"Integrity snapshot. With activityDays also returns an ascending activity row per UTC day with day, currency INR, capturedMinor (sales revenue credit), receiptsMinor (bank cash debit), exact paise strings or null for no such posting. Both effective and posted timestamps must be at or before asOf. Gross inflows exclude reversals."},
+          "400": {"description":"Invalid cutoff"},
+          "403": {"description":"Forbidden"}
+        }
       }
     },
     "/api/v1/reports/integrity.csv": {
@@ -1287,63 +1328,19 @@
       "get": {
         "summary": "List payout discrepancy cases",
         "parameters": [
-          {
-            "name": "after",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 50
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "reason",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
+          {"name":"after","in":"query","required":false,"schema":{"type":"string"}},
+          {"name":"limit","in":"query","required":false,"schema":{"type":"integer","default":50}},
+          {"name":"status","in":"query","schema":{"type":"string"}},
+          {"name":"reason","in":"query","schema":{"type":"string"}},
+          {"name":"prefix","in":"query","description":"Payment or payout reference prefix, also accepts payment: for case identifiers","schema":{"type":"string"}},
+          {"name":"attention","in":"query","description":"Filter the latest decision by delta or ambiguity","schema":{"type":"string","enum":["","shortfall","excess","unknown","ambiguous"]}}
         ],
         "responses": {
-          "400":{"description": "Invalid request input"},
-          "200": {
-            "description": "Case page",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid Basic credentials"
-          },
-          "403": {
-            "description": "Role denied"
-          },
-          "404": {
-            "description": "Resource not found for the authenticated tenant"
-          }
+          "400": {"description":"Invalid request input"},
+          "200": {"description":"Latest case decisions with caseId, scope, caseStatus, decidedAt and decision version. Shortfall is negative delta, excess is positive, unknown is absent and ambiguous is raw AMBIGUOUS status.","content":{"application/json":{"schema":{"type":"array","items":{"type":"object","additionalProperties":true}}}}},
+          "401": {"description":"Missing or invalid Basic credentials"},
+          "403": {"description":"Role denied"},
+          "404": {"description":"Resource not found for the authenticated tenant"}
         }
       }
     },
@@ -1488,50 +1485,18 @@
       "get": {
         "summary": "Read posted journals",
         "parameters": [
-          {
-            "name": "after",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 50
-            }
-          }
+          {"name":"after","in":"query","required":false,"schema":{"type":"string","format":"uuid"}},
+          {"name":"limit","in":"query","required":false,"schema":{"type":"integer","default":50}},
+          {"name":"journalId","in":"query","description":"Exact journal","schema":{"type":"string","format":"uuid"}},
+          {"name":"eventId","in":"query","description":"Source receipt","schema":{"type":"string","format":"uuid"}},
+          {"name":"reverses","in":"query","description":"Only journals reversing this original","schema":{"type":"string","format":"uuid"}}
         ],
         "responses": {
-          "400":{"description": "Invalid request input"},
-          "200": {
-            "description": "Journal page",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid Basic credentials"
-          },
-          "403": {
-            "description": "Role denied"
-          },
-          "404": {
-            "description": "Resource not found for the authenticated tenant"
-          }
+          "400": {"description":"Invalid request input"},
+          "200": {"description":"Journal page including exact debitMinor and creditMinor strings, balanced (two lines with equal debit and credit), postedAt, source, eventType, sourceEventId, paymentRef, payoutRef and shortfallReversalId when applicable.","content":{"application/json":{"schema":{"type":"array","items":{"type":"object","additionalProperties":true}}}}},
+          "401": {"description":"Missing or invalid Basic credentials"},
+          "403": {"description":"Role denied"},
+          "404": {"description":"Resource not found for the authenticated tenant"}
         }
       }
     },

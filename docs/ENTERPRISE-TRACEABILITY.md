@@ -1,5 +1,24 @@
 # VERITY Enterprise milestone traceability
 
+## Commercial product trace
+
+Scope was frozen before implementation in the [46-row matrix](product/ACCEPTANCE_MATRIX.md). The [candidate identities and results](product/verification.md) apply to these rows. Earlier records retain their original revisions. The [decision record](product/DECISIONS.md) explains the need for each extension and the schema boundary.
+
+| Existing requirement | Implementation or decision | Evidence and qualification limit |
+|---|---|---|
+| Original ingestion, evidence, accounting, matching and research | Delivery identity, immutable journals, worker ownership and payment rules remain protected. Commercial listing and case reads project the latest decisions. | [Live batch and governance](product/evidence/a963029-site.json), [independent fixture checks](product/evidence/a963029-regression.json). No production funds or new throughput attribution. |
+| Payout ownership, policy and historical reconstruction | Projection lookup, journal source details, adjustment and reversing links extend the existing views. No change to allocation, approval or posting eligibility. | [Receipt-to-journal journey](product/ROUTES.md), [allocation and historical checks](product/verification.md). |
+| V20-A operator experience, A1–C2, E1–E2 | [Console](../src/main/resources/static/console/), [read contracts](../specs/openapi.json), [design](product/DESIGN.md) and [module guide](design/enterprise-console.md#developer-guide). | 63 operations, 13 browser flows, populated queues, long histories, tablet and narrow layouts. Human accessibility and usability remain V28. |
+| V21 and D2 identity, V22 and G1 provenance | The existing session, role and browser-write checks apply to the same operations. Named static resources and the administrator’s configured monitoring link are scoped. | [Identity regression](product/evidence/a963029-regression.json), [signed build](product/verification.md) and [asset inventory](product/evidence/a963029-assets.json). V22-A/B/C and G2 stay open. |
+| V23–V24 continuity and H1–H3 | Signed adjacent images, persistent storage and historical report continuity. No change to migrations, backup format or financial schema. | [Larch and Maple](product/evidence/a963029-site.json). Earlier [same-host recovery](evidence/persistent-site.md) remains specifically attributed. X3 covers independent recovery. |
+| V25-A and D1 financial proof | Independent calculations compare real PostgreSQL output. Financial classification and ledger effects have distinct authorization and evidence. | [Present fixtures and retained mutations](product/verification.md). External accounting review still needed. |
+| V26–V27 and F1–F2 experience and monitoring | Measured authenticated reads, plans and UI timing. Separate scrape and underlying database availability. | [Lab limits](product/performance.md), [database interruption](product/evidence/a963029-regression.json), [identity interruption](product/evidence/a963029-site.json). |
+| V28–V29 and I1–Z1 | [Reproduction and review](EXTERNAL-REPRODUCTION.md), [deployment](PERSISTENT-DEPLOYMENT.md), [demo](DEMO.md), [owner practice](LEARNING.md), [scorecard](QUALITY-SCORECARD.md). | Local disposition is distinct from [supplier and external approval](RESIDUAL-WORK.md). No new milestone or independent attestation. |
+
+## Historical scope
+
+The following sections are evidence for their stated candidates.
+
 ## Persistent deployment
 
 The [qualification record](evidence/persistent-site.md) binds the deployment to the existing application and the [site guide](PERSISTENT-DEPLOYMENT.md) gives the operator sequence. These are additional local observations under the existing requirements.

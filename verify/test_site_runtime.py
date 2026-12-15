@@ -21,6 +21,21 @@ class SiteRuntimeTest(unittest.TestCase):
         self.root = Path('/home/fixture/verity-tree')
         self.runtime = ops.Runtime(self.root, {'project':'verity-tree','port':59000})
 
+    def test_adjacent_releases_select_explicit_application_and_keep_infrastructure(self):
+        from scripts import site as cli
+        for old, new in ((config.LEGACY,config.OLD),(config.OLD,config.CURRENT)):
+            self.assertEqual(cli.target('upgrade',old),new)
+            self.assertEqual(cli.target('rollback',new),old)
+            self.assertNotEqual(config.APPS[old],config.APPS[new])
+            before, after = (config.profile(self.root,59000,rev,60,False) for rev in (old,new))
+            for name in ('api','peer','worker','migrate'):
+                self.assertEqual(before['services'][name]['image'],config.APPS[old])
+                self.assertEqual(after['services'][name]['image'],config.APPS[new])
+                before['services'][name]['image'] = config.APPS[new]
+            self.assertEqual(before,after)
+        with self.assertRaises(KeyError):
+            cli.target('upgrade','0'*40)
+
     def test_bootstrap_removed_and_mounts_separated(self):
         def services(bootstrap):
             return config.profile(self.root,59000,config.CURRENT,60,bootstrap)['services']

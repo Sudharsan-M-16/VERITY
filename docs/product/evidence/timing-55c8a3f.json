@@ -1,0 +1,330 @@
+{
+  "revision": "55c8a3f63889eaf5d41be4cef1e9d76ad74b603d",
+  "browser": "148.0.7778.96",
+  "site": "verity-maple",
+  "width": 1440,
+  "height": 960,
+  "concurrency": 1,
+  "warmups": 2,
+  "loops": 12,
+  "observations": [
+    {
+      "transactions": 63.1,
+      "continuation": 63.9,
+      "filter": 63.6,
+      "detail": 61.5,
+      "ledger": 61.2,
+      "reports": 27.2,
+      "generate": 61.1,
+      "overview": 59,
+      "metrics": {
+        "JSHeapUsedSize": 21879044,
+        "Nodes": 17334,
+        "TaskDuration": 0.59552,
+        "LayoutDuration": 0.089668
+      }
+    },
+    {
+      "transactions": 63.9,
+      "continuation": 46.7,
+      "filter": 63.2,
+      "detail": 62.4,
+      "ledger": 62.5,
+      "reports": 30.5,
+      "generate": 45.9,
+      "overview": 63.7,
+      "metrics": {
+        "JSHeapUsedSize": 19387620,
+        "Nodes": 20813,
+        "TaskDuration": 0.73924,
+        "LayoutDuration": 0.108681
+      }
+    },
+    {
+      "transactions": 56.8,
+      "continuation": 62.3,
+      "filter": 63.8,
+      "detail": 62.7,
+      "ledger": 61.1,
+      "reports": 30.2,
+      "generate": 61.2,
+      "overview": 63.3,
+      "metrics": {
+        "JSHeapUsedSize": 11648092,
+        "Nodes": 5654,
+        "TaskDuration": 0.92448,
+        "LayoutDuration": 0.128131
+      }
+    },
+    {
+      "transactions": 62.8,
+      "continuation": 63.1,
+      "filter": 63.3,
+      "detail": 61.1,
+      "ledger": 63.8,
+      "reports": 29.3,
+      "generate": 46.8,
+      "overview": 64.1,
+      "metrics": {
+        "JSHeapUsedSize": 9957012,
+        "Nodes": 9133,
+        "TaskDuration": 1.059614,
+        "LayoutDuration": 0.145087
+      }
+    },
+    {
+      "transactions": 57.8,
+      "continuation": 63.9,
+      "filter": 64.1,
+      "detail": 61.4,
+      "ledger": 62.1,
+      "reports": 26.9,
+      "generate": 60.2,
+      "overview": 63.3,
+      "metrics": {
+        "JSHeapUsedSize": 11630504,
+        "Nodes": 5076,
+        "TaskDuration": 1.207281,
+        "LayoutDuration": 0.162115
+      }
+    },
+    {
+      "transactions": 60.9,
+      "continuation": 46.7,
+      "filter": 63.3,
+      "detail": 61.8,
+      "ledger": 61.2,
+      "reports": 30.6,
+      "generate": 45.5,
+      "overview": 47.4,
+      "metrics": {
+        "JSHeapUsedSize": 9935344,
+        "Nodes": 8555,
+        "TaskDuration": 1.344748,
+        "LayoutDuration": 0.179264
+      }
+    },
+    {
+      "transactions": 62.7,
+      "continuation": 60.6,
+      "filter": 63.7,
+      "detail": 60.5,
+      "ledger": 61.5,
+      "reports": 30.1,
+      "generate": 46.5,
+      "overview": 47.2,
+      "metrics": {
+        "JSHeapUsedSize": 10822116,
+        "Nodes": 8733,
+        "TaskDuration": 1.492144,
+        "LayoutDuration": 0.196589
+      }
+    },
+    {
+      "transactions": 64,
+      "continuation": 61.2,
+      "filter": 96.3,
+      "detail": 113.1,
+      "ledger": 62.8,
+      "reports": 28.2,
+      "generate": 61.8,
+      "overview": 113.8,
+      "metrics": {
+        "JSHeapUsedSize": 14677348,
+        "Nodes": 12212,
+        "TaskDuration": 1.635262,
+        "LayoutDuration": 0.213635
+      }
+    },
+    {
+      "transactions": 61.4,
+      "continuation": 96.4,
+      "filter": 47.3,
+      "detail": 61.9,
+      "ledger": 112.7,
+      "reports": 28.9,
+      "generate": 97.3,
+      "overview": 62.8,
+      "metrics": {
+        "JSHeapUsedSize": 13140932,
+        "Nodes": 15691,
+        "TaskDuration": 1.777135,
+        "LayoutDuration": 0.230671
+      }
+    },
+    {
+      "transactions": 63.4,
+      "continuation": 62.2,
+      "filter": 63.6,
+      "detail": 63.8,
+      "ledger": 97.2,
+      "reports": 30,
+      "generate": 61.6,
+      "overview": 62.3,
+      "metrics": {
+        "JSHeapUsedSize": 12452432,
+        "Nodes": 19170,
+        "TaskDuration": 1.921204,
+        "LayoutDuration": 0.247814
+      }
+    },
+    {
+      "transactions": 60.4,
+      "continuation": 61.5,
+      "filter": 63.9,
+      "detail": 59,
+      "ledger": 64.1,
+      "reports": 26.7,
+      "generate": 46.6,
+      "overview": 60.4,
+      "metrics": {
+        "JSHeapUsedSize": 9869808,
+        "Nodes": 2851,
+        "TaskDuration": 2.075331,
+        "LayoutDuration": 0.26487
+      }
+    },
+    {
+      "transactions": 61.9,
+      "continuation": 62.6,
+      "filter": 63.8,
+      "detail": 60.8,
+      "ledger": 61.5,
+      "reports": 29.3,
+      "generate": 44.8,
+      "overview": 61,
+      "metrics": {
+        "JSHeapUsedSize": 13531480,
+        "Nodes": 6330,
+        "TaskDuration": 2.210243,
+        "LayoutDuration": 0.28198
+      }
+    }
+  ],
+  "loads": [
+    {
+      "lcp": 212,
+      "cls": 0.05180916119014285,
+      "transferred": 502514,
+      "resources": 13,
+      "ready": 248.5
+    },
+    {
+      "lcp": 152,
+      "cls": 0.05180916119014285,
+      "transferred": 502513,
+      "resources": 13,
+      "ready": 158.5
+    },
+    {
+      "lcp": 136,
+      "cls": 0.05180916119014285,
+      "transferred": 502514,
+      "resources": 13,
+      "ready": 159.4
+    },
+    {
+      "lcp": 148,
+      "cls": 0.05180916119014285,
+      "transferred": 502514,
+      "resources": 13,
+      "ready": 143.4
+    },
+    {
+      "lcp": 136,
+      "cls": 0.05180916119014285,
+      "transferred": 502514,
+      "resources": 13,
+      "ready": 155.6
+    },
+    {
+      "lcp": 144,
+      "cls": 0.05180916119014285,
+      "transferred": 502514,
+      "resources": 13,
+      "ready": 156.9
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "loadLcp": {
+      "n": 5,
+      "median": 144,
+      "p95": 152,
+      "max": 152
+    },
+    "transactions": {
+      "n": 12,
+      "median": 61.9,
+      "p95": 64,
+      "max": 64
+    },
+    "continuation": {
+      "n": 12,
+      "median": 62.2,
+      "p95": 96.4,
+      "max": 96.4
+    },
+    "filter": {
+      "n": 12,
+      "median": 63.6,
+      "p95": 96.3,
+      "max": 96.3
+    },
+    "detail": {
+      "n": 12,
+      "median": 61.5,
+      "p95": 113.1,
+      "max": 113.1
+    },
+    "ledger": {
+      "n": 12,
+      "median": 62.1,
+      "p95": 112.7,
+      "max": 112.7
+    },
+    "reports": {
+      "n": 12,
+      "median": 29.3,
+      "p95": 30.6,
+      "max": 30.6
+    },
+    "generate": {
+      "n": 12,
+      "median": 46.8,
+      "p95": 97.3,
+      "max": 97.3
+    },
+    "overview": {
+      "n": 12,
+      "median": 62.3,
+      "p95": 113.8,
+      "max": 113.8
+    }
+  },
+  "containersBefore": [
+    "verity-maple-api-1 258.5MiB / 768MiB 0.15%",
+    "verity-maple-db-1 68.08MiB / 640MiB 1.80%",
+    "verity-maple-peer-1 206MiB / 768MiB 0.58%",
+    "verity-maple-worker-1 136.4MiB / 768MiB 1.67%"
+  ],
+  "containersAfterFirstLoop": [
+    "verity-maple-api-1 260.4MiB / 768MiB 0.41%",
+    "verity-maple-db-1 69.85MiB / 640MiB 2.14%",
+    "verity-maple-peer-1 206MiB / 768MiB 0.44%",
+    "verity-maple-worker-1 137MiB / 768MiB 9.23%"
+  ],
+  "interactionsAboveThreshold": {
+    "n": 93,
+    "median": 16,
+    "p95": 16,
+    "max": 16
+  },
+  "cls": 0.05180916119014285,
+  "containersAfter": [
+    "verity-maple-api-1 262.6MiB / 768MiB 0.32%",
+    "verity-maple-db-1 71.22MiB / 640MiB 5.14%",
+    "verity-maple-peer-1 206.5MiB / 768MiB 0.73%",
+    "verity-maple-worker-1 138.1MiB / 768MiB 4.38%"
+  ]
+}
