@@ -140,6 +140,21 @@ export function facts(entries, style = "") {
   }
   return dl;
 }
+// Native modal inertness protects the page. Keep Tab on a visible control
+// at either edge, including after a search changes the set of results.
+function cycleDialog(event) {
+  if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+  const pane = event.currentTarget;
+  const controls = [...pane.querySelectorAll("button,input,select,textarea,a[href],[tabindex]")]
+    .filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && el.getClientRects().length &&
+      getComputedStyle(el).visibility === "visible");
+  const first = controls[0], last = controls.at(-1);
+  if (first && (event.target === pane || event.target === (event.shiftKey ? first : last))) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
 export function dialog(title, render) {
   const pane = byId("modal");
   if (pane.open) pane.close();
@@ -153,6 +168,7 @@ export function dialog(title, render) {
     // Native close restores focus synchronously. A queued close can arrive after reopen.
     if (!pane.open) pane.replaceChildren();
   }, {once:true});
+  pane.onkeydown = cycleDialog;
   pane.showModal();
   pane.querySelector("[autofocus]")?.focus();
 }

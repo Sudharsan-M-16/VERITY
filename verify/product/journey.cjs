@@ -5,6 +5,7 @@ const {createHash} = require("node:crypto");
 const fs = require("node:fs");
 const {siteBrowser,signOut} = require("./browser.cjs");
 const {ready,recorder} = require("./layout.cjs");
+const {dialogCycle} = require("./focus.cjs");
 
 const shared = ["Overview","Help"];
 const business = [...shared,"Transactions","Reconciliation","Settlements","Investigations","Allocations"];
@@ -59,6 +60,7 @@ async function keyboard(page, proof) {
   await seek("#jump");
   await key("Enter");
   await active("#modal input");
+  await dialogCycle(page);
   await page.keyboard.type("no such task");
   await page.getByText("No workspaces found. Try another term.").waitFor();
   await key("Shift+Tab");
@@ -97,10 +99,11 @@ async function keyboard(page, proof) {
   assert(await page.locator("#identity").innerText());
   await key("Escape");
   await active("#profile");
-  await page.setViewportSize({width:320,height:700});
+  await page.setViewportSize({width:320,height:256});
   await seek("#nav-toggle","Shift+Tab");
   await key("Enter");
   await active("#modal input");
+  await dialogCycle(page);
   await page.keyboard.type("ledger");
   await key("Enter");
   await page.waitForFunction(()=>document.querySelector("#view").dataset.route==="Ledger");
@@ -473,6 +476,7 @@ async function admin(page,proof,meta) {
     await act("Grant operator access");
     const dialog = page.getByRole("dialog");
     await dialog.getByText("cancel-only",{exact:true}).waitFor();
+    await dialogCycle(page);
     await proof.record(page,"access-confirmation",{...compact,private:true});
     await page.keyboard.press("Escape");
     assert(await button("Grant operator access").evaluate(el=>document.activeElement===el));
