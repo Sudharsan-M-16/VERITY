@@ -1,0 +1,269 @@
+{
+  "bom_sha256": "3441456cae88f352b48ad702aede1aea32002ef5c6f8d4aaf905b0066cbbfab3",
+  "application": "3630245de3f773c0ed251a48c5421bb66f04a205",
+  "inventory": "3630245-bom.json",
+  "before": [
+    {
+      "image": "sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03",
+      "revision": "fa79a57903805060b926f9da59424b091baf7d2f",
+      "feed_time": "2026-12-14T08:21:31",
+      "feed_sha256": "77d52614b33930153749b2ccb49d1e78f627e765e3b93c04c8da9a6462a663b5",
+      "packages": 140,
+      "compared_packages": 67,
+      "predicates": 152,
+      "columns": [
+        "package",
+        "installed",
+        "fixed",
+        "notice"
+      ],
+      "potential_matches": [
+        [
+          "gcc-16-base",
+          "16-20260322-1ubuntu1",
+          "16-20260322-1ubuntu1.1",
+          "USN-9787-1"
+        ],
+        [
+          "libgcc-s1",
+          "16-20260322-1ubuntu1",
+          "16-20260322-1ubuntu1.1",
+          "USN-9787-1"
+        ],
+        [
+          "libstdc++6",
+          "16-20260322-1ubuntu1",
+          "16-20260322-1ubuntu1.1",
+          "USN-9787-1"
+        ]
+      ]
+    },
+    {
+      "image": "sha256:7581712963cdbe541bc37ccfde0279f04872c5c56a0a2190f165c32536be3eb5",
+      "revision": "grafana version 12.4.17",
+      "feed_time": "2026-12-14T08:23:21",
+      "feed_sha256": "1e1f259e7ce5ff02f259972130a41bc94234946e2071805e8df54d48356d27c5",
+      "packages": 115,
+      "compared_packages": 59,
+      "predicates": 215,
+      "columns": [
+        "package",
+        "installed",
+        "fixed",
+        "notice"
+      ],
+      "potential_matches": [
+        [
+          "gcc-14-base",
+          "14.2.0-4ubuntu2~24.04.1",
+          "14.2.0-4ubuntu2~24.04.2",
+          "USN-9787-1"
+        ],
+        [
+          "libgcc-s1",
+          "14.2.0-4ubuntu2~24.04.1",
+          "14.2.0-4ubuntu2~24.04.2",
+          "USN-9787-1"
+        ],
+        [
+          "libstdc++6",
+          "14.2.0-4ubuntu2~24.04.1",
+          "14.2.0-4ubuntu2~24.04.2",
+          "USN-9787-1"
+        ]
+      ]
+    }
+  ],
+  "after": [
+    {
+      "image": "sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711",
+      "revision": "3630245de3f773c0ed251a48c5421bb66f04a205",
+      "feed_time": "2026-12-14T08:21:31",
+      "feed_sha256": "77d52614b33930153749b2ccb49d1e78f627e765e3b93c04c8da9a6462a663b5",
+      "packages": 140,
+      "compared_packages": 67,
+      "predicates": 152,
+      "columns": [
+        "package",
+        "installed",
+        "fixed",
+        "notice"
+      ],
+      "potential_matches": []
+    },
+    {
+      "image": "sha256:00462f7b31409cd4ed040957afdf20791ab961b3b087f7366c58e4a6663dd5d9",
+      "revision": "grafana version 12.4.17",
+      "feed_time": "2026-12-14T08:23:21",
+      "feed_sha256": "1e1f259e7ce5ff02f259972130a41bc94234946e2071805e8df54d48356d27c5",
+      "packages": 115,
+      "compared_packages": 59,
+      "predicates": 215,
+      "columns": [
+        "package",
+        "installed",
+        "fixed",
+        "notice"
+      ],
+      "potential_matches": []
+    }
+  ],
+  "scope": "The pre-update Noble comparison used the no-cache service pair. The post-update comparison used the live business drill image. Only the less-than predicates under verify/ubuntu_notices.py were evaluated. Unmatched packages and non-USN issues remain outside that feed.",
+  "notice": "https://ubuntu.com/security/notices/USN-9787-1",
+  "build_cache_matched": 181,
+  "build_licenses": "1dc04c9-build.json",
+  "runtime_licenses": "5debe80-licenses.json",
+  "toolchain": "maven-3.10.3-toolchain.json",
+  "playwright": {
+    "version": "1.65.2",
+    "license": "Apache-2.0",
+    "files": 116,
+    "manifest_sha256": "daa42e3825dcd731161c3c198c8cb693fd9fd1008f7e0ee8ae7942d7664e0631",
+    "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
+    "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz"
+  },
+  "hosted_actions": {
+    "pin_check": "actions-inventory.json",
+    "verified_files": 11,
+    "license_declarations": 69,
+    "usage": "Manual or called workflow. Checkout on Ubuntu with persist-credentials false. Temurin 21 setup without a cache input. The dist entrypoints and metadata match prior hashes. No hosted run.",
+    "review": "action-bundle-review.json",
+    "disposition": "The eleven Undici records retain code overlap. Three setup-java lock records lack corroborating bundle fingerprints. Unverified execution paths, no current supported successor found. Keep hosted execution pending review."
+  },
+  "osv": {
+    "checked": "2026-12-15T03:11:08.406566+00:00",
+    "coverage": {
+      "GitHub Actions": 2,
+      "Maven": 631,
+      "npm": 64
+    },
+    "batches": [
+      {
+        "request": "b6dfa323e704b4abe87c104c2abe918134a4ff33de751cecd880e4e51a5e1398",
+        "response": "4a9c5195b57e77cea50d53d55500d410f6c2fd6515384f9bb240a0ba9474812e",
+        "matches": [
+          [
+            [
+              "Maven",
+              "com.google.guava:guava",
+              "33.6.0-jre"
+            ],
+            [
+              "GHSA-xxph-c9ww-hj94"
+            ]
+          ]
+        ]
+      },
+      {
+        "request": "bb6d98390334daffefc7e2847be24cd421eb6def92445189b2a8c72f4d4c7a39",
+        "response": "944db654f4a1bde30f0266bfad6de1f77f99d4db288b2d45764262cb91b25686",
+        "matches": []
+      },
+      {
+        "request": "070ad278704fe8ca19efc562084de0596c1fdaec1746f6c4a3980b1dc5eebe20",
+        "response": "944db654f4a1bde30f0266bfad6de1f77f99d4db288b2d45764262cb91b25686",
+        "matches": []
+      },
+      {
+        "request": "0aaab706a8b77227c512f77a15e1d09c1436560c09675063ae7e04f53db2fa4f",
+        "response": "944db654f4a1bde30f0266bfad6de1f77f99d4db288b2d45764262cb91b25686",
+        "matches": []
+      },
+      {
+        "request": "30bff60c0fad420f85303e9cc1dac2fb0a8425043abe4894f631311cd304e87a",
+        "response": "2af06e15012951cd7f7a6748c62cc36e73d05ea9a4bf1f613de9cd92d878da0a",
+        "matches": [
+          [
+            [
+              "Maven",
+              "org.keycloak:keycloak-model-storage-services",
+              "26.8.2"
+            ],
+            [
+              "GHSA-8hxp-qmph-w5gq"
+            ]
+          ],
+          [
+            [
+              "Maven",
+              "org.keycloak:keycloak-quarkus-server",
+              "26.8.2"
+            ],
+            [
+              "GHSA-jgwc-jh89-rpgq"
+            ]
+          ]
+        ]
+      },
+      {
+        "request": "dc2794825e78a8a6c7d7c13fec9309a5682cdb6c1dbd1b6e06106bf23181d16f",
+        "response": "0421b5dc75100604cdf963ad7c67dbd2e4c0a251f1b14e2e56996262c5bd41c9",
+        "matches": [
+          [
+            [
+              "Maven",
+              "org.mariadb.jdbc:mariadb-java-client",
+              "3.5.10"
+            ],
+            [
+              "GHSA-4jq2-8v3c-97w8",
+              "GHSA-fhx5-2xqw-2cgm",
+              "GHSA-grfq-r75j-rw9x",
+              "GHSA-h599-m3w5-9m7x"
+            ]
+          ]
+        ]
+      },
+      {
+        "request": "8ac1b55a7003cebdf5e31628753b18caec165bb8f17fa5d4f6b9969b16508aec",
+        "response": "4e15250f84d2e8352b3a2d9c6c1df3b282ea873897b43e0f5946cabffbb561ae",
+        "matches": [
+          [
+            [
+              "npm",
+              "fast-xml-parser",
+              "5.12.0"
+            ],
+            [
+              "GHSA-7cfw-w2rf-f3jc"
+            ]
+          ],
+          [
+            [
+              "npm",
+              "minimatch",
+              "10.2.6"
+            ],
+            [
+              "GHSA-c859-jr93-m5j4",
+              "GHSA-g3hv-75wg-m249"
+            ]
+          ],
+          [
+            [
+              "npm",
+              "undici",
+              "6.27.0"
+            ],
+            [
+              "GHSA-2m5v-pch6-74hx",
+              "GHSA-3wwx-pv8p-q78v",
+              "GHSA-4qv8-2p9j-2685",
+              "GHSA-8xcm-r25x-g524",
+              "GHSA-9fm3-97px-rjf6",
+              "GHSA-m8rv-5g2x-5cg5",
+              "GHSA-qrxm-fqhp-jwvm",
+              "GHSA-r53p-7pc4-xj5r",
+              "GHSA-rfgv-xxqx-mfg5",
+              "GHSA-v3r7-h72x-cjcm",
+              "GHSA-xjj6-f33q-929c"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "dispositions": "component-dispositions.json",
+  "identity": "fa79a57-identity-review.json",
+  "limits": "Public versions only. Repeated IDs across overlapping inventories are not additional findings. Guava is also in the Maven distribution. No supported Maven 3 successor found. No certification of all bundled, native, generated, runtime or build components."
+}

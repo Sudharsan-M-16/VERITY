@@ -1,0 +1,1339 @@
+{
+  "revision": "3630245de3f773c0ed251a48c5421bb66f04a205",
+  "verification_base": "a76affe08f26bb9053b3e46e92a7033d3538bcee",
+  "images": {
+    "db": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+    "api": "sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711",
+    "migrate": "sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711",
+    "worker": "sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711",
+    "grafana": "sha256:00462f7b31409cd4ed040957afdf20791ab961b3b087f7366c58e4a6663dd5d9",
+    "prometheus": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+  },
+  "scope": "Pinned container regressions on 3630245. Java, database and formal tests used the identical source in a76affe. The application JAR digest matches fa79a57. Earlier performance and physical recovery timings retain their original scope.",
+  "results": {
+    "full-maven": {
+      "gate": "full-maven",
+      "code": 0,
+      "elapsed_seconds": 216.425,
+      "start_epoch": 1797275730.8019958
+    },
+    "models": {
+      "gate": "models",
+      "code": 0,
+      "elapsed_seconds": 17.332,
+      "start_epoch": 1797303164.0949044
+    },
+    "newstage": {
+      "code": 0,
+      "seconds": 98.905,
+      "cmd": "scripts/verify-console.ps1 -NetworkSubnet 10.97.23.0/24 -HttpPort 58557 -OidcPort 58558 -PeerPort 58559 -Staging -ReleaseRevision 3630245de3f773c0ed251a48c5421bb66f04a205 -ReleaseImage sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97"
+    },
+    "newbasic": {
+      "code": 0,
+      "seconds": 76.55,
+      "cmd": "scripts/verify-console.ps1 -NetworkSubnet 10.97.25.0/24 -HttpPort 58562 -ReleaseRevision 3630245de3f773c0ed251a48c5421bb66f04a205 -ReleaseImage sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97"
+    },
+    "newbusiness": {
+      "code": 0,
+      "seconds": 223.564,
+      "cmd": "scripts/verify-business-console.ps1 -NetworkSubnet 10.97.24.0/24 -HttpPort 58560 -GrafanaPort 58561 -GrafanaImage sha256:00462f7b31409cd4ed040957afdf20791ab961b3b087f7366c58e4a6663dd5d9 -ReleaseRevision 3630245de3f773c0ed251a48c5421bb66f04a205 -ReleaseImage sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97"
+    },
+    "newproof": {
+      "code": 0,
+      "seconds": 30.355,
+      "cmd": "scripts/verify-local-provenance.ps1 -Revision 3630245de3f773c0ed251a48c5421bb66f04a205"
+    }
+  },
+  "maven": {
+    "VerityPostgresIT": 45,
+    "EventStorageFailureTest": 1,
+    "OperatorTokenTest": 1,
+    "EventCodecTest": 3,
+    "PayoutPolicyTest": 1,
+    "SubsetRecommendationTest": 2,
+    "QueueMetricsTest": 4
+  },
+  "smoke": {
+    "accepted": 73,
+    "verified_payouts": 4,
+    "verified_journals": 49,
+    "canonical_sha256": "869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108"
+  },
+  "models": [
+    "ReceiptWorker",
+    "PartialCommit",
+    "ShortfallPosting",
+    "PartialShortfall",
+    "PayoutReview",
+    "StalePayoutReview",
+    "MovementOwnership",
+    "DuplicateOwnership",
+    "AllocationRelease",
+    "StaleActiveClaim",
+    "CompensatingReversal",
+    "MissingReversalCredit"
+  ],
+  "sql": {
+    "basic": [
+      "unbalanced_journals",
+      "events_without_work",
+      "duplicate_economic_effects",
+      "work_not_done",
+      "cross_payout_reuse",
+      "allocation_projection_disagreements",
+      "posted_without_economic_fact",
+      "payment_case_evidence_disagreements"
+    ],
+    "stage": [
+      "unbalanced_journals",
+      "events_without_work",
+      "duplicate_economic_effects",
+      "work_not_done",
+      "cross_payout_reuse",
+      "allocation_projection_disagreements",
+      "posted_without_economic_fact",
+      "payment_case_evidence_disagreements"
+    ],
+    "oidc": [
+      "oidc_review_and_distinct_actors",
+      "fixture_journal",
+      "managed_keys_and_lineage",
+      "managed_key_retired",
+      "one_operator_revocation",
+      "rejected_delivery_not_persisted"
+    ],
+    "rewrap": [
+      "rewrap_audited",
+      "old_ciphertext_remaining"
+    ],
+    "business": [
+      "unbalanced_journals",
+      "events_without_work",
+      "duplicate_economic_effects",
+      "work_not_done",
+      "cross_payout_reuse",
+      "allocation_projection_disagreements",
+      "posted_without_economic_fact",
+      "payment_case_evidence_disagreements"
+    ],
+    "durability": [
+      "unbalanced_journals",
+      "events_without_work",
+      "duplicate_economic_effects",
+      "work_not_done",
+      "cross_payout_reuse",
+      "allocation_projection_disagreements",
+      "posted_without_economic_fact",
+      "payment_case_evidence_disagreements"
+    ]
+  },
+  "operator": {
+    "list": 200,
+    "first": 200,
+    "next": 200,
+    "blank": 400,
+    "long": 400,
+    "control": 400,
+    "missing": 400,
+    "privileged": 400,
+    "unknown": 400,
+    "ordinal": 400,
+    "numeric": 400,
+    "tenant": 400,
+    "duplicateField": 400,
+    "trailing": 400,
+    "oversize": 413,
+    "broken": 400,
+    "cursor": 400,
+    "limit": 400,
+    "invalidId": 400,
+    "self": 404,
+    "foreign": 404,
+    "duplicate": 409,
+    "reassign": 409,
+    "escalate": 403,
+    "remove": 403,
+    "foreignList": 403,
+    "revokeRetry0": 204,
+    "revokeRetry1": 204,
+    "after": 200,
+    "unchanged": true,
+    "grantRace0": 201,
+    "grantRace1": 409,
+    "final": 200
+  },
+  "oidc": {
+    "idleDenials": [
+      401,
+      401
+    ],
+    "oidcCodePkce": true,
+    "approved": true,
+    "makerDenied": 403,
+    "foreignDenied": 404,
+    "missingCsrfDenied": 403,
+    "ungrantedDenied": true,
+    "logoutVerified": true,
+    "grantAndRevocation": true,
+    "managedKeyOverlap": true,
+    "keyPaginationRows": 3,
+    "retiredKeyDenied": 401,
+    "mfa": true,
+    "certificateVerified": true,
+    "sharedSession": true,
+    "rewrapped": 2
+  },
+  "operations": [
+    {
+      "method": "GET",
+      "template": "/actuator/health",
+      "anonymous": 200
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/admin/dead-letter",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/dead-letter/{eventId}/redrive",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/admin/operators",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/operators",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/operators/{id}/revoke",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/signing-keys/{key}/revoke",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/source-keys",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/source-keys/rewrap",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/admin/source-keys/{key}/rotate",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/cases",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/cases/{ref}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/admin/principals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/admin/queue",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/admin/signing-keys",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/audit",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/identity",
+      "anonymous": 401,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/login-mode",
+      "anonymous": 200
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/operator-audit",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payment-approvals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payments",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payout-approvals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/payouts",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/console/{collection}/{reference}/lifecycle",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/events",
+      "anonymous": 401,
+      "deniedRole": "ANALYST",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/events/batch",
+      "anonymous": 401,
+      "deniedRole": "ANALYST",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/events/{id}",
+      "anonymous": 401,
+      "deniedRole": "ANALYST",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/ledger/accounts",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/ledger/accounts/{id}/balance",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/ledger/journals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/matches",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payments/{ref}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payments/{ref}/investigation/notes",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payments/{ref}/investigation/notes",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payments/{ref}/investigation/proposals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payments/{ref}/investigation/proposals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payments/{ref}/investigation/proposals/{id}/review",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/allocation-releases",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/allocation-releases/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/allocation-releases/{id}/approve",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/recommendations",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}/approval",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}/approval",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/recommendations/{id}/replay",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/resolutions",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/resolutions",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/resolutions/{id}/review",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/shortfall-reversals",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/payouts/{ref}/shortfall-reversals/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/payouts/{ref}/shortfall-reversals/{id}/approve",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/payout-policies",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/payout-policies/preview",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reconciliation/payout-policies/{version}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reconciliation/payout-replay",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/runs",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reconciliation/runs/{id}",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/runs/{id}/cancel",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/reconciliation/runs/{id}/redrive",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reports/integrity",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "GET",
+      "template": "/api/v1/reports/integrity.csv",
+      "anonymous": 401,
+      "deniedRole": "INGESTOR",
+      "denial": 403,
+      "malformed": 401
+    },
+    {
+      "method": "POST",
+      "template": "/api/v1/signed-events",
+      "anonymous": 401,
+      "malformed": 401
+    }
+  ],
+  "tenant_reads": [
+    {
+      "name": "accounts",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "receipt",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "receipt",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "payment",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "payment",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "payout",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "payout",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "recommendation",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "recommendation",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "replay",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "replay",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "approval",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "approval",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "reversal",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "reversal",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "release",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "release",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "run",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "run",
+      "actor": "auditor-two",
+      "expected": 404,
+      "status": 404
+    },
+    {
+      "name": "cases",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "cases",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "journals",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "journals",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "notes",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "notes",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "proposals",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "proposals",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "resolutions",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "resolutions",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "matches",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "matches",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "balance",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "balance",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "report",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "report",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "csv",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "csv",
+      "actor": "auditor-two",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "queue",
+      "actor": "administrator",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "policy",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "policyReplay",
+      "actor": "auditor",
+      "expected": 200,
+      "status": 200
+    },
+    {
+      "name": "receipt-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "cases-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "caseHistory-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "journals-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "balance-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "notes-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "proposals-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "resolutions-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "run-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "report-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "csv-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "matches-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "policy-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "replay-invalid",
+      "actor": "auditor",
+      "expected": 400,
+      "status": 400
+    },
+    {
+      "name": "queue-invalid",
+      "actor": "administrator",
+      "expected": 400,
+      "status": 400
+    }
+  ],
+  "writes": [
+    {
+      "actor": "analyst",
+      "path": "payments/test/investigation/notes",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "payments/test/investigation/proposals",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "reviewer",
+      "path": "payments/test/investigation/proposals/{id}/review",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "reconciliation/payout-policies",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "reconciliation/payout-policies/preview",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "reconciliation/runs",
+      "status": 400,
+      "key": "valid"
+    },
+    {
+      "actor": "analyst",
+      "path": "reconciliation/runs",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "reconciliation/runs",
+      "status": 400,
+      "key": "invalid"
+    },
+    {
+      "actor": "analyst",
+      "path": "reconciliation/runs/invalid/cancel",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "reconciliation/runs/{id}/redrive",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "reconciliation/runs/{id}/redrive",
+      "status": 400,
+      "key": "invalid"
+    },
+    {
+      "actor": "administrator",
+      "path": "admin/dead-letter/{id}/redrive",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "admin/dead-letter/invalid/redrive",
+      "status": 400,
+      "key": "valid"
+    },
+    {
+      "actor": "administrator",
+      "path": "admin/source-keys",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "admin/source-keys/test/rotate",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "administrator",
+      "path": "admin/source-keys/rewrap?limit=invalid&targetVersion=test",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "payouts/test/resolutions",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "reviewer",
+      "path": "payouts/test/resolutions/{id}/review",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "payouts/test/recommendations",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "reviewer",
+      "path": "payouts/test/recommendations/{id}/approval",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "payouts/test/allocation-releases",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "reviewer",
+      "path": "payouts/test/allocation-releases/{id}/approve",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "analyst",
+      "path": "payouts/test/shortfall-reversals",
+      "status": 400,
+      "key": "absent"
+    },
+    {
+      "actor": "reviewer",
+      "path": "payouts/test/shortfall-reversals/{id}/approve",
+      "status": 400,
+      "key": "absent"
+    }
+  ],
+  "browser": {
+    "keyboardRecovery": true,
+    "pagination": [
+      {
+        "resource": "payments",
+        "user": "auditor",
+        "rows": 5,
+        "continuation": true,
+        "foreignEmpty": true,
+        "overflow": 400,
+        "invalidCursor": null
+      },
+      {
+        "resource": "payouts",
+        "user": "auditor",
+        "rows": 3,
+        "continuation": true,
+        "foreignEmpty": true,
+        "overflow": 400,
+        "invalidCursor": null
+      },
+      {
+        "resource": "payments/console-payment/lifecycle",
+        "user": "auditor",
+        "rows": 4,
+        "continuation": true,
+        "foreignEmpty": true,
+        "overflow": 400,
+        "invalidCursor": 400
+      },
+      {
+        "resource": "payouts/console-payout/lifecycle",
+        "user": "auditor",
+        "rows": 8,
+        "continuation": true,
+        "foreignEmpty": true,
+        "overflow": 400,
+        "invalidCursor": 400
+      },
+      {
+        "resource": "audit",
+        "user": "auditor",
+        "rows": 90,
+        "continuation": true,
+        "foreignEmpty": true,
+        "overflow": 400,
+        "invalidCursor": 400
+      },
+      {
+        "resource": "operator-audit",
+        "user": "auditor",
+        "rows": 11,
+        "continuation": true,
+        "foreignEmpty": true,
+        "overflow": 400,
+        "invalidCursor": 400
+      },
+      {
+        "resource": "payment-approvals",
+        "user": "reviewer",
+        "rows": 0,
+        "continuation": false,
+        "foreignEmpty": false,
+        "overflow": 400,
+        "invalidCursor": 400
+      },
+      {
+        "resource": "payout-approvals",
+        "user": "reviewer",
+        "rows": 0,
+        "continuation": false,
+        "foreignEmpty": false,
+        "overflow": 400,
+        "invalidCursor": 400
+      },
+      {
+        "resource": "admin/signing-keys",
+        "user": "administrator",
+        "rows": 1,
+        "continuation": false,
+        "foreignEmpty": false,
+        "overflow": 400,
+        "invalidCursor": null
+      }
+    ],
+    "unchangedTables": 21,
+    "paymentQueue": {
+      "kind": "payment",
+      "pending": 2,
+      "conflict": 409,
+      "maker": 403,
+      "afterRejection": 1
+    },
+    "payoutQueue": {
+      "kind": "payout",
+      "pending": 2,
+      "conflict": 409,
+      "maker": 403,
+      "afterRejection": 1
+    },
+    "caseHistory": [
+      24,
+      25,
+      26
+    ],
+    "csvVerified": true,
+    "browserWriteDenials": 5
+  },
+  "business": [
+    "PASS 255 receipts and 52 proposals on separate payment and payout decisions",
+    "PASS both collections, exact final pages, keyboard focus, empty filters and delayed responses",
+    "PASS 50 and 51 recorded payment decisions with contiguous ordinals",
+    "PASS both queues from 26 to 25, evidence, review and 10 paise shortfall",
+    "PASS linked compensation, pinned historical CSV and journal continuation",
+    "PASS superseded proposal after 26 decisions and exact one-paise difference above 2^53",
+    "PASS cases, receipt and operator audit, and long payment lifecycle page return",
+    "PASS 291 completed events including linked bank and chargeback reversals",
+    "PASS 128-character allocation generation, replay and approval at 390 px. Edge 159.0.4402.55"
+  ],
+  "grafana_files": {
+    "conf/defaults.ini": "4d1b1f1fe4d18b73164983919b603355926ba9c943bee72622bcae4a953e6c48",
+    "public/app/plugins/datasource/dashboard/plugin.json": "d24b01a55f97d14ab8fbf39920bae7490eae29a1f351cf7360a58216419c62f3",
+    "public/app/plugins/datasource/grafana/plugin.json": "36552204062add2d2641680721deac493d51030f733e1aa4e67c7c109c998e14",
+    "public/app/plugins/datasource/mixed/plugin.json": "f1eaccc87a64d0c78541bcbae3efc19847da622a569eae2f1f9ba0630593c764",
+    "public/app/plugins/panel/debug/plugin.json": "f733ac14fcac6177201d60e1306b582bcdcbcc9d6a8bf73c92bf3b6d04509f88",
+    "public/app/plugins/panel/live/plugin.json": "0c712d8178b5644833b598c87db6d26957c880043bb08f89c7808f6af156b43b",
+    "public/app/plugins/panel/logstable/plugin.json": "a8a7dba465535986dff1ed3d78fa126ebc5efb6887d2058f70946f85e84d9c6a"
+  },
+  "monitoring": [
+    {
+      "phase": "healthy",
+      "panels": 8,
+      "scrape": "1",
+      "snapshot": "1",
+      "done": "291",
+      "adjustments": "1",
+      "firing": 0,
+      "observed_after_seconds": 18.187,
+      "report": {
+        "cutoff": "2026-12-15T03:11:36.406923Z",
+        "csv_sha256": "da65e28c0f9170a10c3b5cb03310895bcdb8755eba29506ab733cf5893527359"
+      }
+    },
+    {
+      "phase": "interrupted",
+      "panels": 8,
+      "scrape": "1",
+      "snapshot": "0",
+      "done": "NaN",
+      "adjustments": "NaN",
+      "firing": 1,
+      "observed_after_seconds": 81.734
+    },
+    {
+      "phase": "restored",
+      "panels": 8,
+      "scrape": "1",
+      "snapshot": "1",
+      "done": "291",
+      "adjustments": "1",
+      "firing": 0,
+      "observed_after_seconds": 30.297,
+      "report": {
+        "cutoff": "2026-12-15T03:11:36.406923Z",
+        "csv_sha256": "da65e28c0f9170a10c3b5cb03310895bcdb8755eba29506ab733cf5893527359"
+      }
+    }
+  ],
+  "after_restart": {
+    "source_events": 5,
+    "replay_status": 200,
+    "payout_status": "MATCHED",
+    "payment_status": "MATCHED",
+    "journal_count": 3,
+    "receivable_minor": 0,
+    "bank_minor": 98000,
+    "fees_minor": 2000
+  },
+  "provenance": "8 policy cases. Deterministic BOM. Local ephemeral signature verified. Unlisted principal and altered BOM rejected."
+}
