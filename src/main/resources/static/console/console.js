@@ -63,10 +63,12 @@ async function perform(operation, trigger) {
   const ticket = Symbol();
   currentOperation = ticket;
   byId("view").setAttribute("aria-busy","true");
-  if (trigger) trigger.disabled = true;
   say("Loading…");
   try {
-    await operation(signal);
+    // Let a detail view capture the trigger before disabling moves focus.
+    const pending = operation(signal);
+    if (trigger) trigger.disabled = true;
+    await pending;
     if (ticket === currentOperation && !signal.aborted && notice.textContent === "Loading…") say("");
   } catch (error) {
     if (!signal.aborted && ticket === currentOperation && error.name !== "AbortError") {

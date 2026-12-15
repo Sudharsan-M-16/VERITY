@@ -65,8 +65,8 @@ export function shell(openPage) {
         const matches = available.filter(name =>
           (name + " " + label(name)[2]).toLowerCase().includes(search.value.trim().toLowerCase()));
         result.replaceChildren(...matches.map(name => button(name, () => {
-          pane.addEventListener("close", () => openPage(name), {once:true});
           pane.close();
+          openPage(name);
         }, label(name)[1], "quiet")));
         if (!matches.length) result.append(node("p","No workspaces found. Try another term."));
       }

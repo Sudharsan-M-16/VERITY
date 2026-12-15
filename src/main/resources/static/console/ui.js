@@ -143,7 +143,6 @@ export function facts(entries, style = "") {
 export function dialog(title, render) {
   const pane = byId("modal");
   if (pane.open) pane.close();
-  const returnTo = document.activeElement;
   const heading = node("h2", title);
   heading.id = "modal-title";
   const close = button("", () => pane.close(), "close", "icon-only");
@@ -151,8 +150,8 @@ export function dialog(title, render) {
   pane.replaceChildren(group("split",heading,close));
   render(pane);
   pane.addEventListener("close", () => {
-    pane.replaceChildren();
-    if (returnTo?.isConnected) returnTo.focus();
+    // Native close restores focus synchronously. A queued close can arrive after reopen.
+    if (!pane.open) pane.replaceChildren();
   }, {once:true});
   pane.showModal();
   pane.querySelector("[autofocus]")?.focus();
