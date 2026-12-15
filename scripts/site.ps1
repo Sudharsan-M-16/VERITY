@@ -26,7 +26,7 @@ try {
         if ($LASTEXITCODE -ne 0 -or $linuxHome -notmatch '^/home/[^/]+$') {
             throw 'Could not locate the Fedora operator account'
         }
-        $store = if ($ProductRehearsal) { 'verity-product-55c8a3f' } else { 'verity-rehearsal-9535cbb' }
+        $store = if ($ProductRehearsal) { 'verity-product-c89f720' } else { 'verity-rehearsal-9535cbb' }
         $prefix += @('env', "VERITY_TRUST_STORE=$linuxHome/.local/share/$store")
     }
     $prefix += @('python3','-Bu','scripts/site.py',$Site)

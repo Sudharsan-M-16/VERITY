@@ -9,12 +9,12 @@ import subprocess
 import uuid
 
 REPO = Path(__file__).resolve().parents[1]
-CURRENT = '55c8a3f63889eaf5d41be4cef1e9d76ad74b603d'
+CURRENT = 'c89f720573598a066b681feb3097cf4e45904d7e'
 OLD = '3630245de3f773c0ed251a48c5421bb66f04a205'
 LEGACY = 'fa79a57903805060b926f9da59424b091baf7d2f'
 IMAGES = json.loads((REPO/'docs/evidence/3630245-local.json').read_bytes())['images']
 APPS = {
-    CURRENT: 'sha256:0844d1e60b282984e9cfb0de653e35f4d4b00252db4e8bab0d2d6be0c806510c',
+    CURRENT: 'sha256:f83e86177610b3a2226d2287200a572d802b3ce055eb90269b6fd4438b507d53',
     OLD: IMAGES['api'],
     LEGACY: 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03',
 }
