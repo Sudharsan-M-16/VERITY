@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-At `c67baa6` the Larch interruption check passed. Follow the `larch-ops-*.log` in `.local/product` through `alert-drill`, `restart`, `history 1797343054`, `audit`, `health` and `stop`. Then start Maple on 3630245 and rehearse upgrade, compatible rollback and return to a963029. Keep sites serialized. Next run the protected suites and clean clone.
+Refresh the supplier comparison. The signed Debian comparison passed against all 142 native binaries. The tracker added 11 records in krb5 and perl. Check the new rows against the distribution and vendor records, retain the earlier assessment and keep incoming record changes fail-closed. Next finish the route, measurement and qualification guides and the clean clone.
 
 ## Completed acceptance IDs
+
+A1, A3, A4, C1 and I2 have [56 captures and interaction observations](DESIGN.md). I1, I3, I4, I5 and H2 passed at `8cdbef8f0879e473892d05ec41bd96e1a2a9837b` with application `a963029569ceab2876c5d3e03f8fcd8d977dca9e`. The [regression record](evidence/a963029-regression.json) and [site operations](evidence/a963029-site.json) distinguish suites, observations and protected historical reuse. C2 and B1–B12 have primary browser flows. Finish the row-level trace before sign-off.
 
 A4, C1 (automation), F1–F2 samples, H1, I2 and the signed I3 site fixture use application `a963029569ceab2876c5d3e03f8fcd8d977dca9e` with explicit local trust. Pins `89f63627739f155520755a23fcf69dff6849a9af`, [inventory](evidence/a963029-assets.json) at `60092779693b05a0a30c587794bbd243c0355450`. The small viewport pass at 9a50f3c found that Tab could escape a modal at the boundary. The only runtime change from c89f720 is the keyboard fix. New browser, SQL and timing output below is distinct from the earlier c89f720 material.
 
@@ -20,9 +22,12 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-A1–A3, B1–B12, C1–C2, D2, E1–E2, F1–F2 (interpretation), G1, H2, I1, I3–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
+A2, B1–B12 and C2 (evidence map), D2, E1–E2, F1–F2 (interpretation), G1, G2, I6, J1–J2, K1, L1 and Z1. D1 and H3 remain protected. X1–X4 require external evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
 
 ## Last verification commands and their literal results
+
+- At `8cdbef8f0879e473892d05ec41bd96e1a2a9837b` `verify-local.ps1` returned `BUILD SUCCESS`, 12 unit, 47 integrations. Python `Ran 116 tests`, Node `pass 14`. 189 distinct, no failures or skips. `Matched 63 HTTP operations`. Six models exit 0, six expected counterexamples exit 12. `Both governance exports verified and 10 deliberate mutations rejected`. All scripts exit 0. The command ledger includes actual arguments and local evidence hashes.
+- `verify-business-console.ps1`, `verify-console.ps1 -Staging` and compatibility `verify-console.ps1` passed with 8, 16 and 8 zero SQL results. Both promtool rule suites returned `SUCCESS`. Larch `alert-drill`, `restart`, `history 1797343054`, `audit`, `health` and `stop` exited 0. Maple `3630245 → a963029 → 3630245 → a963029` retained all three scrapes and the fixed report at each hop. `product-demo` reported zero new and 186 verified replays. Both serve sessions exited 0.
 
 - At `252e9f4b525129daa13114ffc1dbc94a3df9c3be` on verity-larch, `smoke qualify audit governance product-demo audit mark` as separate site commands exited 0. `186` new, `186` replays, `109` journals, `218` lines, `8` zero checks. `history 1797343054` and replay after resume passed with `0` new. See private `larch-signed-qualification-1797343005.log` and `larch-first-resume*.log`.
 - `PRODUCT_REVIEW=TXN-80414 node verify/product/journey.cjs verity-larch "$target" a963029569ceab2876c5d3e03f8fcd8d977dca9e` returned `PASS 149 layouts, 83 axe checks, 13 flows`. All 143 SHA-256 values checked. [Browser](evidence/a963029-browser.json), [seven Lighthouse views](evidence/a963029-accessibility.json), [timing](evidence/a963029-timing.json), [reads](evidence/a963029-reads.json), [plans](evidence/a963029-queries.json), all exit 0. Firefox site check passed. The short Chromium keyboard exercise found 61/61 sampled focus positions visible. This is automated input, not participant feedback.
@@ -52,12 +57,12 @@ A1–A3, B1–B12, C1–C2, D2, E1–E2, F1–F2 (interpretation), G1, H2, I1, I
 
 ## Running environments
 
-Larch occupies ports 58940–58943 and subnet block 120 during the operational checks. Use `.\scripts\site.ps1 verity-larch status` and `.\scripts\site.ps1 verity-larch stop`. Maple is stopped with its data intact on 58920–58923 and subnet block 101. The three design labs are stopped. Preserve all other sites.
+No running qualification services. Larch 58940–58943 and block 120, Maple 58920–58923 and block 101, three design labs and the disposable database and browser projects remain stopped. Keep the retained data. Never target the owner's installations.
 
 ## Known defects and open decisions
 
-See [decisions](DECISIONS.md). Source and financial operations remain synthetic INR. No push or hosted run.
+See [decisions](DECISIONS.md). No active product failure in the last integrated regression. The package checker correctly refused the unreviewed feed at CVE-2026-131917. No hosting, approval or production claims.
 
 ## Exact recovery instructions for a fresh agent
 
-Check `git status -sb`, `git log -3 --oneline`, `Get-FileHash docs/MASTER_PRD.md` and each site status from this isolated worktree. Use `serve -ProductRehearsal` in a dedicated console if needed. Never replay completed governance. Keep Maple mark 1797337583, Larch mark 1797343054 and reviewed cases intact. See [tool paths](REFERENCES.md).
+Use only the isolated `codex/commercial-product` tree. Check `git status -sb`, `git log -3 --oneline` and `Get-FileHash docs/MASTER_PRD.md`. Retained policy and feed are in `.local/product/supplier-20261215T143749Z`. Preserve them and rerun `python3 -B -m verify.database_review` with the original two APT paths under Fedora after updating the reviewed set. Keep both sites stopped. Do not repeat signed governance or the historical load.
