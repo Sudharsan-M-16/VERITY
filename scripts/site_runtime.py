@@ -20,6 +20,28 @@ def require(ok, message):
         raise RuntimeError(message)
 
 
+def retry_candidates(services, expected, attempts):
+    """Only retry failed members of a previously ready, explicitly running site."""
+    require({n:i['Id'] for n,i in services.items()}==expected,'Site containers changed, run health')
+    for db in ('db','identitydb'):
+        state=services[db]['State']
+        require(state['Running'] and state['Health']['Status']=='healthy',
+                'Storage is not ready. Inspect status and start the site manually.')
+    require(services['migrate']['State']['ExitCode']==0 and not services['migrate']['State']['Running'],
+            'Migration state uncertain. Check the installation.')
+    failed=[]
+    for name in ('idp','api','peer','worker','prometheus','grafana'):
+        info=services[name]
+        state=info['State']
+        if state['Running']:
+            continue
+        require(state['Status']=='exited' and state['ExitCode']!=0 and not state['OOMKilled'],
+                'Stopped or memory-limited service requires operator inspection: '+name)
+        require(attempts.get(info['Id'],0)<3,'Retry limit reached for '+name)
+        failed.append(name)
+    return failed
+
+
 def run(*args, data=None):
     # Don't forward SQL, Docker inspect, credential files or request details on errors.
     result = subprocess.run(args, input=data, text=True, capture_output=True, timeout=600)
@@ -168,8 +190,22 @@ class Runtime:
 
     def arm(self, spec):
         services = self.containers()
-        ids = [services[name]['Id'] for name in spec['services'] if name!='migrate']
-        run('docker','update','--restart=on-failure:3',*ids)
+        atomic(self.root/'running.json',{name:services[name]['Id'] for name in spec['services']})
+
+    def disarm(self):
+        atomic(self.root/'running.json',{})
+
+    def retry(self, expected, attempts):
+        services = self.containers()
+        failed = retry_candidates(services,expected,attempts)
+        for name in failed:
+            cid=services[name]['Id']
+            attempts[cid]=attempts.get(cid,0)+1
+            print('Retrying',name,'attempt',attempts[cid],flush=True)
+            run('docker','start',cid)
+            if name=='idp':
+                self.identity_ready()
+        return failed
 
     def identity_ready(self):
         doc = wait(self.issuer+'/.well-known/openid-configuration', self.ca)
@@ -214,7 +250,7 @@ class Runtime:
             return
         require(state['Running'], 'Service stopped '+name)
         policy = host['RestartPolicy']
-        require(policy['Name']=='on-failure' and policy['MaximumRetryCount']==3, 'Retry policy '+name)
+        require(policy['Name']=='no','Unexpected daemon restart policy '+name)
         bindings = info['NetworkSettings']['Ports']
         bound = [f"{b['HostIp']}:{b['HostPort']}:{private.split('/')[0]}"
                  for private,items in bindings.items() for b in (items or [])]

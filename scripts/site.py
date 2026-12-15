@@ -144,15 +144,16 @@ def start(runtime,cfg,spec,action):
         runtime.compose('up','-d','--force-recreate','idp')
         runtime.identity_ready()
     runtime.compose('up','-d',*recreate,'api','peer','worker','prometheus','grafana')
-    runtime.arm(spec)
     runtime.ready(spec)
     atomic(runtime.root/'site.json',cfg)
+    runtime.arm(spec)
 
 
 def observe(runtime,action,cfg):
     if action=='plan':
         print(cfg,'supported',APPS)
     elif action=='stop':
+        runtime.disarm()
         runtime.stop()
     elif action=='logs':
         # Only levels leave this process, including when a third party logs sensitive text.
@@ -232,7 +233,11 @@ def execute(runtime,cfg,args):
         return runtime.ready(spec)
     if action=='alert-drill':
         from site_check import interruption
-        return interruption(runtime,spec)
+        runtime.disarm()
+        interruption(runtime,spec)
+        return runtime.arm(spec)
+    if action not in ('install','validate'):
+        runtime.disarm()
     if action in ('backup','snapshot'):
         require(not bootstrap,'Start the site first')
         runtime.stop('api','peer','worker','idp')
@@ -250,6 +255,37 @@ def execute(runtime,cfg,args):
     if previous:
         from site_check import confirm_rotation
         confirm_rotation(root,runtime.port,previous,action)
+
+
+def supervise(runtime):
+    """No automatic writer startup on WSL or Docker restart. One local supervisor."""
+    root=runtime.root
+    attempts={}
+    while True:
+        time.sleep(5)
+        running=runtime.compose('ps','-q').split()
+        if len(running)==8:
+            continue
+        with (root/'lock').open('a') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                continue
+            if not runtime.compose('ps','-q'):
+                return
+            expected=json.loads((root/'running.json').read_bytes())
+            if not expected:
+                continue
+            cfg=json.loads((root/'site.json').read_bytes())
+            require(cfg['project']==root.name,'Unexpected project')
+            spec=profile(root,cfg['port'],cfg['revision'],cfg['subnet'],False)
+            validate_material(root)
+            verify_release(cfg['revision'],spec)
+            runtime.volumes(spec)
+            failed=runtime.retry(expected,attempts)
+            if failed:
+                with (root/'operations.jsonl').open('a') as log:
+                    print(json.dumps(dict(started=int(time.time()),action='retry',members=failed)),file=log)
 
 
 def main():
@@ -285,6 +321,9 @@ def main():
             parser.error('Use rotate-tls to change an installed site')
     require(root.exists() and root.resolve()==root,'Unknown or indirect site directory')
     site_backup.private_directory(root)
+    if args.action=='serve':
+        supervisor=(root/'supervisor.lock').open('a')
+        fcntl.flock(supervisor,fcntl.LOCK_EX|fcntl.LOCK_NB)
     with (root/'lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         cfg=json.loads((root/'site.json').read_bytes())
@@ -300,18 +339,7 @@ def main():
                 print(json.dumps(dict(started=started,finished=int(time.time()),action=args.action,
                                       target=cfg['revision'],outcome=outcome)),file=log)
     if args.action=='serve':
-        # Do not exit in the short all-stopped interval of a planned restart.
-        while True:
-            time.sleep(5)
-            if runtime.compose('ps','-q'):
-                continue
-            with (root/'lock').open('a') as lock:
-                try:
-                    fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
-                except BlockingIOError:
-                    continue
-                if not runtime.compose('ps','-q'):
-                    return
+        supervise(runtime)
 
 
 if __name__=='__main__':

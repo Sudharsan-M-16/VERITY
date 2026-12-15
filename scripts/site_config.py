@@ -147,7 +147,7 @@ def profile(root,port,revision,subnet,bootstrap):
     services={}
     def add(name,image,networks,env,mounts,mem,external=None,**kw):
         service=dict(image=image,networks=networks.split(),environment=env,volumes=mounts,
-                     mem_limit=mem,restart='on-failure:3',pull_policy='never',
+                     mem_limit=mem,restart='no',pull_policy='never',
                      logging=dict(driver='json-file',options={'max-size':'8m','max-file':'3'}))
         if external:
             service['ports']=[f'127.0.0.1:{port+external[0]}:{external[1]}']
@@ -191,7 +191,6 @@ def profile(root,port,revision,subnet,bootstrap):
             (int(name=='peer'),8080) if api else None,read_only=True,cap_drop=['ALL'],
             security_opt=['no-new-privileges:true'],tmpfs=['/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777'],
             command=[] if api else ['--spring.profiles.active='+name])
-    services['migrate']['restart']='no'
     add('prometheus',IMAGES['prometheus'],'metrics',{},['metrics:/prometheus',
         f'{monitor}/site-prometheus.yml:/etc/prometheus/verity.yml:ro',f'{s}/ca.crt:/etc/prometheus/ca.crt:ro',
         f'{monitor}/site-alerts.yml:/etc/prometheus/site-alerts.yml:ro',

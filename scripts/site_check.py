@@ -232,7 +232,6 @@ def interruption(runtime, spec):
         require(len(query(root,port,'up{job="verity"} == 1'))==2,'Lost an API during the identity interruption')
     finally:
         runtime.compose('start','idp')
-        runtime.arm(spec)
     runtime.ready(spec)
     await_state(False)
 

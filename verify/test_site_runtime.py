@@ -38,7 +38,7 @@ class SiteRuntimeTest(unittest.TestCase):
             for port in service.get('ports',[]):
                 self.assertTrue(port.startswith('127.0.0.1:'))
         self.assertNotIn('/api:',str(regular['worker']['volumes']))
-        self.assertEqual('no',regular['migrate']['restart'])
+        self.assertTrue(all(service['restart']=='no' for service in regular.values()))
         client = config.realm(59000,[])['clients'][0]
         self.assertFalse(client['fullScopeAllowed'])
         self.assertEqual(client['redirectUris'],['https://127.0.0.1:59000/login/oauth2/code/operator'])
@@ -57,6 +57,28 @@ class SiteRuntimeTest(unittest.TestCase):
         self.assertEqual(events,[('docker','update','--restart=no','storage','writer'),
                                  ('stop','-t','45','api'),('stop','-t','45','db'),
                                  ('docker','inspect','storage','writer')])
+
+    def test_retry_only_the_failed_member_with_both_databases_ready(self):
+        names = config.profile(self.root,59000,config.CURRENT,60,False)['services']
+        expected = {n:'container-'+n for n in names}
+        members = {n:dict(Id=cid, State=dict(Running=n!='migrate',ExitCode=0,
+                                            Health={'Status':'healthy'})) for n,cid in expected.items()}
+        worker = members['worker']['State']
+        worker.update(Running=False, Status='exited', OOMKilled=False, ExitCode=143)
+        self.assertEqual(ops.retry_candidates(members,expected,{}),['worker'])
+        with self.assertRaisesRegex(RuntimeError,'Retry limit'):
+            ops.retry_candidates(members,expected,{'container-worker':3})
+        with self.assertRaisesRegex(RuntimeError,'containers changed'):
+            ops.retry_candidates(members,{**expected,'worker':'replacement'}, {})
+        worker['OOMKilled']=True
+        with self.assertRaisesRegex(RuntimeError,'operator inspection'):
+            ops.retry_candidates(members,expected,{})
+        worker['OOMKilled']=False
+        for storage in ('db','identitydb'):
+            members[storage]['State']['Running']=False
+            with self.assertRaisesRegex(RuntimeError,'Storage is not ready'):
+                ops.retry_candidates(members,expected,{})
+            members[storage]['State']['Running']=True
 
     def test_never_touch_mislabelled_container(self):
         row = dict(Id='other',Name='/verity-tree-db-1',
