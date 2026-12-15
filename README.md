@@ -8,14 +8,14 @@ Follow a synthetic payment from a merchant order to its processor capture, bank 
 
 From the repository root run `python -m verify.financial_reproduction` with Python 3.12 or newer. This [offline check](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) explains a ₹1.50 open receivable by reproducing 49 journal entries and comparing all 20 payment projections with a recorded PostgreSQL run.
 
-**The scoped financial checks passed on [fa79a57](docs/RELEASE-CANDIDATE.md). Full V29 acceptance remains open.** Try the [14-event walkthrough](docs/DEMO.md#walkthrough-setup) to see a matched payment, a split settlement, an ambiguous recommendation and a shortfall. The example uses synthetic INR on one host.
+**[3630245](docs/RELEASE-CANDIDATE.md) passed 158 automated tests and local recovery drills. Full V29 acceptance remains open.** Try the [14-event walkthrough](docs/DEMO.md#walkthrough-setup) to see a matched payment, a split settlement, an ambiguous recommendation and a shortfall. The example uses synthetic INR on one host.
 
 | Question | Evidence |
 |---|---|
 | Can an operator trust the amount and export on screen? | [Edge and PostgreSQL](docs/evidence/fa79a57-financial.json) showed a one-paise difference beyond JavaScript's safe integer range, took both review queues from 26 to 25, and withheld a CSV whose totals differed from the preview. |
-| Does committed work survive interruption? | [Financial fixtures](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) passed 7 unit and 24 integration tests. The independent oracle matched 49 journals for 73 receipts, 20 payments and four payouts. |
+| Does committed work survive interruption? | [Financial fixtures](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) covered 7 unit and 24 integration tests on fa79a57. The full candidate run passed 12 unit and 45 integration tests. The independent oracle matched 49 journals for 73 receipts, 20 payments and four payouts. |
 | Can we roll back a populated application? | [Restore exercise](docs/EXTERNAL-REPRODUCTION.md#restore-and-roll-back-the-walkthrough) compared 44 tables, then posted through both application versions without changing earlier journals. |
-| Where are the limits? | [Open assessments](docs/RESIDUAL-WORK.md) include identity and dependency assurance, independent reproduction and off-host recovery. [Historical capacity](#verified-workloads) belongs to its own builds. |
+| Where are the limits? | [Open assessments](docs/RESIDUAL-WORK.md) include vendor dependency updates, independent reproduction and off-host recovery. [Historical capacity](#verified-workloads) belongs to its own builds. |
 
 Explore the [63-operation HTTP matrix](docs/API-COVERAGE.md), [storage outage case study](docs/RESEARCH.md#active-storage-outage) and [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing).
 

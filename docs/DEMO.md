@@ -6,7 +6,7 @@ Use a fresh Fedora WSL Bash session at the repository root. This example uses th
 
 ```bash
 set -euo pipefail
-revision=fa79a57903805060b926f9da59424b091baf7d2f
+revision=3630245de3f773c0ed251a48c5421bb66f04a205
 if ! docker image inspect "verity-local:${revision:0:7}" >/dev/null 2>&1; then
   sh scripts/build-local-release.sh "$revision"
 fi
@@ -60,7 +60,7 @@ python3 simulator/golden.py "$run/golden"
 python3 scripts/demo.py "$run/golden" --url "$url" | tee "$run/first.json"
 ```
 
-This uses the same image for migration, the API and the worker. Save the printed run directory and project name. Keep the generated files private. The [recorded demo](evidence/fa79a57-financial.json) used generated local values. Its first five events and three journal entries refer only to the golden example. The following commands create separate payouts. Run each once for the 14-event restore drill.
+This uses the same image for migration, the API and the worker. Save the printed run directory and project name. Keep the generated files private. The [current restore trial](evidence/3630245-recovery.json) used this release, an unused port and a fresh subnet. The [earlier recorded demo](evidence/fa79a57-financial.json) used generated local values. Its first five events and three journal entries refer only to the golden example. The following commands create separate payouts. Run each once for the 14-event restore drill.
 
 ```bash
 python3 scripts/demo_recommendations.py --url "$url" | tee "$run/split.json"

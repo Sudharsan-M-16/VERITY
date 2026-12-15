@@ -1,3 +1,9 @@
+## Pressure and failover on 3630245
+
+In the [clean trial](evidence/3630245-recovery.json) the seed-52 dominant mix targeted 50 events/s using 16 clients and two workers. All six pool slots were occupied. Ten HTTP 503 responses preceded ten verified retries. The two tenants completed 3,290 and 360 unique events. The oracle matched 2,450 journals and 200 payouts. Aggregate first receipt through last completion was 33.367 events/s. WAL grew by 44,808,851 bytes on the measured counter and temporary writes were 10,207,232 bytes. The earlier dirty trial failed collection and is excluded. One forced saturation run cannot estimate steady capacity or a scheduler effect.
+
+The separate physical drill observed 5.397 seconds for fencing and promotion and 13.778 through verified posting. These timings overlap. Do not add them or extrapolate to independent hosts. Historical 100k measurements remain on 1d6311b.
+
 ## Financial smoke on fa79a57
 
 Can the rebuilt application recover its financial state and reproduce the known seed 81 result? The [local observation](evidence/fa79a57-financial.json) used 20 synthetic payments, five per payout. A single closed-loop client sent one event per request. Two workers used a batch size of one. PostgreSQL 18.7 used READ COMMITTED, fsync and synchronous commit. The [input generator and independent replay](../verify/financial_reproduction.py) bind the comparison to the input and label hashes.

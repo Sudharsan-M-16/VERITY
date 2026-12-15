@@ -1,5 +1,9 @@
 # Local operations runbook
 
+## Interpreting the latest recovery checks
+
+For 3630245 compare [the monitored interruption](evidence/3630245-local.json) with [the pressure and restore drill](evidence/3630245-recovery.json). A missing queue snapshot is unknown. Check database health before retrying unchanged requests. Verify the original receipt, queue drain, report cutoff and journal invariants before resuming normal intake. During rollback compare the CSV fingerprint separately from totals. Only the original 0b11d3d rollback lacks the field. Preserve the source and stop on any other missing or changed digest.
+
 ## Worker loss and WSL lifetime
 
 Use the [controlled tenant drill](RESEARCH.md#worker-interruption-under-backlog) only with a generated disposable profile. Inspect worker-loss.json for a confirmed non-OOM process exit. Verify individual tenant progress, unchanged economic digests, completed projections and every SQL check. A successful drain with a missing worker is degraded service. Restore the intended worker count before accepting normal capacity. If progress stalls, check locks, SyncRep and database availability before redrive. Preserve failed profiles separately.

@@ -1,5 +1,8 @@
-
 # Learning checkpoint
+
+## Defend the release decision
+
+Using [the trial evidence](evidence/3630245-recovery.json), calculate completed events per second from both tenant counts and elapsed time. Explain why 50 offered events/s differs from that result. Trace one 503 retry from the workload to its durable effect. Then explain why a 44-table match at restore cannot establish correctness of later postings. Locate the additional checks in [the rollback verifier](../verify/report_restore.py). Identify which [open decisions](RESIDUAL-WORK.md) need a supplier, a second machine or another person. These are owner exercises.
 
 ## Explain the local candidate from receipt to report
 

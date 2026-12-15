@@ -1,5 +1,9 @@
 # Verified portfolio claims
 
+### Scoped release evidence
+
+[3630245](RELEASE-CANDIDATE.md) passed 158 tracked tests across four suites. On a single host, the [recovery drill](evidence/3630245-recovery.json) took 13.778 seconds through a verified new posting. This is one observation. No production recovery objective, regulatory approval or independent validation was established.
+
 ### Local financial evidence
 
 - On [fa79a57](evidence/fa79a57-financial.json), checked 20 synthetic INR payments, four payouts and 49 journals against an independent software oracle. The 150-paise discrepancy remains visible in both the payout and the ledger. [Replay the comparison offline](EXTERNAL-REPRODUCTION.md).

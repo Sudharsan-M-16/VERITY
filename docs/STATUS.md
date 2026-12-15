@@ -1,3 +1,11 @@
+## Integrated regression through 62a8f5e
+
+Started at a76affe08f26bb9053b3e46e92a7033d3538bcee on codex/verity-core. [Candidate and evidence](RELEASE-CANDIDATE.md) pin application and infrastructure 3630245, verification 6d41529 and observations 62a8f5e. The integrated regression passed. V29 and publication remain withheld for the [open conditions](RESIDUAL-WORK.md). The earlier scoped decisions below are historical.
+
+The first pressure collection rejected a dirty workspace. Only the clean 5444388 run contributes measurements. A clean checkout then exposed the dashboard CRLF observation mismatch. afc9d65 reconstructed that exact encoding. Logical restore first matched all 44 tables but failed on rollback because both versions now supply a CSV hash. The verifier compared that extra field with a digest-free reference. 6d41529 checks the fingerprint separately, requiring it on modern targets. A fresh destination passed. The original failed trials and source volumes remain local.
+
+Keep the staged owner record and seven untracked assessment files separate. To audit the final committed tree, clone locally into an unused directory and run `python -B -m verify.outgoing 95b0fe217d06039aeedec70bf1d1c5210360ea2e` there. Resolve the documentation SHA with `git log -1 --format=%H -- docs/STATUS.md`. No push or hosted workflow has been requested for this candidate. Next supplier refresh starts with `sh verify/debian_candidates.sh` in Fedora WSL after reviewing its prerequisites and the [identity and monitoring records](RESIDUAL-WORK.md#program-requirements).
+
 ## Local financial qualification on fa79a57
 
 Started at `0b11d3d775b340a517a60f0af9fcb800100391b7` on `codex/verity-core`. Cached `verity/main` is `95b0fe217d06039aeedec70bf1d1c5210360ea2e`. No publication, hosted run or additional expenditure. The original [master PRD](MASTER_PRD.md) has SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. Resolve the latest local checkpoint with `git log -1 --format=%H -- docs/STATUS.md`. Older next steps below belong to their original revisions.

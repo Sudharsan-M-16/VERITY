@@ -1,6 +1,35 @@
 # Reproduce the scoped local candidate
 
-Use a local checkout containing evidence commit `89362ac5a02f8582d63cc50314dacca0534f1d1e` and the documentation checkpoint. The public baseline alone lacks these files. Run in the repository root. Record the result of `git rev-parse HEAD` and compare the [application and harness identities](RELEASE-CANDIDATE.md) before using the results. The application archive is built from `fa79a57903805060b926f9da59424b091baf7d2f`. Leave prior reports, databases and volumes intact.
+Use a local checkout containing evidence commit `62a8f5ef72bd6b57ab444dd164bce0b85fc7765b` and the documentation checkpoint. The public baseline alone lacks these files. Run in the repository root. Record the result of `git rev-parse HEAD` and compare the [application and harness identities](RELEASE-CANDIDATE.md) before using the results. The application archive is built from `3630245de3f773c0ed251a48c5421bb66f04a205`. Leave prior reports, databases and volumes intact.
+
+## Integrated candidate checks
+
+Use a clean copy of the committed source. Keep the original workspace and its private evidence intact. In PowerShell at the repository root run these checks before the service tests.
+
+```powershell
+python -B -m unittest discover -s verify -p "test_*.py"
+node --test verify/test-console-pagination.cjs
+python -B -m verify.api_matrix
+python -B -m verify.governance_mutations docs/evidence/2026-12-14-governance
+```
+
+Expect 95 Python and six Node passes, 63 matched operations and ten rejected mutations. For the full Maven run below omit `-FinancialFixturesOnly` and expect 12 unit and 45 integration passes. Supply the pinned TLC JAR and run `pwsh -NoProfile -File scripts/check-models.ps1` for six model and six counterexample checks.
+
+After building the release and service pair, use the recorded `results.*.cmd` entries in [local results](evidence/3630245-local.json) for the two console modes, business trial and provenance check. Prefix each with `pwsh -NoProfile -File`. Verify image IDs first and allocate unused ports and subnets. Run one stack at a time. The clean pressure run requires the seed-52 dominant source and the command in [pressure_command.cmd](evidence/3630245-recovery.json). From Fedora WSL run `python3 -m bench.tenant_evidence .local/PROJECT-workload .local/enterprise-dominant-1k` with PROJECT replaced by the printed project name. If any collector rejects the run, preserve that directory and rerun on a clean tree.
+
+For the physical drill use the same record from Fedora WSL with the current and previous application tags available. Replace the private subnet if occupied.
+
+```bash
+python3 - <<'PY'
+import json, subprocess
+r = json.load(open('docs/evidence/3630245-recovery.json'))['physical']
+i = r['identities']
+subprocess.run(['python3', '-u', 'verify/recovery_drill.py', i['revision'],
+                i['rollback'], r['subnet'], i['postgres']], check=True)
+PY
+```
+
+Require successful new posting, rebuilt redundancy and rejection of the damaged recovery inputs. Record actual times independently. Never use a retained production or demonstration cluster as this drill's target.
 
 ## Offline financial check
 
@@ -33,7 +62,7 @@ In PowerShell 7, set `JAVA_HOME` and put the JDK's bin directory on PATH. Run th
 ```powershell
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$checkout = 'f570aaa76040bf156f1eac5c9976a42c85e1f81d'
+$checkout = '6d415291ae3aa749f21b3a6b469a4903f22cefe5'
 $db = 'sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97'
 $dir = ".local/financial-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $dir | Out-Null
@@ -56,13 +85,13 @@ Expected canonical SHA-256 is `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a
 
 ## Business browser and monitoring
 
-Build once with `sh scripts/build-local-release.sh fa79a57903805060b926f9da59424b091baf7d2f` in Fedora WSL if the candidate is absent. Prepare the pinned browser dependency from [the console guide](design/enterprise-console.md) and the local monitoring images. The harness never pulls missing images. The IDs below are from the measured run. For a new build, use the ID from its build manifest after checking the revision label and recording the change. Record both derivative IDs from the service-pair build in the same way. A different artifact needs a new result. Run from the verification checkout in PowerShell 7.
+Build once with `sh scripts/build-local-release.sh 3630245de3f773c0ed251a48c5421bb66f04a205` in Fedora WSL if the candidate is absent. Prepare the pinned browser dependency from [the console guide](design/enterprise-console.md) and the local monitoring images. The harness never pulls missing images. The IDs below are from the measured run. For a new build, use the ID from its build manifest after checking the revision label and recording the change. Record both derivative IDs from the service-pair build in the same way. A different artifact needs a new result. Run from the verification checkout in PowerShell 7.
 
 ```powershell
-$revision = 'fa79a57903805060b926f9da59424b091baf7d2f'
-$image = 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03'
+$revision = '3630245de3f773c0ed251a48c5421bb66f04a205'
+$image = 'sha256:cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711'
 $db = 'sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97'
-$grafana = 'sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5'
+$grafana = 'sha256:00462f7b31409cd4ed040957afdf20791ab961b3b087f7366c58e4a6663dd5d9'
 & "$PSHOME/pwsh.exe" -NoProfile -File scripts/verify-business-console.ps1 -ReleaseRevision $revision -ReleaseImage $image -DatabaseImage $db -NetworkSubnet 10.97.11.0/24 -HttpPort 58536 -GrafanaPort 53076 -GrafanaImage $grafana
 ```
 
@@ -73,8 +102,8 @@ Check `browser.log`, `images.txt`, the three `queue-*.json` files, `after-restar
 First complete [the 14-event demo](DEMO.md#walkthrough-setup) including stop and resume. Keep the stopped, disposable demonstration and its original directory. Run in Fedora WSL with the saved `run` path, both app tags and an unused port and subnet. These commands are only for this synthetic, quiescent fixture. Use the [full backup procedure](OPERATIONS-RUNBOOK.md#backup-and-restore) for broader recovery checks.
 
 ```bash
-current=fa79a57903805060b926f9da59424b091baf7d2f
-previous=0b11d3d775b340a517a60f0af9fcb800100391b7
+current=3630245de3f773c0ed251a48c5421bb66f04a205
+previous=fa79a57903805060b926f9da59424b091baf7d2f
 if ! docker image inspect "verity-local:${previous:0:7}" >/dev/null 2>&1; then
   sh scripts/build-local-release.sh "$previous"
 fi
@@ -82,6 +111,12 @@ python3 -m verify.report_restore "$run" --current "$current" --previous "$previo
 ```
 
 The drill starts the designated demo database alone, reads it and stops it. It checks a custom dump on transfer to an empty same-image cluster, restores in a single transaction and compares all 44 public tables. The retained versions run sequentially. Expect 14, 18 and 22 completed receipts and 10, 13 and 16 journals. Check `original.txt` against `restored.txt`, three `sql-*.txt` files and `result.json`. An orphan-container notice refers to previous stopped stages of this same project. Keep them. After a failure inspect only the printed project's services and logs. Never apply a schema downgrade. No source writes or database replacement are needed.
+
+## Owner handoff for the integrated candidate
+
+Supply the exact committed SHA to reviewers, with the candidate manifest and a fresh copy of the worksheets below. Request separate engineering, accounting, security and usability findings. Record environment, actual versus expected outcome, deviations, operator, date and evidence hashes. Keep credentials, local logs and dumps private. Use a physically distinct destination for a host-loss claim. Treat supplier risk decisions, release approval, trusted signing and owner defence as separate signed records.
+
+For publication review, use a clean copy of the approved commit. Check both fetch and push URLs for `verity` against `Sudharsan-M-16/VERITY`, confirm `git ls-remote verity refs/heads/main`, check ancestry and repeat the outgoing audit from [STATUS](STATUS.md). Review workflow triggers and costs. Stop if the target has moved, the audit fails or authorization does not cover this SHA and target. Only after explicit approval, the non-forced command for main is `git push verity HEAD:refs/heads/main`. Confirm the remote SHA again. A local clone used for auditing may have only a local origin. Never publish via that alias. Hosted CI requires separate permission.
 
 ## How to interpret older commands
 

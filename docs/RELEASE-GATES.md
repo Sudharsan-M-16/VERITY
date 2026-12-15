@@ -1,5 +1,9 @@
 # Release gates
 
+## Integrated gate on 3630245
+
+[Regression and recovery](RELEASE-CANDIDATE.md) passed locally. Keep release approval on hold for the [supplier dispositions](RESIDUAL-WORK.md) and independent gates. Follow the [current reproduction sequence](EXTERNAL-REPRODUCTION.md#integrated-candidate-checks). Earlier sections describe their named artifacts only.
+
 ## Financial qualification on fa79a57
 
 The [manifest](RELEASE-CANDIDATE.md) records the tested image, verification tree and local decision. The [reproduction procedure](EXTERNAL-REPRODUCTION.md) separates four checks so a reviewer can distinguish new observations from archived results.

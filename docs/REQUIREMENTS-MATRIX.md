@@ -10,7 +10,7 @@ The V13 table below is the original baseline. Use the [current trace](ENTERPRISE
 | M0, M4–M6 | VERIFIED_LOCALLY for the [named checks](RELEASE-CANDIDATE.md). Retain the six [bounded protocols](../verify/formal/README.md) and six deliberate faults at their tested revisions. Broker adoption and the optional million-payment trial remain DEFERRED_WITH_TECHNICAL_JUSTIFICATION. |
 | G8 | The [worked walkthrough](DEMO.md) and [learning materials](LEARNING.md) are available. EXTERNAL_HUMAN_VALIDATION_REQUIRED for independent installation, usability and owner defence. |
 | Currency extensions | OUTSIDE_AUTHORIZED_SCOPE for live non-INR accounting. The [offline FX policy](adr/0014-cross-currency-review.md) and arithmetic examples do not enable posting. |
-| Security, release and hosting | Outstanding under [V20-A, V22 and V29-A](RESIDUAL-WORK.md#program-requirements). No assurance was added by the financial review. |
+| Security, release and hosting | V20-A passed locally on 3630245. [Vendor dependencies, hosted execution and integrated acceptance](RESIDUAL-WORK.md#program-requirements) remain open. |
 
 ## V13 baseline
 

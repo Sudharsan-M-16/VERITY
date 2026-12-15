@@ -1,4 +1,30 @@
-# Local financial candidate
+# VERITY Enterprise local release decision
+
+**Hold V29 acceptance and publication.** The integrated local regression passed for synthetic INR. Three supplier gates remain open. See the [disposition register](RESIDUAL-WORK.md) before using this build. Independent review, hosted deployment and physically separate recovery have no new attestation.
+
+| Artifact | Commit or SHA-256 |
+|---|---|
+| Application and runtime infrastructure | `3630245de3f773c0ed251a48c5421bb66f04a205` |
+| Verification including logical rollback | `6d415291ae3aa749f21b3a6b469a4903f22cefe5` |
+| Recovery and suite evidence | `62a8f5ef72bd6b57ab444dd164bce0b85fc7765b` |
+| Physical recovery harness | `a31345523148ab7c6c62387efd163bb096682aa1` |
+| Master PRD | `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378` |
+| Application image | `cf3cfaeba947e218490e707a97b85dc5c83f85f68e1bfb01fa5652682c6f9711` |
+| JAR | `0af3bfd17762cc8f7c7ff530082643e1f018f7edd8227232f708f8c0ee4f3522` |
+| [CycloneDX inventory](evidence/3630245-bom.json) | `3441456cae88f352b48ad702aede1aea32002ef5c6f8d4aaf905b0066cbbfab3` |
+| Patched PostgreSQL | `12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97` |
+| Patched Grafana | `00462f7b31409cd4ed040957afdf20791ab961b3b087f7366c58e4a6663dd5d9` |
+
+## Integrated observations on 3630245
+
+- **158 tracked tests passed, zero failed or skipped** in the final respective runs. [Java and PostgreSQL](evidence/3630245-local.json) contribute 12 and 45. The [clean checkout](evidence/3630245-recovery.json) contributes 95 Python and six Node tests. Counts exclude private workspace files, browser scenarios, six bounded models with six deliberate faults detected, ten governance mutations and eight release policy cases.
+- Java, schema and model inputs tested at a76affe are unchanged. Check with `git diff --exit-code a76affe 6d41529 -- src pom.xml .mvn mvnw verify/formal`. The JAR matches fa79a57. The container OS changed, so the image-dependent gates ran again. The 5444388 pressure checkout precedes only monitoring-test and logical-restore verifier corrections. No workload code changed.
+- [Browser, contract, two-instance staging and monitoring](evidence/3630245-local.json) exercised tenant separation, shared sessions, idle expiry, MFA, logout, rotation, grants, operator conflicts, populated approval queues, financial reversals and reporting. At the monitored stop the queue became unavailable and the alert fired. The original 291 completions and report fingerprint returned and five further events produced three journals.
+- [Pressure, physical and logical recovery](evidence/3630245-recovery.json) include 3,650 accepted events and ten verified retries, a fenced promotion, reconstructed standby, blocked synchronous commit and cross-timeline recovery. Missing history, missing or truncated WAL and a damaged backup were rejected. The portable walkthrough preserved all 44 table fingerprints and historical totals across rollback to fa79a57 and return. The three stages contained 10, 13 and 16 journals. Across these experiments and the container gates, 40 + 8 + 96 + 24 = **168 zero-violation SQL results**. These include repeated invariants on different states.
+- [Runtime and toolchain review](evidence/3630245-components.json) ties the app to 219 components and 79 nested JAR hashes. The signed Ubuntu snapshot addressed three [USN-9787-1](https://ubuntu.com/security/notices/USN-9787-1) version matches in each of the application and Grafana images. The same feeds returned zero remaining matches over 152 and 215 predicates respectively. Coverage was 67/140 and 59/115 packages. Local ephemeral signing rejected altered content and an unlisted principal. Trusted signing remains external.
+- [Reproduce the gates](EXTERNAL-REPRODUCTION.md) from the local history. The [earlier research](RESEARCH.md) retains its original scope, including 100k at 1d6311b. No independent-host, production-capacity or certification claim follows.
+
+## Earlier financial candidate on fa79a57
 
 **Decision — scoped non-security checks passed. V29 acceptance and publication are withheld.** This candidate covers synthetic INR on one host. The [open conditions](RESIDUAL-WORK.md) still require dedicated assessments, a combined release regression and external participation.
 

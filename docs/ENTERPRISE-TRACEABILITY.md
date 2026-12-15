@@ -1,5 +1,9 @@
 # VERITY Enterprise milestone traceability
 
+## Integrated trace on 3630245
+
+Follow V20-A and V21 from [operator fixture](../verify/operator-oidc-browser.cjs) to [observations](evidence/3630245-local.json). V22-A through C map to the [supplier rows](RESIDUAL-WORK.md#program-requirements) and [inventory comparison](../verify/test_release_3630245.py). V23 through V27 retain the earlier protocol evidence. [Fresh pressure and recovery](evidence/3630245-recovery.json) add posting after failover and historical equality during [rollback](../verify/report_restore.py). V28 needs actual participants. [V29](RELEASE-CANDIDATE.md) is withheld.
+
 OMEGA public baseline `3d6fe5f`. The original product specification stays byte-identical. This matrix covers the enterprise delta. [Enterprise requirements](ENTERPRISE_PRD.md)
 
 ## Financial review on fa79a57

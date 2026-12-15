@@ -1,5 +1,14 @@
 # Evidence scorecard
 
+## Current decision on 3630245
+
+| Condition | Result | State |
+|---|---|---|
+| API and console preserve scope and rejected state | [63 operations, 55 tenant-read observations, 24 invalid writes, 21 unchanged tables and two idle-session denials](evidence/3630245-local.json). Concurrent grants yielded one creation and one conflict. | VERIFIED_LOCALLY |
+| Rollback preserves accounting | [44 tables matched](evidence/3630245-recovery.json), ten retries verified under pool pressure and all recorded invariant counts zero. Single-host fixtures only. | VERIFIED_LOCALLY |
+| Release dependencies have supported fixes | [Six OS package matches addressed](evidence/3630245-components.json). Supplier and coverage limits remain in [V22](RESIDUAL-WORK.md). | UPSTREAM_BLOCKED |
+| Release approval | [Local suite passed](RELEASE-CANDIDATE.md). Supplier, independent and owner gates are separate. | UPSTREAM_BLOCKED |
+
 ## Financial engineering review on fa79a57
 
 Read the [revision and artifact manifest](RELEASE-CANDIDATE.md) with the [machine-readable observations](evidence/fa79a57-financial.json). These are acceptance results for one local application and two named PostgreSQL images. Each row retains the limitation shown.
