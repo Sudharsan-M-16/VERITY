@@ -14,7 +14,7 @@ import sys
 import time
 from uuid import UUID
 
-from site_config import CURRENT, OLD, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
+from site_config import CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
 from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
 import site_backup
 
@@ -170,9 +170,20 @@ def log_levels(lines):
     return levels
 
 
+def target(action, revision):
+    """Only adjacent tested application changes. No reverse schema operations."""
+    if action == 'upgrade':
+        return {LEGACY: OLD, OLD: CURRENT, CURRENT: CURRENT}[revision]
+    if action == 'rollback':
+        return {LEGACY: LEGACY, OLD: LEGACY, CURRENT: OLD}[revision]
+    raise ValueError('Unknown transition')
+
+
 def observe(runtime,action,cfg):
     if action=='plan':
         print(cfg,'supported',APPS)
+        for change in ('upgrade','rollback'):
+            print(change,target(change,cfg['revision']))
     elif action=='stop':
         runtime.disarm()
         runtime.stop()
@@ -247,7 +258,7 @@ def execute(runtime,cfg,args):
             require(all((root/'secrets/tls'/name).read_bytes()==data for name,data in supplied.items()),
                     'Installed certificates differ. Use rotate-tls for a planned replacement.')
     if action in ('rollback','upgrade'):
-        revision = OLD if action=='rollback' else CURRENT
+        revision = target(action,cfg['revision'])
         require(value==revision,'Supply the full target revision from plan')
         cfg['revision']=revision
     bootstrap = not (root/'initialized').exists()
