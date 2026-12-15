@@ -32,6 +32,14 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def check_history(historical, report, digest, revision):
+    # Only the original walkthrough rollback predates the CSV fingerprint.
+    if revision != "0b11d3d775b340a517a60f0af9fcb800100391b7" or "csvSha256" in historical:
+        require(historical.get("csvSha256") == digest, "Historical export changed")
+    totals = {key: value for key, value in historical.items() if key != "csvSha256"}
+    require(totals == report, "Historical totals changed across versions")
+
+
 def retain(path, text):
     with path.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(text + "\n")
@@ -183,9 +191,8 @@ networks:
                     record["cutoff"] = report["asOf"]
                     record["csv_sha256"] = report.pop("csvSha256")
                 historical = read("reports/integrity?" + urlencode({"asOf": record["cutoff"]}))
-                if identity == current:
-                    require(historical.pop("csvSha256") == record["csv_sha256"], "Historical export changed")
-                require(historical == report, "Historical totals changed across versions")
+                revision = args.previous if stage == "rollback" else args.current
+                check_history(historical, report, record["csv_sha256"], revision)
                 replay = subprocess.check_output([sys.executable, "scripts/demo.py", args.demo / "golden", "--url", url])
                 require(json.loads(replay) == json.loads((args.demo / "first.json").read_bytes()), "Replay differs")
                 if stage != "restored":
