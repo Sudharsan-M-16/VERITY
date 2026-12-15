@@ -1,4 +1,6 @@
 """Local-only Compose lifecycle, restart interlock and readiness checks."""
+from contextlib import ExitStack
+import errno
 import ipaddress
 import json
 import os
@@ -84,7 +86,7 @@ def inspect_space():
     print(run('docker','compose','version'))
 
 
-def available(networks, ports):
+def available(networks, ports, *, wait_seconds=0):
     used = []
     ids = run('docker','network','ls','-q').split()
     for start in range(0,len(ids),80):
@@ -95,12 +97,25 @@ def available(networks, ports):
         proposed = ipaddress.ip_network(subnet)
         require(not any(proposed.overlaps(net) for net in used if net.version==4),
                 'Docker network overlaps '+subnet)
-    for port in ports:
-        with socket.socket() as probe:
-            try:
-                probe.bind(('127.0.0.1', port))
-            except OSError as exc:
+    # A just-stopped source can leave loopback connections in TIME_WAIT. A
+    # combined restore must use those exact ports for the recorded OIDC issuer.
+    # Release the entire block between attempts. Never request address reuse.
+    deadline = time.monotonic() + wait_seconds
+    announced = False
+    while True:
+        try:
+            with ExitStack() as probes:
+                for port in ports:
+                    probe = probes.enter_context(socket.socket())
+                    probe.bind(('127.0.0.1', port))
+            return
+        except OSError as exc:
+            if not wait_seconds or exc.errno != errno.EADDRINUSE or time.monotonic() >= deadline:
                 raise RuntimeError(f'Loopback port {port} unavailable') from exc
+            if not announced:
+                print(f'Waiting up to {wait_seconds}s for the source ports to clear', flush=True)
+                announced = True
+            time.sleep(1)
 
 
 def fresh(project, port, subnet):

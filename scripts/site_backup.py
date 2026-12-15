@@ -226,9 +226,6 @@ def restored_post(work, folder, port, subnet, identity):
     networks = {"finance": {"external": True, "name": work.name},
                 "front": {"ipam": {"config": [{"subnet": str(subnet)}]}}}
     if identity:
-        require((work / "cutoff.json").is_file(), "Take a fresh backup after audit")
-        require(json.loads((work / "site.json").read_bytes())["port"] == port,
-                "Use the backed-up port for exact redirects")
         selected["peer"] = services["peer"]
         selected["peer"]["networks"] = ["finance", "front"]
         selected["idp"] = services["idp"]
@@ -275,6 +272,14 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
     folder = root / "backups" / backup_id
     prefix = "verity-recovery-" + uuid4().hex[:16]
     require(not identity or posting_port is not None, "Supply posting port")
+    if identity:
+        # Check the authenticated archive before allocating networks or storage.
+        with tarfile.open(folder / "secrets.tar") as archive:
+            site = json.load(archive.extractfile("site.json"))
+            require(site["project"] == project, "Backup site metadata mismatch")
+            require(site["port"] == posting_port, "Use the backed-up port for exact redirects")
+            require("cutoff.json" in archive.getnames() and archive.getmember("cutoff.json").isfile(),
+                    "Take a fresh backup after audit")
     if posting_port is not None:
         require(subnet, "Supply a fresh private /24 via --restore-subnet")
         network = IPv4Network(subnet)
@@ -282,7 +287,7 @@ def restore(root, project, backup_id, posting_port=None, subnet="10.111.250.0/24
         require(1024 <= posting_port <= 65536-size and network.prefixlen == 24 and
                 network.is_private and not network.is_loopback, "Invalid recovery port or subnet")
         from site_runtime import available
-        available([subnet],range(posting_port,posting_port+size))
+        available([subnet], range(posting_port, posting_port+size), wait_seconds=65 if identity else 0)
     work = root / prefix
     work.mkdir(mode=0o700)
     password = work / "bootstrap"

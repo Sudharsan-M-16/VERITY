@@ -1,6 +1,7 @@
 """Offline assertions for the persistent site's operations. No Docker changes."""
 from contextlib import redirect_stdout
 from io import StringIO
+import errno
 import json
 from pathlib import Path
 import sys
@@ -96,6 +97,28 @@ class SiteRuntimeTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'overlaps'):
                 ops.available(['10.111.90.0/24'],[59000])
             sock.assert_not_called()
+
+    def test_recovery_waits_for_released_ports_but_never_reuses_busy_ones(self):
+        busy = OSError(errno.EADDRINUSE, 'in use')
+        with patch.object(ops,'run',return_value=''), patch.object(ops.socket,'socket') as sock, \
+             patch.object(ops.time,'sleep') as delay, patch.object(ops.time,'monotonic') as clock, \
+             redirect_stdout(StringIO()):
+            bind = sock.return_value.__enter__.return_value.bind
+            clock.side_effect = [0,1]
+            bind.side_effect = [None,busy,None,None]
+            ops.available([], [59000,59001], wait_seconds=65)
+            self.assertEqual([c.args[0][1] for c in bind.call_args_list],[59000,59001,59000,59001])
+            delay.assert_called_once()
+            delay.reset_mock()
+            clock.side_effect = [0,65]
+            bind.side_effect = busy
+            with self.assertRaisesRegex(RuntimeError, '59000 unavailable'):
+                ops.available([], [59000], wait_seconds=65)
+            clock.side_effect = [0]
+            bind.side_effect = OSError(errno.EACCES, 'denied')
+            with self.assertRaisesRegex(RuntimeError, '59000 unavailable'):
+                ops.available([], [59000], wait_seconds=65)
+            delay.assert_not_called()
 
     def test_failed_signature_ends_preparation(self):
         with patch.object(ops.subprocess,'run') as signing, patch.object(ops,'run') as invoke:

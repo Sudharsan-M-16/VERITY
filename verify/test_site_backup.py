@@ -59,6 +59,17 @@ class SiteBackupTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Stop all writers"):
                 backups.backup(self.root, "demo")
 
+    def test_combined_preflight_rejects_wrong_port_and_missing_cutoff_before_creating_targets(self):
+        (self.root / 'site.json').write_text('{"project":"demo","port":58760}')
+        key = self.snapshot()
+        with patch.object(backups, 'docker') as docker:
+            with self.assertRaisesRegex(RuntimeError,'backed-up port'):
+                backups.restore(self.root, 'demo', key, posting_port=58761, identity=True)
+            with self.assertRaisesRegex(RuntimeError,'after audit'):
+                backups.restore(self.root, 'demo', key, posting_port=58760, identity=True)
+            docker.assert_not_called()
+            self.assertEqual(list(self.root.glob('verity-recovery-*')),[])
+
     def test_retention_holds_verified_backups_and_blocks_incomplete_sets(self):
         key = self.snapshot()
         text = io.StringIO()
