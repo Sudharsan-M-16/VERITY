@@ -8,6 +8,32 @@ A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is �
 
 *Captured from the signed local application `a963029` with synthetic INR data. The account balances include several batches. The tour shows the preceding build `c89f720` before the final dialog keyboard correction.*
 
+## Product demonstration
+
+Watch VERITY's 42-second financial operations console walkthrough.
+
+https://github.com/user-attachments/assets/b602121e-8a40-4605-a8aa-a578c2e71328
+
+[Watch or download the original recording](https://raw.githubusercontent.com/Sudharsan-M-16/VERITY/main/docs/product/walkthrough.webm) · [Explore the complete screenshot gallery](docs/product/DESIGN.md)
+
+*Walkthrough recorded on revision `c89f720`. Screenshots represent the qualified application `a963029`.*
+
+## Engineering highlights
+
+| Metric | Verified result |
+|---|---:|
+| Financial operations workspaces | 12 |
+| API operations | 63 |
+| Local automated tests passed | 190 |
+| Hosted automated tests passed | 176 |
+| Bounded formal verification models | 6 |
+| Browser workflows verified | 13 |
+| Accessibility evaluations | 83 |
+| Historical synthetic payment benchmark | 100,000 |
+| Product screenshots | 56 |
+
+[Successful hosted CI](https://github.com/Sudharsan-M-16/VERITY/actions/runs/49597807692) · [Merged commercial pull request](https://github.com/Sudharsan-M-16/VERITY/pull/2) · [Full engineering scorecard](docs/QUALITY-SCORECARD.md)
+
 ## What to try
 
 | Operator question | Follow the evidence |
