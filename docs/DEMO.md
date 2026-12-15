@@ -1,5 +1,11 @@
 # VERITY technical demo
 
+## Persistent walkthrough
+
+For the already installed rehearsal, use the [PowerShell startup and enrollment steps](PERSISTENT-DEPLOYMENT.md). Sign in as the auditor, find `site-smoke-pay` and `site-smoke-batch` and inspect the three source-linked journals. Expect a 100,000-paise capture, 2,000-paise fee and 98,000-paise settlement, with no remaining processor receivable for this batch. Run `smoke` again and require five existing receipts. Compare the saved report using `audit`. The whole site's balances include separate governance scenarios.
+
+For an additional deliberate worked example run `governance` once. It adds nine events. Trace its four-movement approval, competing decision, late evidence, allocation release, stale shortfall decision and linked compensation. Review the dashboard queues and stop the site with `stop` when finished. The procedure below uses separate disposable data.
+
 ## Walkthrough setup
 
 Use a fresh Fedora WSL Bash session at the repository root. This example uses the checked-in portable PostgreSQL image and the loopback console on a single host. Leave this shell open. Prepare the images before presenting. If the application image already matches the revision, skip its build. Image IDs can differ across local builds. Compare the recorded ID to the one in use and retain the new build manifest.

@@ -1,0 +1,144 @@
+"""Run a repeatable signed INR posting and receipt check on a local site."""
+import argparse
+import base64
+import hashlib
+import hmac
+from http.client import HTTPSConnection
+import json
+from pathlib import Path
+import re
+import ssl
+import subprocess
+import sys
+import time
+from uuid import UUID, uuid4
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+from simulator import adapters, golden
+
+TENANT = "demo-merchant-01"
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def keys(config):
+    result = {}
+    for entry in config.strip().split(";"):
+        identifier, tenant, source, encoded = entry.split(":")
+        if tenant == TENANT:
+            secret = base64.b64decode(encoded, validate=True)
+            require(len(secret) == 32, "Invalid producer key length")
+            result.setdefault(source, (identifier, secret))
+    require(set(result) == {"MERCHANT", "PROCESSOR", "BANK"}, "Need three producer scopes")
+    return result
+
+
+def submit(port, context, key, event):
+    identifier, secret = key
+    raw = json.dumps(event, separators=(",", ":")).encode()
+    stamp, nonce = str(int(time.time())), str(uuid4())
+    prefix = "\n".join(("verity-ingest-v1", identifier, TENANT, event["source"], stamp, nonce, ""))
+    signature = hmac.new(secret, prefix.encode() + raw, hashlib.sha256).hexdigest()
+    conn = HTTPSConnection("127.0.0.1", port, context=context, timeout=15)
+    try:
+        conn.request("POST", "/api/v1/signed-events", raw, {
+            "Content-Type": "application/json", "X-Verity-Key": identifier,
+            "X-Verity-Timestamp": stamp, "X-Verity-Nonce": nonce, "X-Verity-Signature": signature})
+        response = conn.getresponse()
+        require(response.status in (200, 202), f"Signed admission failed with HTTP {response.status}")
+        return response.status, str(UUID(json.loads(response.read(8192))["eventId"]))
+    finally:
+        conn.close()
+
+
+def fixture(batch):
+    require(re.fullmatch("[a-z0-9]{1,20}", batch), "Use a short lowercase alphanumeric batch")
+    source = [*adapters.merchant(golden.MERCHANT, TENANT),
+              *adapters.processor(golden.PROCESSOR, TENANT), *adapters.bank(golden.BANK, TENANT)]
+    return [{k: v.replace("demo-", f"site-{batch}-") if isinstance(v, str) and k != "tenantId" else v
+             for k, v in row.items()} for row in source]
+
+
+def check_lines(lines, ids):
+    expected = []
+    for index, debit, credit, amount in [
+            (1, "PROCESSOR_RECEIVABLE", "SALES_REVENUE", 100000),
+            (2, "PROCESSING_FEE_EXPENSE", "PROCESSOR_RECEIVABLE", 2000),
+            (4, "BANK_CASH", "PROCESSOR_RECEIVABLE", 98000)]:
+        expected.extend([f"{ids[index]}|INR|DEBIT|{debit}|{amount}",
+                         f"{ids[index]}|INR|CREDIT|{credit}|{amount}"])
+    require(sorted(lines) == sorted(expected), "Journal links, lines or amounts differ")
+
+
+def run(root, port, batch):
+    require(1024 <= port <= 65535, "Expected a loopback application port")
+    config = root / "secrets"
+    producers = keys((config / "api/VERITY_SIGNING_KEYS").read_text())
+    context = ssl.create_default_context(cafile=str(config / "ca.crt"))
+    db = root.name + "-db-1"
+    bindings = subprocess.check_output(["docker", "port", root.name + "-api-1", "8080/tcp"],
+                                       text=True, timeout=15).splitlines()
+    require(bindings == [f"127.0.0.1:{port}"], "Port does not match this site's API")
+
+    def query(sql):
+        return subprocess.check_output(["docker", "exec", "-i", db, "psql", "-XAtq",
+                                        "-v", "ON_ERROR_STOP=1", "-U", "verity_bootstrap", "-d", "verity"],
+                                       input=sql, text=True, timeout=30).splitlines()
+
+    events = fixture(batch)
+    first = [submit(port, context, producers[row["source"]], row) for row in events]
+    ids = [event_id for _, event_id in first]
+    require(len(set(ids)) == 5, "Unexpected receipt count")
+    for row, event_id in zip(events, ids):
+        require(submit(port, context, producers[row["source"]], row) == (200, event_id),
+                "Replay did not preserve receipt identity")
+
+    # All interpolated values are canonical UUIDs or restricted fixture names.
+    selected = ",".join(f"'{event_id}'" for event_id in ids)
+    deadline = time.monotonic() + 60
+    while query(f"SELECT count(*) FROM work_items WHERE tenant_id='{TENANT}' "
+                f"AND event_id IN ({selected}) AND status='DONE'") != ["5"]:
+        require(time.monotonic() < deadline, "Worker did not complete all five receipts")
+        time.sleep(.5)
+    actual = {}
+    for kind, ref in [("payment", "pay"), ("payout", "batch")]:
+        status = query(f"SELECT status FROM {kind}_decisions WHERE tenant_id='{TENANT}' "
+                       f"AND {kind}_ref='site-{batch}-{ref}' ORDER BY decision_id DESC LIMIT 1")
+        require(status == ["MATCHED"], f"Unexpected {kind} outcome")
+        actual[kind + "_status"] = status[0]
+    lines = query("SELECT event_id,currency,side,account_code,amount_minor FROM journals "
+                  "JOIN journal_lines USING (tenant_id,journal_id,currency) "
+                  f"WHERE tenant_id='{TENANT}' AND event_id IN ({selected})")
+    check_lines(lines, ids)
+    actual["journal_count"] = len({line.split("|")[0] for line in lines})
+    for name, account in [("bank_minor", "BANK_CASH"), ("fees_minor", "PROCESSING_FEE_EXPENSE"),
+                          ("receivable_minor", "PROCESSOR_RECEIVABLE")]:
+        actual[name] = sum(int(value) * (1 if side == "DEBIT" else -1)
+                           for _, _, side, code, value in (row.split("|") for row in lines)
+                           if account == code)
+    require(actual == golden.TRUTH, "Unexpected financial totals")
+    sql = (REPO / "verify/invariants.sql").read_text()
+    expected = re.findall("^SELECT '([a-z_]+)'", sql, re.M)
+    require(len(expected) >= 8 and query(sql) == [name + "|0" for name in expected],
+            "Site SQL invariants failed. Check queue drainage and integrity before retrying.")
+    return dict(batch=batch, new=sum(status == 202 for status, _ in first), done=5,
+                receipt_sha256=hashlib.sha256("\n".join(ids).encode()).hexdigest(),
+                verified_replays=5, zero_checks=len(expected), **actual)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("port", type=int)
+    parser.add_argument("--batch", default="smoke")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(run(args.root, args.port, args.batch), sort_keys=True))
+    except (ValueError, KeyError):
+        parser.error("Invalid producer configuration or receipt shape")
+    except RuntimeError as error:
+        parser.error(str(error))

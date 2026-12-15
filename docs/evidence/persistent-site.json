@@ -1,0 +1,366 @@
+{
+  "application": "3630245de3f773c0ed251a48c5421bb66f04a205",
+  "controller": "c9bb9a51159b74878fd0024fb9bcfbb78991e22a",
+  "test_results": {
+    "python": {
+      "exit": 0,
+      "cmd": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "verify",
+        "-p",
+        "test_*.py"
+      ],
+      "sha256": "8155b658db3b5915d54dc76738d15fa56378d6730e1832c7fe92adca89f00791"
+    },
+    "node": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "verify/test-console-pagination.cjs"
+      ],
+      "sha256": "30961c3725363b77497119556daa2c338a6ec6f32527434319233f3a8862d332"
+    },
+    "matrix": {
+      "exit": 0,
+      "cmd": [
+        "python",
+        "-B",
+        "-m",
+        "verify.api_matrix"
+      ],
+      "sha256": "5c26b9750950a0cdce34299ca0a98c8dff2c27009ba32d37d2ce047f5103ae13"
+    },
+    "mutations": {
+      "exit": 0,
+      "cmd": [
+        "python",
+        "-B",
+        "-m",
+        "verify.governance_mutations",
+        "docs/evidence/2026-12-14-governance"
+      ],
+      "sha256": "30f8d97ddc282b48ee62d3feac9d658a07e82bdd913c8a0154b380e0e21d3a16"
+    },
+    "reproduction": {
+      "exit": 0,
+      "cmd": [
+        "python",
+        "-B",
+        "-m",
+        "verify.financial_reproduction"
+      ],
+      "sha256": "b03c24220dd95cf5614131306c9faee090cca6e615e25876a62e0eaa8c12418b"
+    }
+  },
+  "maven_unchanged_inputs": {
+    "verification_revision": "6457790e008ed637e54a118342f75313ee39ea2e",
+    "sha256": "380555065b967cae446de39af6f6a1cb462ca1e3c1dc0f6f3a8a5209b15d8e3e",
+    "jar_entry_comparison": {
+      "entries": 332,
+      "release": "0af3bfd17762cc8f7c7ff530082643e1f018f7edd8227232f708f8c0ee4f3522",
+      "local": "0c397908a3da5ab042c0e0d50541026f244db445feb04fa5b2621d510ae92d71",
+      "differences": 0,
+      "names": []
+    }
+  },
+  "sites": {
+    "verity-spruce": {
+      "private_traces_sha256": {
+        "verity-spruce-trace-1797312401": "ce8ad9a62d8c9fd133b270d560c41eebadc2dff688b0556660923fcab07761f9",
+        "verity-spruce-trace-1797312573": "b75e35b2c500e78b284ca3ef4c630b02ee3d306091da6713e922fe25235a2127",
+        "verity-spruce-trace-1797312922": "c2d1d058f043ddc9deb4b685d088a4f1162a50686e3ce3b7af4247fd8bcdce6c",
+        "verity-spruce-trace-1797323245": "974f2f8ee4337ce35ddf09ac01d5e8b1ef322b5f640da830103c8b3084bf5efc",
+        "verity-spruce-trace-1797323469": "21aa92147e458560332c69bab866a761765eeeae6f9e736ff7aedcdf9c19b886",
+        "verity-spruce-trace-1797323512": "abd973aa748f71ece00b54f883ad67d7f0ddb1d590d37c2d04c8c4895e207936",
+        "verity-spruce-trace-1797323709": "9b84af9f8fb86e7ee1f8930fa2aeb57969d7e7b5eee96dab3dd058a0734728d3",
+        "verity-spruce-trace-1797324120": "f8bbf4130037fedaf25d79b250655ee764e196c3274ad8ef67f2400f2bdf8967"
+      },
+      "trace_exit_counts": {
+        "verity-spruce-trace-1797312401": {
+          "0": 7,
+          "1": 0
+        },
+        "verity-spruce-trace-1797312573": {
+          "0": 1,
+          "1": 0
+        },
+        "verity-spruce-trace-1797312922": {
+          "0": 5,
+          "1": 1
+        },
+        "verity-spruce-trace-1797323245": {
+          "0": 2,
+          "1": 0
+        },
+        "verity-spruce-trace-1797323469": {
+          "0": 2,
+          "1": 0
+        },
+        "verity-spruce-trace-1797323512": {
+          "0": 8,
+          "1": 0
+        },
+        "verity-spruce-trace-1797323709": {
+          "0": 17,
+          "1": 0
+        },
+        "verity-spruce-trace-1797324120": {
+          "0": 8,
+          "1": 0
+        }
+      },
+      "first_posting": {
+        "new": 5,
+        "done": 5,
+        "receipt_sha256": "319caf975d43ce3a3e988c4dfd88f664d73e8f19051f599c6c6f6f234368a7e0",
+        "verified_replays": 5,
+        "zero_checks": 8,
+        "payment_status": "MATCHED",
+        "payout_status": "MATCHED",
+        "journal_count": 3,
+        "bank_minor": 98000,
+        "fees_minor": 2000,
+        "receivable_minor": 0
+      },
+      "report_csv_sha256": "bbfccb1a5bff60fe6b61b6110bb7924a3c365aa23bc93943a6789a4259153be5",
+      "firefox": {
+        "steps": "firefox-bTeFiA/steps.json",
+        "steps_sha256": "b359dc8b854ad378bd3058bae42838ada68d8ad63440028dff41ef31e634a0d9",
+        "log": "browser-run-1797324756.txt",
+        "log_sha256": "5c9a8e901c134a2bdd187752506b36cc2ea16ed0f00352e5224221ab9cd75ff2"
+      },
+      "monitoring": {
+        "mark": 1797323835,
+        "scrapes": {
+          "api:8080": "1797323827.521",
+          "idp:9000": "1797323821.288",
+          "peer:8080": "1797323831.226"
+        }
+      },
+      "backups": {
+        "1d6da8f893c140d1a0adbaf212cd5d84": {
+          "manifest_sha256": "c815424ae09d2415b99517900328224b597a4114837e85c503303d0b802f9cf7",
+          "tables": {
+            "identitydb": {
+              "count": 101,
+              "table_manifest_sha256": "2b5723acbc8d3e849f483c15c1660111d80f3c30a26a2792f57263641de0b878"
+            },
+            "db": {
+              "count": 44,
+              "table_manifest_sha256": "9acf031e8e68cb7b48769c57294db986bed6f34d05af0e1e9c2b0cabf0d4d201",
+              "selected_counts": {
+                "source_events": 14,
+                "work_items": 14,
+                "journals": 11,
+                "journal_lines": 22,
+                "operator_grants": 6,
+                "operator_revocations": 1,
+                "signed_ingest_revocations": 2,
+                "payout_allocation_releases": 1,
+                "shortfall_reversal_approvals": 1
+              }
+            }
+          },
+          "restore_checks": {
+            "verity-recovery-09525309b6644e5c": {
+              "result_sha256": "9abfafb51481aaf5143c26fbe497af8b3858543442ee420870ba16c3628b8104",
+              "matched": {
+                "identitydb": 101,
+                "db": 44
+              },
+              "enabled_operators": 5,
+              "checks_before_posting": 8,
+              "posting": {
+                "new": 5,
+                "done": 5,
+                "receipt_sha256": "92e3c2e9ee8ff282dbdcba2fb22c17cc8aa6709b032a24f8ece17c618891db6e",
+                "verified_replays": 5,
+                "zero_checks": 8,
+                "payment_status": "MATCHED",
+                "payout_status": "MATCHED",
+                "journal_count": 3,
+                "bank_minor": 98000,
+                "fees_minor": 2000,
+                "receivable_minor": 0,
+                "cutoff_sha256": "bbfccb1a5bff60fe6b61b6110bb7924a3c365aa23bc93943a6789a4259153be5"
+              }
+            },
+            "verity-recovery-0e765669dbad44a4": {
+              "result_sha256": "32915a50f23a494db632d27645ec0f1e68713721868b6801e7bd0ac5ec8e8cbf",
+              "matched": {
+                "identitydb": 101,
+                "db": 44
+              },
+              "enabled_operators": 5,
+              "checks_before_posting": 8,
+              "posting": {
+                "new": 5,
+                "done": 5,
+                "receipt_sha256": "88e482fa65995c337009e2f122a13ac3f528966225e01c53359da1fca8fc80a6",
+                "verified_replays": 5,
+                "zero_checks": 8,
+                "payment_status": "MATCHED",
+                "payout_status": "MATCHED",
+                "journal_count": 3,
+                "bank_minor": 98000,
+                "fees_minor": 2000,
+                "receivable_minor": 0,
+                "cutoff_sha256": "bbfccb1a5bff60fe6b61b6110bb7924a3c365aa23bc93943a6789a4259153be5"
+              }
+            }
+          }
+        },
+        "8023d0882e4b4b2db8c5887f4bce0f76": {
+          "manifest_sha256": "26a57625a7a8799911c80e83961918ddd553716c0e4e081b37779da03cf68bce",
+          "tables": {
+            "identitydb": {
+              "count": 101,
+              "table_manifest_sha256": "3b570a7b2d4d952bca62036e559909ee598b124e35824969cf917ebd00df3f95"
+            },
+            "db": {
+              "count": 44,
+              "table_manifest_sha256": "6f018749b0e7fc4d76e00627c0d5e87e523bc70faea9f25863019ab4708ad292",
+              "selected_counts": {
+                "source_events": 14,
+                "work_items": 14,
+                "journals": 11,
+                "journal_lines": 22,
+                "operator_grants": 6,
+                "operator_revocations": 1,
+                "signed_ingest_revocations": 2,
+                "payout_allocation_releases": 1,
+                "shortfall_reversal_approvals": 1
+              }
+            }
+          },
+          "restore_checks": {
+            "verity-recovery-aefac3fc1b544a6a": {
+              "result_sha256": "be63d672c954575b354bacc94e4bb21a4d6302f10e12615c817f8d81fdfb37c2",
+              "matched": {
+                "identitydb": 101,
+                "db": 44
+              },
+              "enabled_operators": 5,
+              "checks_before_posting": 8,
+              "posting": {
+                "new": 5,
+                "done": 5,
+                "receipt_sha256": "02aba4689ae7cc4d05ac370012c63e271428733f02e0c4ddc3d309cce91791e7",
+                "verified_replays": 5,
+                "zero_checks": 8,
+                "payment_status": "MATCHED",
+                "payout_status": "MATCHED",
+                "journal_count": 3,
+                "bank_minor": 98000,
+                "fees_minor": 2000,
+                "receivable_minor": 0,
+                "cutoff_sha256": "bbfccb1a5bff60fe6b61b6110bb7924a3c365aa23bc93943a6789a4259153be5"
+              }
+            }
+          }
+        }
+      }
+    },
+    "verity-orchid": {
+      "private_traces_sha256": {
+        "guard-test-1797325206.log": "5b9f899dfcb158c79d9b53199693986caf9ad909591d7eeff8eca32cd8e3764e",
+        "verity-orchid-trace-1797325370": "967b932b0e7a369f5133f602504413635701a3df5b23010339a130a590535924"
+      },
+      "trace_exit_counts": {
+        "guard-test-1797325206.log": {
+          "0": 14,
+          "1": 3
+        },
+        "verity-orchid-trace-1797325370": {
+          "0": 11,
+          "1": 0
+        }
+      },
+      "first_posting": {
+        "new": 5,
+        "done": 5,
+        "receipt_sha256": "ec7143689436f2216c194e70df344271f721d609b2906205bc23f67028b3b3a8",
+        "verified_replays": 5,
+        "zero_checks": 8,
+        "payment_status": "MATCHED",
+        "payout_status": "MATCHED",
+        "journal_count": 3,
+        "bank_minor": 98000,
+        "fees_minor": 2000,
+        "receivable_minor": 0
+      },
+      "report_csv_sha256": "b63e0d087bd3f5213648b4ee042476796985f802c677cc2f43aad67ebc28c1dc",
+      "firefox": {
+        "steps": "firefox-PQlJnV/steps.json",
+        "steps_sha256": "b359dc8b854ad378bd3058bae42838ada68d8ad63440028dff41ef31e634a0d9",
+        "log": "browser-run-1797325333.txt",
+        "log_sha256": "89dbd41457ba2e44a107ce8c2286fbf4107acfbb59869f5cb5630c3e494176c7"
+      },
+      "monitoring": {
+        "mark": 1797325400,
+        "scrapes": {
+          "api:8080": "1797325374.258",
+          "idp:9000": "1797325391.541",
+          "peer:8080": "1797325391.462"
+        }
+      },
+      "backups": {
+        "0248849438784033b02fbc9d6079e61a": {
+          "manifest_sha256": "32789dadfdd8153443a2d38c65a4206bdadb0de2c36659849ddc35808245536c",
+          "tables": {
+            "identitydb": {
+              "count": 101,
+              "table_manifest_sha256": "42fba2d5fa5c4efe30c2710ee82e8e5d76cd042bc7bf97842d131fefb2f8b985"
+            },
+            "db": {
+              "count": 44,
+              "table_manifest_sha256": "9c5e1c3f8ebfde0c423849bd8cf062aafe0571569a45d6382e8e06ef789acd79",
+              "selected_counts": {
+                "source_events": 14,
+                "work_items": 14,
+                "journals": 11,
+                "journal_lines": 22,
+                "operator_grants": 6,
+                "operator_revocations": 1,
+                "signed_ingest_revocations": 2,
+                "payout_allocation_releases": 1,
+                "shortfall_reversal_approvals": 1
+              }
+            }
+          },
+          "restore_checks": {
+            "verity-recovery-f7d782f2025e4e82": {
+              "result_sha256": "857c51bd69460e5b80c6fa076e35e4ec20c465bae9efde5448b887af9a40de23",
+              "matched": {
+                "identitydb": 101,
+                "db": 44
+              },
+              "enabled_operators": 5,
+              "checks_before_posting": 8,
+              "posting": {
+                "new": 5,
+                "done": 5,
+                "receipt_sha256": "0301193030e804c4c7984a77a58209ba397661ff313bb3944158a15f7f9f30cc",
+                "verified_replays": 5,
+                "zero_checks": 8,
+                "payment_status": "MATCHED",
+                "payout_status": "MATCHED",
+                "journal_count": 3,
+                "bank_minor": 98000,
+                "fees_minor": 2000,
+                "receivable_minor": 0,
+                "cutoff_sha256": "b63e0d087bd3f5213648b4ee042476796985f802c677cc2f43aad67ebc28c1dc"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

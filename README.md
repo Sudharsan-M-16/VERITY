@@ -4,11 +4,17 @@ Follow a synthetic payment from a merchant order to its processor capture, bank 
 
 [Five-minute demo](docs/DEMO.md) · [Run the console](docs/design/enterprise-console.md) · [API](specs/openapi.json) · [Release evidence](docs/RELEASE-CANDIDATE.md) · [Reproduce the experiments](docs/RESEARCH.md)
 
+## Persistent local deployment
+
+Use the [operator guide](docs/PERSISTENT-DEPLOYMENT.md) to install a named Windows and Fedora WSL site, open the console and Grafana, and stop or resume it. It runs two APIs, a worker, production-mode Keycloak and two separate PostgreSQL clusters. The site retains synthetic financial data, identities and monitoring history on the same host. A checkout contains neither private site material nor production trust.
+
+The [persistent-site verification](docs/evidence/persistent-site.md) covers the signed application, real Firefox sessions, service recreation, paired recovery, credential rotation and compatible rollback. The [owner's earlier hosted run](docs/evidence/owner-9535cbb.md) covers the published checkpoint only. The persistent deployment is local. [Release approval and supplier evidence](docs/RESIDUAL-WORK.md) remain open.
+
 ## Local Enterprise qualification
 
 From the repository root run `python -m verify.financial_reproduction` with Python 3.12 or newer. This [offline check](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) explains a ₹1.50 open receivable by reproducing 49 journal entries and comparing all 20 payment projections with a recorded PostgreSQL run.
 
-**[3630245](docs/RELEASE-CANDIDATE.md) passed 158 automated tests and local recovery drills. Full V29 acceptance remains open.** Try the [14-event walkthrough](docs/DEMO.md#walkthrough-setup) to see a matched payment, a split settlement, an ambiguous recommendation and a shortfall. The example uses synthetic INR on one host.
+**The [application](docs/RELEASE-CANDIDATE.md) passed 158 tests in its original qualification. The expanded local suite passed 177, including the deployment checks. Full V29 acceptance remains open.** Try the [14-event walkthrough](docs/DEMO.md#walkthrough-setup) to see a matched payment, a split settlement, an ambiguous recommendation and a shortfall. The example uses synthetic INR on one host.
 
 | Question | Evidence |
 |---|---|

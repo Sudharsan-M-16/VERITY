@@ -1,5 +1,9 @@
 # Verified portfolio claims
 
+## Persistent deployment evidence
+
+An isolated local deployment retained the original synthetic receipts, identity grants and three monitoring samples through service recreation. A separate [recovery drill](evidence/persistent-site.md) matched 145 table summaries, posted fresh signed INR events and reproduced a fixed-cutoff report. These results concern a specific local profile on one machine. The [published checkpoint](evidence/owner-9535cbb.md) has a separate hosted CI result. No production deployment or independent approval follows.
+
 ### Scoped release evidence
 
 [3630245](RELEASE-CANDIDATE.md) passed 158 tracked tests across four suites. On a single host, the [recovery drill](evidence/3630245-recovery.json) took 13.778 seconds through a verified new posting. This is one observation. No production recovery objective, regulatory approval or independent validation was established.

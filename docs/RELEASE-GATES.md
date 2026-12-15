@@ -1,5 +1,28 @@
 # Release gates
 
+## Persistent deployment gate
+
+Start at [installation](PERSISTENT-DEPLOYMENT.md) with a previously unused name and address block and separate trusted artifacts. Require every command to return zero unless a rejection is the expected outcome. Use a private Linux directory for records. First verify that an empty enrollment cannot deploy the application and that missing mandatory material prevents startup in the new fixture. Do not alter credentials on a populated deployment for this check.
+
+1. Require `install` and `validate`, then `serve` and `health`. Verify the images, two TLS APIs, migration exit, worker session, dashboards and actual scrapes.
+2. Execute `smoke`, `governance`, `qualify` and `audit`. Record a `mark` while quiescent. Check `history` after `stop` and `serve`, then after `recreate`. Require identical receipts, decisions, identities, files, grants, volume metadata and three original scrape timestamps. Exercise `alert-drill` during a planned interruption and confirm recovery.
+3. Verify a paired `snapshot`. Stop the original site. Follow [combined restoration](site-backup.md) into a different project. Require exact table summaries, fresh journals and another successful auditor session on restored data. Return to the source and compare the original mark.
+4. Use `plan` and the two signed targets for compatible application rollback and upgrade. Recheck `history`, `smoke` and `audit`. Test monitor, wrapping and local TLS replacement. Check the old monitor credential and superseded trust root are rejected. Take another checkpoint after these deliberate changes. Keep the earlier backup and all prior key generations.
+5. Record `status`, `logs`, `evidence` and the results of the [regression commands](EXTERNAL-REPRODUCTION.md). Use `stop`, verify no target is running and check the outgoing history from the actual published reference. Review the [executed observations](evidence/persistent-site.md) before drawing conclusions.
+
+Run the [Firefox workflow](PERSISTENT-DEPLOYMENT.md#optional-browser-qualification) after `smoke` while the original references are on the first page. The following Fedora check uses the pinned local Prometheus executable and no service network. It retains the exited helper. Require SUCCESS for both rule suites.
+
+```bash
+image=$(python3 -c 'import json;print(json.load(open("docs/evidence/3630245-local.json"))["images"]["prometheus"])')
+docker run --name "verity-rules-$(date +%s)" --pull=never --network=none --read-only \
+  --cap-drop=ALL --memory=256m --security-opt=no-new-privileges \
+  --tmpfs /tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 \
+  -v "$PWD/infra/monitoring:/etc/prometheus:ro" -w /etc/prometheus \
+  --entrypoint /bin/promtool "$image" test rules alerts.test.yml site-alerts.test.yml
+```
+
+This gate does not authorize hosted deployment, set up an independent approver or replace upstream remediation.
+
 ## Integrated gate on 3630245
 
 [Regression and recovery](RELEASE-CANDIDATE.md) passed locally. Keep release approval on hold for the [supplier dispositions](RESIDUAL-WORK.md) and independent gates. Follow the [current reproduction sequence](EXTERNAL-REPRODUCTION.md#integrated-candidate-checks). Earlier sections describe their named artifacts only.

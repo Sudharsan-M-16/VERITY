@@ -1,8 +1,24 @@
 # Enterprise qualification register
 
+## Persistent deployment decision
+
+**VERIFIED_LOCALLY for the synthetic, single-host deployment.** The [recorded runs](evidence/persistent-site.md), [checksums](evidence/persistent-site.json) and [trace](ENTERPRISE-TRACEABILITY.md#persistent-deployment) cover two fresh named sites, repeat installation, readiness, service recreation, signed INR posting, OIDC, key transitions, Firefox, telemetry, paired backups, isolated restores and compatible application rollback. The [operator guide](PERSISTENT-DEPLOYMENT.md) targets the installed Spruce site. Its local test authority cannot approve a protected release.
+
+| Remaining decision or evidence | Disposition | Responsible party and completion condition |
+|---|---|---|
+| V22-A, B, C and dependent V29-A | UPSTREAM_BLOCKED | Maintain the supplier holds described below. Maintainer verifies supported distributions, attribution, applicable version and configuration coverage, then repeats affected gates. Keep unresolved applicability visible. |
+| Local profile publication and hosted checks | OWNER_REQUIRED | Owner authorizes an exact reviewed SHA, verifies history, rules and free quota, then uses the [approved workflow](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update). The prior hosted run does not cover this branch. |
+| Protected release decision | INDEPENDENT_REVIEW_REQUIRED | Repository administrator appoints a distinct approver, prevents self-review and verifies effective rules. Approver reviews the exact artifacts and records a decision. |
+| Organizational signing, PKI and operator enrollment | OWNER_REQUIRED | Key and PKI custodians enroll independently authenticated public keys and issued certificates, separate staff factors and recovery custody, and rehearse replacement and revocation. Requalify changed hosts and trust configuration. Never promote fixture credentials. |
+| Independent disaster recovery and service operation | EXTERNAL_ENVIRONMENT_REQUIRED | Operations supplies an independent host, protected backup transfer, fencing, credentials, operational alert route and observation window. Record recovery through posting, acknowledged data comparison, RPO, RTO and actual alert receipt. |
+| External engineering, accounting, security, usability and accessibility | INDEPENDENT_REVIEW_REQUIRED | Independent reviewers execute the [worksheets](EXTERNAL-REPRODUCTION.md), preserve dissent and sign their findings. Browser checks are automated. |
+| Owner defence and production authorization | OWNER_REQUIRED | Owner performs [exercises](LEARNING.md). Deployment, real service objectives and organizational or regulatory signoff require separate authorization and evidence. Only synthetic INR is supported here. |
+
+No unimplemented local action was identified for the defined persistent profile at `c9bb9a5`. This is a scope decision, separate from the open V29 gate. No real deployment, off-host recovery, external paging, release publication or independent validation occurred.
+
 ## Scope and release decision
 
-[Integrated local evidence](RELEASE-CANDIDATE.md) for 3630245 supersedes the earlier non-security scope. The financial rows below retain their original fa79a57 attribution. No owner work was added to the candidate.
+[Integrated local evidence](RELEASE-CANDIDATE.md) for 3630245 supersedes the earlier non-security scope. The financial rows below retain their original fa79a57 attribution. The [owner record](evidence/owner-9535cbb.md) summarizes observations by the operator of the published checkpoint. The original staged and untracked files remain in their original checkout.
 
 **Local regression passed. V29 acceptance is withheld.** V20-A has a local result. V22-A, V22-B and V22-C require upstream changes or stronger supplier evidence. V29-A depends on them. Review these four open rows separately from the owner, independent and infrastructure gates. A blocked update does not resolve an advisory.
 
@@ -31,7 +47,7 @@ Use the [original scope](MASTER_PRD.md), [baseline controls](REQUIREMENTS-MATRIX
 | V22-B | UPSTREAM_BLOCKED | [Vendor review](evidence/fa79a57-monitoring-review.json) and [patched image checks](evidence/3630245-local.json) resolve the Grafana range and six manifest identities. Six Go records remain for the pinned Prometheus binary. Wait for a supported publisher build, repeat the version comparison and run the monitored interruption before replacing it. |
 | V22-C | UPSTREAM_BLOCKED | [Component evidence](evidence/3630245-components.json) and [identity review](evidence/fa79a57-identity-review.json) retain affected bundled libraries and unresolved action records. Require supported vendor distributions and refreshed hashes, attribution and applicable workflow or staging checks. Component presence alone cannot establish execution. See coverage limits below. |
 | V22-D | VERIFIED_COMPLETE | [Portable procedure](EXTERNAL-REPRODUCTION.md#rebuild-the-patched-service-pair) and [image evidence](evidence/2026-12-14-service-pair/). No-cache fresh builds, empty project migrations, dashboard and financial smoke, backup and restore, application rollback, fresh-project fallback pair. Same host, upstream defaults unchanged. No in-place downgrade or external reproduction claim. |
-| V22-H | AUTHORIZATION_REQUIRED | Hosted controls, branch and environment protection, deployment approval, trusted key provisioning and CI dispatch require [owner actions](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update). |
+| V22-H | OWNER_REQUIRED | [Run 49458725369, protected main and protected-branch deployment policy](evidence/owner-9535cbb.md) apply to the published checkpoint. This branch needs separate publication and CI authorization, an independent reviewer, protected release approval and trusted key provisioning. Follow the [owner checklist](EXTERNAL-REPRODUCTION.md#owner-actions-before-any-public-update). |
 | V23 | VERIFIED_COMPLETE | [Same-host drill](evidence/5debe80-recovery.log) covers fencing, controller death, promotion, blocked sync commit, standby rebuild and financial posting. |
 | V24 | VERIFIED_COMPLETE | Physical backup validation, WAL, PITR, corruption and cross-timeline cases in the same drill. Logical restore and index comparison in [database compatibility](evidence/2026-12-13-postgres-candidate.json). |
 | V24-A | VERIFIED_COMPLETE | [Read-only rotation](OPERATIONS-RUNBOOK.md#read-only-rotation-review) retains two distinct manifests and all WAL. Synthetic checks block holds, missing dependencies and degraded redundancy. Requires accurate operator attestations. |
@@ -61,6 +77,6 @@ Use the acceptance conditions above to update a row only when its evidence chang
 
 ### Historical follow-up to 8da7883
 
-[Trial 143 and 144](evidence/f429cd5-browser.json) resolve the V20-A pagination harness item. An authorized overflow was mapped to 403 on c562bde. At f429cd5 the console controller participates in the existing problem handler. Nine overflow denials, six malformed cursors, six continuations and six foreign empty pages passed alongside 63 route access checks and eight SQL counts. Approval queues were empty and keys had one row. Those were open at f429cd5. Larger business populations are now covered above. Keep the remaining protected-operation cases open.
+[Trial 143 and 144](evidence/f429cd5-browser.json) resolve the V20-A pagination harness item. An authorized overflow was mapped to 403 on c562bde. At f429cd5 the console controller participates in the existing problem handler. Nine overflow denials, six malformed cursors, six continuations and six foreign empty pages passed alongside 63 route access checks and eight SQL counts. Approval queues were empty and keys had one row. Those were open at f429cd5. Larger business populations are now covered above. At that point the remaining protected-operation cases were open. The later `3630245` V20-A evidence above supersedes that status.
 
 [Drill 146](evidence/f429cd5-recovery.txt) requalifies same-host V23 and physical V24 on the successor with rollback to c562bde. The prior failed controller interleaving is retained. Unknown errors, continued recovery and a missing fence fail closed. Logical restore and physical host loss are separate gates.

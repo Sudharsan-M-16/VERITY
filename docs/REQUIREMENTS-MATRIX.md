@@ -1,5 +1,7 @@
 # Requirements matrix
 
+The [persistent deployment trace](ENTERPRISE-TRACEABILITY.md#persistent-deployment) adds operational evidence to the existing Enterprise requirements. It preserves the approved synthetic INR scope and the original master specification.
+
 ## Enterprise reconciliation with the original scope
 
 The V13 table below is the original baseline. Use the [current trace](ENTERPRISE-TRACEABILITY.md#financial-review-on-fa79a57) and [open conditions](RESIDUAL-WORK.md) to interpret its remaining-work column.

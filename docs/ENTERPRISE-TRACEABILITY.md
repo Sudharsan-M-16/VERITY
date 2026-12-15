@@ -1,5 +1,18 @@
 # VERITY Enterprise milestone traceability
 
+## Persistent deployment
+
+The [qualification record](evidence/persistent-site.md) binds the deployment to the existing application and the [site guide](PERSISTENT-DEPLOYMENT.md) gives the operator sequence. These are additional local observations under the existing requirements.
+
+| Acceptance condition | Source | Evidence and limit |
+|---|---|---|
+| Install and reuse an explicitly named project | [Lifecycle](../scripts/site.py), [profile](../scripts/site_config.py), [PowerShell](../scripts/site.ps1) | Clean install, repeat install, first migration, bootstrap mount removal, identity import, two running APIs, worker and four persistent volumes. Single-host synthetic environment. |
+| V20 and V21 operator and accounting workflows | [Firefox](../verify/site-browser.cjs), [sessions](../scripts/site_check.py), [signed financial fixture](../scripts/site_finance.py), [separate operators](../scripts/site_governance.py) | OIDC, TOTP, peer session, logout, two tenant reports, grants and revocation, signed duplicates, decisions, journals, allocation and compensation. Human usability remains independent. |
+| V22 artifact integrity and rotation | [Signing](../scripts/operator_sign.py), [offline tests](../verify/test_operator_sign.py) | Signed image, revision, build archive and inventory bound together. An unrecognized store stopped install. Local authority only. Unresolved supplier rows below still apply. |
+| V23 and V24 continuity and restore | [Runtime](../scripts/site_runtime.py), [backup](../scripts/site_backup.py), [retention tests](../verify/test_site_backup.py) | Worker retry, full stop and recreation, 44 financial and 101 identity tables matched, exact cutoff CSV and new posting on recovered data. No failover or promotion of a drill target. |
+| V27 visibility | [Scrapes](../infra/monitoring/site-prometheus.yml), [additional alerts](../infra/monitoring/site-alerts.yml), [rule tests](../infra/monitoring/site-alerts.test.yml), [checks](../verify/test_site_runtime.py) | Both APIs, Keycloak, eight dashboard panels, original timestamps across restart, identity interruption and recovery. No external incident delivery. |
+| V29 integrated handoff | [Release gate](RELEASE-GATES.md), [owner record](evidence/owner-9535cbb.md) | Local profile qualified within the measured boundaries. Publication, independent evidence and production use require their own decisions. |
+
 ## Integrated trace on 3630245
 
 Follow V20-A and V21 from [operator fixture](../verify/operator-oidc-browser.cjs) to [observations](evidence/3630245-local.json). V22-A through C map to the [supplier rows](RESIDUAL-WORK.md#program-requirements) and [inventory comparison](../verify/test_release_3630245.py). V23 through V27 retain the earlier protocol evidence. [Fresh pressure and recovery](evidence/3630245-recovery.json) add posting after failover and historical equality during [rollback](../verify/report_restore.py). V28 needs actual participants. [V29](RELEASE-CANDIDATE.md) is withheld.

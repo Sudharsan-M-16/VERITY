@@ -1,5 +1,7 @@
 # docs/
 
+To operate a retained local site use the [persistent deployment guide](PERSISTENT-DEPLOYMENT.md), [signing instructions](operator-signing.md), [recovery procedure](site-backup.md) and [measured results](evidence/persistent-site.md).
+
 Start with the [current candidate](RELEASE-CANDIDATE.md), [Enterprise requirements](ENTERPRISE_PRD.md), [traceability](ENTERPRISE-TRACEABILITY.md) and [residual register](RESIDUAL-WORK.md). Use the [console guide](design/enterprise-console.md), [runbook](OPERATIONS-RUNBOOK.md) and [reproduction instructions](EXTERNAL-REPRODUCTION.md) for the implemented system.
 
 The original ReconCore design package below records early design intent. Check current decisions and migrations before relying on an interface or table description.

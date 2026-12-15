@@ -1,0 +1,208 @@
+"""Offline assertions for the persistent site's operations. No Docker changes."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import errno
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+import site_runtime as ops
+import site_config as config
+import site_check
+
+
+class SiteRuntimeTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path('/home/fixture/verity-tree')
+        self.runtime = ops.Runtime(self.root, {'project':'verity-tree','port':59000})
+
+    def test_bootstrap_removed_and_mounts_separated(self):
+        def services(bootstrap):
+            return config.profile(self.root,59000,config.CURRENT,60,bootstrap)['services']
+        temporary = services(True)['idp']
+        regular = services(False)
+        self.assertIn('--import-realm',str(temporary['command']))
+        self.assertNotIn('--import-realm',str(regular['idp']['command']))
+        for mount in ('/adminpass','/data/import'):
+            self.assertNotIn(mount,str(regular['idp']['volumes']))
+        self.assertEqual(set(regular['db']['networks']),{'finance'})
+        self.assertEqual(set(regular['identitydb']['networks']),{'identity'})
+        self.assertNotIn('finance',regular['idp']['networks'])
+        self.assertNotIn('identity',regular['worker']['networks'])
+        for name,service in regular.items():
+            self.assertEqual(service['pull_policy'],'never')
+            self.assertRegex(service['image'],r'sha256:[0-9a-f]{64}$')
+            self.assertEqual(bool(service.get('ports')),name in ('api','peer','idp','grafana'))
+            for port in service.get('ports',[]):
+                self.assertTrue(port.startswith('127.0.0.1:'))
+        self.assertNotIn('/api:',str(regular['worker']['volumes']))
+        self.assertTrue(all(service['restart']=='no' for service in regular.values()))
+        client = config.realm(59000,[])['clients'][0]
+        self.assertFalse(client['fullScopeAllowed'])
+        self.assertEqual(client['redirectUris'],['https://127.0.0.1:59000/login/oauth2/code/operator'])
+
+    def test_disarm_before_stopping_writers_and_then_storage(self):
+        events = []
+        def docker(*args):
+            events.append(args)
+            if args[1]=='inspect':
+                return json.dumps([dict(State={'Running':False},HostConfig={'RestartPolicy':{'Name':'no'}})])
+        active = {'db':{'Id':'storage'},'api':{'Id':'writer'}}
+        with patch.object(self.runtime,'containers',return_value=active), \
+             patch.object(self.runtime,'compose',side_effect=lambda *a: events.append(a)), \
+             patch.object(ops,'run',side_effect=docker), redirect_stdout(StringIO()):
+            self.runtime.stop()
+        self.assertEqual(events,[('docker','update','--restart=no','storage','writer'),
+                                 ('stop','-t','45','api'),('stop','-t','45','db'),
+                                 ('docker','inspect','storage','writer')])
+
+    def test_status_counts_lowercase_and_database_severity_without_echoing_log_content(self):
+        from scripts import site as cli
+        source = {
+            'grafana': 'logger=fixture level=error msg=private-text\nlevel=info msg="error counter"',
+            'db': '12:00:00 [10] ERROR: private-text\n12:00:00 WARNING: private-text',
+            'api': '2026-01-01T00:00:00Z  INFO 1 --- private-text\n    exception payload',
+        }
+        runtime = Mock(project='verity-tree',root=self.root)
+        runtime.containers.return_value = {name:{} for name in source}
+        def logs(*args):
+            self.assertIn('--no-log-prefix',args)
+            self.assertEqual(args[args.index('--tail')+1],'100')
+            return source[args[-1]]
+        runtime.compose.side_effect = logs
+        output = StringIO()
+        with redirect_stdout(output):
+            cli.observe(runtime,'logs',dict(revision=config.CURRENT,port=59000,subnet=60))
+        levels = json.loads(output.getvalue())
+        self.assertEqual(levels['grafana']['ERROR'],1)
+        self.assertEqual(levels['grafana']['INFO'],1)
+        self.assertEqual(levels['db']['ERROR'],1)
+        self.assertEqual(levels['db']['WARN'],1)
+        self.assertEqual(levels['api']['OTHER'],1)
+        self.assertNotIn('private-text',output.getvalue())
+        self.assertNotIn('payload',output.getvalue())
+
+    def test_retry_only_the_failed_member_with_both_databases_ready(self):
+        names = config.profile(self.root,59000,config.CURRENT,60,False)['services']
+        expected = {n:'container-'+n for n in names}
+        members = {n:dict(Id=cid, State=dict(Running=n!='migrate',ExitCode=0,
+                                            Health={'Status':'healthy'})) for n,cid in expected.items()}
+        worker = members['worker']['State']
+        worker.update(Running=False, Status='exited', OOMKilled=False, ExitCode=143)
+        self.assertEqual(ops.retry_candidates(members,expected,{}),['worker'])
+        with self.assertRaisesRegex(RuntimeError,'Retry limit'):
+            ops.retry_candidates(members,expected,{'container-worker':3})
+        with self.assertRaisesRegex(RuntimeError,'containers changed'):
+            ops.retry_candidates(members,{**expected,'worker':'replacement'}, {})
+        worker['OOMKilled']=True
+        with self.assertRaisesRegex(RuntimeError,'operator inspection'):
+            ops.retry_candidates(members,expected,{})
+        worker['OOMKilled']=False
+        for storage in ('db','identitydb'):
+            members[storage]['State']['Running']=False
+            with self.assertRaisesRegex(RuntimeError,'Storage is not ready'):
+                ops.retry_candidates(members,expected,{})
+            members[storage]['State']['Running']=True
+
+    def test_never_touch_mislabelled_container(self):
+        row = dict(Id='other',Name='/verity-tree-db-1',
+                   Config={'Labels':{'com.docker.compose.project':'verity-other',
+                                     'com.docker.compose.service':'db'}})
+        with patch.object(self.runtime,'compose',return_value='other'), \
+             patch.object(ops,'run',return_value=json.dumps([row])) as invoke:
+            with self.assertRaisesRegex(RuntimeError,'Unexpected site member'):
+                self.runtime.stop()
+            invoke.assert_called_once_with('docker','inspect','other')
+
+    def test_preflight_detects_partial_network_overlap_before_binding(self):
+        with patch.object(ops,'run',side_effect=['fake','[{"Subnet":"10.111.90.128/25"}]']), \
+             patch.object(ops.socket,'socket') as sock:
+            with self.assertRaisesRegex(RuntimeError,'overlaps'):
+                ops.available(['10.111.90.0/24'],[59000])
+            sock.assert_not_called()
+
+    def test_recovery_waits_for_released_ports_but_never_reuses_busy_ones(self):
+        busy = OSError(errno.EADDRINUSE, 'in use')
+        with patch.object(ops,'run',return_value=''), patch.object(ops.socket,'socket') as sock, \
+             patch.object(ops.time,'sleep') as delay, patch.object(ops.time,'monotonic') as clock, \
+             redirect_stdout(StringIO()):
+            bind = sock.return_value.__enter__.return_value.bind
+            clock.side_effect = [0,1]
+            bind.side_effect = [None,busy,None,None]
+            ops.available([], [59000,59001], wait_seconds=65)
+            self.assertEqual([c.args[0][1] for c in bind.call_args_list],[59000,59001,59000,59001])
+            delay.assert_called_once()
+            delay.reset_mock()
+            clock.side_effect = [0,65]
+            bind.side_effect = busy
+            with self.assertRaisesRegex(RuntimeError, '59000 unavailable'):
+                ops.available([], [59000], wait_seconds=65)
+            clock.side_effect = [0]
+            bind.side_effect = OSError(errno.EACCES, 'denied')
+            with self.assertRaisesRegex(RuntimeError, '59000 unavailable'):
+                ops.available([], [59000], wait_seconds=65)
+            delay.assert_not_called()
+
+    def test_failed_signature_ends_preparation(self):
+        with patch.object(ops.subprocess,'run') as signing, patch.object(ops,'run') as invoke:
+            signing.return_value.returncode = 1
+            with self.assertRaisesRegex(RuntimeError,'Release verification failed'):
+                ops.verify_release(config.CURRENT,{'services':{}})
+            invoke.assert_not_called()
+
+    def test_rejected_maintenance_keeps_previously_healthy_members_supervised(self):
+        from scripts import site as cli
+        with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
+             patch.object(cli,'verify_release'), patch.object(cli,'tls',side_effect=RuntimeError('Rejected TLS')):
+            root = Path(tmp)
+            (root/'initialized').touch()
+            (root/'secrets/api').mkdir(parents=True)
+            (root/'secrets/tls').mkdir()
+            runtime = Mock(root=root,project='verity-tree')
+            runtime.sql.return_value = '1'
+            state = dict(port=59000,subnet=60,revision=config.CURRENT)
+            for action,reason in [('rotate-tls','Rejected TLS'),('rotate-wrap','rewrap')]:
+                with self.assertRaisesRegex(RuntimeError,reason):
+                    cli.execute(runtime,state,SimpleNamespace(action=action,value=None))
+                runtime.stop.assert_not_called()
+                runtime.disarm.assert_not_called()
+                runtime.compose.assert_not_called()
+                self.assertTrue((root/'secrets/tls').is_dir())
+
+    def test_failed_install_retains_attempt_without_claiming_a_usable_site_name(self):
+        from scripts import site as cli
+        args = SimpleNamespace(port=59000,subnet=60,certificates=None)
+        with TemporaryDirectory() as tmp, patch.object(cli,'fresh'), patch.object(cli,'verify_release'), \
+             patch.object(cli,'initialize',side_effect=RuntimeError('Rejected TLS')) as prepare:
+            root = Path(tmp)/'verity-tree'
+            with redirect_stderr(StringIO()), self.assertRaisesRegex(RuntimeError,'Rejected TLS'):
+                cli.install(root,args)
+            self.assertFalse(root.exists())
+            self.assertEqual(len(list(Path(tmp).glob('.verity-tree-incomplete-*'))),1)
+            root.mkdir()
+            (root/'owner').write_text('preserved')
+            with self.assertRaises(FileExistsError):
+                cli.install(root,args)
+            prepare.assert_called_once()
+            self.assertEqual((root/'owner').read_text(),'preserved')
+
+    def test_monitoring_query_uses_the_original_timestamp_and_rejects_changed_samples(self):
+        jobs = ['api:8080','peer:8080','idp:9000']
+        frames = [{'schema':{'fields':[{}, {'labels':{'instance':name}}]},
+                   'data':{'values':[[60000],[55.1+i]]}} for i,name in enumerate(jobs)]
+        result = {'results':{'A':{'status':200,'frames':frames}}}
+        with TemporaryDirectory() as temp, patch.object(site_check,'grafana',return_value=result) as fetch, \
+                patch.object(site_check.time,'time',return_value=60), redirect_stdout(StringIO()):
+            site_check.history(Path(temp),59000,{})
+            self.assertEqual(fetch.call_args.args[-1]['queries'][0]['expr'],'timestamp(up) and (up == 1)')
+            site_check.history(Path(temp),59000,{},'60')
+            frames[2]['data']['values'][1]=[55.0]
+            with self.assertRaisesRegex(RuntimeError,'Scrape history changed'):
+                site_check.history(Path(temp),59000,{},'60')
+            result['results']['A']['frames']=[{'schema':{'fields':[]},'data':{'values':[]}}]
+            self.assertEqual(site_check.query(Path(temp),59000,'ALERTS'),[])

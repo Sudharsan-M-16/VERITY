@@ -1,3 +1,9 @@
+## Persistence and monitoring on one host
+
+The [persistent runs](evidence/persistent-site.md) tested application 3630245 with dedicated identity storage and two APIs. Four isolated restores from three paired backups agreed on 44 financial and 101 identity tables before new activity. One pair was restored twice. These runs share one host and fixtures. They do not estimate a failure probability or independent-host RPO.
+
+The first monitoring comparison used the evaluation timestamp of a derived vector. It could miss a change in the underlying observation. The corrected test records three raw sample timestamps and checks them at the original evaluation instant. An interrupted alert run exposed a partial startup after WSL resumed. A subsequent run with explicit startup and bounded foreground supervision observed identity alarm firing after 72.2 seconds of polling. The recorded 12 seconds to clear began after readiness. No production notification was attempted.
+
 ## Pressure and failover on 3630245
 
 In the [clean trial](evidence/3630245-recovery.json) the seed-52 dominant mix targeted 50 events/s using 16 clients and two workers. All six pool slots were occupied. Ten HTTP 503 responses preceded ten verified retries. The two tenants completed 3,290 and 360 unique events. The oracle matched 2,450 journals and 200 payouts. Aggregate first receipt through last completion was 33.367 events/s. WAL grew by 44,808,851 bytes on the measured counter and temporary writes were 10,207,232 bytes. The earlier dirty trial failed collection and is excluded. One forced saturation run cannot estimate steady capacity or a scheduler effect.

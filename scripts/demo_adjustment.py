@@ -34,7 +34,7 @@ def call(url, role, path, body=None, expected=200):
     return json.loads(raw) if raw else None
 
 
-def wait_for_receipts(url, receipts):
+def wait_for_receipts(url, receipts, call=call):
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         states = [call(url, "auditor", f"events/{rid}")["processingStatus"] for rid in receipts]
@@ -51,7 +51,7 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def run(url):
+def run(url, call=call):
     ref = "demo-shortfall-" + uuid4().hex[:12]
     capture = event(ref + "-capture", "CAPTURE", "PROCESSOR", ref, 100, paymentRef=ref + "-payment")
     declaration = event(ref + "-declaration", "PAYOUT_DECLARED", "PROCESSOR", ref, 100)
@@ -59,7 +59,7 @@ def run(url):
     receipts = [call(url, "ingestor", "events", row, 202)["eventId"] for row in (capture, declaration, bank)]
     replay = call(url, "ingestor", "events", capture)
     require(replay["eventId"] == receipts[0], "Capture replay picked a different receipt")
-    wait_for_receipts(url, receipts)
+    wait_for_receipts(url, receipts, call)
     path = f"payouts/{ref}/resolutions"
 
     def propose():
@@ -81,7 +81,7 @@ def run(url):
     closure = event(ref + "-closed", "SOURCE_WINDOW_CLOSED", "BANK", ref, 0)
     receipt = call(url, "ingestor", "events", closure, 202)["eventId"]
     review(stale, 409)
-    wait_for_receipts(url, [receipt])
+    wait_for_receipts(url, [receipt], call)
     current = propose()
     approved = review(current)
     require(review(current) == approved, "Approval replay returned a different result")
@@ -105,6 +105,7 @@ def run(url):
                       "approved_proposal_id": current["proposalId"], "bank_receipt": receipts[-1],
                       "adjustment_journal_id": journal["journalId"], "amount_minor": 10,
                       "review_history_entries": len(history)}, indent=2))
+    return ref, receipts[-1], journal["journalId"]
 
 
 if __name__ == "__main__":

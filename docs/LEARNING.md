@@ -1,5 +1,11 @@
 # Learning checkpoint
 
+## Defend the persistent installation
+
+Start at [the controller](../scripts/site.py), trace [readiness and retry](../scripts/site_runtime.py) and compare [the paired restore](../scripts/site_backup.py) with [the financial check](../scripts/site_finance.py). Explain why the foreground controller must verify the storage and container identities before retrying the worker. Predict how a manually stopped JVM with exit 143 can become a partial deployment on host resume under a daemon retry policy.
+
+On your synthetic site save a `mark`, reproduce it across `restart` and inspect the old settlement with `audit`. Explain what the sorted row fingerprints prove before a restore receives new events, why the report cutoff is held fixed, why both journals and original receipts must survive and why a valid signature does not authorize deployment. Use [actual observations](evidence/persistent-site.md) to distinguish a successful local drill from host-loss recovery or a production service objective. Record your own explanation and results for a reviewer.
+
 ## Defend the release decision
 
 Using [the trial evidence](evidence/3630245-recovery.json), calculate completed events per second from both tenant counts and elapsed time. Explain why 50 offered events/s differs from that result. Trace one 503 retry from the workload to its durable effect. Then explain why a 44-table match at restore cannot establish correctness of later postings. Locate the additional checks in [the rollback verifier](../verify/report_restore.py). Identify which [open decisions](RESIDUAL-WORK.md) need a supplier, a second machine or another person. These are owner exercises.

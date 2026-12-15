@@ -1,5 +1,21 @@
 # Evidence scorecard
 
+## Persistent site
+
+The [qualification record](evidence/persistent-site.md) and [traceability](ENTERPRISE-TRACEABILITY.md#persistent-deployment) record exact candidate boundaries.
+
+| Acceptance criterion | Observation | Disposition |
+|---|---|---|
+| Regression is reproducible | 114 Python and six Node tests on c9bb9a5, 12 Java unit and 45 PostgreSQL tests on identical build inputs. Two Firefox runs, 13 checks each, outside the automated total | VERIFIED_LOCALLY |
+| Startup and restart retain identities and data | Eight live services, one successful migration, original grant and posting fingerprints after recreation | VERIFIED_LOCALLY |
+| Financial governance and tenant reports | Signed replay, separate decisions, allocation release, compensation and historical CSV agreement. Empty second tenant stayed separate | VERIFIED_LOCALLY |
+| Backup, restoration and compatible rollback | Paired table summaries matched before a fresh posting. Application moved to the previous signed image and back | VERIFIED_LOCALLY |
+| Recovery visibility | Three raw scrape timestamps restored, identity alarm fired and cleared, worker resumed under bounded foreground supervision | VERIFIED_LOCALLY |
+| Local signing and private material | Empty trust and absent wrapping material blocked startup. Local key and certificate transitions passed | VERIFIED_LOCALLY |
+| Independent authority and deployment | No independent protected approval, production CA enrollment, human validation or off-host operation | INDEPENDENT_REVIEW_REQUIRED |
+
+The supplier limitations in the [residual register](RESIDUAL-WORK.md) remain open.
+
 ## Current decision on 3630245
 
 | Condition | Result | State |

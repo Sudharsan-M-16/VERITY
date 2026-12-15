@@ -1,0 +1,13 @@
+groups:
+  - name: verity-site
+    rules:
+      - alert: VerityIdentityUnavailable
+        expr: up{job="verity-identity"} == 0 or absent(up{job="verity-identity"})
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Verify identity readiness, certificate chain and the identity database"}
+      - alert: VerityMissingApiInstance
+        expr: count(up{job="verity"}) < 2
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Check both API instances and the persistent scrape configuration"}
