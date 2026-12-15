@@ -1,3 +1,11 @@
+## Persistent site handoff
+
+Published parent `9535cbb582b8d3bba8c9a818fcb6e25d89958be6`. Local worktree `VERITY-persistent`, branch `codex/persistent`. Controller and verification `c9bb9a51159b74878fd0024fb9bcfbb78991e22a`. The application remains `3630245de3f773c0ed251a48c5421bb66f04a205`. Resolve this documentation commit with `git log -1 --format=%H -- docs/STATUS.md`. The original working tree retains the owner's staged record and seven untracked files. Master PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+
+[Persistent local qualification passed](evidence/persistent-site.md). Two installations, three paired backups, four same-host restore drills, signed image rollback and return, real Firefox, local alarms and 177 distinct regression tests. Both sites are stopped with data intact. Read the [operating guide](PERSISTENT-DEPLOYMENT.md) before running `.\scripts\site.ps1 verity-spruce serve -Rehearsal`. No new hosted execution, publication or expenditure. Full V29 remains on hold for [supplier and external gates](RESIDUAL-WORK.md#persistent-deployment-decision). Audit the clean branch with `python -B -m verify.outgoing 9535cbb582b8d3bba8c9a818fcb6e25d89958be6` while that is the published reference.
+
+The [owner's hosted, financial and monitoring evidence](evidence/owner-9535cbb.md) applies to the earlier published revision. Prior next steps, former publication baselines and superseded qualification counts below are historical.
+
 ## Integrated regression through 62a8f5e
 
 Started at a76affe08f26bb9053b3e46e92a7033d3538bcee on codex/verity-core. [Candidate and evidence](RELEASE-CANDIDATE.md) pin application and infrastructure 3630245, verification 6d41529 and observations 62a8f5e. The integrated regression passed. V29 and publication remain withheld for the [open conditions](RESIDUAL-WORK.md). The earlier scoped decisions below are historical.

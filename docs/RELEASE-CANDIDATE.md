@@ -1,6 +1,17 @@
 # VERITY Enterprise local release decision
 
-**Hold V29 acceptance and publication.** The integrated local regression passed for synthetic INR. Three supplier gates remain open. See the [disposition register](RESIDUAL-WORK.md) before using this build. Independent review, hosted deployment and physically separate recovery have no new attestation.
+**Local persistent deployment verified. V29 and publication of this branch remain on hold.** Use the [operator procedure](PERSISTENT-DEPLOYMENT.md) and [measured results](evidence/persistent-site.md). The [published baseline](evidence/owner-9535cbb.md) has its own CI and repository controls. No hosted test or approval of the new profile is implied.
+
+| Persistent deployment | Exact scope |
+|---|---|
+| Published parent | `9535cbb582b8d3bba8c9a818fcb6e25d89958be6` |
+| Local infrastructure and verification | `c9bb9a51159b74878fd0024fb9bcfbb78991e22a` on `codex/persistent` |
+| Current application | `3630245de3f773c0ed251a48c5421bb66f04a205`. No Java, schema, Maven or Dockerfile changes. |
+| Compatible rollback | `fa79a57903805060b926f9da59424b091baf7d2f`. The supported transition retains the current schema. |
+| Local regression | 177 passed, zero failures, errors or skips across the scoped runs. This total includes unchanged tests from the preceding suite. The live drills and Firefox observations are separate. |
+| Decision boundary | Synthetic INR, one host, explicit local enrollment, no external issuer or off-host evidence. [Three supplier holds and external conditions](RESIDUAL-WORK.md) remain open. |
+
+## Original application qualification
 
 | Artifact | Commit or SHA-256 |
 |---|---|

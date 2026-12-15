@@ -1,5 +1,7 @@
 # V22 local staging
 
+For persistent operation use the [separate Windows and Fedora site profile](../PERSISTENT-DEPLOYMENT.md). The overlay below remains a disposable verification fixture. Do not reuse its temporary identities, certificates, network names or cleanup procedure on a site.
+
 Use the staging overlay with the existing digest-pinned images. It runs the migration, API and worker as UID/GID 10001 with read-only roots, all Linux capabilities dropped and privilege elevation disabled. A 64 MiB temporary filesystem provides writable JVM scratch space. The PostgreSQL data directory stays on its existing named volume.
 
 ```powershell
