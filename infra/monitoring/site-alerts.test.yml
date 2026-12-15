@@ -1,0 +1,36 @@
+rule_files: [site-alerts.yml]
+evaluation_interval: 15s
+tests:
+  - name: One configured API and one lost identity scrape recover
+    interval: 15s
+    input_series:
+      - {series: 'up{job="verity",instance="api:8080"}', values: '1x8'}
+      - {series: 'up{job="verity",instance="peer:8080"}', values: '1 stale _ _ _ _ 1x2'}
+      - {series: 'up{job="verity-identity",instance="idp:9000"}', values: '1 0x4 1x2'}
+    alert_rule_test:
+      - {eval_time: 1m, alertname: VerityMissingApiInstance, exp_alerts: []}
+      - {eval_time: 1m, alertname: VerityIdentityUnavailable, exp_alerts: []}
+      - eval_time: 1m15s
+        alertname: VerityMissingApiInstance
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "Check both API instances and the persistent scrape configuration"}
+      - eval_time: 1m15s
+        alertname: VerityIdentityUnavailable
+        exp_alerts:
+          - exp_labels: {severity: critical, job: verity-identity, instance: "idp:9000"}
+            exp_annotations: {summary: "Verify identity readiness, certificate chain and the identity database"}
+      - {eval_time: 1m30s, alertname: VerityMissingApiInstance, exp_alerts: []}
+      - {eval_time: 1m30s, alertname: VerityIdentityUnavailable, exp_alerts: []}
+  - name: A configured but down peer is distinct from missing configuration
+    interval: 15s
+    input_series:
+      - {series: 'up{job="verity",instance="api:8080"}', values: '1x8'}
+      - {series: 'up{job="verity",instance="peer:8080"}', values: '0x8'}
+    alert_rule_test:
+      - {eval_time: 1m15s, alertname: VerityMissingApiInstance, exp_alerts: []}
+      - eval_time: 1m15s
+        alertname: VerityIdentityUnavailable
+        exp_alerts:
+          - exp_labels: {severity: critical, job: verity-identity}
+            exp_annotations: {summary: "Verify identity readiness, certificate chain and the identity database"}

@@ -61,6 +61,32 @@ class SiteRuntimeTest(unittest.TestCase):
                                  ('stop','-t','45','api'),('stop','-t','45','db'),
                                  ('docker','inspect','storage','writer')])
 
+    def test_status_counts_lowercase_and_database_severity_without_echoing_log_content(self):
+        from scripts import site as cli
+        source = {
+            'grafana': 'logger=fixture level=error msg=private-text\nlevel=info msg="error counter"',
+            'db': '12:00:00 [10] ERROR: private-text\n12:00:00 WARNING: private-text',
+            'api': '2026-01-01T00:00:00Z  INFO 1 --- private-text\n    exception payload',
+        }
+        runtime = Mock(project='verity-tree',root=self.root)
+        runtime.containers.return_value = {name:{} for name in source}
+        def logs(*args):
+            self.assertIn('--no-log-prefix',args)
+            self.assertEqual(args[args.index('--tail')+1],'100')
+            return source[args[-1]]
+        runtime.compose.side_effect = logs
+        output = StringIO()
+        with redirect_stdout(output):
+            cli.observe(runtime,'logs',dict(revision=config.CURRENT,port=59000,subnet=60))
+        levels = json.loads(output.getvalue())
+        self.assertEqual(levels['grafana']['ERROR'],1)
+        self.assertEqual(levels['grafana']['INFO'],1)
+        self.assertEqual(levels['db']['ERROR'],1)
+        self.assertEqual(levels['db']['WARN'],1)
+        self.assertEqual(levels['api']['OTHER'],1)
+        self.assertNotIn('private-text',output.getvalue())
+        self.assertNotIn('payload',output.getvalue())
+
     def test_retry_only_the_failed_member_with_both_databases_ready(self):
         names = config.profile(self.root,59000,config.CURRENT,60,False)['services']
         expected = {n:'container-'+n for n in names}

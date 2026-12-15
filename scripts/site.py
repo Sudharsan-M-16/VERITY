@@ -159,6 +159,17 @@ def start(runtime,cfg,spec,action):
     runtime.arm(spec)
 
 
+def log_levels(lines):
+    """Summarize the first severity field per line, never the message text."""
+    levels = dict.fromkeys(('FATAL','ERROR','WARN','INFO','OTHER'),0)
+    pattern = re.compile(r'(?:^|\s)(?:level=)?(fatal|panic|error|warn(?:ing)?|info|log)(?=[:\s]|$)',re.I)
+    for line in lines.splitlines():
+        marker = pattern.search(line)
+        name = marker[1].upper() if marker else 'OTHER'
+        levels[{'PANIC':'FATAL','WARNING':'WARN','LOG':'INFO'}.get(name,name)] += 1
+    return levels
+
+
 def observe(runtime,action,cfg):
     if action=='plan':
         print(cfg,'supported',APPS)
@@ -166,9 +177,12 @@ def observe(runtime,action,cfg):
         runtime.disarm()
         runtime.stop()
     elif action=='logs':
-        # Only levels leave this process, including when a third party logs sensitive text.
-        logs=runtime.compose('logs','--tail','100','--no-color')
-        print('Last 100 lines per service', {level:logs.count(level) for level in ('ERROR','WARN','INFO','FATAL')})
+        known = profile(runtime.root,cfg['port'],cfg['revision'],cfg['subnet'],False)['services']
+        names = set(runtime.containers())
+        require(names <= known.keys(), 'Unexpected site service')
+        counts = {name:log_levels(runtime.compose('logs','--tail','100','--no-color',
+                                                 '--no-log-prefix',name)) for name in sorted(names)}
+        print(json.dumps(counts,indent=2))
     elif action=='status':
         print(runtime.compose('ps','-a','--format','{{.Service}} {{.State}} {{.Health}}'))
     else:
