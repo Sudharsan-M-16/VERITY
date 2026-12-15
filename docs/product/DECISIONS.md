@@ -27,3 +27,13 @@ The operator cannot derive a dashboard URL safely from an arbitrary API origin. 
 ## 6. Keep verification coupled to evidence, not display names
 
 Transactions and Settlements retain the payments and payouts contracts. Rename the two browser locators. Preserve exact comparison against every paged API row, including native time values in the time element. Also verify the visible UTC date and minute string independently. Test older site revisions with the original navigation names. Use only original records in the inspector, preserving exact raw values behind an explicit disclosure.
+
+## 7. Maintain the existing ownership boundaries
+
+The [developer guide](../design/enterprise-console.md#developer-guide) maps the modules to the checks for each type of edit. Leave the existing write forms in `console.js`. The console maintainer owns their coupling to page state. Keep common lifecycle, error and confirmation behavior in the existing helpers and prove route cancellation and focus behavior when changing a form. A separate UI framework would add another build boundary without changing the accounting contract.
+
+The database maintainer owns latest-decision scans and their measured cost. A new index would be a migration and needs a demonstrated bottleneck, a populated upgrade and a compatibility assessment. The reporting maintainer owns the per-request snapshot limit. Repeat a preview if two requests see different committed evidence. A browser-side sum, a percentage from the first page or an unverified CSV would violate those contracts.
+
+## 8. Retain the previous signed application
+
+The operator controls a single adjacent version step. The commercial image can return to `3630245`. The historical `fa79a57` step belongs to the earlier pair. Verify the target in the active trust store and keep the data schema intact. Use separate test sites and public enrolments for different rehearsal runs. [Transition results](evidence/a963029-site.json) support the commercial pair on this host alone.

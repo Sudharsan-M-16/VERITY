@@ -9,3 +9,9 @@ The payout absolute delta aggregates known differences for unmatched decisions. 
 `/api/v1/matches` returns automatic matched payout decisions with allocated event IDs. Pass an explicit `asOf`, keep it fixed between pages, and use the last payout reference as `after`. Concurrent commits with timestamps before a requested cutoff can become visible after the first request. A database snapshot covers one request. Export writes bounded aggregate rows, quotes fields, and prefixes spreadsheet formula markers on text values.
 
 The service uses the current INR contract. The match listing returns manually owned payouts from approval through the instant before release, with their recommendation ID and original claimed evidence. After release it uses the automatic decision valid at the cutoff. Strict cross-request snapshot tokens remain open.
+
+## Commercial overview
+
+The auditor can request `activityDays=7`, `14` or `30` in the JSON preview. Omission preserves the previous response shape. Other sizes are invalid. [The controller](../../src/main/java/com/verity/api/IntegrityReportController.java) generates a row for each UTC effective date through the selected cutoff. It sums INR sales credits and bank debits separately, with the same effective and posted visibility limits. A null series value represents no corresponding posting. Never infer a settlement gap by subtracting bars for the same day. The cumulative cash balance includes reversals and can differ from gross receipt activity.
+
+Activity points are supplemental and do not change the CSV. On changing the activity window, [the browser](../../src/main/resources/static/console/insights.js) reuses the original cutoff and compares fingerprints before replacing the chart. If the check fails, the previous chart remains with an explicit refresh instruction. [Workspace definitions](../product/ROUTES.md#reading-the-overview) explain exactly which values are live.

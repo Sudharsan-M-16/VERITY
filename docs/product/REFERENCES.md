@@ -41,3 +41,7 @@ run=$(mktemp -d)
 sh verify/debian_candidates.sh > "$run/apt.tsv" 2> "$run/apt.log" &&
 python3 -B -m verify.database_review "$run/apt.tsv" "$run/apt.log" > "$run/comparison.json"
 ```
+
+## Documentation destinations
+
+[Link observations](evidence/links.json) cover 80 distinct HTTP destinations in tracked Markdown. Twelve had successful earlier requests, including resolved redirects, and 68 additional URLs returned HTTP 200. These are availability observations. They cannot establish the accuracy of a remote statement or whether a reviewer has permission to see a referenced run. The separate ISO landing page result above remains 403. No application code loads these resources.

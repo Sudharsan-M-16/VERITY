@@ -67,3 +67,15 @@ Three product browser-run Docker snapshots show API 268.5–271.7 MiB, peer 207.
 Both sites share one host. No independent failover, WAN latency, sustained SLA or concurrent posting capacity follows from these reads. See [historical research](../RESEARCH.md) for writes, admission versus completion and the limited 100,000-payment result on `1d6311b`. No workload at that scale was rerun here. A million-payment run requires measured WAL, temporary storage, free memory and an explicit research need.
 
 Reproduce on a fresh, signed synthetic site after the fixture and before manual decisions using [the verification commands](verification.md). Different hardware, browser releases, clocks, fonts and evidence populations can move these results. Preserve failed output before comparing.
+
+### Repeating a measured read
+
+Run the [fresh-site procedure](../EXTERNAL-REPRODUCTION.md#live-product-journey) through `read_lab.py`, leaving the supervisor up. Before starting the maker and reviewer steps, run this separately from PowerShell in a full Git checkout, with the same fresh site name. The tool extracts both SQL versions from Git and invokes the Fedora database. Do not compare two different evidence populations as a code-only effect.
+
+```powershell
+$rev = 'a963029569ceab2876c5d3e03f8fcd8d977dca9e'
+$plans = Join-Path .local/product ("plans-" + [guid]::NewGuid().ToString("N") + ".json")
+python -B -m verify.product.query_plans verity-office $rev $plans
+```
+
+The retained measurements used Larch, the review example uses another name. Review row counts, buffer activity, p95s and query fingerprints together. The original experiment retained admission and completion on older application revisions. There is no new write-capacity estimate in these read samples.

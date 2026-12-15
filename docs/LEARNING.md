@@ -1,5 +1,40 @@
 # Learning checkpoint
 
+## Explain the product at three depths
+
+Follow the [worked case](DEMO.md#persistent-walkthrough) with the [workspace guide](product/ROUTES.md). These are practice prompts. No owner performance or independent verdict has been recorded.
+
+### 1. Explain it to a finance operator
+
+A sale, the processor’s obligation and a bank deposit are separate records. Ask which evidence establishes each one. A ₹1,000 capture creates an asset. A ₹20 fee reduces that claim and a ₹980 deposit clears the rest. Open `site-smoke-pay` and `site-smoke-batch`. Show both receipt IDs and the journals that explain why a ₹20 difference from gross can be correct. Then show `STL-7410`. Its −₹125.00 recorded shortfall needs evidence and review. It is not an instruction to write off ₹125.
+
+| Posting | Debit in paise | Credit in paise |
+|---|---|---|
+| Capture | Processor receivable 100,000 | Sales revenue 100,000 |
+| Fee | Processing fee expense 2,000 | Processor receivable 2,000 |
+| Settlement | Bank cash 98,000 | Processor receivable 98,000 |
+
+Reconstruct receivable as `100000 − 2000 − 98000 = 0`. Debit and credit totals for the three journals each equal 200,000 paise. That total measures entries across journals. It is not the amount of new cash. Ask why the overall dashboard may still show a receivable. Find another batch before answering.
+
+### 2. Walk a software engineer through one request
+
+Use the [component and sequence diagrams](design/enterprise-console.md) beside the code. Describe the failure point first, predict the stored state, then show where to observe it.
+
+| Interview prompt | What a defensible answer demonstrates |
+|---|---|
+| A client times out immediately after a submission. Can it retry? | Find `Receipts.accept` and the canonical identity. Explain how a committed duplicate differs from an economic duplicate under another delivery ID. Compare the two receipt sets from `product-demo`. The replay count does not represent new money. |
+| Why avoid computing the totals from visible rows? | The transactions list is bounded and live. The report materializes currency-specific balances at one cutoff. Use the exact version and time returned by the server. Explain why converting 64-bit minor units through a floating-point number could lose one paise. |
+| Why can a case stay discrepant after approval? | A review records a versioned decision. It cannot change the original amount. Show the proposal, reviewer, evidence and stored result. Distinguish an approved shortfall adjustment, an ownership release and an approved classification by which one creates a ledger entry. |
+| How do you add a listing filter safely? | In the [read controller](../src/main/java/com/verity/api/ConsoleDecisionController.java), take the latest decision before filtering on its status. Trace the timestamp and reference cursor. Prove stable ordering with equal timestamps, old clients, invalid input and [plans](product/performance.md). |
+
+### 3. Defend an architecture decision
+
+Draw the transaction boundary around one durable effect. Mark the crash between acknowledgment and worker processing, then the crash before commit. Explain how claim lifetime, tenant serialization, retries, unique economic facts and deferred balance constraints interact. Locate those mechanisms in [the worker](../src/main/java/com/verity/ledger/LedgerWorker.java) and [migrations](../src/main/resources/db/migration/). Explain why a new message broker alone would not remove the serialization bottleneck.
+
+Use the [trial ledger](product/verification.md) to distinguish application interruption from database loss. The peer returned to readiness after 17.96 seconds in one trial. That number cannot price a service-level commitment. Describe the identity, storage and host failures still shared by both APIs. Compare the [recorded 100k run](RESEARCH.md#enterprise-100k-qualification--2026-12-12) with the commercial read lab. Calculate the arrival to completion ratio and explain how the backlog affects decision latency. State the exact revision for each observation.
+
+**Practice assessment.** Without looking at an expected answer, reconstruct one journal, reproduce one historical report hash, show a rejected stale change in retained evidence and name the boundary of one formal model. Record the observed IDs, revision, discrepancy and explanation for a second person. Continue with [75 technical exercises](../learning/VERITY-INTERVIEW-GUIDE.md).
+
 ## Defend the persistent installation
 
 Start at [the controller](../scripts/site.py), trace [readiness and retry](../scripts/site_runtime.py) and compare [the paired restore](../scripts/site_backup.py) with [the financial check](../scripts/site_finance.py). Explain why the foreground controller must verify the storage and container identities before retrying the worker. Predict how a manually stopped JVM with exit 143 can become a partial deployment on host resume under a daemon retry policy.

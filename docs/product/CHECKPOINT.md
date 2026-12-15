@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Phase 9. Extend the existing developer, assessment and owner guides. Verify the isolated committed tree and reconcile all 46 frozen rows.
+Phase 9. Reconcile status, traceability and the 42 assessment dimensions. Then clone the committed checkout and reproduce the portable and PostgreSQL gates.
 
 ## Completed acceptance IDs
+
+J1 handoff `e717468d3c7e76f987936a3cdabda02c6ecf869c`. J2 and K1 prepared with [diagrams and extension points](../design/enterprise-console.md), [worked cases](../LEARNING.md) and the [independent package](../EXTERNAL-REPRODUCTION.md#independent-acceptance-package). No owner, third-party or off-host result follows.
 
 J1. The [readme](../../README.md), [demonstration](../DEMO.md), [deployment](../PERSISTENT-DEPLOYMENT.md), [trust](../operator-signing.md) and [recovery](../site-backup.md) guides now distinguish the retained commercial site from the previous pair. Proof ledger and offline verifier `b31c726347910050eba086d8dbc423d64fdd403f`.
 
@@ -28,9 +30,11 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-I6, J2, K1, L1 and Z1. Preserve G2 and X1–X4 separately.
+I6, L1 and Z1. G2 remains blocked. X1–X4 require owner, independent or external evidence.
 
 ## Last verification commands and their literal results
+
+- Checked tracked Markdown in the handoff update. 110 files, 1,467 relative links and 80 distinct heading references yielded zero missing targets. The PowerShell parser accepted 120 code blocks and `bash -n` accepted 37. Syntax checks do not execute commands. [External link results](evidence/links.json) account for all 80 linked HTTP destinations.
 
 - At `b31c726347910050eba086d8dbc423d64fdd403f`, `python -B verify/product/check_evidence.py` passed and `python -B -m verify.api_matrix` printed `Matched 63 HTTP operations`. A stream truncated by PowerShell Select-Object returned 1. Capturing the full `python -B -m verify.financial_reproduction` result returned exit 0 and digest `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108` on the older archived fixture. Six edited guides had no missing relative files.
 
@@ -78,4 +82,4 @@ No running qualification services. Larch 58940–58943 and block 120, Maple 5892
 
 ## Exact recovery instructions for a fresh agent
 
-From this isolated codex/commercial-product worktree run `git status -sb`, `git rev-parse HEAD` and `python -B verify/product/check_evidence.py`. Read the [verification record](verification.md) before starting any environment. Finish [developer guide](../design/enterprise-console.md), [external review](../EXTERNAL-REPRODUCTION.md) and [learning](../LEARNING.md). Preserve both stopped sites and the publication hold.
+From codex/commercial-product run `git status -sb`, `git rev-parse HEAD` and `python -B verify/product/check_evidence.py`. Use [the verification ledger](verification.md) and [commercial reproduction](../EXTERNAL-REPRODUCTION.md#commercial-checkout). Recheck available memory, disk and Docker networks before the clean database run. Keep both sites stopped. Do not publish.
