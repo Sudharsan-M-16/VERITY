@@ -1,5 +1,75 @@
 # Evidence scorecard
 
+## Commercial product assessment
+
+Assess application `a963029569ceab2876c5d3e03f8fcd8d977dca9e` and site tooling `89f63627739f155520755a23fcf69dff6849a9af`. Read these observations with the [exact run ledger](product/verification.md), [frozen matrix](product/ACCEPTANCE_MATRIX.md) and [remaining decisions](RESIDUAL-WORK.md). A status applies to the criterion in the same row. Local evidence cannot certify a participant, supplier or operating organization. The right column names the missing evidence or the limit on extrapolation. No subjective total is assigned.
+
+### Design and engineering
+
+| # | Dimension | Target and criterion | Status | Evidence and assessment | Limitation or dependency |
+|---|---|---|---|---|---|
+| 1 | Technical complexity | Integrate evidence, governance and operations with the existing system | VERIFIED_LOCALLY | [Runtime diagrams](design/enterprise-console.md) and [site checks](product/evidence/a963029-site.json) show two APIs, shared state and one engine. | One host and one identity service. |
+| 2 | Software architecture | Clear ownership and failure isolation | VERIFIED_LOCALLY | [Module map](design/enterprise-console.md#developer-guide) separates delivery, projections and writes. A peer interruption preserved a cutoff. | Shared database is a common dependency. Independent design review pending. |
+| 3 | Backend | Compatible, bounded reads with documented error semantics | VERIFIED_LOCALLY | [63 operations](API-COVERAGE.md) and [real integration results](product/evidence/a963029-regression.json) cover current and previous consumers. | Finite parameter and interleaving coverage. |
+| 4 | Financial engineering | Reconcile every supported effect and obtain independent accounting review | INDEPENDENT_REVIEW_REQUIRED | [Signed batch](product/evidence/a963029-site.json) matched 218 lines. [Governance controls](product/verification.md) checked approval and compensation. | A separate accountant must attest to the model. Synthetic INR only. |
+| 5 | Database | Preserve migrations, constraints, transaction outcomes and read cost | VERIFIED_LOCALLY | [Protected regression](product/verification.md) and [35 query variants](product/evidence/a963029-queries.json) support additive reads on the existing schema. | Larger histories may change plan selection. |
+| 6 | Distributed systems | Recover from interruptions without double effect | VERIFIED_LOCALLY | [Peer recovery and replays](product/evidence/a963029-site.json), [earlier fencing trials](RESEARCH.md) cover different failure models. | No automatic failover or new independent-host drill. |
+| 7 | Maintainability | Share formatting, focus, request handling and paging | VERIFIED_LOCALLY | [Display and control contracts](product/DESIGN.md) tested on common flows. | Existing write orchestration remains concentrated in `console.js`. |
+| 8 | Extensibility | Extend reads without a new writer or migration | VERIFIED_LOCALLY | [Design decision 4](product/DECISIONS.md) and [OpenAPI](../specs/openapi.json) preserve defaults and return optional activity. | A new currency or posting rule is outside this extension. |
+| 9 | Technical-debt management | Identify trade-offs and responsibility | VERIFIED_LOCALLY | [Decisions](product/DECISIONS.md) assign live cursors, scan cost and client state to maintainers. | No long-lived cross-request snapshot. Recheck plans on growth. |
+
+### Operator experience
+
+| # | Dimension | Target and criterion | Status | Evidence and assessment | Limitation or dependency |
+|---|---|---|---|---|---|
+| 10 | Visual design | Legible hierarchy, consistent status and amount alignment | VERIFIED_LOCALLY | [Before and current views](product/DESIGN.md) show original identity, explicit amounts and text beside visual cues. | Aesthetic preference is subjective. |
+| 11 | UX | Operators complete representative tasks independently | INDEPENDENT_REVIEW_REQUIRED | [13 flows](product/evidence/a963029-browser.json) establish technical reachability. | Task completion, errors and time with participants remain unmeasured. |
+| 12 | Navigation | Relevant roles, workspace search and preserved context | VERIFIED_LOCALLY | [User routes](product/ROUTES.md) and keyboard return from evidence preserve the filtered list. | State is local to the tab, not a saved cross-session query. |
+| 13 | Responsiveness | No uncontrolled page overflow across requested widths | VERIFIED_LOCALLY | [149 layout checks](product/evidence/a963029-browser.json) from 320 through 1920 CSS px. | Browser emulation, not a physical device fleet. |
+| 14 | Accessibility | WCAG 2.2 AA target with keyboard, AT, zoom and human evaluation | INDEPENDENT_REVIEW_REQUIRED | [83 axe checks](product/DESIGN.md), [61 focus samples](product/evidence/a963029-keyboard.json) and [seven Lighthouse views](product/evidence/a963029-accessibility.json). | Automatic passes do not resolve manual or incomplete checks. |
+| 15 | Data visualization | Trace exact series, denominator and dates | VERIFIED_LOCALLY | [Source definitions](product/ROUTES.md#reading-the-overview) and daily table distinguish gross flows, cumulative balances and decision counts. | One currency. No implied comparison or future trend. |
+| 16 | Workflow completeness | Every advertised workspace uses the supported backend | VERIFIED_LOCALLY | [Workflow matrix](product/ROUTES.md) connects UI, identity staging and the business fixture. | CLI-managed trust and external identity settings remain outside the console. |
+| 17 | Onboarding | Make the first financial case reproducible | VERIFIED_LOCALLY | [Guided exercise](DEMO.md) and [in-product help](product/DESIGN.md) identify roles and expected data. | Unassisted first-time use needs participant evidence. |
+| 18 | Error handling | Explain stale data, interruptions and rejected changes | VERIFIED_LOCALLY | [Journey](product/evidence/a963029-browser.json) covers a real stale review and controlled browser responses. [Outage](product/evidence/a963029-regression.json) preserved a real report. | Injected display states establish UI reactions only. |
+| 19 | Consistency | Common money, UTC and action semantics | VERIFIED_LOCALLY | [Shared controls](design/enterprise-console.md#developer-guide) and [browser regression](product/verification.md) exercise large values and long identifiers. | Provider and Grafana have separate UIs. |
+
+### Assurance and operations
+
+| # | Dimension | Target and criterion | Status | Evidence and assessment | Limitation or dependency |
+|---|---|---|---|---|---|
+| 20 | Security engineering | Preserve protections and obtain independent assurance | INDEPENDENT_REVIEW_REQUIRED | [Trust model](design/security-and-boundaries.md) and [current observations](product/verification.md) bound the checked configuration. | Supplier holds remain. No external assessor verdict. |
+| 21 | Authentication | Real provider login, second factor, shared session and logout | VERIFIED_LOCALLY | [Staging](product/evidence/a963029-regression.json) and [site results](product/evidence/a963029-site.json) exercised the identity lifecycle. | Synthetic enrolment and local certificate trust. |
+| 22 | Authorization | Roles, revocation, separate review and confirmation | VERIFIED_LOCALLY | [Recorded operator contract](product/evidence/a963029-regression.json) includes simultaneous grant, denied maker review and rejections. | No independent access review. |
+| 23 | Tenant isolation | Tenant-scoped reads and preserved state after rejected writes | VERIFIED_LOCALLY | [Server checks](product/evidence/a963029-regression.json) and [separate ledger](product/evidence/a963029-browser.json) show separation. | Bounded roles and fixtures. |
+| 24 | Supply chain | Complete supplier evidence, supported updates or formally accepted risk | UPSTREAM_BLOCKED | [Supplier register](product/REFERENCES.md) identifies exact unclosed records and unchanged image pins. | Suppliers and organizational risk owner required. |
+| 25 | DevSecOps | Reproduce and govern the exact proposed release | OWNER_REQUIRED | [BOM and policy rehearsal](product/verification.md) were local. | Prior hosted evidence is for a different tree. Protected review pending. |
+| 26 | Operational infrastructure | Install, supervise, resume and stop without resetting state | VERIFIED_LOCALLY | [Site lifecycle](product/evidence/a963029-site.json) and [runbook](PERSISTENT-DEPLOYMENT.md) preserve the retained installation. | One Windows and Fedora configuration. |
+| 27 | Observability | Query current health, alerts and redacted summaries | VERIFIED_LOCALLY | [Real interruption](product/evidence/a963029-regression.json) showed unavailable readings, then restored data. | No external alert delivery. |
+| 28 | Disaster recovery | Prove recovery of finance, identity and monitoring on a second host | EXTERNAL_ENVIRONMENT_REQUIRED | [Earlier paired restores](evidence/persistent-site.md) compared 145 tables on the same host. | Monitoring volumes are separate. An isolated second host and protected transfers are required. |
+| 29 | Availability | Show service objectives over a declared window | EXTERNAL_ENVIRONMENT_REQUIRED | [Peer trial](product/evidence/a963029-site.json) observed 17.96 seconds to readiness. | No field uptime, independent failure domains or service-level commitment. |
+| 30 | Data durability | Preserve acknowledged receipts and financial history | VERIFIED_LOCALLY | [Continuity and rollback](product/evidence/a963029-site.json) preserved fingerprints across tested transitions. | Does not establish protection from losing the entire host. |
+| 31 | Performance | Meet declared local lab budgets | VERIFIED_LOCALLY | [Measurements](product/performance.md) show 144 ms warm p95 LCP and 0.052 maximum CLS. | Heavier first transfer. Interaction timings are lab samples, not field INP. |
+| 32 | Scalability | Describe observed capacity and bottlenecks | VERIFIED_LOCALLY | [Read plans](product/performance.md) and [earlier write experiments](RESEARCH.md) bound separate workloads. | No commercial 100k throughput claim or million-payment trial. |
+| 33 | Release management | Signed transition and independently approved deployment | INDEPENDENT_REVIEW_REQUIRED | [Maple transitions](product/evidence/a963029-site.json) exercised both directions on the same schema. | Locally enrolled rehearsal key. No new protected approval. |
+
+### Verification, learning and presentation
+
+| # | Dimension | Target and criterion | Status | Evidence and assessment | Limitation or dependency |
+|---|---|---|---|---|---|
+| 34 | Testing | Retain protected suites and exercise new workflows | VERIFIED_LOCALLY | [Verification ledger](product/verification.md) distinguishes regression tests, observations, failures and corrections. | Only specified fixtures and engines. |
+| 35 | Formal verification | Preserve bounded protocols and detect deliberate faults | VERIFIED_LOCALLY | [Six intact models and six counterexamples](product/evidence/a963029-regression.json). | Finite state bounds. No UI or general system proof. |
+| 36 | Documentation | Support use, change and review from source | VERIFIED_LOCALLY | [Entry points](README.md), [links](product/evidence/links.json), [review worksheets](EXTERNAL-REPRODUCTION.md) and [current commands](product/verification.md). | Prior-version commands require their original artifacts. |
+| 37 | Reproducibility | Clean source plus independent engineer reproduction | INDEPENDENT_REVIEW_REQUIRED | [Clean build and local comparison](product/verification.md) with a [review procedure](EXTERNAL-REPRODUCTION.md#commercial-checkout). | Local caches, images and operator trust are prerequisites. No separate engineer has attested. |
+| 38 | Financial auditability | Trace receipts, journals, ownership and historical corrections | VERIFIED_LOCALLY | [Worked cases](DEMO.md) and [independent code comparisons](product/verification.md) keep corrections distinct. | A second accountant must validate policy. |
+| 39 | Enterprise readiness | Satisfy every release gate | OWNER_REQUIRED | [Release decision](RELEASE-CANDIDATE.md) withholds unconditional V29. | Supplier, external infrastructure, organizational trust and independent reviews remain. |
+| 40 | Portfolio presentation | Genuine screens, walkthrough and attributable results | VERIFIED_LOCALLY | [Gallery](product/DESIGN.md), [tour](product/walkthrough.webm) and [claims](CLAIMS.md). | Tour predates the keyboard-only correction. Publication is withheld. |
+| 41 | Owner understanding | Defend the product and demonstrate it independently | OWNER_REQUIRED | [Three levels of practice](LEARNING.md) and [interview exercises](../learning/VERITY-INTERVIEW-GUIDE.md). | Owner has to demonstrate mastery. |
+| 42 | AI-independent operation | Run procedures without an AI runtime or assistance | VERIFIED_LOCALLY | [Site commands](PERSISTENT-DEPLOYMENT.md), [demo](DEMO.md) and [incident guide](OPERATIONS-RUNBOOK.md) use normal operator tooling. | Human training and organizational custody still required. |
+
+## Earlier scorecard records
+
+The remaining sections apply to their named builds and do not alter the commercial assessment.
+
 ## Persistent site
 
 The [qualification record](evidence/persistent-site.md) and [traceability](ENTERPRISE-TRACEABILITY.md#persistent-deployment) record exact candidate boundaries.

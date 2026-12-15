@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Phase 9. Reconcile status, traceability and the 42 assessment dimensions. Then clone the committed checkout and reproduce the portable and PostgreSQL gates.
+Phase 8 clean-source confirmation and phase 10 decision. Run the fresh-clone checks in the commercial reproduction section. Keep the verified application and site images unchanged.
 
 ## Completed acceptance IDs
+
+J2 and K1 `3b6e51b15e04d0822679d0b15364f71534cfd1c0`. L1 covers 42 criteria, each with a scoped assessment. [Remaining decisions](../RESIDUAL-WORK.md) identify five outstanding groups and 15 external decisions. No self-approval or new hosted execution.
 
 J1 handoff `e717468d3c7e76f987936a3cdabda02c6ecf869c`. J2 and K1 prepared with [diagrams and extension points](../design/enterprise-console.md), [worked cases](../LEARNING.md) and the [independent package](../EXTERNAL-REPRODUCTION.md#independent-acceptance-package). No owner, third-party or off-host result follows.
 
@@ -30,9 +32,11 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-I6, L1 and Z1. G2 remains blocked. X1–X4 require owner, independent or external evidence.
+I6 and Z1. Keep G2 and X1–X4 separate.
 
 ## Last verification commands and their literal results
+
+- `git ls-remote --heads verity refs/heads/main` returned `eb001ec7a5958740f5b260e0be0432352d35ad1c`. [Public metadata](evidence/published.json) confirms runs 49508968942 and 49510423525 completed successfully. Both previous commits have tree bacf5668cb30aa6b6f1cb70ab0d42e24926e5076. The connector required reauthentication. Read-only Git and public GitHub records succeeded. Verified 42 uniquely numbered scorecard rows and 15 external decisions.
 
 - Checked tracked Markdown in the handoff update. 110 files, 1,467 relative links and 80 distinct heading references yielded zero missing targets. The PowerShell parser accepted 120 code blocks and `bash -n` accepted 37. Syntax checks do not execute commands. [External link results](evidence/links.json) account for all 80 linked HTTP destinations.
 
@@ -82,4 +86,4 @@ No running qualification services. Larch 58940–58943 and block 120, Maple 5892
 
 ## Exact recovery instructions for a fresh agent
 
-From codex/commercial-product run `git status -sb`, `git rev-parse HEAD` and `python -B verify/product/check_evidence.py`. Use [the verification ledger](verification.md) and [commercial reproduction](../EXTERNAL-REPRODUCTION.md#commercial-checkout). Recheck available memory, disk and Docker networks before the clean database run. Keep both sites stopped. Do not publish.
+Run `git status -sb`, `git rev-parse HEAD`, `python -B verify/product/check_evidence.py`, then use [the clean clone procedure](../EXTERNAL-REPRODUCTION.md#portable-reproduction). The related heavy test uses one fresh isolated PostgreSQL volume after resource preflight. Preserve the owner sites and do not push.

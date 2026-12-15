@@ -1,5 +1,7 @@
 # Requirements matrix
 
+The [commercial trace](ENTERPRISE-TRACEABILITY.md#commercial-product-trace) connects the original requirements to the [frozen product matrix](product/ACCEPTANCE_MATRIX.md). Review [recorded flows by role](product/ROUTES.md) for the delivered capabilities, [verification](product/verification.md) for the exact candidate and [residual decisions](RESIDUAL-WORK.md) for open assurance. All rows below retain their original scope. The product reads use the same 63 HTTP operations. No new source format, posting currency, accounting rule or migration is introduced.
+
 The [persistent deployment trace](ENTERPRISE-TRACEABILITY.md#persistent-deployment) adds operational evidence to the existing Enterprise requirements. It preserves the approved synthetic INR scope and the original master specification.
 
 ## Enterprise reconciliation with the original scope

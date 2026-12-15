@@ -1,6 +1,6 @@
 # Commercial console qualification
 
-This is a local run on synthetic INR. Hosted runs 49508968942 and 49510423525 belong to the previous publication, not this branch. Run `python -B verify/product/check_evidence.py` in a source checkout for an offline consistency check of report identities, console assets, BOM, tool lock, gallery, tour and supplier snapshot. This cannot establish publisher trust. The [acceptance matrix](ACCEPTANCE_MATRIX.md) controls scope. The [checkpoint](CHECKPOINT.md) preserves intermediate failures. The [review handoff](../EXTERNAL-REPRODUCTION.md) separates local observation from independent acceptance.
+This is a local run on synthetic INR. The read-only [GitHub check](evidence/published.json) confirmed successful [branch](https://github.com/Sudharsan-M-16/VERITY/actions/runs/49508968942) and [main](https://github.com/Sudharsan-M-16/VERITY/actions/runs/49510423525) runs. They belong to the previous publication. No hosted workflow ran for this checkout. Run `python -B verify/product/check_evidence.py` in a source checkout for an offline consistency check of report identities, console assets, BOM, tool lock, gallery, tour and supplier snapshot. This cannot establish publisher trust. The [acceptance matrix](ACCEPTANCE_MATRIX.md) controls scope. The [checkpoint](CHECKPOINT.md) preserves intermediate failures. The [review handoff](../EXTERNAL-REPRODUCTION.md) separates local observation from independent acceptance.
 
 ## What ran
 
