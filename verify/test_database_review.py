@@ -1,0 +1,37 @@
+"""Reconcile vendor evidence with the exact immutable database inventory."""
+from collections import Counter
+import unittest
+from verify import database_review as db
+
+
+class DatabaseReview(unittest.TestCase):
+    def test_native_policy_and_vendor_coverage(self):
+        result = db.record("fa79a57-database-review")
+        self.assertEqual(result["inventory_sha256"], db.sha256(db.INVENTORY.read_bytes()).hexdigest())
+        self.assertEqual(result["image"], db.record("fa79a57-financial")["active_images"]["db"])
+        inv = db.inventory()
+        candidates = db.record("f429cd5-debian-policy")["candidate_by_binary"]
+        self.assertEqual({n:r[0] for n,r in inv.items() if "pgdg" not in r[2]}, candidates)
+        self.assertEqual(result["policy"]["binaries"], len(candidates))
+        self.assertEqual(result["policy"]["newer"], [])
+        vendor = result["pgdg"]
+        self.assertEqual(set(vendor["packages"]), set(db.PG_SCOPE))
+        self.assertEqual(vendor["index"]["signer"], db.pgdg.FINGERPRINT)
+        for row in vendor["packages"].values():
+            self.assertEqual(inv[row["binary"]], (row["installed"], row["source"], row["revision"]))
+            self.assertEqual(row["installed"], max(row["available"], key=db.published_rank))
+
+    def test_retained_and_new_tracker_rows(self):
+        prior = db.record("distribution-review")
+        result = db.record("fa79a57-database-review")
+        self.assertEqual(result["absent_tracker_sources"], prior["missing_tracker_sources"])
+        observed = {}
+        for source, group in result["sources"].items():
+            self.assertTrue(group["mitigation"] and group["context"])
+            for name, issue in group["findings"].items():
+                self.assertTrue(issue["feature"] and issue["evidence"])
+                observed[source, name] = issue["trixie"]
+        old = {(row["source"], row["id"]) for row in prior["findings"]}
+        self.assertTrue(old <= observed.keys())
+        self.assertEqual({i for s,i in observed.keys()-old}, set(db.DIRECT))
+        self.assertEqual(Counter(observed.values()), result["status_counts"])

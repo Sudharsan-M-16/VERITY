@@ -1,0 +1,282 @@
+{
+  "application": "fa79a57903805060b926f9da59424b091baf7d2f",
+  "review_base": "a76affe08f26bb9053b3e46e92a7033d3538bcee",
+  "checked_utc": "2026-12-15T02:55:32+00:00",
+  "image": "quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43",
+  "scope": "Local synthetic Keycloak fixture only. Compare retained identity-libraries.json for the pinned image against the official distribution. No endpoint testing, image rebuild, signature attestation or independent assurance.",
+  "fixture_sha256_lf": "64a19614463565fc1aa408cee060e23c64238607c7ba8496e3bc01cae0e78620",
+  "offline": "python -m unittest verify.test_identity_review",
+  "vendor_recheck": "python -m verify.test_identity_review --verify-vendor",
+  "upstream": {
+    "latest_checked": "https://api.github.com/repos/keycloak/keycloak/releases/latest",
+    "downloads": "https://www.keycloak.org/downloads",
+    "latest_community_server": "26.8.2",
+    "published": "2026-11-05T16:00:19Z",
+    "release": "https://github.com/keycloak/keycloak/releases/tag/26.8.2",
+    "archive": "https://repo.maven.apache.org/maven2/org/keycloak/keycloak-quarkus-dist/26.8.2/keycloak-quarkus-dist-26.8.2.zip",
+    "archive_bytes": 173780410,
+    "notice": "https://github.com/keycloak/keycloak/releases/download/26.8.2/third-party-notice-keycloak.html",
+    "assets": {
+      "keycloak-26.8.2.zip": "321ffee62ec28fab18fe885d8cd62cc814edce72a35cd062dc81b504c1a406b3",
+      "third-party-notice-keycloak.html": "090e76f0ad399837f27c8fd0fb2abe38aa16883c1377a47c00e79ca91ca5f2c7"
+    },
+    "comparison": "Publisher API SHA-256 matched the Maven Central ZIP. Every lib/ JAR path and digest matched the retained image inventory, with zero missing or extra JARs. The distribution's own lib/ tree is the comparison unit.",
+    "matched_jars": 479,
+    "jar_index_sha256": "1aa275fe02ddd2ec0e5d6c0c99ce88f66119bfe18e5ecf61a5c88693fcc72f38",
+    "jar_index_format": "UTF-8, compact sorted JSON mapping every relative lib path to lowercase SHA-256",
+    "h2": "Exact distribution match for com.h2database.h2-2.4.240.jar. identity-coordinates.json previously confirmed 1,066 identical class files relative to Central but two differing metadata entries (manifest and native-image reflect config). Do not equate the two JAR hashes.",
+    "generated_class_counts": {
+      "lib/quarkus-run.jar": 0,
+      "lib/quarkus/generated-bytecode.jar": 1378,
+      "lib/quarkus/transformed-bytecode.jar": 175
+    },
+    "generated_limit": "The distribution establishes the origin of the generated bundle. It supplies no independent Maven version for each generated class and cannot attest the build process."
+  },
+  "licenses": {
+    "project": "Apache-2.0, LICENSE.txt at the distribution root. Retain that license and review all applicable notices and source obligations before redistribution.",
+    "project_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "basis": "For each primary JAR, map the exact name to the release notice. Netty epoll classifiers use their shared Maven coordinate. Keycloak project artifacts use org.keycloak metadata and the project license. Three generated files inherit distribution provenance only. For compactness, all other primary inventory paths carry Apache-2.0 in the notice.",
+    "counts": {
+      "Apache-2.0": 389,
+      "BSD-2-Clause": 4,
+      "BSD-3-Clause": 21,
+      "BouncyCastle": 3,
+      "Distribution-generated": 3,
+      "EPL-1.0": 1,
+      "EPL-2.0": 10,
+      "GPL-2.0-only": 2,
+      "GPL-2.0-with-classpath-exception": 1,
+      "Keycloak-project": 37,
+      "LGPL-2.1-or-later": 1,
+      "MIT": 4,
+      "MIT-0": 1,
+      "UPL-1.0": 2
+    },
+    "other_than_apache_2_0": {
+      "BSD-2-Clause": [
+        "lib/lib/boot/org.crac.crac-1.5.0.jar",
+        "lib/lib/main/org.hdrhistogram.HdrHistogram-2.2.2.jar",
+        "lib/lib/main/org.latencyutils.LatencyUtils-2.0.3.jar",
+        "lib/lib/main/org.postgresql.postgresql-42.7.13.jar"
+      ],
+      "BSD-3-Clause": [
+        "lib/lib/main/com.google.protobuf.protobuf-java-4.35.0.jar",
+        "lib/lib/main/com.sun.istack.istack-commons-runtime-3.0.10.jar",
+        "lib/lib/main/com.sun.xml.messaging.saaj.saaj-impl-2.0.1.jar",
+        "lib/lib/main/jakarta.activation.jakarta.activation-api-2.1.4.jar",
+        "lib/lib/main/jakarta.mail.jakarta.mail-api-2.1.1.jar",
+        "lib/lib/main/jakarta.persistence.jakarta.persistence-api-3.2.0.jar",
+        "lib/lib/main/jakarta.xml.bind.jakarta.xml.bind-api-4.0.5.jar",
+        "lib/lib/main/jakarta.xml.soap.jakarta.xml.soap-api-3.0.0.jar",
+        "lib/lib/main/org.antlr.antlr4-runtime-4.13.2.jar",
+        "lib/lib/main/org.eclipse.angus.angus-activation-2.0.3.jar",
+        "lib/lib/main/org.eclipse.angus.angus-mail-2.0.5.jar",
+        "lib/lib/main/org.glassfish.jaxb.jaxb-core-4.0.9.jar",
+        "lib/lib/main/org.glassfish.jaxb.jaxb-runtime-4.0.9.jar",
+        "lib/lib/main/org.glassfish.jaxb.txw2-4.0.9.jar",
+        "lib/lib/main/org.jvnet.staxex.stax-ex-2.0.1.jar",
+        "lib/lib/main/org.locationtech.jts.jts-core-1.19.0.jar",
+        "lib/lib/main/org.ow2.asm.asm-9.10.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-analysis-9.10.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-commons-9.10.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-tree-9.10.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-util-9.10.1.jar"
+      ],
+      "BouncyCastle": [
+        "lib/lib/main/org.bouncycastle.bcpkix-jdk18on-1.86.jar",
+        "lib/lib/main/org.bouncycastle.bcprov-jdk18on-1.86.jar",
+        "lib/lib/main/org.bouncycastle.bcutil-jdk18on-1.86.jar"
+      ],
+      "Distribution-generated": [
+        "lib/quarkus-run.jar",
+        "lib/quarkus/generated-bytecode.jar",
+        "lib/quarkus/transformed-bytecode.jar"
+      ],
+      "EPL-1.0": [
+        "lib/lib/main/com.h2database.h2-2.4.240.jar"
+      ],
+      "EPL-2.0": [
+        "lib/lib/boot/jakarta.json.jakarta.json-api-2.1.3.jar",
+        "lib/lib/boot/org.eclipse.parsson.parsson-1.1.9.jar",
+        "lib/lib/deployment/jakarta.servlet.jakarta.servlet-api-6.0.0.jar",
+        "lib/lib/main/jakarta.annotation.jakarta.annotation-api-3.0.0.jar",
+        "lib/lib/main/jakarta.el.jakarta.el-api-6.0.1.jar",
+        "lib/lib/main/jakarta.interceptor.jakarta.interceptor-api-2.2.0.jar",
+        "lib/lib/main/jakarta.resource.jakarta.resource-api-2.1.0.jar",
+        "lib/lib/main/jakarta.transaction.jakarta.transaction-api-2.0.1.jar",
+        "lib/lib/main/jakarta.ws.rs.jakarta.ws.rs-api-3.1.0.jar",
+        "lib/lib/main/org.glassfish.expressly.expressly-6.0.0.jar"
+      ],
+      "GPL-2.0-only": [
+        "lib/lib/main/com.mysql.mysql-connector-j-9.7.0.jar",
+        "lib/lib/main/org.openjdk.nashorn.nashorn-core-15.4.jar"
+      ],
+      "GPL-2.0-with-classpath-exception": [
+        "lib/lib/deployment/io.smallrye.classfile.jdk-classfile-backport-26.jar"
+      ],
+      "Keycloak-project": [
+        "lib/app/keycloak.jar",
+        "lib/lib/deployment/org.keycloak.keycloak-quarkus-server-deployment-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-account-ui-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-admin-ui-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-admin-v2-api-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-admin-v2-services-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-authz-policy-common-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-authzen-services-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-common-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-config-api-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-core-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-crypto-default-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-crypto-fips1402-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-ipatuura-federation-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-kerberos-federation-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-ldap-federation-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-infinispan-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-jpa-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-storage-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-storage-private-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-storage-services-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-quarkus-server-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-rest-admin-ui-ext-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-saml-core-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-saml-core-public-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-scim-core-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-scim-model-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-scim-services-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-server-spi-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-server-spi-private-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-services-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-ssf-core-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-ssf-services-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-ssf-transmitter-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-sssd-federation-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-themes-26.8.2.jar",
+        "lib/lib/main/org.keycloak.keycloak-themes-vendor-26.8.2.jar"
+      ],
+      "LGPL-2.1-or-later": [
+        "lib/lib/main/org.mariadb.jdbc.mariadb-java-client-3.5.10.jar"
+      ],
+      "MIT": [
+        "lib/lib/main/com.github.hypfvieh.dbus-java-core-5.2.0.jar",
+        "lib/lib/main/com.github.hypfvieh.dbus-java-transport-native-unixsocket-5.2.0.jar",
+        "lib/lib/main/com.microsoft.sqlserver.mssql-jdbc-13.4.0.jre11.jar",
+        "lib/lib/main/org.slf4j.slf4j-api-2.0.18.jar"
+      ],
+      "MIT-0": [
+        "lib/lib/main/org.reactivestreams.reactive-streams-1.0.4.jar"
+      ],
+      "UPL-1.0": [
+        "lib/lib/deployment/org.graalvm.sdk.nativeimage-25.0.4.1.jar",
+        "lib/lib/deployment/org.graalvm.sdk.word-25.0.4.1.jar"
+      ]
+    },
+    "additional_pom_declarations": [
+      {
+        "coordinate": "org.eclipse.angus:all:2.0.5",
+        "source": "https://repo.maven.apache.org/maven2/org/eclipse/angus/all/2.0.5/all-2.0.5.pom",
+        "sha256": "624dd24f7a14f080dd0846cae6620da116fe254bfeb2704ad2e0f195da8d6da8",
+        "declarations": [
+          "EPL 2.0",
+          "GPL2 w/ CPE",
+          "EDL 1.0"
+        ]
+      },
+      {
+        "coordinate": "org.jboss.narayana:narayana-all:7.3.4.Final",
+        "source": "https://repo.maven.apache.org/maven2/org/jboss/narayana/narayana-all/7.3.4.Final/narayana-all-7.3.4.Final.pom",
+        "sha256": "569aa730f6f5e14bdea0e38ee7adf9a264168d0a3c2eb86fed149529e787044f",
+        "declarations": [
+          "Apache-2.0"
+        ]
+      },
+      {
+        "coordinate": "com.h2database:h2:2.4.240",
+        "source": "https://repo.maven.apache.org/maven2/com/h2database/h2/2.4.240/h2-2.4.240.pom",
+        "sha256": "27af4b7805856b3170d587e0a02caac93d421f875cfc9497dbf5ffd7f3247a4a",
+        "declarations": [
+          "MPL 2.0",
+          "EPL 1.0"
+        ]
+      }
+    ],
+    "bundled": "Four jars have multiple Maven metadata records. The notice identifies jctools-core 4.0.5 as Apache-2.0 and both dbus-java 5.2.0 modules as MIT. The five additional Angus and seven additional Narayana coordinates lack separate notice entries. Their parent declarations are recorded above. Preserve module-specific and embedded notices, including alternate terms. This is technical attribution, not legal clearance.",
+    "embedded_notices_in_identity_libraries": 214
+  },
+  "osv": {
+    "endpoint": "https://api.osv.dev/v1/querybatch",
+    "coordinates": 487,
+    "query": "Sorted, unique group:artifact:version values. Includes all 413 distinct embedded Maven coordinates, 73 Central byte matches and one H2 version hint. Sixteen embedded coordinates were missing from the earlier union. No generated class was assigned a fictitious coordinate.",
+    "request_sha256": "64fa4190b2a7a0475917648fa89ec69d37085200e31b352b0eb8cb82bcfe15c5",
+    "response_sha256": "439c343c19bf1a1df57472caf114c7303a46f23db5a347133a70aa3b78cf19b7",
+    "pagination": false,
+    "hits": {
+      "com.google.guava:guava:33.6.0-jre": [
+        "GHSA-xxph-c9ww-hj94"
+      ],
+      "io.opentelemetry:opentelemetry-api:1.62.0": [
+        "GHSA-ccrj-gw8r-854m"
+      ],
+      "org.keycloak:keycloak-model-storage-services:26.8.2": [
+        "GHSA-8hxp-qmph-w5gq"
+      ],
+      "org.keycloak:keycloak-quarkus-server:26.8.2": [
+        "GHSA-jgwc-jh89-rpgq"
+      ],
+      "org.mariadb.jdbc:mariadb-java-client:3.5.10": [
+        "GHSA-4jq2-8v3c-97w8",
+        "GHSA-fhx5-2xqw-2cgm",
+        "GHSA-grfq-r75j-rw9x",
+        "GHSA-h599-m3w5-9m7x"
+      ]
+    },
+    "limitations": "These are exact public package queries covering only the retained lib/ tree. A match alone cannot establish application reachability. Feed changes and dependencies without independently published versions require separate review."
+  },
+  "dispositions": [
+    {
+      "ids": [
+        "GHSA-ccrj-gw8r-854m"
+      ],
+      "source": "https://github.com/advisories/GHSA-ccrj-gw8r-854m",
+      "cve": "CVE-2026-118259",
+      "installed": "io.opentelemetry:opentelemetry-api:1.62.0",
+      "range": "<= 1.66.0",
+      "first_fixed": "1.67.0",
+      "assessment": "AFFECTED_VERSION",
+      "status": "UPSTREAM_BLOCKED",
+      "context": "The fixture uses loopback publication and the tracing default, off. Keep exports disabled. This limits normal trace extraction. Other uses of the installed API remain unverified.",
+      "configuration_source": "https://www.keycloak.org/server/all-config#category-tracing"
+    },
+    {
+      "ids": [
+        "GHSA-xxph-c9ww-hj94"
+      ],
+      "source": "https://github.com/advisories/GHSA-xxph-c9ww-hj94",
+      "cve": "CVE-2026-102554",
+      "installed": "com.google.guava:guava:33.6.0-jre",
+      "range": ">= 4.0, <= 33.7.1-jre",
+      "first_fixed": "33.7.2-android (advisory metadata). The Android build is not a substitution for the JRE dependency.",
+      "assessment": "AFFECTED_VERSION",
+      "status": "UPSTREAM_BLOCKED",
+      "context": "Exposure requires native Java deserialization with an affected Guava collection. The fixture uses a generated synthetic realm and no imported user objects. That does not establish absence of internal deserialization. Keep the development provider isolated."
+    },
+    {
+      "ids": [
+        "GHSA-8hxp-qmph-w5gq",
+        "GHSA-jgwc-jh89-rpgq"
+      ],
+      "status": "VERSION_EXCLUDED",
+      "context": "26.8.2 is above all listed upper bounds. Exact ranges and sources by advisory ID are in component-dispositions.json."
+    },
+    {
+      "ids": [
+        "GHSA-4jq2-8v3c-97w8",
+        "GHSA-fhx5-2xqw-2cgm",
+        "GHSA-grfq-r75j-rw9x",
+        "GHSA-h599-m3w5-9m7x"
+      ],
+      "status": "CONFIGURATION_EXCLUDED",
+      "context": "MariaDB Java client 3.5.10 is shipped. Local start-dev uses no MariaDB datasource. Reassess if that changes. Exact ranges and fixed versions are in component-dispositions.json."
+    }
+  ],
+  "next": "Both affected libraries have upstream fixes. The latest stable Keycloak release still ships these versions. Require a vendor distribution with fixed dependencies, refresh the image pin and repeat the library comparison, attribution and two-instance staging before claiming remediation. Do not patch individual bundled libraries or expose the development fixture publicly."
+}

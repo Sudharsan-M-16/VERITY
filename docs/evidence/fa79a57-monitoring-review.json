@@ -1,0 +1,229 @@
+{
+  "scope": "V22-B. Scoped supplier and configuration review of the two named local monitoring profiles. No independent audit or exploit testing.",
+  "checked_utc": "2026-12-15",
+  "offline_check": "python -m unittest verify.test_monitoring_review -v",
+  "repeat": [
+    "Compare both Linux amd64 archive URLs and SHA-256 values with the official Prometheus download page. Verify each downloaded archive before reading its prometheus member. Compare the binary digest, then use go version -m on the extracted member to check the toolchain and golang.org/x/net. The retained measurement read Go build records directly without running either member.",
+    "Compare the installed /bin/prometheus digest with the stable binary. Check the corresponding Go bulletin for every recorded ID, including the separate x/net entries. An unchanged Go version alone is insufficient.",
+    "Under /usr/share/grafana read the six public/app/plugins manifests and conf/defaults.ini. Compare SHA-256 against the v12.4.17 source root, including both API source files. Compare the list and frontend filters with the deployed settings. Repeat both monitoring profiles if the image, flags, manifests or dashboard change."
+  ],
+  "application": "fa79a57903805060b926f9da59424b091baf7d2f",
+  "verification": "19c1e34949465d285b0f8ef89422de705c262228",
+  "inputs": {
+    "compose.observability.yml": "b0fac9bc3b6c33ba503a69b6cffdedfdff000a2b290dec52aeccf53253c8f2d0",
+    "infra/monitoring/prometheus.yml": "052240b4a9bafa9e5b77718693118ec4ba3b161ce0561d7d4ff94874e3dd4332",
+    "infra/monitoring/datasource.yml": "a1e0e614b57c3a3180f7373fc17c94aa121f9d30be09d1fdccb64b0c14fdfebf",
+    "infra/monitoring/verity-dashboard.json": "375d390a8c26a565214f300097e1ef715fbb454c2766aa982be70629cb5da130",
+    "infra/monitoring/grafana/Dockerfile": "f2f63deaa6f2cd37ecd0a326f58433d365bb8ec1a3970294d7c539073bda35c6",
+    "docs/evidence/89dbb39-manifests.json": "79e202fd19936c8b86f6ab9646e95184712d294ef32c6e462ae9519ee66f6ca0",
+    "docs/evidence/89dbb39-monitoring.json": "0d79d7081496750f18c28487b3ef9057df701e8a11934971bdb7cfa808915c36",
+    "docs/evidence/f429cd5-prometheus.json": "68dd04ffc234507c1a1c4fbd384127398c2a29a80b7d315f97cb2d2091d6b061",
+    "docs/evidence/monitoring-refresh.json": "a2ab9509c7d5a268a1f60f495b5f64272c91fde3e4d9f9f266a9b574d2e16640",
+    "docs/evidence/prometheus-go-names.json": "d435dff014a024e25d84ebe15bb54cd2ea1809d3bf6dd770432537c21797d736",
+    "docs/evidence/fa79a57-financial.json": "034d5a7ffad809fdf6adeaa0e4382b0cfc667f8f1f6f489a0a9423b9296e2a7d"
+  },
+  "images": {
+    "grafana": "sha256:ba79aed8212af653590cc7dde1beece7cf475c4c1fc8051c0fffe772b7a8d0c5",
+    "prometheus": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+  },
+  "grafana": {
+    "version": "12.4.17",
+    "fallback_manifest": "sha256:7900d0d0177943236ecea4929428ef2aa8837a26a61bde5680c17957491e3f75",
+    "fallback_image": "sha256:1d085cd22dc2165426e2f444c8be6149f4d45e5fa6d06b27d931227494d15c1d",
+    "releases": "https://grafana.com/grafana/download/12.4.17",
+    "controls": {
+      "GF_PLUGINS_PREINSTALL_DISABLED": "true",
+      "GF_PLUGINS_PREINSTALL_AUTO_UPDATE": "false",
+      "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES": "false"
+    },
+    "package_observation": "Stopped fa79a57 local Grafana service, file bytes via docker cp and tar stdout. Six SHA-256 values below plus conf/defaults.ini matched the v12.4.17 source tag. Live plugin lists from 89dbb39 were taken on both of the same Grafana image IDs.",
+    "source_root": "https://github.com/grafana/grafana/blob/v12.4.17/",
+    "filters": [
+      "pkg/api/plugins.go#L104-L111",
+      "pkg/api/frontendsettings.go#L153",
+      "pkg/api/frontendsettings.go#L622",
+      "conf/defaults.ini#L1945"
+    ],
+    "source_sha256": {
+      "pkg/api/plugins.go": "2641b351203db68a33293a4b8f64d1164f8c9ba5af5e1c836ebb465acae7e1d2",
+      "pkg/api/frontendsettings.go": "097debc9c370721f6bc2ecfabf53448ae5a72601c8902be9e1e84d4a2bf533f6",
+      "conf/defaults.ini": "4d1b1f1fe4d18b73164983919b603355926ba9c943bee72622bcae4a953e6c48"
+    },
+    "explanations": {
+      "BUILT_IN": "The list handler skips built-in definitions. The frontend settings handler can still supply these sources. None is the provisioned verity-prometheus data source.",
+      "ALPHA": "The list handler filters alpha panels when plugins.enable_alpha is false. This is the upstream default and the local profile has no enablement override. The provisioned dashboard uses only timeseries panels."
+    },
+    "manifest_files": 68,
+    "distinct_ids": 53,
+    "enabled_core_listings": 47,
+    "unlisted": {
+      "dashboard": {
+        "source": "public/app/plugins/datasource/dashboard/plugin.json",
+        "sha256": "d24b01a55f97d14ab8fbf39920bae7490eae29a1f351cf7360a58216419c62f3",
+        "classification": "BUILT_IN"
+      },
+      "grafana": {
+        "source": "public/app/plugins/datasource/grafana/plugin.json",
+        "sha256": "36552204062add2d2641680721deac493d51030f733e1aa4e67c7c109c998e14",
+        "classification": "BUILT_IN"
+      },
+      "mixed": {
+        "source": "public/app/plugins/datasource/mixed/plugin.json",
+        "sha256": "f1eaccc87a64d0c78541bcbae3efc19847da622a569eae2f1f9ba0630593c764",
+        "classification": "BUILT_IN"
+      },
+      "debug": {
+        "source": "public/app/plugins/panel/debug/plugin.json",
+        "sha256": "f733ac14fcac6177201d60e1306b582bcdcbcc9d6a8bf73c92bf3b6d04509f88",
+        "classification": "ALPHA"
+      },
+      "live": {
+        "source": "public/app/plugins/panel/live/plugin.json",
+        "sha256": "0c712d8178b5644833b598c87db6d26957c880043bb08f89c7808f6af156b43b",
+        "classification": "ALPHA"
+      },
+      "logstable": {
+        "source": "public/app/plugins/panel/logstable/plugin.json",
+        "sha256": "a8a7dba465535986dff1ed3d78fa126ebc5efb6887d2058f70946f85e84d9c6a",
+        "classification": "ALPHA"
+      }
+    },
+    "disposition": "VERIFIED_LOCALLY",
+    "limits": "The six IDs reconcile the inventory with the API list. Filtered entries remain installed. Disabled preinstall and update settings do not establish network isolation or preclude a manual install.",
+    "invitation": {
+      "id": "CVE-2024-10452",
+      "supplier": "https://grafana.com/security/security-advisories/cve-2024-10452/",
+      "version_status": "VERSION_EXCLUDED",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2024-10452",
+      "github": "https://github.com/advisories/GHSA-66c4-2g2v-54qw",
+      "conflict": "https://pkg.go.dev/vuln/GO-2024-3240",
+      "rationale": "The Grafana CNA names 10.4.0 with default unaffected. GitHub bounds affected versions at 10.4.0. Both exclude 12.4.17. The unbounded Go entry remains conflicting evidence. Do not infer a documented fixed release from it."
+    },
+    "branch_check": {
+      "release_list": "https://grafana.com/api/grafana/versions",
+      "tags_sample": "https://api.github.com/repos/grafana/grafana/tags?per_page=100",
+      "latest_12_4_seen": "12.4.17",
+      "decision": "Both lists showed 12.4.17 as the highest observed 12.4 patch. No migration to another release line is justified by these seven Grafana questions."
+    }
+  },
+  "prometheus": {
+    "releases": "https://prometheus.io/download/",
+    "cpu": "linux-amd64",
+    "active": "3.17.0",
+    "lts_comparison": "3.13.7",
+    "archives": {
+      "3.17.0": {
+        "url": "https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz",
+        "archive_sha256": "9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427",
+        "binary_sha256": "5c1b9190ffd8ef8f094d47237699886995c3783fd14db1bb93c3092394b998ca",
+        "archive_bytes": 116601677,
+        "binary_bytes": 152312359,
+        "go": "1.27.4",
+        "x_net": "0.63.0"
+      },
+      "3.13.7": {
+        "url": "https://github.com/prometheus/prometheus/releases/download/v3.13.7/prometheus-3.13.7.linux-amd64.tar.gz",
+        "archive_sha256": "69b8fa6c5edd912da5f5ad1d8a89520c325cd859a0838b30bf98621e593dac89",
+        "binary_sha256": "cf800abb053d8f696407796ff3883c2adab83f1f99fb1c537021fa6e9c0736aa",
+        "archive_bytes": 104290723,
+        "binary_bytes": 137248903,
+        "go": "1.26.11",
+        "x_net": "0.62.0"
+      }
+    },
+    "comparison": "Compared the two publisher SHA-256 values to fetched release archives, read prometheus ELF bytes without execution, read Go build information and module records. Installed /bin/prometheus on the stopped fa79a57 service matched the 3.17.0 binary, including toolchain and x/net versions. LTS excludes GO-2026-7038 only. No published candidate satisfies all six.",
+    "publisher_limit": "The direct download.json request returned 403. Used the official download page and corresponding GitHub Linux release assets instead.",
+    "source_root": "https://github.com/prometheus/prometheus/blob/09044a3c117f4690a75518ae0ef591a9c7181939/",
+    "references": [
+      "web/api/v1/api.go#L634",
+      "web/api/v1/api.go#L2028",
+      "scrape/scrape.go#L871"
+    ],
+    "request_source": "https://github.com/golang/go/blob/go1.27.4/src/net/http/request.go",
+    "review": "VERIFIED_LOCALLY",
+    "upgrade": "UPSTREAM_BLOCKED",
+    "records": {
+      "GO-2026-7037": {
+        "cve": "CVE-2026-97048",
+        "source": "https://pkg.go.dev/vuln/GO-2026-7037",
+        "status": "AFFECTED_VERSION",
+        "branch_fixes": {
+          "go_1_27": "1.27.5",
+          "go_1_26": "1.26.12"
+        },
+        "observed_name": "net/http.Request.FormValue",
+        "exposure": "SHARED_PARSER",
+        "scope": "The query handler reads form values. Go delegates form parsing and content-type handling when needed. The request parser is in scope even with the static scrape."
+      },
+      "GO-2026-7038": {
+        "cve": "CVE-2026-97050",
+        "source": "https://pkg.go.dev/vuln/GO-2026-7038",
+        "status": "AFFECTED_VERSION",
+        "branch_fixes": {
+          "go_1_27": "1.27.5"
+        },
+        "observed_name": "encoding/json.Unmarshal",
+        "exposure": "SHARED_PARSER",
+        "scope": "The target relabel handler decodes JSON. The provisioned dashboard does not exercise that flow. The affected error condition is unverified."
+      },
+      "GO-2026-7039": {
+        "cve": "CVE-2026-97049",
+        "source": "https://pkg.go.dev/vuln/GO-2026-7039",
+        "status": "AFFECTED_VERSION",
+        "branch_fixes": {
+          "go_1_27": "1.27.5",
+          "go_1_26": "1.26.12"
+        },
+        "observed_name": "mime/multipart.Reader.ReadForm",
+        "exposure": "CONDITIONAL_PARSER",
+        "scope": "Multipart form data can invoke the Go form reader. Routine static scrapes do not need multipart encoding. Other callers remain possible."
+      },
+      "GO-2026-7049": {
+        "cve": "CVE-2026-97053",
+        "source": "https://pkg.go.dev/vuln/GO-2026-7049",
+        "status": "AFFECTED_VERSION",
+        "branch_fixes": {
+          "go_1_27": "1.27.5",
+          "go_1_26": "1.26.12"
+        },
+        "observed_name": "net/http.Client.Do",
+        "exposure": "LIMITED_BY_CONFIGURATION",
+        "scope": "The configured scrape uses direct HTTP without a configured HTTPS proxy. Only this scrape configuration is excluded."
+      },
+      "GO-2026-7051": {
+        "cve": "CVE-2026-97044",
+        "source": "https://pkg.go.dev/vuln/GO-2026-7051",
+        "status": "AFFECTED_VERSION",
+        "branch_fixes": {
+          "go_1_27": "1.27.5",
+          "go_1_26": "1.26.12",
+          "x_net": "0.64.0"
+        },
+        "observed_name": "net/http/internal/httpcommon.EncodeHeaders",
+        "exposure": "LIMITED_BY_CONFIGURATION",
+        "scope": "Static ASCII api:8080 requires no Unicode hostname conversion. This does not exclude other destinations or redirects."
+      },
+      "GO-2026-7052": {
+        "cve": "CVE-2026-97047",
+        "source": "https://pkg.go.dev/vuln/GO-2026-7052",
+        "status": "AFFECTED_VERSION",
+        "branch_fixes": {
+          "go_1_27": "1.27.5",
+          "go_1_26": "1.26.12",
+          "x_net": "0.64.0"
+        },
+        "observed_name": "net/http/httputil.DumpRequestOut",
+        "exposure": "UNRESOLVED",
+        "scope": "The name evidence includes httputil. The three inspected upstream files contain no ReverseProxy reference. Neither observation resolves all indirect usage."
+      }
+    },
+    "limits": "The recorded symbol names and vendor sources corroborate the package review. They cannot prove runtime invocation, exploitability or absence of other callers. Two of the six records also affect x/net. Grafana proxying runs in a separate process.",
+    "operating_boundary": "Keep monitoring private to the local Compose network, with Grafana bound to loopback and Prometheus unpublished. Limit operators and peers. Reassess changed targets, redirects, proxies, configuration or service exposure.",
+    "next": "Recheck both publisher channels. Require corrected Go and x/net ranges for these same IDs in a supported verified release. Revalidate the image digest, build metadata, plugin inventory, alert fixtures, dashboard and financial recovery before adopting it. OS-only image updates do not replace compiled Go libraries."
+  },
+  "prior_grafana_recipe": {
+    "sha256": "752d9ffa158237c6f17495273a78a5eb203144362a099787f381764505e0d240",
+    "revision": "fa79a57903805060b926f9da59424b091baf7d2f",
+    "note": "The previous image observation uses this recipe. The inputs map now checks the USN-9787-1 update. The new image has its own runtime checks."
+  }
+}
