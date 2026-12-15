@@ -167,6 +167,9 @@ export function insights({body,api,params,has,openPage,table,action,form,say}) {
         balance(code),node("p",note));
       cards.append(metric);
     }
+    // An exact long balance must not break mid-digit group at phone widths.
+    if ([...cards.querySelectorAll(".money")].some(value=>value.textContent.length > 15))
+      cards.classList.add("wide");
     return cards;
   }
 

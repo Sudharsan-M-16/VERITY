@@ -124,6 +124,7 @@ h1:focus,h2:focus,main:focus{outline:none}
 #notice:not(:empty){display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #b4dbce;background:#ebfbf6;color:var(--deep);
   border-radius:8px;padding:11px 15px;margin-bottom:18px;font-size:14px;font-weight:500}
 #notice.error:not(:empty){color:#922435;background:#fff1f2;border-color:#efc0c6}
+.signed-in #notice.loading{position:fixed;top:calc(var(--top) + 8px);left:50%;transform:translateX(-50%);z-index:24;pointer-events:none}
 #notice.loading:not(:empty){background:#eef4ff;border-color:#c3d4f8;color:#24477b}
 body:not(.signed-in) #feedback{position:fixed;top:16px;right:16px;max-width:min(480px,calc(100vw - 32px));z-index:25}
 #notice.loading::before{content:"";width:13px;height:13px;border:2px solid #8498b4;border-right-color:transparent;border-radius:100%;animation:spin .75s linear infinite}
@@ -346,7 +347,7 @@ td:has(.uuid),td.uuid{font-family:ui-monospace,monospace;font-size:12px;min-widt
   .plot{padding-inline:10px}
   .bar-values{display:grid;grid-template-columns:1fr auto auto;gap:5px 12px}
   .bar-values strong{grid-row:span 2}
-  .bar-values .money{text-align:right}
+  .bar-values .money{text-align:right;margin-left:0}
   .bars{min-width:250px}
   .ring{width:128px}
   .ring-content{gap:8px}
@@ -417,7 +418,19 @@ td button.uuid{font-size:12px;font-family:ui-monospace,monospace}
 #navigation button{white-space:nowrap}
 td:has(.acct){min-width:148px}
 .acct{font-size:12px;color:#344c64;overflow-wrap:normal;font-weight:520}
-td:has(.ref-link){white-space:nowrap;min-width:118px}
+td:has(.ref-link){min-width:125px}
+td.long-value{min-width:176px;overflow-wrap:anywhere}
+td button.link:not(:has(svg)){display:inline-block;white-space:normal;overflow-wrap:anywhere;max-width:min(100%,260px)}
+td.numeric{white-space:nowrap}
+.metrics.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics.wide .money{font-size:clamp(18px,2vw,26px)}
+@media(max-width:676px){
+  .metrics.wide{grid-template-columns:1fr}
+  .metrics.wide .metric{gap:3px}
+  .metrics.wide .metric .split{min-height:0}
+  .metrics.wide .tile{display:none}
+}
+dd>.money{white-space:normal;overflow-wrap:anywhere}
 .bar-values>.actions{gap:0;margin-right:auto;flex-wrap:nowrap}
 .bar-values>.actions .icon-only{width:29px;min-height:30px}
 .bar-values>.actions .icon{width:15px}
@@ -442,8 +455,8 @@ td:has(.ref-link){white-space:nowrap;min-width:118px}
 }
 @media (max-width:600px){
   .bar-values .actions{grid-row:span 2}
-  .bar-values{display:grid;grid-template-columns:minmax(93px,1fr) auto auto;gap:6px;margin:2px 4px 8px}
-  .bar-values>.money{min-width:0}
+  .bar-values{display:grid;grid-template-columns:minmax(93px,1fr) auto minmax(72px,auto);gap:6px 9px;margin:2px 4px 8px}
+  .bar-values>.money{min-width:0;margin-left:0;white-space:normal;overflow-wrap:anywhere}
   .bar-values>.actions .icon-only{padding:0;width:24px}
   .ring{width:130px}
   .mix{min-height:0}

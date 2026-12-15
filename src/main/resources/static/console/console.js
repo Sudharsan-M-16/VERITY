@@ -16,12 +16,13 @@ let currentOperation;
 
 function say(text, error = false) {
   notice.textContent = text;
-  if (text && text !== "Loading…") {
+  const loading = text === "Loading…" || text === "Checking the sign-in method…";
+  if (text && !loading) {
     const dismiss = button("", () => { say(""); (session?.roles ? byId("heading") : byId("login").querySelector("a:not([hidden]),form:not([hidden]) input,button:not([hidden])"))?.focus(); }, "close", "icon-only");
     dismiss.setAttribute("aria-label","Dismiss message");
     notice.replaceChildren(node("span", text), dismiss);
   }
-  notice.classList.toggle("loading", text === "Loading…");
+  notice.classList.toggle("loading", loading);
   notice.classList.toggle("error", error);
 }
 
@@ -141,7 +142,7 @@ function table(title, columns, rows, parent = body) {
   grid.setAttribute("aria-label", title);
   const headers = node("tr");
   const right = columns.map((label,i) => rows.some(row => row[i]?.classList?.contains("money"))
-    || /\(minor|^Count$|^Received$|^Completed$|^Pending$|^Quarantined$/.test(label));
+    || /\(minor|^Exact paise$|^Count$|^Received$|^Completed$|^Pending$|^Quarantined$/.test(label));
   columns.forEach((label,i) => {
     const cell = node("th", label);
     cell.scope = "col";
@@ -157,6 +158,8 @@ function table(title, columns, rows, parent = body) {
     row.forEach((value,i) => {
       const cell = node("td", null, right[i] ? "numeric" : "");
       cell.append(value instanceof Node ? value : String(value ?? "—"));
+      if (!right[i] && !cell.querySelector("time,.badge") && cell.textContent.length>20)
+        cell.classList.add("long-value");
       tr.append(cell);
     });
     content.append(tr);
@@ -859,8 +862,7 @@ async function restoreOperatorSession() {
   const basic = byId("sign-in"), oidc = byId("oidc-sign-in"), retry = byId("retry-sign-in");
   const note = byId("entry-note");
   basic.hidden = oidc.hidden = retry.hidden = true;
-  say("");
-  note.textContent = "Checking the sign-in method…";
+  say("Checking the sign-in method…");
   try {
     const response = await fetch("/api/v1/console/login-mode", {credentials:"omit", cache:"no-store", headers:requestHeaders});
     if (!response.ok) throw new Error();
@@ -890,6 +892,9 @@ async function restoreOperatorSession() {
     retry.hidden = false;
     note.textContent = "Check the connection and service status, then retry.";
     say("Unable to load the console sign-in state.", true);
+  } finally {
+    if (!session?.roles) byId("login").hidden = false;
+    if (notice.textContent === "Checking the sign-in method…") say("");
   }
 }
 

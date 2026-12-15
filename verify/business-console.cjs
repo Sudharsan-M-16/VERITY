@@ -108,6 +108,15 @@ function ui(page) {
   }
   async function fits() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+    // A long reference can paint over adjacent amounts without causing page overflow.
+    const spill = await page.locator("#body td button:visible").evaluateAll(buttons =>
+      buttons.filter(button => {
+        const bounds = button.closest("td").getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        return rect.width && (rect.left < bounds.left-1 || rect.right > bounds.right+1
+          || button.scrollWidth > button.clientWidth+1);
+      }).length);
+    assert.equal(spill, 0, "Table action painted outside its cell");
   }
   return {button, label, grid, login, fits};
 }
