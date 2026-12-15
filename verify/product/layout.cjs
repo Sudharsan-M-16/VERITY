@@ -68,7 +68,7 @@ async function accessibility(page, label) {
   // tag, policy override or change to the browser's security settings.
   if (!await page.evaluate(()=>!!window.axe)) await page.evaluate(axe.source);
   const scanned = await page.evaluate(async()=>{
-    const result = await window.axe.run(document,{runOnly:{type:"tag",
+    const result = await window.axe.run(document,{elementRef:true,runOnly:{type:"tag",
       values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa","best-practice"]}});
     // The experimental speech-input rule isn't part of axe's default WCAG tags.
     const speech = await window.axe.run(document,{runOnly:{type:"rule",values:["label-content-name-mismatch"]}});
@@ -79,14 +79,40 @@ async function accessibility(page, label) {
     // Do not persist dynamic element text, addresses, usernames or selectors.
     const summary = items => items.map(({id,impact,nodes})=>({id,impact,count:nodes.length}));
     const uncertain = result.incomplete.map(({id,impact,nodes})=>{
-      const causes = {};
+      // A partially clipped scroll item or SVG still requires inspection.
+      // Retain plain, opaque style pairs for the reviewer without node text.
+      const causes = {}, colors = {};
+      function swatch(el) {
+        if (!el) return "unavailable";
+        const style = getComputedStyle(el);
+        const fg = el instanceof SVGElement ? style.fill : style.color;
+        let backdrop;
+        for (let p=el;p;p=p.parentElement) {
+          const layer=getComputedStyle(p);
+          if (layer.opacity!=="1" || layer.backgroundImage!=="none") return "composite";
+          if (layer.backgroundColor.startsWith("rgb(")) {
+            backdrop=layer.backgroundColor;
+            break;
+          }
+          if (layer.backgroundColor!=="rgba(0, 0, 0, 0)") return "composite";
+        }
+        if (!backdrop || !fg.startsWith("rgb(")) return "composite";
+        const hex = color=>"#"+color.match(/\d+/g).map(n=>Number(n).toString(16).padStart(2,"0")).join("");
+        return hex(fg)+" on "+hex(backdrop);
+      }
       for(const item of nodes) {
         const msg = item.failureSummary || "";
         const group = msg.includes("partially obscured") ? "obscured" :
           msg.includes("image node") ? "graphic" : "other";
         causes[group]=(causes[group] || 0)+1;
       }
-      return {id,impact,count:nodes.length,causes};
+      if (id==="color-contrast") {
+        for (const {element} of nodes) {
+          const name=swatch(element);
+          colors[name]=(colors[name] || 0)+1;
+        }
+      }
+      return {id,impact,count:nodes.length,causes,colors};
     });
     return {engine:result.testEngine.version,passes:result.passes.length,
       incomplete:uncertain,violations:summary(result.violations)};
