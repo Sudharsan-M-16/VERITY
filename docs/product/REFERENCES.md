@@ -9,3 +9,7 @@ node verify/product/baseline.cjs verity-maple .local/product/baseline
 ```
 
 The local run used the same pinned packages under .local/product/tools, NODE_PATH pointing at its node_modules folder and CERTUTIL at its usr/bin/certutil. No certificate warning was ignored. See [Chromium NSS guidance](https://chromium.googlesource.com/chromium/src/+/main/docs/linux/cert_management.md).
+
+## Runtime assets
+
+The only new runtime asset from a third party is Inter variable v4.1, downloaded from the [official release](https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip). Archive SHA-256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`. The unmodified WOFF2 SHA-256 is `693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3`. Inter uses the [SIL Open Font License 1.1](../../src/main/resources/static/console/Inter-OFL.txt). Symbols, mark and illustrations use original SVG geometry. The application does not load the reference sites, test packages or any third-party origin for rendering.

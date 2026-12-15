@@ -3,36 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
-  <title>VERITY Financial Operations</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Verity · Financial operations</title>
+  <link rel="preload" href="InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="console.css">
   <script type="module" src="console.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="brand"><span class="mark" aria-hidden="true">V</span><span>VERITY<small>Financial operations</small></span></div>
-    <div id="identity"></div>
-    <button type="button" id="sign-out" hidden>Sign out</button>
-  </header>
   <div class="layout">
-    <nav id="navigation" aria-label="Operations" hidden></nav>
-    <main id="main">
-      <p id="notice" role="status" aria-live="polite"></p>
-      <section id="login">
-        <h1>Sign in</h1>
-        <a id="oidc-sign-in" href="/oauth2/authorization/operator" hidden>Sign in with identity provider</a>
-        <form id="sign-in">
-          <label>Username<input name="username" required autocomplete="username"></label>
-          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-          <button>Sign in</button>
-        </form>
-      </section>
-      <section id="view" aria-labelledby="heading" hidden>
-        <h1 id="heading" tabindex="-1"></h1>
-        <div id="body"></div>
-      </section>
-    </main>
+    <aside id="rail" hidden>
+      <div class="brand"><span class="symbol"></span><span>Verity</span></div>
+      <nav id="navigation" aria-label="Operations"></nav>
+      <div class="rail-foot" id="rail-foot"></div>
+    </aside>
+    <div class="surface">
+      <header id="top" hidden>
+        <button type="button" class="icon-only" id="nav-toggle" aria-label="Collapse navigation" aria-controls="navigation" aria-expanded="true"></button>
+        <div id="crumbs" aria-label="Current workspace"></div>
+        <div id="utilities">
+          <button type="button" id="jump" class="icon-only" aria-label="Find a workspace"></button>
+          <button type="button" id="guide" class="icon-only" aria-label="Help and onboarding"></button>
+          <button type="button" id="profile" aria-expanded="false" aria-controls="account"><span class="avatar"></span><span id="profile-label"></span></button>
+          <section id="account" aria-label="Operator session" hidden>
+            <h2>Operator session</h2><div id="identity"></div>
+          </section>
+          <button type="button" id="sign-out" class="icon-only" aria-label="Sign out" title="Sign out" hidden></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="feedback"><p id="notice" role="status" aria-live="polite" aria-atomic="true"></p></div>
+        <section id="login">
+          <div class="welcome">
+            <div class="brand"><span class="symbol"></span><span>Verity</span></div>
+            <div class="weave" aria-hidden="true"></div>
+            <div><p class="kicker">Financial operations</p>
+              <p class="intro">From first receipt<br>to final settlement.</p>
+              <p>Reconcile payments, investigate differences and trace every decision to its evidence.</p>
+            </div>
+          </div>
+          <div class="entry">
+            <div class="brand"><span class="symbol"></span><span>Verity</span></div>
+            <h1>Sign in</h1>
+            <p id="entry-note">Checking the sign-in method…</p>
+            <a id="oidc-sign-in" class="primary" href="/oauth2/authorization/operator" hidden>Sign in with identity provider</a>
+            <form id="sign-in" hidden>
+              <label>Username<input name="username" required autocomplete="username"></label>
+              <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+              <button class="primary">Sign in</button>
+            </form>
+            <button type="button" id="retry-sign-in" hidden>Retry sign-in</button>
+            <p class="privacy">Use your assigned training identity. Only synthetic INR records belong in this workspace.</p>
+          </div>
+        </section>
+        <section id="view" aria-labelledby="heading" hidden>
+          <div class="titlebar">
+            <div><h1 id="heading" tabindex="-1"></h1><p id="description"></p></div>
+            <div id="tools" class="actions"></div>
+          </div>
+          <div id="body"></div>
+        </section>
+      </main>
+    </div>
   </div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
 </body>
 </html>

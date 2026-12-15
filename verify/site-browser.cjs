@@ -150,7 +150,10 @@ async function check(dir, ws, root, port) {
   await fill(idp, "input[name=otp]", String(code).padStart(6, "0"));
   await click("#kc-login");
   await expect("auditor overview", "document.body.innerText.includes('API status UP') && document.body.innerText.includes('Ledger balances')");
-  for (const [page, text] of [["Payments","site-smoke-pay"], ["Payouts","site-smoke-batch"],
+  // The same signed-site check also exercises compatible rollback images.
+  const updated = await evaluate("!!document.querySelector('button[data-page=Transactions]')");
+  for (const [page, text] of [[updated ? "Transactions" : "Payments","site-smoke-pay"],
+                             [updated ? "Settlements" : "Payouts","site-smoke-batch"],
                              ["Ledger","Posted journals"], ["Reports","Run report"]]) {
     await evaluate("[...document.querySelectorAll('nav button')].find(b=>b.textContent==='" + page + "').click()");
     await expect(page, "document.querySelector('#body').innerText.includes('" + text + "')");

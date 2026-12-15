@@ -239,7 +239,7 @@ async function main() {
     await admin.page.getByRole("row").filter({hasText: subject}).getByRole("cell", {name: "Revoked"}).waitFor();
     assert.equal((await audited.context.request.get(base + pay, {maxRedirects: 0})).status(), 401);
     const deniedList = revokedBrowser.page.waitForResponse("**/api/v1/console/payments?*");
-    await revokedBrowser.page.getByRole("button", {name: "Payments", exact: true}).press("Enter");
+    await revokedBrowser.page.getByRole("button", {name: "Transactions", exact: true}).press("Enter");
     assert.equal((await deniedList).status(), 401);
     await revokedBrowser.page.getByText("Sign-in failed. Check the credentials.").waitFor();
     assert.equal(await revokedBrowser.page.getByRole("table", {name: "Payment results"}).count(), 0);

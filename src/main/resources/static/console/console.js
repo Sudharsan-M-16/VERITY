@@ -1,36 +1,29 @@
-const byId = id => document.getElementById(id);
+import {byId, node, group, svg, icon, button, callout, moment, amount, exactJson, human, badge, inr} from "./ui.js";
+import {shell} from "./shell.js";
+import {guide} from "./workspace.js";
+
 const body = byId("body");
 const notice = byId("notice");
-const navigation = byId("navigation");
+const layout = shell(openPage);
+const requestHeaders = {"X-Requested-With":"XMLHttpRequest"};
 let session;
 let controller;
 let investigationRead;
 let currentOperation;
 
-function node(tag, text) {
-  const element = document.createElement(tag);
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
-
 function say(text, error = false) {
   notice.textContent = text;
+  if (text && text !== "Loading…") {
+    const dismiss = button("", () => { say(""); (session?.roles ? byId("heading") : byId("login").querySelector("a:not([hidden]),form:not([hidden]) input,button:not([hidden])"))?.focus(); }, "close", "icon-only");
+    dismiss.setAttribute("aria-label","Dismiss message");
+    notice.replaceChildren(node("span", text), dismiss);
+  }
+  notice.classList.toggle("loading", text === "Loading…");
   notice.classList.toggle("error", error);
 }
 
-function exactJson(text) {
-  return JSON.parse(text, (key, value, context) => {
-    if (typeof value !== "number") return value;
-    if (context && /^-?\d+$/.test(context.source)) {
-      return key.endsWith("Minor") || !Number.isSafeInteger(value) ? context.source : value;
-    }
-    if (!Number.isSafeInteger(value)) throw new Error("The browser could not read an exact integer.");
-    return key.endsWith("Minor") ? String(value) : value;
-  });
-}
-
 async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) {
-  const headers = {"Content-Type": "application/json"};
+  const headers = {...requestHeaders, "Content-Type": "application/json"};
   if (session.authorization) headers.Authorization = session.authorization;
   if (session.csrfToken) headers["X-CSRF-TOKEN"] = session.csrfToken;
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
@@ -41,6 +34,11 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey} = {}) 
     body: raw ?? JSON.stringify(data)
   });
   if (!response.ok) {
+    if ((response.status === 401 || response.status === 403) && session?.roles && !signal?.aborted) {
+      const text = response.status === 403 ? "Permission denied for this operation." : "Sign-in failed. Check the credentials.";
+      clearSession(text, true);
+      byId("entry-note").textContent = "Your session expired or access changed. Sign in again with an active account.";
+    }
     const message = {400: "Check the submitted values.", 401: "Sign-in failed. Check the credentials.",
       403: "Permission denied for this operation.", 404: "No record found in this tenant.",
       409: "Evidence or workflow state changed. Reload before trying again.",
@@ -56,20 +54,30 @@ async function perform(operation, button) {
   const signal = controller.signal;
   const ticket = Symbol();
   currentOperation = ticket;
+  byId("view").setAttribute("aria-busy","true");
   if (button) button.disabled = true;
   say("Loading…");
   try {
     await operation(signal);
     if (ticket === currentOperation && !signal.aborted && notice.textContent === "Loading…") say("");
   } catch (error) {
-    if (!signal.aborted && error.name !== "AbortError") say(error.message, true);
+    if (!signal.aborted && ticket === currentOperation && error.name !== "AbortError") {
+      say(error instanceof TypeError ? "Connection failed. Check the service, then try again." :
+        error instanceof SyntaxError ? "The response was unreadable. Refresh the view or contact operations." :
+          error.message, true);
+      if (session?.roles && !body.childElementCount) {
+        body.append(button("Reload workspace", () => openPage(byId("heading").textContent), "refresh"));
+      }
+    }
   } finally {
+    if (ticket === currentOperation) byId("view").setAttribute("aria-busy","false");
     if (button) button.disabled = false;
   }
 }
 
-function action(label, handler) {
-  const button = node("button", label);
+function action(label, handler, symbol, style = "") {
+  const button = node("button", label, style);
+  if (symbol) button.prepend(icon(symbol));
   button.type = "button";
   button.onclick = () => perform(handler, button);
   return button;
@@ -87,6 +95,8 @@ function form(fields, label, submit) {
     }
     field.setAttribute("aria-label", caption);
     field.required = options.required !== false;
+    if (options.type) field.type = options.type;
+    if (options.placeholder) field.placeholder = options.placeholder;
     if (options.max) field.maxLength = options.max;
     if (options.choices) {
       for (const [value, text] of options.choices) {
@@ -95,13 +105,15 @@ function form(fields, label, submit) {
         field.append(option);
       }
     }
+    if (options.initial != null) field.value = options.initial;
     wrapper.append(field);
     element.append(wrapper);
   }
-  const button = node("button", label);
+  const button = node("button", label, "primary");
   element.append(button);
   element.onsubmit = event => {
     event.preventDefault();
+    if (button.disabled) return;
     const values = Object.fromEntries(new FormData(element));
     perform(signal => submit(values, signal, element), button);
   };
@@ -109,10 +121,12 @@ function form(fields, label, submit) {
 }
 
 function table(title, columns, rows, parent = body) {
-  parent.append(node("h2", title));
+  const block = group("table-block", node("h2",title));
+  parent.append(block);
   if (!rows.length) {
-    parent.append(node("p", "No records found."));
-    return;
+    block.append(group("empty",icon("search"),node("p","No records found."),
+      node("p","Check the current filters or return when records are available.", "hint")));
+    return block;
   }
   const box = node("div");
   box.className = "table-wrap";
@@ -122,9 +136,12 @@ function table(title, columns, rows, parent = body) {
   const grid = node("table");
   grid.setAttribute("aria-label", title);
   const headers = node("tr");
-  columns.forEach(label => {
+  const right = columns.map((label,i) => rows.some(row => row[i]?.classList?.contains("money"))
+    || /\(minor|^Count$|^Received$|^Completed$|^Pending$|^Quarantined$/.test(label));
+  columns.forEach((label,i) => {
     const cell = node("th", label);
     cell.scope = "col";
+    if (right[i]) cell.className = "numeric";
     headers.append(cell);
   });
   const head = node("thead");
@@ -133,8 +150,8 @@ function table(title, columns, rows, parent = body) {
   const content = node("tbody");
   rows.forEach(row => {
     const tr = node("tr");
-    row.forEach(value => {
-      const cell = node("td");
+    row.forEach((value,i) => {
+      const cell = node("td", null, right[i] ? "numeric" : "");
       cell.append(value instanceof Node ? value : String(value ?? "—"));
       tr.append(cell);
     });
@@ -142,11 +159,12 @@ function table(title, columns, rows, parent = body) {
   });
   grid.append(content);
   box.append(grid);
-  parent.append(box);
+  block.append(box);
+  return block;
 }
 
 const encoded = encodeURIComponent;
-const has = (...roles) => roles.some(role => session.roles.includes(role));
+const has = (...roles) => roles.some(role => session?.roles?.includes(role));
 const params = entries => new URLSearchParams(entries).toString();
 const paymentPath = ref => "payments/" + encoded(ref) + "/investigation/";
 
@@ -171,12 +189,17 @@ function pageCollection(parent, title, path, cursorKey, columns, asRow, query = 
     const rows = await api(path + "?" + params({...query, ...cursor, limit: pageSize + 1}), {signal});
     if (signal.aborted || request !== generation || !result.isConnected) return;
     result.replaceChildren();
-    table(title, columns, rows.slice(0, pageSize).map(asRow), result);
-    if (Object.keys(cursor).length) result.append(action("First page", next => load({}, next)));
+    const block = table(title, columns, rows.slice(0, pageSize).map(asRow), result);
+    const pager = group("pager");
+    if (Object.keys(cursor).length) pager.append(action("First page", next => load({}, next), "back"));
     if (rows.length > pageSize) {
       const last = rows[pageSize - 1];
       const nextCursor = typeof cursorKey === "function" ? cursorKey(last) : {after: last[cursorKey]};
-      result.append(action("Next page", next => load(nextCursor, next)));
+      pager.append(action("Next page", next => load(nextCursor, next), "next"));
+    }
+    if (pager.childElementCount) {
+      pager.prepend(node("span","Showing " + Math.min(rows.length,pageSize) + (rows.length > pageSize ? " · More available" : " · Last page")));
+      block.append(pager);
     }
     if (moveFocus) focusHeading(result);
   }
@@ -214,20 +237,12 @@ function lookup(label, path, render = async (result, data) => snapshot(result, l
   }), result);
 }
 
-function inr(minor) {
-  if (minor == null) return "Unknown";
-  const amount = BigInt(minor);
-  const value = amount < 0n ? -amount : amount;
-  return (amount < 0n ? "−" : "") + "₹" + (value / 100n).toLocaleString("en-IN") +
-    "." + String(value % 100n).padStart(2, "0");
-}
-
 function projections(label, route) {
   async function display(target, data, reference) {
     const amounts = [data.expectedMinor ?? data.expectedNetMinor,
       data.observedMinor ?? data.observedNetMinor, data.deltaMinor];
     table("Reconciliation in INR", ["Reference", "Status", "Expected", "Observed", "Observed minus expected"],
-      [[reference, data.status, ...amounts.map(inr)]], target);
+      [[reference, data.status, ...amounts.map(value => inr(value, data.currency))]], target);
     snapshot(target, label, data);
     await pageCollection(target, "Evidence lifecycle", "console/" + route + "/" + encoded(reference) + "/lifecycle",
       "auditId", ["Recorded at", "Occurred at", "Source", "Delivery", "Event", "Action", "Amount (minor)", "Currency", "Receipt"],
@@ -526,7 +541,7 @@ function allocations() {
   }
   function start() {
     display("Review an allocation");
-    if (has("ANALYST")) panel.append(node("p", "Use the declaration or bank receipt ID from Payouts. Exact amount and time, up to six candidates."),
+    if (has("ANALYST")) panel.append(node("p", "Use the declaration or bank receipt ID from Settlements. Exact amount and time, up to six candidates."),
       draft([payout, ["anchor", "Anchor receipt ID", {max: 36}], policy], "Generate recommendation",
         async (values, recommendationId, signal) => {
           const view = await api(root(values.payout) + "recommendations", {signal, data: {
@@ -549,13 +564,14 @@ function allocations() {
 }
 
 const pages = {
+  Help: [[], () => guide(body, available(), openPage)],
   Overview: [[], async signal => {
     const health = await fetch("/actuator/health", {credentials: "omit", signal}).then(response => response.json());
     if (!signal.aborted) body.append(node("p", "API status " + health.status));
     if (has("AUDITOR")) await report(body, "", signal);
   }],
-  Payments: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payment", "payments")],
-  Payouts: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payout", "payouts")],
+  Transactions: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payment", "payments")],
+  Settlements: [["AUDITOR", "ANALYST", "REVIEWER"], () => projections("Payout", "payouts")],
   Allocations: [["AUDITOR", "ANALYST", "REVIEWER"], allocations],
   Investigations: [["AUDITOR", "ANALYST", "REVIEWER"], () => {
     const result = node("div");
@@ -836,36 +852,44 @@ async function report(parent, cutoff, signal) {
   else parent.replaceChildren(result);
 }
 
-function openPage(name) {
+function available() {
+  return Object.keys(pages).filter(name => !pages[name][0].length || has(...pages[name][0]));
+}
+
+function openPage(name, options = {}) {
   controller?.abort();
   controller = new AbortController();
   body.replaceChildren();
-  for (const button of navigation.children) {
-    if (button.textContent === name) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  }
-  const heading = byId("heading");
-  heading.textContent = name;
-  heading.focus();
-  return perform(signal => pages[name][1](signal));
+  layout.current(name);
+  return perform(signal => pages[name][1](signal, options));
 }
 
 async function showSession(identity) {
   Object.assign(session, identity);
-  byId("identity").textContent = identity.username + " · " + identity.tenant;
   byId("login").hidden = true;
-  byId("sign-out").hidden = false;
   byId("view").hidden = false;
-  navigation.hidden = false;
-  for (const [name, [roles]] of Object.entries(pages)) {
-    if (!roles.length || has(...roles)) navigation.append(action(name, () => openPage(name)));
-  }
+  layout.signedIn(session, available());
   await openPage(has("INGESTOR") ? "Intake" : "Overview");
+}
+
+function clearSession(message, error = false) {
+  controller?.abort();
+  session = undefined;
+  layout.clear();
+  byId("view").hidden = true;
+  byId("view").removeAttribute("data-route");
+  byId("view").removeAttribute("aria-busy");
+  body.replaceChildren();
+  byId("login").hidden = false;
+  byId("sign-in").reset();
+  (byId("sign-in").hidden ? byId("oidc-sign-in") : byId("sign-in").elements.username).focus();
+  say(message, error);
 }
 
 byId("sign-in").onsubmit = async event => {
   event.preventDefault();
   const element = event.currentTarget;
+  if (element.querySelector("button").disabled) return;
   const {username, password} = Object.fromEntries(new FormData(element));
   element.reset();
   const button = element.querySelector("button");
@@ -875,52 +899,64 @@ byId("sign-in").onsubmit = async event => {
   if (!session?.roles) session = undefined;
 };
 
-byId("sign-out").onclick = async () => {
-  if (session.oidc) {
-    try {
+byId("sign-out").onclick = async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    if (session.oidc) {
       const response = await fetch("/api/v1/console/logout", {method: "POST", redirect: "error",
-        headers: {"X-CSRF-TOKEN": session.csrfToken}, credentials: "same-origin", cache: "no-store"});
+        headers: {...requestHeaders, "X-CSRF-TOKEN": session.csrfToken}, credentials: "same-origin", cache: "no-store"});
       if (!response.ok) throw new Error("Sign-out failed.");
-      if (response.status === 200) {
-        window.location.assign(await response.text());
-        return;
-      }
-    } catch (error) {
-      say(error.message, true);
-      return;
-    }
+      const destination = response.status === 200 ? await response.text() : null;
+      clearSession("Signed out.");
+      if (destination) window.location.assign(destination);
+    } else clearSession("Signed out.");
+  } catch {
+    clearSession("Sign-out could not be confirmed. Close this browser and contact your operator.", true);
+  } finally {
+    button.disabled = false;
   }
-  controller.abort();
-  session = undefined;
-  navigation.replaceChildren();
-  navigation.hidden = true;
-  body.replaceChildren();
-  byId("identity").textContent = "";
-  byId("view").hidden = true;
-  byId("sign-out").hidden = true;
-  byId("login").hidden = false;
-  (byId("sign-in").hidden ? byId("oidc-sign-in") : byId("sign-in").elements.username).focus();
-  say("Signed out.");
 };
 
 async function restoreOperatorSession() {
+  const basic = byId("sign-in"), oidc = byId("oidc-sign-in"), retry = byId("retry-sign-in");
+  const note = byId("entry-note");
+  basic.hidden = oidc.hidden = retry.hidden = true;
+  say("");
+  note.textContent = "Checking the sign-in method…";
   try {
-    const mode = await fetch("/api/v1/console/login-mode", {credentials: "omit", cache: "no-store"});
-    if (!mode.ok || (await mode.json()).mode !== "oidc") return;
-    byId("sign-in").hidden = true;
-    byId("oidc-sign-in").hidden = false;
+    const response = await fetch("/api/v1/console/login-mode", {credentials:"omit", cache:"no-store", headers:requestHeaders});
+    if (!response.ok) throw new Error();
+    const {mode} = await response.json();
+    if (mode === "basic") {
+      basic.hidden = false;
+      note.textContent = "Enter your assigned credentials to access Verity.";
+      return;
+    }
+    if (mode !== "oidc") throw new Error();
+    note.textContent = "Continue securely with your organisation’s identity provider.";
     if (new URLSearchParams(location.search).get("oidc") === "denied") {
+      oidc.hidden = false;
       say("This identity has no active VERITY access.", true);
       return;
     }
-    const response = await fetch("/api/v1/console/identity", {credentials: "same-origin", cache: "no-store",
-      redirect: "manual"});
-    if (!response.ok) return;
-    session = {oidc: true};
-    await showSession(exactJson(await response.text()));
+    const identity = await fetch("/api/v1/console/identity", {credentials:"same-origin", cache:"no-store",
+      headers:requestHeaders, redirect:"manual"});
+    if (!identity.ok && ![401,403].includes(identity.status)) throw new Error();
+    oidc.hidden = false;
+    if (!identity.ok) return;
+    session = {oidc:true};
+    await showSession(exactJson(await identity.text()));
   } catch {
+    session = undefined;
+    oidc.hidden = true;
+    retry.hidden = false;
+    note.textContent = "Check the connection and service status, then retry.";
     say("Unable to load the console sign-in state.", true);
   }
 }
 
+// Keep a restored browser history entry from redisplaying an old session.
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
+byId("retry-sign-in").onclick = restoreOperatorSession;
 restoreOperatorSession();
