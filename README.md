@@ -1,44 +1,57 @@
-# VERITY | Financial integrity and reconciliation
+# VERITY · Financial integrity and reconciliation
 
-Follow a synthetic payment from a merchant order to its processor capture, bank settlement and double-entry journal. VERITY records disagreements, shows the evidence behind each decision and separates the person proposing a correction from the reviewer authorizing it.
+A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is ₹20 missing, or was there a fee? VERITY follows the order, capture, fee and settlement back to their source receipts. When the records disagree, an investigator can show the evidence and a second operator can review the decision.
 
-[Five-minute demo](docs/DEMO.md) · [Run the console](docs/design/enterprise-console.md) · [API](specs/openapi.json) · [Release evidence](docs/RELEASE-CANDIDATE.md) · [Reproduce the experiments](docs/RESEARCH.md)
+[Run the console](docs/PERSISTENT-DEPLOYMENT.md) · [Try the guided case](docs/DEMO.md) · [Watch the 42-second tour](docs/product/walkthrough.webm) · [Inspect the evidence](docs/product/verification.md) · [Review the release](docs/RESIDUAL-WORK.md)
 
-## Persistent local deployment
+![VERITY auditor overview with posted INR balances, daily captures and bank receipts, reconciliation counts and recent settlements](docs/product/screens/overview-1440.png)
 
-Use the [operator guide](docs/PERSISTENT-DEPLOYMENT.md) to install a named Windows and Fedora WSL site, open the console and Grafana, and stop or resume it. It runs two APIs, a worker, production-mode Keycloak and two separate PostgreSQL clusters. The site retains synthetic financial data, identities and monitoring history on the same host. A checkout contains neither private site material nor production trust.
-
-The [persistent-site verification](docs/evidence/persistent-site.md) covers the signed application, real Firefox sessions, service recreation, paired recovery, credential rotation and compatible rollback. The [owner's earlier hosted run](docs/evidence/owner-9535cbb.md) covers the published checkpoint only. The persistent deployment is local. [Release approval and supplier evidence](docs/RESIDUAL-WORK.md) remain open.
-
-## Local Enterprise qualification
-
-From the repository root run `python -m verify.financial_reproduction` with Python 3.12 or newer. This [offline check](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) explains a ₹1.50 open receivable by reproducing 49 journal entries and comparing all 20 payment projections with a recorded PostgreSQL run.
-
-**The [application](docs/RELEASE-CANDIDATE.md) passed 158 tests in its original qualification. The expanded local suite passed 177, including the deployment checks. Full V29 acceptance remains open.** Try the [14-event walkthrough](docs/DEMO.md#walkthrough-setup) to see a matched payment, a split settlement, an ambiguous recommendation and a shortfall. The example uses synthetic INR on one host.
-
-| Question | Evidence |
-|---|---|
-| Can an operator trust the amount and export on screen? | [Edge and PostgreSQL](docs/evidence/fa79a57-financial.json) showed a one-paise difference beyond JavaScript's safe integer range, took both review queues from 26 to 25, and withheld a CSV whose totals differed from the preview. |
-| Does committed work survive interruption? | [Financial fixtures](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) covered 7 unit and 24 integration tests on fa79a57. The full candidate run passed 12 unit and 45 integration tests. The independent oracle matched 49 journals for 73 receipts, 20 payments and four payouts. |
-| Can we roll back a populated application? | [Restore exercise](docs/EXTERNAL-REPRODUCTION.md#restore-and-roll-back-the-walkthrough) compared 44 tables, then posted through both application versions without changing earlier journals. |
-| Where are the limits? | [Open assessments](docs/RESIDUAL-WORK.md) include vendor dependency updates, independent reproduction and off-host recovery. [Historical capacity](#verified-workloads) belongs to its own builds. |
-
-Explore the [63-operation HTTP matrix](docs/API-COVERAGE.md), [storage outage case study](docs/RESEARCH.md#active-storage-outage) and [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing).
+*Captured from the signed local application `a963029` with synthetic INR data. The account balances include several batches. The tour shows the preceding build `c89f720` before the final dialog keyboard correction.*
 
 ## What to try
 
-| Workflow | What to check |
+| Operator question | Follow the evidence |
 |---|---|
-| [Investigate a discrepancy](docs/design/enterprise-console.md) | Trace receipts, compare source and recorded times, add evidence and request independent review. |
-| [Allocate a split payout](docs/DEMO.md#allocate-a-split-payment-and-release-ownership) | Match 40 + 60 against 100, inspect ambiguity, approve a unique allocation and release it without moving money. |
-| [Correct a shortfall](docs/DEMO.md#reverse-a-synthetic-shortfall) | Compare ledger exports before and after a linked compensating journal. |
-| [Recover from a failure](docs/OPERATIONS-RUNBOOK.md) | Check accepted receipts and postings after worker loss, database restart or same-host recovery. |
+| Did the processor capture the full order? | Filter [Transactions](docs/product/screens/transactions-1440.png) for `TXN-80405`. Inspect the ₹250 difference, then follow a capture to the [ledger](docs/product/screens/journal-evidence-1440.png). A balanced journal alone cannot prove an order was fulfilled. |
+| Can two bank credits pay one settlement? | [Inspect STL-7407](docs/product/screens/split-settlement-1440.png). Both credits have supporting evidence. Compare it with [two ambiguous payouts](docs/product/screens/reconciliation-1440.png) where no observed amount can safely be selected. |
+| What can an investigator change? | Open a [shortfall](docs/product/screens/investigation-detail-1440.png), review the history and distinguish a classification from a posting. An approved correction requires its own evidence. A reversal retains the original journal. |
+| Can a reviewer reproduce the decision? | Set a cutoff in [Reports](docs/product/screens/reports-1440.png), export the CSV and compare its fingerprint. Inspect the receipt and operator histories. |
+
+[All 12 workspaces and their access rules](docs/product/ROUTES.md) · [Screens from phone to desktop](docs/product/DESIGN.md) · [API contracts](specs/openapi.json) · [Developer and reviewer guide](docs/EXTERNAL-REPRODUCTION.md)
+
+## Persistent local deployment
+
+The [operator guide](docs/PERSISTENT-DEPLOYMENT.md) covers a named Windows and Fedora WSL installation, including verified images, browser trust, MFA, signed synthetic intake, monitoring, shutdown and restart. Two APIs share sessions. A worker reconciles accepted records. Production-mode Keycloak and the financial engine use separate PostgreSQL clusters. The checkout does not contain private site material or trusted production signing credentials.
+
+To inspect the supplied evidence without starting services, use Python 3.12 or newer in the repository root.
+
+```powershell
+python -B verify/product/check_evidence.py
+python -B -m verify.api_matrix
+python -B -m verify.financial_reproduction
+```
+
+Expect 56 matching gallery images and 63 mapped operations. The third command independently recomputes an [earlier recorded run](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) with 20 payments, 49 journals and a ₹1.50 receivable. It requires no live banking connection.
+
+## Local Enterprise qualification
+
+| Evidence | Observed result | Limit |
+|---|---|---|
+| [Application and regression](docs/product/verification.md) | 189 tests passed in the integrated regression at `8cdbef8`. A later supplier check brought Python to 117. Six bounded models passed and six deliberate faults were detected. | The previous deployment baseline had 177 tests. No counts combine multiple runs. |
+| [Signed synthetic batch](docs/product/evidence/a963029-site.json) | 186 events plus 186 verified replays. The independent comparison checked 109 journals and 218 lines. | One fixture, 36 payments and 36 payouts. |
+| [Browser interaction](docs/product/DESIGN.md) | 13 workflows, 149 layout observations at eight widths and 83 axe checks with no reported violations. | Accessibility and usability need human review. |
+| [Continuity](docs/product/verification.md) | The same cutoff survived peer interruption and restart. A separate signed upgrade, rollback and return preserved historical results. | Single host. [Four earlier paired restore drills](docs/evidence/persistent-site.md) used the prior image pair. |
+| [Measured performance](docs/product/performance.md) | 144 ms warm p95 largest contentful paint, 0.052 maximum layout shift, slowest measured action p95 63.5 ms. | Local lab with a small tenant. [Historical capacity](#verified-workloads) belongs to its own builds. |
+
+**Release status.** Local product evidence is available. Unconditional V29 acceptance and production deployment remain withheld. [Supplier findings, review and authorization](docs/RESIDUAL-WORK.md) remain open. [Prior hosted evidence](docs/evidence/owner-9535cbb.md) concerns an earlier publication.
+
+Explore the [63-operation HTTP matrix](docs/API-COVERAGE.md), [storage outage case study](docs/RESEARCH.md#active-storage-outage) and [tenant timing experiment](docs/RESEARCH.md#prerequisite-timing).
 
 ## How it works
 
 Java 21 and Spring Boot serve the console and API. PostgreSQL stores source evidence, worker claims, decisions, governance history and journals. Workers reconcile asynchronously. A Python reference implementation checks the financial outcome independently of the Java processor. [Security boundaries](docs/design/security-and-boundaries.md) · [Engineering decisions](docs/adr/) · [Quality scorecard](docs/QUALITY-SCORECARD.md)
 
-**Scope** - Synthetic data only. Authoritative posting is INR-only. [FX valuation exercises](docs/adr/0014-cross-currency-review.md) are offline. Local verification covers specific failure models. Independent security assessment, off-host recovery, hosted Enterprise approval and production operation remain unverified.
+**Scope** is limited to synthetic data. Authoritative posting is INR-only. [FX valuation exercises](docs/adr/0014-cross-currency-review.md) are offline. Local verification covers specific failure models. Independent security assessment, off-host recovery, hosted Enterprise approval and production operation remain unverified.
 
 ### Architecture at a glance
 
@@ -54,23 +67,25 @@ flowchart LR
     A --> M[Prometheus and Grafana]
 ```
 
-The API commits a receipt and work item together. Workers claim work and post financial effects transactionally. Reviewers approve decisions against pinned evidence. Ownership changes leave journals untouched. Corrections use separate linked entries.
+See the [architecture and workflow diagrams](docs/design/enterprise-console.md) for runtime and trust boundaries. The API commits a receipt and work item together. Workers claim work and post financial effects transactionally. Reviewers approve decisions against pinned evidence. Ownership changes leave journals untouched. Corrections use separate linked entries.
 
 For current behavior see [source contracts](docs/design/contracts.md), [operator identity](docs/design/enterprise-oidc.md), [matching](docs/design/recommendations.md), [reporting](docs/design/integrity-reporting.md) and [staging](docs/design/enterprise-staging.md). The original ReconCore proposal in ARCHITECTURE.md is historical.
 
 ## Local verification on Windows
 
-Use PowerShell 7, Java 21, Python 3.12 or newer and Docker Compose in Fedora WSL. The [scoped financial regression](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) runs from a fresh archive to preserve earlier Maven reports. It checks populated migrations, competing workers, interrupted reconciliation, exact financial results and restart. The [business browser run](docs/EXTERNAL-REPRODUCTION.md#business-browser-and-monitoring) adds Edge, Node.js and the provisioned dashboard.
+Use PowerShell 7, Java 21, Python 3.12 or newer and Docker Compose in Fedora WSL. The [scoped financial regression](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) runs from a fresh archive to preserve earlier Maven reports. It checks populated migrations, competing workers, interrupted reconciliation, exact financial results and restart. For current Edge, Node.js and dashboard verification use the [recorded commercial commands](docs/product/evidence/a963029-regression.json). The [earlier browser run](docs/EXTERNAL-REPRODUCTION.md#business-browser-and-monitoring) remains reproducible separately.
 
 The existing full local integration entry point is `pwsh -NoProfile -File scripts/verify-local.ps1 -Distro FedoraLinux-42 -DbPort 55432 -Durability`. Use it only for a full regression in a separate checkout. A direct Maven invocation without the integration database URL can report skipped tests. Always read the counts and native exit code.
 
 ## Local Compose demo
 
+For the new workspaces, prefer the [persistent walkthrough](docs/DEMO.md#persistent-walkthrough). The following is the older `3630245` compatibility demo.
+
 Open [Walkthrough setup](docs/DEMO.md#walkthrough-setup) in Fedora WSL. The commands select one committed app image for migration, API and worker, start a fresh loopback project and post the three source formats. Open the printed console URL and follow [the five-minute tour](docs/DEMO.md#five-minute-walkthrough). Finish with [stop and resume](docs/DEMO.md#stop-and-resume-the-same-demo) to compare receipt IDs on the same volume.
 
 ## Enterprise operations console
 
-The opt-in Enterprise console uses the existing API for investigations, manual allocation and release, independently approved shortfall reversals, reporting and administration. Start a disposable browser-to-PostgreSQL verification with the [console runbook](docs/design/enterprise-console.md). [Enterprise requirements](docs/ENTERPRISE_PRD.md) and [traceability](docs/ENTERPRISE-TRACEABILITY.md) show the current scope.
+The Enterprise console uses the existing API for investigations, manual allocation and release, independently approved shortfall reversals, reporting and administration. Start a disposable browser-to-PostgreSQL verification with the [console runbook](docs/design/enterprise-console.md). [Enterprise requirements](docs/ENTERPRISE_PRD.md) and [traceability](docs/ENTERPRISE-TRACEABILITY.md) show the current scope.
 
 The demo verifies a 100,000 paise capture, a 2,000 paise fee, a 98,000 paise settlement, and a replay that returns the original receipt. See [STATUS](docs/STATUS.md) for the verified scope. The [master specification](docs/MASTER_PRD.md) governs VERITY. The historical ReconCore design remains in [docs/architecture](docs/architecture).
 

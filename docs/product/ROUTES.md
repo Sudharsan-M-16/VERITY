@@ -27,7 +27,7 @@ The four INR balances come from a single tenant snapshot. Effective and posting 
 
 The 7, 14 or 30 day bars show gross sales credits and gross bank debits by effective UTC day at the same cutoff. The last day can be partial. Reversals are excluded. Captures and settlements can fall on different dates. Changing the window checks the snapshot fingerprint. The table supplies exact amounts.
 
-The ring counts latest payout decisions at the cutoff. Matched and pending have their own segments. All other recorded outcomes count as exceptions, including discrepant evidence that a human has since resolved. A resolved case does not rewrite the matching result. The separate recent list shows five live decisions and can advance beyond that cutoff. Refresh a live list after changes. It uses a cursor and does not freeze history across clicks.
+The ring counts latest payout decisions at the cutoff. Matched and pending have their own segments. All other recorded outcomes count as exceptions, including discrepant evidence that a human has since resolved. The match share rounds down to tenths of a percent so a remaining exception can never round up to 100%. For example, 28 of 39 displays as 71.7%. A resolved case does not rewrite the matching result. The separate recent list shows five live decisions and can advance beyond that cutoff. Refresh a live list after changes. It uses a cursor and does not freeze history across clicks.
 
 ## Original route inventory and observed gaps
 

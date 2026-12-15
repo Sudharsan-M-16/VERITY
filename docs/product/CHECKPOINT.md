@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Phase 9. Reconcile the operator guide, README, architecture and review worksheets with the commercial build. Then reproduce the committed checkout in a fresh clone.
+Phase 9. Extend the existing developer, assessment and owner guides. Verify the isolated committed tree and reconcile all 46 frozen rows.
 
 ## Completed acceptance IDs
+
+J1. The [readme](../../README.md), [demonstration](../DEMO.md), [deployment](../PERSISTENT-DEPLOYMENT.md), [trust](../operator-signing.md) and [recovery](../site-backup.md) guides now distinguish the retained commercial site from the previous pair. Proof ledger and offline verifier `b31c726347910050eba086d8dbc423d64fdd403f`.
 
 A2, B1–B12, C2, D2, E1–E2 and F1–F2. See [route evidence](ROUTES.md), [measurements](performance.md) and [verification ledger](verification.md) on application `a963029569ceab2876c5d3e03f8fcd8d977dca9e`, browser `252e9f4b525129daa13114ffc1dbc94a3df9c3be` and regression `8cdbef8f0879e473892d05ec41bd96e1a2a9837b`. D1 and H3 preserve the protected behavior and evidence. G2 remains upstream at `95f0fac6ddda53e9bed6803580954a3f30be4395`.
 
@@ -26,9 +28,11 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-I6, J1–J2, K1, L1 and Z1. Supplier G2 and external X1–X4 remain open.
+I6, J2, K1, L1 and Z1. Preserve G2 and X1–X4 separately.
 
 ## Last verification commands and their literal results
+
+- At `b31c726347910050eba086d8dbc423d64fdd403f`, `python -B verify/product/check_evidence.py` passed and `python -B -m verify.api_matrix` printed `Matched 63 HTTP operations`. A stream truncated by PowerShell Select-Object returned 1. Capturing the full `python -B -m verify.financial_reproduction` result returned exit 0 and digest `869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108` on the older archived fixture. Six edited guides had no missing relative files.
 
 - `python -B verify/product/check_evidence.py` returned `10 console files, 219 components, 56 screenshots, tour, tool lock and report identities agree`. Six in-memory substitutions of calculated hashes failed the comparison as expected. No evidence was altered.
 
@@ -74,4 +78,4 @@ No running qualification services. Larch 58940–58943 and block 120, Maple 5892
 
 ## Exact recovery instructions for a fresh agent
 
-Use this isolated codex/commercial-product worktree. Run `git status -sb`, `git log -3 --oneline` and `python -B verify/product/check_evidence.py`. Check [verification](verification.md) before repeating a lab. Continue with [persistent deployment](../PERSISTENT-DEPLOYMENT.md) and [demo](../DEMO.md). Preserve both stopped qualification sites. Keep publication withheld.
+From this isolated codex/commercial-product worktree run `git status -sb`, `git rev-parse HEAD` and `python -B verify/product/check_evidence.py`. Read the [verification record](verification.md) before starting any environment. Finish [developer guide](../design/enterprise-console.md), [external review](../EXTERNAL-REPRODUCTION.md) and [learning](../LEARNING.md). Preserve both stopped sites and the publication hold.
