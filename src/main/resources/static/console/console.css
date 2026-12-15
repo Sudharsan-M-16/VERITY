@@ -183,7 +183,10 @@ table{border-collapse:collapse;width:100%;text-align:left;font-size:var(--label)
 th,td{padding:13px 17px;vertical-align:middle}
 th{background:#f6f8fb;white-space:nowrap;font-size:12px;font-weight:570;color:#44556b}
 td{border-top:1px solid #e7ebf1;max-width:380px;min-width:68px;overflow-wrap:anywhere}
-td:has(.money),td:has(time),td:has(.badge){white-space:nowrap}
+td:has(.money),td:has(time),td:has(.badge),td.compact-value{white-space:nowrap}
+td:has(button:not(.link)){min-width:130px}
+td:has(button:not(.link)) button{overflow-wrap:normal}
+form button{overflow-wrap:normal}
 time{font-variant-numeric:tabular-nums;font-size:12px;color:#4f6075}
 td.numeric,th.numeric{text-align:right;font-variant-numeric:tabular-nums}
 tbody tr:hover,tbody tr:focus-within{background:#f6fafd}
@@ -409,9 +412,12 @@ td button.uuid{font-size:12px;font-family:ui-monospace,monospace}
   .amount-summary>div{display:flex;align-items:center;flex-direction:row;justify-content:space-between;gap:10px}
   .amount-summary .money{font-size:17px}
   .segments button{padding-inline:8px}
-  .filters label{flex-basis:138px}
-  .filters label:first-child{flex-basis:100%}
-  .filters button.primary,.cutoff button.primary{flex:1}
+  .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+  .filters label:first-child{grid-column:1/-1}
+  .filters button{min-height:40px;padding:7px 4px}
+  .lookup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+  .lookup button{padding-inline:9px}
+  .cutoff button.primary{flex:1 1 max-content}
   .task .link{min-height:36px}
 }
 
@@ -460,11 +466,13 @@ dd>.money{white-space:normal;overflow-wrap:anywhere}
   .bar-values>.actions .icon-only{padding:0;width:24px}
   .ring{width:130px}
   .mix{min-height:0}
-  .filters label{flex-basis:150px}
-  .filters label:has(input[type=date]){flex-basis:158px}
-  .filters select,.filters input[type=date]{font-size:14px;padding-inline:8px}
+  .filters select,.filters input[type=date]{font-size:14px;padding-inline:5px}
+  .filters select{width:100%}
+  .filters label:has(select[name=status]){grid-column:1/-1}
+  .filters label:has(select[name=sort]){grid-column:1/-1}
 }
 @media (max-width:375px){
+  .filters label:has(input[type=date]){grid-column:1/-1}
   .bar-values{grid-template-columns:1fr 1fr}
   .bar-values .actions{grid-column:span 2;grid-row:auto}
   .bar-values .legend{justify-content:end}

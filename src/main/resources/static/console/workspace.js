@@ -1,4 +1,4 @@
-import {node, group, button, callout, icon, facts, badge, moment} from "./ui.js";
+import {byId, node, group, button, callout, icon, facts, badge, moment} from "./ui.js";
 
 const tasks = [
   ["Transactions", "swap", "Follow a payment",

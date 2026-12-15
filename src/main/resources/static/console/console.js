@@ -1,4 +1,4 @@
-import {byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts} from "./ui.js";
+import {UserMessage, byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts} from "./ui.js";
 import {shell} from "./shell.js";
 import {insights} from "./insights.js";
 import {records, reasoning, disclosure} from "./records.js";
@@ -36,6 +36,9 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey, onHead
     method: data === undefined && raw === undefined ? "GET" : "POST",
     headers,
     body: raw ?? JSON.stringify(data)
+  }).catch(error => {
+    if (signal?.aborted) throw error;
+    throw new UserMessage("Connection failed. Check the service, then try again.");
   });
   if (!response.ok) {
     if ((response.status === 401 || response.status === 403) && session?.roles && !signal?.aborted) {
@@ -48,35 +51,35 @@ async function api(path, {data, raw, csv = false, signal, idempotencyKey, onHead
       409: "Evidence or workflow state changed. Reload before trying again.",
       422: "The request is outside the supported range. Check the values or narrow the scope.",
       503: "The service is unavailable. Try again after recovery."}[response.status];
-    throw new Error(message ?? `Request failed (HTTP ${response.status}).`);
+    throw new UserMessage(message ?? `Request failed (HTTP ${response.status}).`);
   }
   onHeaders?.(response.headers);
   if (response.status === 204) return null;
   return csv ? response.blob() : exactJson(await response.text());
 }
 
-async function perform(operation, button) {
+async function perform(operation, trigger) {
   const signal = controller.signal;
   const ticket = Symbol();
   currentOperation = ticket;
   byId("view").setAttribute("aria-busy","true");
-  if (button) button.disabled = true;
+  if (trigger) trigger.disabled = true;
   say("Loading…");
   try {
     await operation(signal);
     if (ticket === currentOperation && !signal.aborted && notice.textContent === "Loading…") say("");
   } catch (error) {
     if (!signal.aborted && ticket === currentOperation && error.name !== "AbortError") {
-      say(error instanceof TypeError ? "Connection failed. Check the service, then try again." :
+      say(error instanceof UserMessage ? error.message :
         error instanceof SyntaxError ? "The response was unreadable. Refresh the view or contact operations." :
-          error.message, true);
+          "Could not complete this action. Reopen the workspace and check the recorded outcome.", true);
       if (session?.roles && !body.childElementCount) {
         body.append(button("Reload workspace", () => openPage(byId("heading").textContent), "refresh"));
       }
     }
   } finally {
     if (ticket === currentOperation) byId("view").setAttribute("aria-busy","false");
-    if (button) button.disabled = false;
+    if (trigger) trigger.disabled = false;
   }
 }
 
@@ -160,6 +163,8 @@ function table(title, columns, rows, parent = body) {
       cell.append(value instanceof Node ? value : String(value ?? "—"));
       if (!right[i] && !cell.querySelector("time,.badge") && cell.textContent.length>20)
         cell.classList.add("long-value");
+      if (typeof value==="string" && value.length<=20 && !value.includes(" "))
+        cell.classList.add("compact-value");
       tr.append(cell);
     });
     content.append(tr);
@@ -312,7 +317,7 @@ async function investigation(caseId, signal) {
         const response = await api(route + "?" + params({limit: 26, after: cursor}), {signal: next});
         if (next.aborted || !more.isConnected) return;
         if (!response.history.length || response.history[0].version !== page[25].version) {
-          throw new Error("History changed. Reopen this investigation.");
+          throw new UserMessage("History changed. Reopen this investigation.");
         }
         displayHistory(response.history, more);
       });
@@ -370,7 +375,7 @@ async function investigation(caseId, signal) {
       [entry.maker, entry.decisionVersion, entry.evidenceEventId, entry.reason, entry.reviewer, entry.verdict, entry.reviewReason,
         entry.shortfallMinor, entry.adjustmentJournalId,
         !payment && entry.adjustmentJournalId ? action("Shortfall reversal", () => {
-          if (!latest) throw new Error("Load the remaining history before reversing a shortfall.");
+          if (!latest) throw new UserMessage("Load the remaining history before reversing a shortfall.");
           return shortfallPanel(reversal, base, entry, latest.evidenceEventIds ?? []);
         }) :
           reviewAction(entry)]);
@@ -416,7 +421,7 @@ function shortfallPanel(parent, base, adjustment, evidence) {
   parent.replaceChildren(title, node("p", "Original journal " + originalJournalId), panel);
   title.focus();
   function show(entry) {
-    if (entry.draft.originalJournalId !== originalJournalId) throw new Error("Different original journal.");
+    if (entry.draft.originalJournalId !== originalJournalId) throw new UserMessage("Different original journal.");
     panel.replaceChildren();
     const draft = entry.draft;
     const card = summaryCard(panel,entry.reviewer ? "Reversal posted" : "Reversal proposal",[
@@ -441,7 +446,7 @@ function shortfallPanel(parent, base, adjustment, evidence) {
       ["version", "Current payout policy version", {max: 10}],
       ["reason", "Reversal reason", {multiline: true, max: 500}]
     ], "Propose reversal", async ({evidenceId, version, reason}, signal) => {
-      if (!/^[1-9]\d*$/.test(version) || Number(version) > 2147483647) throw new Error("Invalid policy version.");
+      if (!/^[1-9]\d*$/.test(version) || Number(version) > 2147483647) throw new UserMessage("Invalid policy version.");
       const data = {originalJournalId, evidenceId, policyVersion: Number(version), reason};
       const key = JSON.stringify(data);
       if (previous !== key) proposalId = crypto.randomUUID();
@@ -451,7 +456,7 @@ function shortfallPanel(parent, base, adjustment, evidence) {
     }));
   }
   panel.append(form([["id", "Reversal proposal ID", {max: 36}]], "Inspect reversal", async ({id}, signal) => {
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)) throw new Error("Invalid proposal ID.");
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)) throw new UserMessage("Invalid proposal ID.");
     const entry = await api(path + "/" + encoded(id), {signal});
     if (!signal.aborted) show(entry);
   }));
@@ -472,7 +477,7 @@ function reviewProposal(proposals, caseId, entry) {
     ["verdict", "Verdict", {choices: [["APPROVED", "Approve"], ["REJECTED", "Reject"]]}],
     ["reason", "Review reason", {max: 500}]
   ], "Record review", async ({verdict, reason}, signal) => {
-    if (!Number.isSafeInteger(entry.decisionVersion)) throw new Error("The version exceeds the review form's exact range.");
+    if (!Number.isSafeInteger(entry.decisionVersion)) throw new UserMessage("The version exceeds the review form's exact range.");
     await api(proposals + "/" + encoded(entry.proposalId) + "/review",
       {signal, data: {verdict, reason, expectedVersion: entry.decisionVersion}});
     if (!signal.aborted) {
@@ -496,15 +501,15 @@ function allocations(signal,{ref="",id=""}={}) {
     heading.focus();
   }
   function version(value) {
-    if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) throw new Error("Invalid policy version.");
+    if (!/^[1-9]\d*$/.test(value) || Number(value) > 2147483647) throw new UserMessage("Invalid policy version.");
     return Number(value);
   }
   function uuid(value) {
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) throw new Error("Enter a complete receipt or proposal UUID.");
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) throw new UserMessage("Enter a complete receipt or proposal UUID.");
     return value;
   }
   function root(ref) {
-    if (!ref.trim() || ref === "." || ref === "..") throw new Error("Enter a payout reference.");
+    if (!ref.trim() || ref === "." || ref === "..") throw new UserMessage("Enter a payout reference.");
     return "payouts/" + encoded(ref) + "/";
   }
   function draft(fields, label, submit) {
@@ -698,7 +703,7 @@ const pages = {
       if (scope.mode === "RECOMPUTE") {
         scope.ruleVersion = 1;
         scope.policyVersion = Number(values.policyVersion);
-        if (!Number.isSafeInteger(scope.policyVersion) || scope.policyVersion < 1) throw new Error("Specify a policy version.");
+        if (!Number.isSafeInteger(scope.policyVersion) || scope.policyVersion < 1) throw new UserMessage("Specify a policy version.");
       }
       const signature = JSON.stringify(scope);
       if (signature !== prior) key = crypto.randomUUID();
@@ -727,7 +732,7 @@ const pages = {
       const requested = generation;
       const draft = {...values, expectedVersion: Number(values.expectedVersion), maxBankCandidates: Number(values.maxBankCandidates)};
       if (!Number.isSafeInteger(draft.expectedVersion) || !Number.isSafeInteger(draft.maxBankCandidates)) {
-        throw new Error("Provide exact integer values for policy version and candidate limit.");
+        throw new UserMessage("Provide exact integer values for policy version and candidate limit.");
       }
       const preview = await api("reconciliation/payout-policies/preview", {data: draft, signal});
       if (signal.aborted || generation !== requested) return;
@@ -902,7 +907,7 @@ byId("sign-out").onclick = async event => {
     if (session.oidc) {
       const response = await fetch("/api/v1/console/logout", {method: "POST", redirect: "error",
         headers: {...requestHeaders, "X-CSRF-TOKEN": session.csrfToken}, credentials: "same-origin", cache: "no-store"});
-      if (!response.ok) throw new Error("Sign-out failed.");
+      if (!response.ok) throw new UserMessage("Sign-out failed.");
       const destination = response.status === 200 ? await response.text() : null;
       clearSession("Signed out.");
       if (destination) window.location.assign(destination);
@@ -921,14 +926,14 @@ async function restoreOperatorSession() {
   say("Checking the sign-in method…");
   try {
     const response = await fetch("/api/v1/console/login-mode", {credentials:"omit", cache:"no-store", headers:requestHeaders});
-    if (!response.ok) throw new Error();
+    if (!response.ok) throw new UserMessage();
     const {mode} = await response.json();
     if (mode === "basic") {
       basic.hidden = false;
       note.textContent = "Enter your assigned credentials to access Verity.";
       return;
     }
-    if (mode !== "oidc") throw new Error();
+    if (mode !== "oidc") throw new UserMessage();
     note.textContent = "Continue securely with your organisation’s identity provider.";
     if (new URLSearchParams(location.search).get("oidc") === "denied") {
       oidc.hidden = false;
@@ -937,7 +942,7 @@ async function restoreOperatorSession() {
     }
     const identity = await fetch("/api/v1/console/identity", {credentials:"same-origin", cache:"no-store",
       headers:requestHeaders, redirect:"manual"});
-    if (!identity.ok && ![401,403].includes(identity.status)) throw new Error();
+    if (!identity.ok && ![401,403].includes(identity.status)) throw new UserMessage();
     oidc.hidden = false;
     if (!identity.ok) return;
     session = {oidc:true};

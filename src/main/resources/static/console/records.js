@@ -1,4 +1,4 @@
-import {node, group, button, amount, badge, human, callout, facts, moment} from "./ui.js";
+import {UserMessage, node, group, button, amount, badge, human, callout, facts, moment} from "./ui.js";
 
 const states = ["MATCHED","PENDING","AMOUNT_MISMATCH","AMBIGUOUS","INVALID_LIFECYCLE","ECONOMIC_CONFLICT"];
 const reasons = {
@@ -98,11 +98,11 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
       else filters.elements.prefix.focus();
     }
     async function show(ref,signal,id) {
-      if (!ref || ref === "." || ref === "..") throw new Error("Enter an exact " + label.toLowerCase() + " reference.");
+      if (!ref || ref === "." || ref === "..") throw new UserMessage("Enter an exact " + label.toLowerCase() + " reference.");
       returnTo = document.activeElement;
       return detail.show(kind + "/" + encodeURIComponent(ref),signal,data=>evidence(evidencePanel,kind,ref,data,close,id));
     }
-    const lookup = form([["ref","Reference",{max:150,initial:options.ref || "",placeholder:"Exact " + label.toLowerCase() + " reference"}]],
+    const lookup = form([["ref","Reference",{max:150,initial:options.ref || "",placeholder:"Exact reference"}]],
       "Find " + label.toLowerCase(),({ref},signal)=>show(ref.trim(),signal));
     lookup.className = "lookup";
     const choices = [...states,...(pay ? ["STATUS_MISMATCH","MISSING_PROCESSOR","MISSING_MERCHANT"] : ["MISSING_BANK"])];
@@ -114,7 +114,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
     ],"Filter " + kind,async query=>{
       if (query.from && query.to && query.from >= query.to) {
         filters.elements.to.focus();
-        throw new Error("Choose an end date after the start. The end day is excluded.");
+        throw new UserMessage("Choose an end date after the start. The end day is excluded.");
       }
       await load(query);
     });
@@ -211,7 +211,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
     const filter = form([["by","Find by",{choices:[["journalId","Journal ID"],["eventId","Receipt ID"],["reverses","Reverses journal"]],
       initial:Object.keys(query)[0] || "journalId"}],["value","Identifier",{max:36,initial:Object.values(query)[0] || "",placeholder:"Enter the full UUID"}]],
       "Find journal",({by,value})=>{
-        if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value.trim())) throw new Error("Enter a full journal or receipt UUID.");
+        if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value.trim())) throw new UserMessage("Enter a full journal or receipt UUID.");
         return load({[by]:value.trim()});
       });
     filter.append(action("All journals",()=>{

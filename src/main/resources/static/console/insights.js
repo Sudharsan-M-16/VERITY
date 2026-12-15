@@ -1,4 +1,4 @@
-import {byId, node, svg, group, integer, inr, amount, moment, human, icon, button, badge, callout} from "./ui.js";
+import {UserMessage, byId, node, svg, group, integer, inr, amount, moment, human, icon, button, badge, callout} from "./ui.js";
 
 const count = value => integer(value).toLocaleString("en-IN");
 const dayLabel = day => new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",timeZone:"UTC"})
@@ -112,7 +112,7 @@ function bars(rows) {
 export function payoutCounts(rows) {
   const counts = [0n,0n,0n];
   for (const row of rows) {
-    if (row.currency !== "INR") throw new Error("Only INR payout decisions can be shown.");
+    if (row.currency !== "INR") throw new UserMessage("Only INR payout decisions can be shown.");
     counts[row.status === "MATCHED" ? 0 : row.status === "PENDING" ? 2 : 1] += integer(row.payouts);
   }
   return counts;
@@ -320,7 +320,7 @@ export function insights({body,api,params,has,openPage,table,action,form,say}) {
         const hex = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
         if (request.aborted || ticket !== generation || !result.isConnected) return;
         if (hex !== data.csvSha256)
-          throw new Error("The report changed before export. Refresh the report and review the totals before downloading.");
+          throw new UserMessage("The report changed before export. Refresh the report and review the totals before downloading.");
         const link = node("a");
         link.href = URL.createObjectURL(blob);
         link.download = "verity-integrity.csv";

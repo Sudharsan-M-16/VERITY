@@ -1,4 +1,6 @@
 // Pure formatters and small DOM primitives. Record values are text, never HTML.
+// Only product-authored messages are suitable for operator feedback.
+export class UserMessage extends Error {}
 export const byId = id => document.getElementById(id);
 export function node(tag, value, className) {
   const element = document.createElement(tag);
@@ -71,18 +73,18 @@ export function exactJson(text) {
     if (context && /^-?\d+$/.test(context.source)) {
       return key.endsWith("Minor") || !Number.isSafeInteger(value) ? context.source : value;
     }
-    if (!Number.isSafeInteger(value)) throw new Error("The browser could not read an exact integer.");
+    if (!Number.isSafeInteger(value)) throw new UserMessage("The browser could not read an exact integer.");
     return key.endsWith("Minor") ? String(value) : value;
   });
 }
 export function integer(value) {
   if ((typeof value === "number" && !Number.isSafeInteger(value)) || !/^-?\d+$/.test(String(value)))
-    throw new Error("An exact integer is required.");
+    throw new UserMessage("An exact integer is required.");
   return BigInt(value);
 }
 export function inr(minor, currency = "INR") {
   if (minor == null) return "Unknown";
-  if (currency !== "INR") throw new Error("Only INR amounts can be displayed.");
+  if (currency !== "INR") throw new UserMessage("Only INR amounts can be displayed.");
   const amount = integer(minor);
   const value = amount < 0n ? -amount : amount;
   return (amount < 0n ? "−" : "") + "₹" + (value / 100n).toLocaleString("en-IN") +
