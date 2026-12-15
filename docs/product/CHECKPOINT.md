@@ -2,7 +2,7 @@
 
 ## Current phase and next exact action
 
-The core and supporting surfaces are implemented. Phase 4 verification is in progress. Next measure the published dashboard with the anchored product fixture using the real Maple browser, then complete the keyboard, role and error-state pass before packaging.
+The console candidate is built and signed locally. Phase 7 is in progress. Start Maple on its retained 3630245 deployment with the product rehearsal enrollment, mark its financial and scrape history, then upgrade to 55c8a3f. Compare the original product receipts and measure the same workload before additional decisions. Run the operator journey and Lighthouse, the controlled interruption and the rollback drill.
 
 ## Completed acceptance IDs
 
@@ -10,12 +10,18 @@ P0, P1 at `daa0174023f8fea43979ee098caa12fc2a670443` (matrix only over published
 
 A1–A3, D2, B12 and E1 implemented in part at `4365893a341a84cd14b2e4bf414a073bcb414c8a`. Read contracts at `f876e38413ba57cba4c012e874b8f3441a903a28` and problem response correction at `192f8f2dfae3332989fdd99df757aae04c7bbfb4`. A1–A4, B1–B12 and D2 have candidate implementation in `815e456eb212707ecab80d61df7f824e73c678c0` and `f910a9d655b6b42f7e5b105521d0459ac7130d5a`. I3 and J1 have a repeatable signed fixture at `9ac7b877b9a0365ed4a125ef734eb640bbe666ea`. Final packaged acceptance is pending.
 
+The browser driver at `4e9ee0e64c9925d3039aa2776eea70555942b992` targets application `55c8a3f63889eaf5d41be4cef1e9d76ad74b603d`. It covers focus return and phone filters in addition to the financial paths. H1 has a build and local trust rehearsal. H2 has adjacent targets and separate opt-in rehearsal trust at `7f9eb35919320482ba8b932533858f11ab7ccfa5`. Supporting [inventory](evidence/55c8a3f-assets.json) at `a70a4fcf83b624f1101e8182bb4185de0031736e`.
+
 ## Pending acceptance IDs
 
 A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H1–H2, I1–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
 
 ## Last verification commands and their literal results
 
+- `bash scripts/build-local-release.sh 55c8a3f63889eaf5d41be4cef1e9d76ad74b603d` in the clean 4e9ee0e clone under `.local/product/build-55c8a3f` exited 0. Image `sha256:0844d1e60b282984e9cfb0de653e35f4d4b00252db4e8bab0d2d6be0c806510c`. Archive SHA-256 `b890b92574c7a45c3ec52d7837acdccbd33e74227307cc2472372b9e77b83d84`. The non-required Flyway repository metadata request warned HTTP 401. Packaging from the configured sources finished.
+- `pwsh -NoProfile -File scripts/verify-local-provenance.ps1 -Revision 55c8a3f63889eaf5d41be4cef1e9d76ad74b603d` from that clone exited 0. `PASS release checks: 2 accepted, 6 rejected`, `PASS 219 components including 79 nested jars`. The unrecognized signer and modified file were rejected. `python3 -B verify/product/artifacts.py docs/product/evidence/55c8a3f-bom.json .local/product/tools` compares the same BOM with the JAR, archive and 75 local verification manifests. All 10 console files matched. The two application revisions passed sign and verify with an explicitly enrolled temporary key. Missing and revoked identities failed. See private `.local/product/trust-55c8a3f-*.log`.
+- `python -B -m unittest discover -s verify -p "test_site*.py"` returned `Ran 19 tests`, `OK` for 7f9eb35. The first infrastructure comparison omitted the migrate service from the expected changing image set. The corrected test includes all four application processes.
+- The original 3630245 budget run (`verify/product/performance.cjs` at 7b4b732) failed CLS at 0.14259. Preserve `.local/product/timing-3630245-7b4b732.json`. The Windows development lab found and corrected long-reference overlap, an Operations import, a missing retry button, dialog reentry focus and an off-screen current nav item. `tour-15-keyboard` returned `PASS 86 layouts, 38 axe checks, 5 flows` and `tour-16-transactions` exercised expanded phone filters. Development captures and unsuccessful attempts remain private and do not count as packaged results.
 - `python3 -Bu scripts/site.py verity-maple product-demo` with the original image at `9ac7b877b9a0365ed4a125ef734eb640bbe666ea` exited 0. Private `.local/product/verity-maple-product-demo-1797333163.log` shows `"done": 186`, `"verified_replays": 186`, `"exact_lines": 218`, `"journals": 109`, `"zero_checks": 8`. Through 2026-12-14. Check for identical receipt digest on the signed upgrade.
 - `python -B -m unittest discover -s verify -p 'test_site*.py'` returned `Ran 18 tests`, `OK`. `python -B -m verify.api_matrix` returned `Matched 63 HTTP operations`. `node --test verify/product/*.test.mjs` returned `tests 6`, `pass 6`, `fail 0`, `skipped 0`. Initial lab captures in private `.local/product/verity-design-2aa412fc8/` are exploratory. Validate role labels after rebuild.
 - `$env:MAVEN_ARGS='-o -Dit.test=VerityPostgresIT#consoleWorkspace*'` and `pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -NetworkSubnet 10.111.107.0/24 -DbPort 58932` at `192f8f2` passed 12 unit and 2 selected ITs. See `.local/verity-check-6fc863067e/maven-verify.log`. Earlier run at `f876e38` returned 403 for an invalid sort, expected 400. See `.local/verity-check-415df2b9a7/maven-verify.log`. Registered the new validation exceptions and verified 400.
@@ -27,7 +33,7 @@ A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H1–H2, I1–I6, J1–J2,
 
 ## Running environments
 
-Only Maple is serving, loopback ports 58920–58923, subnet block 101. In PowerShell stop with `.\scripts\site.ps1 verity-maple stop`. The private design lab stopped with its volume intact. Preserve other projects and storage.
+Only Maple may be running. Ports 58920–58923, subnet block 101. Use `.\scripts\site.ps1 verity-maple status` and `.\scripts\site.ps1 verity-maple stop`. The two design lab instances are stopped with their data intact. Preserve other projects and storage.
 
 ## Known defects and open decisions
 
@@ -35,4 +41,4 @@ See [decisions](DECISIONS.md). Source and financial operations remain synthetic 
 
 ## Exact recovery instructions for a fresh agent
 
-From the isolated worktree check `git status -sb`, `git log -3 --oneline`, `Get-FileHash docs/MASTER_PRD.md`, and `.\scripts\site.ps1 verity-maple status`. Use `serve -Rehearsal` only if stopped. Keep the existing site and the private rehearsal directory intact. Do not repeat governance to obtain the same reference data. Browser setup is in [references](REFERENCES.md).
+From the isolated worktree check `git status -sb`, `git log -3 --oneline`, `Get-FileHash docs/MASTER_PRD.md`, and `.\scripts\site.ps1 verity-maple status`. Use `serve -ProductRehearsal` only if stopped. Keep the existing site and the private rehearsal directory intact. Do not repeat governance to obtain the same reference data. Browser setup is in [references](REFERENCES.md).
