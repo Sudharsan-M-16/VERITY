@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Finish operator, reviewer and developer documentation, performance interpretation and the 42-dimension evidence map. Then run the clean local clone regression and tree audit. Do not rebuild or replace a963029 in either signed site. Run any new database test on an unoccupied private subnet.
+Phase 9. Reconcile the operator guide, README, architecture and review worksheets with the commercial build. Then reproduce the committed checkout in a fresh clone.
 
 ## Completed acceptance IDs
+
+A2, B1–B12, C2, D2, E1–E2 and F1–F2. See [route evidence](ROUTES.md), [measurements](performance.md) and [verification ledger](verification.md) on application `a963029569ceab2876c5d3e03f8fcd8d977dca9e`, browser `252e9f4b525129daa13114ffc1dbc94a3df9c3be` and regression `8cdbef8f0879e473892d05ec41bd96e1a2a9837b`. D1 and H3 preserve the protected behavior and evidence. G2 remains upstream at `95f0fac6ddda53e9bed6803580954a3f30be4395`.
 
 G1 recorded in [references](REFERENCES.md) with the local inventory and declared licenses. G2 refreshed at `7d32d9dfae7d472e10393aa095c2019aeed5d068`. [Supplier checks](evidence/a963029-suppliers.json) and [database packages](evidence/a963029-database.json) document the outstanding distribution limits. No supplier image changed.
 
@@ -24,9 +26,11 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-A2, B1–B12 and C2 (route evidence), D2, E1–E2, F1–F2 (interpretation), I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Keep G2 UPSTREAM_BLOCKED and X1–X4 external.
+I6, J1–J2, K1, L1 and Z1. Supplier G2 and external X1–X4 remain open.
 
 ## Last verification commands and their literal results
+
+- `python -B verify/product/check_evidence.py` returned `10 console files, 219 components, 56 screenshots, tour, tool lock and report identities agree`. Six in-memory substitutions of calculated hashes failed the comparison as expected. No evidence was altered.
 
 - `sh verify/debian_candidates.sh` found 142 native rows, no newer signed candidate. At `41e4983871a6cfac7c56b6a9b1fcf5adae2a2935` the comparison exited 1 on CVE-2026-131917. At `7d32d9dfae7d472e10393aa095c2019aeed5d068` the refreshed comparison returned 0 with the same input, 159 open and 2 undetermined. All 150 prior rows matched. `python -B -m unittest discover -s verify -p "test_*.py" -v` reported `Ran 117 tests` and `OK` after the new regression. No runtime edits.
 - At `7d32d9dfae7d472e10393aa095c2019aeed5d068` the PowerShell Larch commands preflight, status, repeat install on 58940 and 120, validate, plan, links, logs and evidence exited 0. `PASS 8 Larch commands`, all nine containers exited. Private `.local/product/larch-commands-20261215-205309.log` SHA-256 `9965536c89f39eaae329051b4bf53cc0e2eab5a809b79357e5c68d29d76c1053`.
@@ -70,4 +74,4 @@ No running qualification services. Larch 58940–58943 and block 120, Maple 5892
 
 ## Exact recovery instructions for a fresh agent
 
-Check `git status -sb`, `git log -3 --oneline` and `Get-FileHash docs/MASTER_PRD.md` in the isolated commercial tree. Use the product evidence and private logs under `.local/product` to finish acceptance documentation. Run the portable suite in a separate fresh local clone. Do not rerun signed reviews, prior paired recovery drills or the large benchmark.
+Use this isolated codex/commercial-product worktree. Run `git status -sb`, `git log -3 --oneline` and `python -B verify/product/check_evidence.py`. Check [verification](verification.md) before repeating a lab. Continue with [persistent deployment](../PERSISTENT-DEPLOYMENT.md) and [demo](../DEMO.md). Preserve both stopped qualification sites. Keep publication withheld.
