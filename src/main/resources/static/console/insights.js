@@ -5,7 +5,7 @@ const dayLabel = day => new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"s
   .format(new Date(day + "T00:00:00Z"));
 const asMoney = value => value == null ? "No postings" : inr(value);
 const dayColors = ["#007e6b","#6573cf"];
-const countColors = ["#008773","#d68a23","#7282a1"];
+const countColors = ["#008773","#bd7717","#7282a1"];
 
 function empty(title, copy) {
   return group("empty",icon("report"),node("h3",title),node("p",copy));
@@ -80,6 +80,7 @@ function bars(rows) {
     const plot = width-start-12;
     spacing = plot/rows.length;
     const barWidth = Math.min(18,spacing*.36);
+    const gap = Math.min(.9,spacing*.1);
     const chart = svg("svg",{viewBox:"0 0 "+width+" 230",class:"bars","aria-hidden":"true"});
     indicator.setAttribute("width",spacing);
     chart.append(indicator);
@@ -93,7 +94,7 @@ function bars(rows) {
       const x = start + (i+.5)*spacing;
       [r.capturedMinor,r.receiptsMinor].forEach((n,j) => {
         const height = scale.height(n);
-        if (height) chart.append(svg("rect",{x:x+(j ? .9 : -barWidth-.9),y:195-height,
+        if (height) chart.append(svg("rect",{x:x+(j ? gap : -barWidth-gap),y:195-height,
           width:barWidth,height,rx:Math.min(2,height/3),fill:dayColors[j]}));
       });
       const every = Math.ceil(rows.length/(small ? (width < 310 ? 3 : 4) : 7));
@@ -134,6 +135,19 @@ function ring(payouts) {
       "stroke-dashoffset":String(-(from*100000n/total)),transform:"rotate(-90 87 87)"}));
     list.append(group("split",legend(["Matched","Exceptions","Pending"][i],i+2),node("strong",count(n))));
   });
+  // Separate adjacent ranges against white. A zero-count segment has no mark.
+  if (values.filter(n=>n>0n).length>1) {
+    let cursor = 0n;
+    for (const n of values) {
+      if (!n) continue;
+      const angle = Number(cursor*100000n/total) * Math.PI/50000;
+      // Avoid obscuring a real, very small slice with a wide divider.
+      if (values.every(x=>!x || x*1000n>=total*5n))
+        circle.append(svg("line",{x1:87+64*Math.sin(angle),y1:87-64*Math.cos(angle),
+          x2:87+82*Math.sin(angle),y2:87-82*Math.cos(angle),stroke:"white","stroke-width":1.5}));
+      cursor += n;
+    }
+  }
   const tenths = values[0]*1000n/total;
   const shown = tenths/10n + (tenths%10n ? "." + tenths%10n : "") + "%";
   label(circle,shown,87,88,27,"middle","#17263b");
@@ -187,7 +201,7 @@ export function insights({body,api,params,has,openPage,table,action,form,say}) {
       table("Gross inflows by UTC day",["Effective date","Captured","Bank receipts"],
         rows.map(r => [r.day,r.capturedMinor == null ? "No posting" : amount(r.capturedMinor,r.currency),
           r.receiptsMinor == null ? "No posting" : amount(r.receiptsMinor,r.currency)]),more);
-      more.append(node("p","INR sales credits and bank debits posted by this cutoff. Reversals are excluded. A capture and its settlement can fall on different days. The final day is partial.","fine-print"));
+      more.append(node("p","Each pair shows captures on the left and bank receipts on the right. INR sales credits and bank debits posted by this cutoff. Reversals are excluded. A capture and its settlement can fall on different days. The final day is partial.","fine-print"));
       date.textContent = dayLabel(rows[0].day) + " – " + dayLabel(rows.at(-1).day) + " · Effective dates, UTC";
       container.replaceChildren(bars(rows),more);
     };

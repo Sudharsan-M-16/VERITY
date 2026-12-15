@@ -102,12 +102,12 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
       returnTo = document.activeElement;
       return detail.show(kind + "/" + encodeURIComponent(ref),signal,data=>evidence(evidencePanel,kind,ref,data,close,id));
     }
-    const lookup = form([["ref","Reference",{max:150,initial:options.ref || "",placeholder:"Exact reference"}]],
+    const lookup = form([["ref","Reference",{max:150,initial:options.ref || "",placeholder:"Exact ID"}]],
       "Find " + label.toLowerCase(),({ref},signal)=>show(ref.trim(),signal));
     lookup.className = "lookup";
     const choices = [...states,...(pay ? ["STATUS_MISMATCH","MISSING_PROCESSOR","MISSING_MERCHANT"] : ["MISSING_BANK"])];
     const filters = form([
-      ["prefix","Reference prefix",{required:false,max:150,placeholder:pay ? "Search payments" : "Search payouts",type:"search"}],
+      ["prefix","Reference prefix",{required:false,max:150,placeholder:pay ? "e.g. TXN-" : "e.g. STL-",type:"search"}],
       ["status","Matching status",{required:false,choices:[["","All statuses"],...choices.map(k=>[k,human(k)])]}],
       ["sort","Sort by",{choices:[["reference_asc","Reference A–Z"],["reference_desc","Reference Z–A"],["newest","Newest decision"]],initial:options.sort || "reference_asc"}],
       ["from","From (UTC)",{required:false,type:"date"}],["to","Before (UTC)",{required:false,type:"date"}]
@@ -182,7 +182,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
         return projections(key,{host:target,signal});
       }
       const result = group("stack");
-      target.append(form([["asOf","Ownership cutoff (ISO 8601)",{max:40,required:false,placeholder:"Leave blank for the latest cutoff"}]],
+      target.append(form([["asOf","Ownership cutoff (ISO 8601)",{max:40,required:false,placeholder:"Latest if blank"}]],
         "Review ownership",({asOf},next)=>load(asOf.trim(),next)),result);
       async function load(when,request) {
         const panel = group("stack");
@@ -223,7 +223,7 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
     body.append(accounts);
     const journal = group("stack"), journalInfo = group("stack");
     const filter = form([["by","Find by",{choices:[["journalId","Journal ID"],["eventId","Receipt ID"],["reverses","Reverses journal"]],
-      initial:Object.keys(query)[0] || "journalId"}],["value","Identifier",{max:36,initial:Object.values(query)[0] || "",placeholder:"Enter the full UUID"}]],
+      initial:Object.keys(query)[0] || "journalId"}],["value","Identifier",{max:36,initial:Object.values(query)[0] || "",placeholder:"Full UUID"}]],
       "Find journal",({by,value})=>{
         if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value.trim())) throw new UserMessage("Enter a full journal or receipt UUID.");
         return load({[by]:value.trim()});

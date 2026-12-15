@@ -134,8 +134,8 @@ export function shell(openPage) {
     const tenant = session.tenant;
     const short = role.slice(0,2).toUpperCase();
     profile.querySelector(".avatar").textContent = short;
-    profile.setAttribute("aria-label","Operator account, " + role + ", " + tenant);
-    byId("profile-label").replaceChildren(node("strong",role),node("small",tenant));
+    profile.setAttribute("aria-label",short + " " + role + " " + tenant + " · Operator account");
+    byId("profile-label").replaceChildren(node("strong",role)," ",node("small",tenant));
     byId("identity").replaceChildren(facts([["Role",role],["Tenant",tenant],["Operator",session.username],
       ["Sign-in",session.oidc ? "Identity provider" : "Local credentials"]]));
     byId("rail-foot").replaceChildren(entry("Help","help"),

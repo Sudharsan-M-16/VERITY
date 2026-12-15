@@ -41,6 +41,13 @@ function geometry() {
     if (!(el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") ||
           el.innerText.trim() || el.labels?.length)) unnamed.push(el.tagName);
   }
+  const profile = document.querySelector("#profile");
+  if (visible(profile)) {
+    const normalize = text=>text.toLowerCase().trim().replaceAll(/\s+/g," ");
+    const label = normalize(profile.getAttribute("aria-label") || "");
+    if (![profile.innerText,profile.textContent].every(part=>label.includes(normalize(part))))
+      unnamed.push("Missing visible account label");
+  }
   const overflow = document.documentElement.scrollWidth - innerWidth;
   const loose = [...document.querySelectorAll(".panel,.table-block,.titlebar,form,.actions,.split,#view,#login")]
     .filter(item=>visible(item) && item.scrollWidth>item.clientWidth+2)
@@ -63,10 +70,26 @@ async function accessibility(page, label) {
   const scanned = await page.evaluate(async()=>{
     const result = await window.axe.run(document,{runOnly:{type:"tag",
       values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa","best-practice"]}});
+    // The experimental speech-input rule isn't part of axe's default WCAG tags.
+    const speech = await window.axe.run(document,{runOnly:{type:"rule",values:["label-content-name-mismatch"]}});
+    for (const key of ["violations","incomplete","passes"]) {
+      if (!result[key].some(check=>check.id==="label-content-name-mismatch"))
+        result[key].push(...speech[key]);
+    }
     // Do not persist dynamic element text, addresses, usernames or selectors.
     const summary = items => items.map(({id,impact,nodes})=>({id,impact,count:nodes.length}));
+    const uncertain = result.incomplete.map(({id,impact,nodes})=>{
+      const causes = {};
+      for(const item of nodes) {
+        const msg = item.failureSummary || "";
+        const group = msg.includes("partially obscured") ? "obscured" :
+          msg.includes("image node") ? "graphic" : "other";
+        causes[group]=(causes[group] || 0)+1;
+      }
+      return {id,impact,count:nodes.length,causes};
+    });
     return {engine:result.testEngine.version,passes:result.passes.length,
-      incomplete:summary(result.incomplete),violations:summary(result.violations)};
+      incomplete:uncertain,violations:summary(result.violations)};
   });
   return {label,...scanned};
 }
@@ -120,6 +143,8 @@ function recorder(output, revision) {
     assert(report.layouts.every(x=>x.overflow===0 && !x.loose.length && !x.spills.length &&
       !x.unnamed.length && !x.small.length && !x.headerless),"Unexpected layout/label defect");
     assert(report.checks.every(x=>x.violations.length===0),"Resolve axe violations");
+    assert(report.checks.every(x=>x.incomplete.every(i=>i.id==="color-contrast")),
+      "Investigate additional unresolved axe checks");
     console.log("PASS",report.layouts.length,"layouts,",report.checks.length,"axe checks,",report.flows.length,"flows");
   }
   return {report,save,record,pass,finish};
