@@ -92,4 +92,27 @@ async function capture(page, path) {
   return {width: inner, overflow: all - inner};
 }
 
-module.exports = {siteBrowser, siteProfile, capture};
+// Both automation drivers can see the cleared, pre-redirect document. Require
+// the provider's round trip and the new document's own anonymous identity check.
+async function signOut(page,port) {
+  const base = 'https://127.0.0.1:' + port;
+  const provider = 'https://127.0.0.1:' + (port+2);
+  const [session,redirect,identity] = await Promise.all([
+    page.waitForResponse(r=>r.url()===base+'/api/v1/console/logout' && r.request().method()==='POST'),
+    page.waitForResponse(r=>{
+      const url = new URL(r.url());
+      return url.origin===provider && url.pathname==='/realms/verity/protocol/openid-connect/logout';
+    }),
+    page.waitForResponse(r=>r.url()===base+'/api/v1/console/identity'),
+    page.locator('#sign-out').click()
+  ]);
+  assert.equal(session.status(),200);
+  assert.equal(redirect.status(),302);
+  assert.equal(identity.status(),401);
+  assert(page.url()===base+'/console/index.html');
+  await page.waitForFunction(()=>!!document.querySelector('#oidc-sign-in')?.offsetWidth);
+  assert(await page.evaluate(()=>document.querySelector('#view').hidden &&
+    document.querySelector('#body').textContent==='' && document.querySelector('#oidc-sign-in').offsetWidth>0));
+}
+
+module.exports = {siteBrowser, siteProfile, capture, signOut};

@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const {writeFileSync} = require("node:fs");
 const {join} = require("node:path");
 const {pathToFileURL} = require("node:url");
-const {siteProfile} = require("./browser.cjs");
+const {siteProfile,signOut} = require("./browser.cjs");
 
 const load = name=>import(pathToFileURL(require.resolve(name)).href);
 
@@ -58,8 +58,8 @@ async function inspect() {
       assert.equal(await page.$("#notice.error"),null);
       await run(name);
     }
-    await page.locator("#sign-out").click();
-    await page.waitForSelector("#oidc-sign-in",{visible:true});
+    await signOut(page,meta.port);
+    console.log("PASS provider logout, anonymous identity and cleared workspace");
     assert(results.views.every(v=>v.passes>0 && !v.failed.length && !v.incomplete.length));
   } finally { await browser.close(); }
 }

@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const {createHash} = require("node:crypto");
 const fs = require("node:fs");
-const {siteBrowser} = require("./browser.cjs");
+const {siteBrowser,signOut} = require("./browser.cjs");
 const {ready,recorder} = require("./layout.cjs");
 
 const shared = ["Overview","Help"];
@@ -608,8 +608,7 @@ async function run() {
       assert.equal(new URL(page.url()).origin,base);
       assert(!new URL(page.url()).search && !new URL(page.url()).hash);
       if (await page.locator("#view").isVisible()) {
-        await page.locator("#sign-out").click();
-        await page.locator("#oidc-sign-in").waitFor();
+        await signOut(page,meta.port);
         assert(!await page.locator("#view").isVisible());
         assert.equal(await page.locator("#body").textContent(),"");
       }
