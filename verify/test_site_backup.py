@@ -2,6 +2,8 @@
 from pathlib import Path
 import os
 import tempfile
+import io
+from contextlib import redirect_stdout
 import unittest
 from unittest.mock import patch
 
@@ -56,3 +58,15 @@ class SiteBackupTest(unittest.TestCase):
         with patch.object(backups, "docker", return_value=b"demo-idp-1"):
             with self.assertRaisesRegex(RuntimeError, "Stop all writers"):
                 backups.backup(self.root, "demo")
+
+    def test_retention_holds_verified_backups_and_blocks_incomplete_sets(self):
+        key = self.snapshot()
+        text = io.StringIO()
+        with redirect_stdout(text):
+            backups.retention(self.root, "demo")
+        self.assertIn(key, text.getvalue())
+        self.assertIn("KEEP daily,weekly", text.getvalue())
+        (self.root / "backups" / key / "identitydb.dump").write_bytes(b"incomplete")
+        with self.assertRaisesRegex(RuntimeError,"checksum mismatch"):
+            backups.retention(self.root, "demo")
+        self.assertTrue((self.root / "backups" / key / "db.dump").exists())

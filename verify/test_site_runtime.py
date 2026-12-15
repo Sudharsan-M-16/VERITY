@@ -38,6 +38,9 @@ class SiteRuntimeTest(unittest.TestCase):
                 self.assertTrue(port.startswith('127.0.0.1:'))
         self.assertNotIn('/api:',str(regular['worker']['volumes']))
         self.assertEqual('no',regular['migrate']['restart'])
+        client = config.realm(59000,[])['clients'][0]
+        self.assertFalse(client['fullScopeAllowed'])
+        self.assertEqual(client['redirectUris'],['https://127.0.0.1:59000/login/oauth2/code/operator'])
 
     def test_disarm_before_stopping_writers_and_then_storage(self):
         events = []

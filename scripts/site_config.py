@@ -52,6 +52,7 @@ def realm(port, people):
                          authenticationExecutions=steps) for n,steps in flows],
                 users=users,clients=[dict(clientId='verity-console',protocol='openid-connect',enabled=True,
                     publicClient=True,standardFlowEnabled=True,directAccessGrantsEnabled=False,
+                    fullScopeAllowed=False,
                     redirectUris=[origin+'/login/oauth2/code/operator'],
                     attributes={'pkce.code.challenge.method':'S256','default.acr.values':'2',
                                 'post.logout.redirect.uris':origin+'/console/index.html'})])
@@ -168,7 +169,8 @@ def profile(root,port,revision,subnet,bootstrap):
         f'{s}/idp/admin:/adminpass:ro'] if bootstrap else []),'1536m',(2,8443),
         entrypoint=['/bin/bash','-ec'],command=['export KC_DB_PASSWORD=$$(</dbpass); '+
             ('export KC_BOOTSTRAP_ADMIN_USERNAME=siteadmin KC_BOOTSTRAP_ADMIN_PASSWORD=$$(</adminpass); ' if bootstrap else '')+
-            'exec /opt/keycloak/bin/kc.sh start '+' '.join(init)])
+            'exec /opt/keycloak/bin/kc.sh start --spi-sticky-session-encoder--infinispan--should-attach-route=false '
+            +' '.join(init)])
     for name in ['api','peer','worker','migrate']:
         api=name in ('api','peer')
         folder='api' if api else ('migration' if name=='migrate' else 'worker')

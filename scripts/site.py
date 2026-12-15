@@ -1,5 +1,6 @@
 """Manage one loopback-only, persistent VERITY site from Fedora WSL."""
 import argparse
+import base64
 import fcntl
 import hashlib
 import json
@@ -8,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -18,7 +20,7 @@ from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, re
 import site_backup
 
 ACTIONS = """
-preflight install validate start serve stop restart recreate health status logs evidence
+preflight install validate start serve stop restart recreate health status logs evidence public
 plan rollback upgrade backup snapshot verify restore retention smoke audit check qualify
 history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill
 """.split()
@@ -189,6 +191,13 @@ def verify_site(runtime,action,value):
 def execute(runtime,cfg,args):
     root,project = runtime.root,runtime.project
     action,value = args.action,args.value
+    if action=='public':
+        validate_material(root)
+        pem=(root/'secrets/ca.crt').read_text()
+        der=ssl.PEM_cert_to_DER_cert(pem)
+        print(json.dumps(dict(site=root.name,port=runtime.port,sha256=hashlib.sha256(der).hexdigest(),
+                              der=base64.b64encode(der).decode())))
+        return
     if action in ('status','logs','plan','stop','evidence'):
         return observe(runtime,action,cfg)
     if action=='verify':
