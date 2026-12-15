@@ -1,0 +1,136 @@
+{
+  "cycles_per_client": 12,
+  "image": "sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433",
+  "revision": "a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+  "stages": [
+    {
+      "concurrency": 1,
+      "endpoints": {
+        "cases": {
+          "max_bytes": 7590,
+          "max_ms": 18.052,
+          "median_ms": 13.206,
+          "n": 12,
+          "p95_ms": 18.052
+        },
+        "ledger": {
+          "max_bytes": 15837,
+          "max_ms": 20.817,
+          "median_ms": 14.241,
+          "n": 12,
+          "p95_ms": 20.817
+        },
+        "operator": {
+          "max_bytes": 4418,
+          "max_ms": 20.955,
+          "median_ms": 13.025,
+          "n": 12,
+          "p95_ms": 20.955
+        },
+        "payments": {
+          "max_bytes": 6449,
+          "max_ms": 22.241,
+          "median_ms": 11.084,
+          "n": 12,
+          "p95_ms": 22.241
+        },
+        "payouts": {
+          "max_bytes": 6310,
+          "max_ms": 20.178,
+          "median_ms": 11.556,
+          "n": 12,
+          "p95_ms": 20.178
+        },
+        "prefix": {
+          "max_bytes": 2216,
+          "max_ms": 17.801,
+          "median_ms": 11.863,
+          "n": 12,
+          "p95_ms": 17.801
+        },
+        "receipts": {
+          "max_bytes": 9046,
+          "max_ms": 18.781,
+          "median_ms": 12.907,
+          "n": 12,
+          "p95_ms": 18.781
+        },
+        "report": {
+          "max_bytes": 1675,
+          "max_ms": 23.727,
+          "median_ms": 16.046,
+          "n": 12,
+          "p95_ms": 23.727
+        }
+      },
+      "reads": 96,
+      "reads_per_second": 73.94,
+      "seconds": 1.2983
+    },
+    {
+      "concurrency": 4,
+      "endpoints": {
+        "cases": {
+          "max_bytes": 7590,
+          "max_ms": 20.625,
+          "median_ms": 13.703,
+          "n": 48,
+          "p95_ms": 19.268
+        },
+        "ledger": {
+          "max_bytes": 15837,
+          "max_ms": 22.37,
+          "median_ms": 13.899,
+          "n": 48,
+          "p95_ms": 19.626
+        },
+        "operator": {
+          "max_bytes": 4418,
+          "max_ms": 22.238,
+          "median_ms": 13.596,
+          "n": 48,
+          "p95_ms": 18.552
+        },
+        "payments": {
+          "max_bytes": 6449,
+          "max_ms": 20.561,
+          "median_ms": 12.742,
+          "n": 48,
+          "p95_ms": 16.364
+        },
+        "payouts": {
+          "max_bytes": 6310,
+          "max_ms": 20.987,
+          "median_ms": 12.697,
+          "n": 48,
+          "p95_ms": 18.068
+        },
+        "prefix": {
+          "max_bytes": 2216,
+          "max_ms": 19.819,
+          "median_ms": 12.774,
+          "n": 48,
+          "p95_ms": 17.563
+        },
+        "receipts": {
+          "max_bytes": 9046,
+          "max_ms": 18.271,
+          "median_ms": 13.927,
+          "n": 48,
+          "p95_ms": 17.136
+        },
+        "report": {
+          "max_bytes": 1675,
+          "max_ms": 27.437,
+          "median_ms": 17.526,
+          "n": 48,
+          "p95_ms": 23.163
+        }
+      },
+      "reads": 384,
+      "reads_per_second": 280.7,
+      "seconds": 1.368
+    }
+  ],
+  "warmup_reads_per_stage": 16
+}

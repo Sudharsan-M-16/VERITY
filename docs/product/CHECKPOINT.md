@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Maple is running the signed c89f720 application. Check `./scripts/site.ps1 verity-maple status`, then `health -ProductRehearsal`. Continue with the short viewport keyboard pass, supplementary contrast inspection, app interruption, identity alert drill, restart and final rollback/return. Compare `history 1797337583` and `audit`. Preserve existing reviewed TXN-80414, TXN-80423 and TXN-80433. Do not reseed or replay their decisions. Then run the protected suites, finish review materials and verify the clone.
+At `c67baa6` the Larch interruption check passed. Follow the `larch-ops-*.log` in `.local/product` through `alert-drill`, `restart`, `history 1797343054`, `audit`, `health` and `stop`. Then start Maple on 3630245 and rehearse upgrade, compatible rollback and return to a963029. Keep sites serialized. Next run the protected suites and clean clone.
 
 ## Completed acceptance IDs
+
+A4, C1 (automation), F1–F2 samples, H1, I2 and the signed I3 site fixture use application `a963029569ceab2876c5d3e03f8fcd8d977dca9e` with explicit local trust. Pins `89f63627739f155520755a23fcf69dff6849a9af`, [inventory](evidence/a963029-assets.json) at `60092779693b05a0a30c587794bbd243c0355450`. The small viewport pass at 9a50f3c found that Tab could escape a modal at the boundary. The only runtime change from c89f720 is the keyboard fix. New browser, SQL and timing output below is distinct from the earlier c89f720 material.
 
 P0, P1 at `daa0174023f8fea43979ee098caa12fc2a670443` (matrix only over published `eb001ec7a5958740f5b260e0be0432352d35ad1c`, application `3630245de3f773c0ed251a48c5421bb66f04a205`). Capture driver and genuine before screenshots at `a7009c3b85f1772f1b89bf88bceb5291adad2020`. See [route inventory](ROUTES.md).
 
@@ -14,13 +16,17 @@ The browser driver at `4e9ee0e64c9925d3039aa2776eea70555942b992` targets applica
 
 H1 signed locally at `88c141d0772ce6fe9aa0a9083049420b08f45ca9`. New application `c89f720573598a066b681feb3097cf4e45904d7e`, deployment pins `642a503b7653d2f5ecf8ceb1d7a6800db93bdee3`, [companion manifest](evidence/c89f720-assets.json). The first 55c8a3f rehearsal remains evidence of that earlier candidate only.
 
-A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e41d034`. See [browser](browser.json) and [Lighthouse](accessibility.json). F1 and F2 measurements were made at `be6d4634ffd69dbdd5a74f28b82564a76f3e9dc8` on the final package. Walkthrough recording and Firefox checks used `339544569429b8957790a6d8eab7ed32e531a44f`.
+A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e41d034`. See [browser](browser.json) and [Lighthouse](accessibility.json). F1 and F2 measurements were made at `be6d4634ffd69dbdd5a74f28b82564a76f3e9dc8` on the c89f720 package. Walkthrough recording and Firefox checks used `339544569429b8957790a6d8eab7ed32e531a44f`.
 
 ## Pending acceptance IDs
 
 A1–A3, B1–B12, C1–C2, D2, E1–E2, F1–F2 (interpretation), G1, H2, I1, I3–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
 
 ## Last verification commands and their literal results
+
+- At `252e9f4b525129daa13114ffc1dbc94a3df9c3be` on verity-larch, `smoke qualify audit governance product-demo audit mark` as separate site commands exited 0. `186` new, `186` replays, `109` journals, `218` lines, `8` zero checks. `history 1797343054` and replay after resume passed with `0` new. See private `larch-signed-qualification-1797343005.log` and `larch-first-resume*.log`.
+- `PRODUCT_REVIEW=TXN-80414 node verify/product/journey.cjs verity-larch "$target" a963029569ceab2876c5d3e03f8fcd8d977dca9e` returned `PASS 149 layouts, 83 axe checks, 13 flows`. All 143 SHA-256 values checked. [Browser](evidence/a963029-browser.json), [seven Lighthouse views](evidence/a963029-accessibility.json), [timing](evidence/a963029-timing.json), [reads](evidence/a963029-reads.json), [plans](evidence/a963029-queries.json), all exit 0. Firefox site check passed. The short Chromium keyboard exercise found 61/61 sampled focus positions visible. This is automated input, not participant feedback.
+- At `c67baa62fae230a7b822e572375076066218c006` in Fedora with the product rehearsal store, `python3 -Bu verify/product/replica.py verity-larch a963029569ceab2876c5d3e03f8fcd8d977dca9e` exited 0. `Primary served the same cutoff and CSV during peer maintenance`, `Same session on recovered peer f4fac2deeebecaced7cf576a5630746d7dbbd0560e74fbaa200588db3ebe0f37`, `Seconds from stop request to full readiness including monitoring 17.96`.
 
 - Maple startup on 3630245. The first upgrade returned `Site busy` until readiness. The same signed upgrade to c89f720 then passed. `history 1797335993`, `product-demo`, `audit`, `mark` passed. 186/186 replays, zero new, 109 journals, 218 lines, 8 zero checks. After a host session interruption all services were stopped. Resumed with `serve -ProductRehearsal`, verified `history 1797337583`. Browser timing and two-replica reads exited 0. 96 reads at 84.4/s and 384 reads at 269.83/s. 35 plans with 12 samples each completed after restart.
 - Chromium 148 with the Fedora tool paths from [references](REFERENCES.md). At be6d463 all seven Lighthouse snapshots passed but the waiting document detached on provider logout, exit 1. Confirmed POST 200, provider 302, return GET 200, new identity 401. The driver now requires the full round trip. At ee7db7b `node verify/product/lighthouse.cjs verity-maple "$target.json" c89f720573598a066b681feb3097cf4e45904d7e` returned `PASS provider logout, anonymous identity and cleared workspace`. `PRODUCT_REVIEW=TXN-80433 node verify/product/journey.cjs verity-maple "$target" c89f720573598a066b681feb3097cf4e45904d7e` returned `PASS 149 layouts, 83 axe checks, 13 flows`. Both exit 0. Never count manual audit entries as automated passes.
@@ -46,7 +52,7 @@ A1–A3, B1–B12, C1–C2, D2, E1–E2, F1–F2 (interpretation), G1, H2, I1, I
 
 ## Running environments
 
-Only the isolated Maple site is in use for this rehearsal. Ports 58920–58923, subnet block 101. Use `.\scripts\site.ps1 verity-maple status` and `.\scripts\site.ps1 verity-maple stop`. The three design lab instances are stopped with their data intact. Preserve other projects and storage.
+Larch occupies ports 58940–58943 and subnet block 120 during the operational checks. Use `.\scripts\site.ps1 verity-larch status` and `.\scripts\site.ps1 verity-larch stop`. Maple is stopped with its data intact on 58920–58923 and subnet block 101. The three design labs are stopped. Preserve all other sites.
 
 ## Known defects and open decisions
 
@@ -54,4 +60,4 @@ See [decisions](DECISIONS.md). Source and financial operations remain synthetic 
 
 ## Exact recovery instructions for a fresh agent
 
-From the isolated worktree check `git status -sb`, `git log -3 --oneline`, `Get-FileHash docs/MASTER_PRD.md`, and `.\scripts\site.ps1 verity-maple status`. Use `serve -ProductRehearsal` only if stopped. Keep the existing site and the private rehearsal directory intact. Do not repeat governance to obtain the same reference data. Browser setup is in [references](REFERENCES.md).
+Check `git status -sb`, `git log -3 --oneline`, `Get-FileHash docs/MASTER_PRD.md` and each site status from this isolated worktree. Use `serve -ProductRehearsal` in a dedicated console if needed. Never replay completed governance. Keep Maple mark 1797337583, Larch mark 1797343054 and reviewed cases intact. See [tool paths](REFERENCES.md).
