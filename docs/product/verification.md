@@ -69,3 +69,18 @@ All 13 journey flows completed, 149 layouts at eight widths were checked, 143 sc
 - The first packaged journey reached a real decision before its separate Node certificate check failed. The subsequent driver used the trusted browser context and another fresh case. Certificate validation remained enabled. A [Lighthouse speech-label failure](evidence/lighthouse-55c8a3f.json) led to accessible label, focus and contrast changes. A [later disconnect](evidence/lighthouse-logout-race.json) required observing the final logout document after navigation. A short viewport run then found the dialog Tab boundary. The last application change fixed that boundary, followed by fresh packaging and all current journey results.
 - The initial infrastructure expectation omitted the migrator from the four processes using the application image. The expected set was corrected. The rule and plan tools initially used Linux Git against a Windows linked checkout and returned 128. Use Windows Git for the checkout and Fedora for the containers. A package metadata warning during an earlier build did not block resolution. The refreshed supplier comparison initially stopped on a new record. See [references and limitations](REFERENCES.md).
 - Private failure logs remain with the local runs. The [checkpoint](CHECKPOINT.md) records the commands, unsuccessful results, corrections and earlier fingerprints. A passing finite regression is neither a finding disposition nor independent assurance. No historical large benchmark was repeated.
+
+## Handoff audit
+
+The pre-handoff audit ran at `71c33e5df0398cd8ca9ea480cca291fa7a6c0e1c` (tree `467ec53687bbf50c7bc1545875f6392c05985243`). The following commands returned zero.
+
+```powershell
+git diff --exit-code 862a652 HEAD -- src pom.xml .mvn scripts specs Dockerfile
+git diff --check eb001ec7a5958740f5b260e0be0432352d35ad1c HEAD
+python -B -m verify.outgoing eb001ec7a5958740f5b260e0be0432352d35ad1c
+git fsck --no-dangling --no-reflogs
+```
+
+The scanner reported `47 trees, 1631 inline file targets across 110 Markdown files`. Each tree had zero findings under its rules. The private log `.local/product/outgoing-71c33e5-20261215-214846.log` has SHA-256 `92ee6ee893df19d5bde48d8e92f536bdb7cace053b80358f43871ad99250b522`. This count stops before the handoff documentation commit. Rerun the commands on the actual review tip. The test and application sources, build inputs and deployment scripts matched the fresh regression checkout. The additional evidence verifier checks the built JAR. The original specification, historical evidence directory, migrations, Maven project, hosted workflows and paired backup implementation had no commits in the range. The [reference record](REFERENCES.md) describes the limitations of external link checks.
+
+For the exact checkout use `git rev-parse HEAD` and `git status --short`. Verify the original specification SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`. The owner workspace and the Spruce and Orchid installations are outside this qualification. No hosted dispatch, push, release approval or public deployment is part of this run. Incremental spend was ₹0. The range check is a bounded publication check. It cannot grant permission to publish or substitute for independent review.

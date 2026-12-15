@@ -4,6 +4,8 @@
 
 Use this section for the commercial branch. [Exact source and results](product/verification.md) and the [frozen acceptance matrix](product/ACCEPTANCE_MATRIX.md) supersede the historical next steps below. V20-A has scoped local evidence across the 63 mapped operations, commercial role journeys and populated financial and administrative continuation. V22-A, V22-B and V22-C remain open. V29-A depends on these and on decisions outside the local run. There is no release approval.
 
+**Zero mandatory local engineering items remain in the frozen scope.** Local V29 checks are complete for the [specified artifacts](RELEASE-CANDIDATE.md).
+
 **Five grouped holds** in the matrix cover **15 decisions** below. The suffixes enumerate who can close each part of the same requirements. Count a group or its decisions, never both. The [supplier record](product/REFERENCES.md) preserves exact versions, evidence limits and commands. The [review package](EXTERNAL-REPRODUCTION.md#independent-acceptance-package) specifies expected evidence and acceptance worksheets.
 
 | Matrix ID | Remaining requirement | Classification | Blocker, responsible party and next evidence |

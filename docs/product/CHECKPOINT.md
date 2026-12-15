@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Phase 10. Confirm the final range, bind all 46 frozen rows to their exact acceptance evidence and finish with a fresh review-commit clone.
+Phase 10. **LOCALLY_COMPLETE** for the frozen commercial product, with unconditional V29 acceptance withheld. This is the local handoff. Confirm `git rev-parse HEAD` and follow the [operator guide](../PERSISTENT-DEPLOYMENT.md) to use the retained Larch site, or the [review procedure](../EXTERNAL-REPRODUCTION.md#commercial-checkout) on a separate clean copy. Do not start a new development phase.
 
 ## Completed acceptance IDs
+
+Z1 at `71c33e5df0398cd8ca9ea480cca291fa7a6c0e1c` for the [pre-handoff audit](verification.md#handoff-audit). The [matrix](ACCEPTANCE_MATRIX.md) preserves the first six columns frozen in `daa0174023f8fea43979ee098caa12fc2a670443`. All 46 IDs have evidence and exact principal revisions. 39 are verified locally and D1 and H3 retain protected scope. This decision supersedes pending instructions in the intermediate entries below.
 
 L1 and I6 at `862a652551439ca2e85aaae8f00ec9417ba4c8e0`. The [clean run](evidence/a963029-clean.json) passed 190 distinct tests and five fixture exports. Every one of 340 files in the test JAR matched the deployment JAR by name and content. Archive metadata is excluded.
 
@@ -34,9 +36,11 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-Z1 final decision and outgoing audit. Supplier and external groups G2 and X1–X4 remain open.
+No further mandatory local engineering action. G2 and X1–X4 require [15 external decisions](../RESIDUAL-WORK.md). No publication, independent approval, new hosted run or production authority is implied.
 
 ## Last verification commands and their literal results
+
+- At `71c33e5df0398cd8ca9ea480cca291fa7a6c0e1c`, `python -B -m verify.outgoing eb001ec7a5958740f5b260e0be0432352d35ad1c` returned `47 trees, 1631 inline file targets across 110 Markdown files`. Zero findings in that range. `git fsck --no-dangling --no-reflogs` and `git diff --check eb001ec7a5958740f5b260e0be0432352d35ad1c HEAD` exited 0. Check the final tip separately because a commit cannot include its own hash.
 
 - From a fresh local clone of `862a652551439ca2e85aaae8f00ec9417ba4c8e0`, `pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -DbPort 58960 -NetworkSubnet 10.111.115.0/24` printed `BUILD SUCCESS`. JUnit XML recorded 12 and 47 passes. Python `Ran 117 tests` and `OK`, Node `pass 14`, zero failures and skips. All commands returned zero. The new `--built-jar` check returned `Matched 340 uncompressed files in the application JAR`. Five in-memory payload changes were rejected.
 
@@ -86,8 +90,8 @@ No running qualification services. Keep Larch 58940–58943 block 120, Maple 589
 
 ## Known defects and open decisions
 
-[Decisions](DECISIONS.md) document the scope. The 11 additional supplier records have no fix in the signed comparison. Keep the supplier holds open. Independent acceptance is outstanding.
+No unresolved critical defect observed in the local workflows. [Decisions](DECISIONS.md) and [measured limits](performance.md) constrain interpretation. Preserve supplier holds, independent usability and assurance requirements, off-host recovery, owner controls and production restrictions. The [historical evidence](../evidence/persistent-site.md) covers earlier paired restores only.
 
 ## Exact recovery instructions for a fresh agent
 
-From the isolated codex/commercial-product checkout run `git status -sb`, `git rev-parse HEAD` and `python -B verify/product/check_evidence.py`. Check [frozen rows](ACCEPTANCE_MATRIX.md) and run `python -B -m verify.outgoing eb001ec7a5958740f5b260e0be0432352d35ad1c` on the clean range. Recheck the portable build from the final committed source and leave all services stopped. Never push.
+From `codex/commercial-product`, confirm `git status -sb`, `git rev-parse HEAD`, `Get-FileHash docs/MASTER_PRD.md` and `python -B verify/product/check_evidence.py`. Use the [handoff checks](verification.md#handoff-audit) on the exact review range. Use the [independent package](../EXTERNAL-REPRODUCTION.md#independent-acceptance-package) to route decisions. Preserve stopped sites, private enrolment, previous failures and evidence. Reopen only the relevant criteria if code, dependencies, deployment or new evidence change. No push or approval is authorized.

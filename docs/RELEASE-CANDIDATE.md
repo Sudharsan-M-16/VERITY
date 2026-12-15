@@ -18,6 +18,10 @@ Branch `codex/commercial-product` starts at published `eb001ec7a5958740f5b260e0b
 | Supplier evidence | `95f0fac6ddda53e9bed6803580954a3f30be4395` |
 | Evidence consistency check | `b31c726347910050eba086d8dbc423d64fdd403f` |
 | Operator and reviewer instructions | `e717468d3c7e76f987936a3cdabda02c6ecf869c` and `3b6e51b15e04d0822679d0b15364f71534cfd1c0` |
+| Clean integrated build and 42-dimension assessment | `862a652551439ca2e85aaae8f00ec9417ba4c8e0` |
+| Package comparison, [clean evidence](product/evidence/a963029-clean.json) and [range audit](product/verification.md#handoff-audit) | `71c33e5df0398cd8ca9ea480cca291fa7a6c0e1c` |
+
+**LOCALLY_COMPLETE** for the frozen commercial engineering scope. This is a handoff for review. The [matrix](product/ACCEPTANCE_MATRIX.md) records 39 verified and two protected requirements. G2 and X1 through X4 remain open. No further local engineering run is required on this unchanged scope. A supplier change, new review finding or different release candidate requires reassessment of the affected evidence. Unconditional V29 acceptance and production deployment remain withheld.
 
 Use `git rev-parse HEAD` for the checked-out review tree. Only build or select the signed application by its full pinned source revision. Verify the [archive, package and component hashes](product/verification.md#what-ran). A subsequent documentation commit cannot become a new release image by implication. The retained sites are stopped. The operational evidence permits local rehearsal only.
 

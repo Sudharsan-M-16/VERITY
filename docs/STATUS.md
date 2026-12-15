@@ -4,6 +4,8 @@
 
 Use `codex/commercial-product` in the dedicated `VERITY-product` worktree, with published parent `eb001ec7a5958740f5b260e0be0432352d35ad1c`. The commercial application is `a963029569ceab2876c5d3e03f8fcd8d977dca9e` with site configuration `89f63627739f155520755a23fcf69dff6849a9af`. The retained rehearsal site is **Larch**. Both commercial qualification sites are stopped. No changes to owner sites, publication, hosted jobs or production settings are authorized.
 
+**LOCALLY_COMPLETE** for the commercial branch on a single host with synthetic INR. The [clean build](product/verification.md#clean-source-and-package-comparison) passed 190 tests with zero failures or skips. The [matrix](product/ACCEPTANCE_MATRIX.md) retains two protected rows, 39 verified locally and five groups with [15 outstanding decisions](RESIDUAL-WORK.md). No mandatory local implementation remains. V29 release acceptance and production permission are withheld. Use `git rev-parse HEAD` for the handoff commit and [start Larch](PERSISTENT-DEPLOYMENT.md) only for a supervised rehearsal.
+
 ## Historical record
 
 The dated entries below are original statements for their named revisions. Their previous next actions, site selectors, hosted baseline and test counts are superseded for the commercial branch.

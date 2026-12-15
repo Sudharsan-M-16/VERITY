@@ -30,11 +30,11 @@ First record a cutoff with `audit` **before backup**. A combined verification us
 
 ```bash
 python3 scripts/site.py verity-larch stop
-python3 scripts/site.py verity-larch restore "$id" --identity --posting-port 58940 --restore-subnet 10.111.115.0/24
+python3 scripts/site.py verity-larch restore "$id" --identity --posting-port 58940 --restore-subnet 10.111.207.0/24
 python3 scripts/site.py verity-larch serve
 ```
 
-In PowerShell use `.\scripts\site.ps1 verity-larch restore BACKUP_ID -Identity -PostingPort 58940 -RestoreSubnet 10.111.115.0/24 -ProductRehearsal`. Pick a **different** unused block for every attempt. Restore never reuses a volume. For database-only verification omit all three restore options. To verify a fresh financial posting without identity use one unused posting port and an unused /24, omitting `--identity`.
+In PowerShell use `.\scripts\site.ps1 verity-larch restore BACKUP_ID -Identity -PostingPort 58940 -RestoreSubnet 10.111.207.0/24 -ProductRehearsal`. Pick a **different** unused block for every attempt. Restore never reuses a volume. For database-only verification omit all three restore options. To verify a fresh financial posting without identity use one unused posting port and an unused /24, omitting `--identity`.
 
 The controller verifies site, ID, MAC and every manifest digest first. It creates a random recovery project, two new PostgreSQL clusters with new volumes, restores roles into those empty destinations and compares sorted row hashes and counts across every application and identity table before attaching any writer. Check the enabled users and eight financial invariants. The optional posting stage verifies the pinned image and exercises five brand-new signed receipts and their replays. The expected results are two matched projections, three journals and eight additional zero counts. In combined mode the restored identity database serves production-mode Keycloak on a separate internal network. Two restored API containers share sessions. The auditor must authenticate, reproduce the original fixed-cutoff report and exact CSV hash after the new posting, and log out. New sites also check the second empty synthetic ledger.
 

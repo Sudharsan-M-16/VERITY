@@ -34,7 +34,7 @@ Use the [resource check](#environment-and-resource-check), Java 21, the Maven wr
 
 ```powershell
 $db = 'sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97'
-pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage $db -DbPort 58960 -NetworkSubnet 10.111.115.0/24
+pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage $db -DbPort 58960 -NetworkSubnet 10.111.208.0/24
 python -B verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
 python -B verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
 python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
@@ -42,7 +42,7 @@ python -B verify/product/check_evidence.py --built-jar target/verity-0.1.0-SNAPS
 git status --short
 ```
 
-The example block and port must be free. With the verified Maven cache the local run used `$env:MAVEN_ARGS='-o'`. A clean source checkout can still depend on an installed toolchain and a preloaded dependency cache. Expect 12 unit and 47 integration passes with no skips and 340 matching JAR payload files on the recorded toolchain. A Maven build without the integration database does not meet this gate. Review both XML report directories under `target`. For the [formal negative controls](#formal-negative-controls) use the pinned TLC runner. A failed counterexample assertion is a gate failure even when the intact model exits successfully.
+The example block and port must be free. The retained clean test used block 115. The example uses another block to avoid that network. Always check the local network inventory first. With the verified Maven cache the local run used `$env:MAVEN_ARGS='-o'`. A clean source checkout can still depend on an installed toolchain and a preloaded dependency cache. Expect 12 unit and 47 integration passes with no skips and 340 matching JAR payload files on the recorded toolchain. A Maven build without the integration database does not meet this gate. Review both XML report directories under `target`. For the [formal negative controls](#formal-negative-controls) use the pinned TLC runner. A failed counterexample assertion is a gate failure even when the intact model exits successfully.
 
 ### Live product journey
 
