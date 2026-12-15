@@ -79,7 +79,10 @@ async function record(page,base,filename) {
     await filter("payouts","STL-7407");
     await act("STL-7407");
     assert.equal(await grid("Reconciliation in INR").locator("tbody tr td").last().innerText(),"₹0.00");
-    await chapter("STL-7407 · two bank credits reconcile exactly",3400);
+    const events = grid("Evidence lifecycle");
+    for(const n of [1,2]) assert(await events.getByText(new RegExp("credit-80407-"+n+"$")).count()>=1);
+    await events.evaluate(t=>t.scrollIntoView({block:"center"}));
+    await chapter("STL-7407 · two bank credits reconcile exactly",4100);
     await go("Transactions");
     await filter("payments","TXN-80436");
     await act("TXN-80436");
@@ -92,8 +95,13 @@ async function record(page,base,filename) {
     await posted.waitFor();
     await chapter("One journal for the selected receipt",2000);
     await posted.getByRole("button").first().click();
-    await grid("Journal entries").waitFor();
-    await chapter("Ledger · equal debit and credit for the capture");
+    const journal = grid("Journal entries");
+    await journal.waitFor();
+    const amounts = await journal.locator("tbody tr td:last-child").allTextContents();
+    assert.equal(amounts.length,2);
+    assert.equal(amounts[0],amounts[1]);
+    await journal.evaluate(t=>t.scrollIntoView({block:"center"}));
+    await chapter("Ledger · equal debit and credit for the capture",4100);
     await go("Reports");
     await act("Run report");
     await grid("Ledger balances").waitFor();
@@ -122,6 +130,7 @@ async function main() {
     assert.equal(meta.revision,revision);
     const page = await pageFor("operator-auditor");
     await ready(page);
+    await controls(page).go("Overview");
     await page.locator(".activity table").waitFor({state:"attached"});
     const result=await record(page,base,filename);
     await signOut(page,meta.port);
