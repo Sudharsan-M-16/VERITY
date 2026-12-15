@@ -2,7 +2,7 @@
 
 ## Current phase and next exact action
 
-The console candidate is built and signed locally. Phase 7 is in progress. Start Maple on its retained 3630245 deployment with the product rehearsal enrollment, mark its financial and scrape history, then upgrade to 55c8a3f. Compare the original product receipts and measure the same workload before additional decisions. Run the operator journey and Lighthouse, the controlled interruption and the rollback drill.
+Maple is stopped on 3630245 after the first rehearsal. Start `./scripts/site.ps1 verity-maple serve -ProductRehearsal` and use `upgrade -Value c89f720573598a066b681feb3097cf4e45904d7e -ProductRehearsal` once ready. Verify `history` using mark 1797335993, `product-demo`, `audit`, paired reads, performance, query plans and Lighthouse. Use a new open payment (TXN-80433) in the integrated role journey. Continue through interruption, rollback, protected regression and handoff. Do not reseed or replace the site.
 
 ## Completed acceptance IDs
 
@@ -12,11 +12,17 @@ A1–A3, D2, B12 and E1 implemented in part at `4365893a341a84cd14b2e4bf414a073b
 
 The browser driver at `4e9ee0e64c9925d3039aa2776eea70555942b992` targets application `55c8a3f63889eaf5d41be4cef1e9d76ad74b603d`. It covers focus return and phone filters in addition to the financial paths. H1 has a build and local trust rehearsal. H2 has adjacent targets and separate opt-in rehearsal trust at `7f9eb35919320482ba8b932533858f11ab7ccfa5`. Supporting [inventory](evidence/55c8a3f-assets.json) at `a70a4fcf83b624f1101e8182bb4185de0031736e`.
 
+H1 signed locally at `88c141d0772ce6fe9aa0a9083049420b08f45ca9`. New application `c89f720573598a066b681feb3097cf4e45904d7e`, deployment pins `642a503b7653d2f5ecf8ceb1d7a6800db93bdee3`, [companion manifest](evidence/c89f720-assets.json). The first 55c8a3f rehearsal remains evidence of that earlier candidate only.
+
 ## Pending acceptance IDs
 
-A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H1–H2, I1–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
+A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H2, I1–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
 
 ## Last verification commands and their literal results
+
+- Clean-clone `bash scripts/build-local-release.sh c89f720573598a066b681feb3097cf4e45904d7e` exited 0. Image `sha256:f83e86177610b3a2226d2287200a572d802b3ce055eb90269b6fd4438b507d53`. `pwsh -NoProfile -File scripts/verify-local-provenance.ps1 -Revision c89f720573598a066b681feb3097cf4e45904d7e` exited 0. `PASS release checks: 2 accepted, 6 rejected` and `PASS 219 components including 79 nested jars`. The 10 console assets matched the JAR and source. Companion inventory includes the font and verification tooling. `python -B -m unittest discover -s verify -p "test_site*.py"` returned `Ran 19 tests`, `OK`. Public claims enrolled and checked locally for both builds, unknown and revoked cases failed as required in the provenance and enrollment rehearsals. See private `.local/product/trust-c89f720-*.log`. The private test keys were ephemeral.
+- First rehearsal, 55c8a3f only. `history 1797335993`, `product-demo` and `audit` succeeded after upgrade. The first integrated browser run performed a real review then failed a separate Node certificate check. The corrected driver used the authenticated browser's own trust and fresh TXN-80423. At 6d819e5, `PASS 149 layouts, 83 axe checks, 13 flows`. Lighthouse still failed the speech label check. The account label, chart contrast, focus and accessible breadcrumb group were corrected. Development Chrome verified `PASS 89 layouts, 41 axe checks, 5 flows` and `node --test verify/product/*.test.mjs` passed eight. First rollback to 3630245 and history succeeded. Preserve the failed attempts, earlier tour and timing logs.
+
 
 - `bash scripts/build-local-release.sh 55c8a3f63889eaf5d41be4cef1e9d76ad74b603d` in the clean 4e9ee0e clone under `.local/product/build-55c8a3f` exited 0. Image `sha256:0844d1e60b282984e9cfb0de653e35f4d4b00252db4e8bab0d2d6be0c806510c`. Archive SHA-256 `b890b92574c7a45c3ec52d7837acdccbd33e74227307cc2472372b9e77b83d84`. The non-required Flyway repository metadata request warned HTTP 401. Packaging from the configured sources finished.
 - `pwsh -NoProfile -File scripts/verify-local-provenance.ps1 -Revision 55c8a3f63889eaf5d41be4cef1e9d76ad74b603d` from that clone exited 0. `PASS release checks: 2 accepted, 6 rejected`, `PASS 219 components including 79 nested jars`. The unrecognized signer and modified file were rejected. `python3 -B verify/product/artifacts.py docs/product/evidence/55c8a3f-bom.json .local/product/tools` compares the same BOM with the JAR, archive and 75 local verification manifests. All 10 console files matched. The two application revisions passed sign and verify with an explicitly enrolled temporary key. Missing and revoked identities failed. See private `.local/product/trust-55c8a3f-*.log`.
@@ -33,7 +39,7 @@ A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H1–H2, I1–I6, J1–J2,
 
 ## Running environments
 
-Only Maple may be running. Ports 58920–58923, subnet block 101. Use `.\scripts\site.ps1 verity-maple status` and `.\scripts\site.ps1 verity-maple stop`. The two design lab instances are stopped with their data intact. Preserve other projects and storage.
+Only the isolated Maple site may be started for this rehearsal. Ports 58920–58923, subnet block 101. Use `.\scripts\site.ps1 verity-maple status` and `.\scripts\site.ps1 verity-maple stop`. The three design lab instances are stopped with their data intact. Preserve other projects and storage.
 
 ## Known defects and open decisions
 
