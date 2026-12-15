@@ -2,7 +2,7 @@
 
 ## Current phase and next exact action
 
-Maple is stopped on 3630245 after the first rehearsal. Start `./scripts/site.ps1 verity-maple serve -ProductRehearsal` and use `upgrade -Value c89f720573598a066b681feb3097cf4e45904d7e -ProductRehearsal` once ready. Verify `history` using mark 1797335993, `product-demo`, `audit`, paired reads, performance, query plans and Lighthouse. Use a new open payment (TXN-80433) in the integrated role journey. Continue through interruption, rollback, protected regression and handoff. Do not reseed or replace the site.
+Maple is running the signed c89f720 application. Check `./scripts/site.ps1 verity-maple status`, then `health -ProductRehearsal`. Continue with the short viewport keyboard pass, supplementary contrast inspection, app interruption, identity alert drill, restart and final rollback/return. Compare `history 1797337583` and `audit`. Preserve existing reviewed TXN-80414, TXN-80423 and TXN-80433. Do not reseed or replay their decisions. Then run the protected suites, finish review materials and verify the clone.
 
 ## Completed acceptance IDs
 
@@ -14,11 +14,18 @@ The browser driver at `4e9ee0e64c9925d3039aa2776eea70555942b992` targets applica
 
 H1 signed locally at `88c141d0772ce6fe9aa0a9083049420b08f45ca9`. New application `c89f720573598a066b681feb3097cf4e45904d7e`, deployment pins `642a503b7653d2f5ecf8ceb1d7a6800db93bdee3`, [companion manifest](evidence/c89f720-assets.json). The first 55c8a3f rehearsal remains evidence of that earlier candidate only.
 
+A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e41d034`. See [browser](browser.json) and [Lighthouse](accessibility.json). F1 and F2 measurements were made at `be6d4634ffd69dbdd5a74f28b82564a76f3e9dc8` on the final package. Walkthrough recording and Firefox checks used `339544569429b8957790a6d8eab7ed32e531a44f`.
+
 ## Pending acceptance IDs
 
-A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H2, I1–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
+A1–A3, B1–B12, C1–C2, D2, E1–E2, F1–F2 (interpretation), G1, H2, I1, I3–I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Revisit G2. Keep X1–X4 outside local evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
 
 ## Last verification commands and their literal results
+
+- Maple startup on 3630245. The first upgrade returned `Site busy` until readiness. The same signed upgrade to c89f720 then passed. `history 1797335993`, `product-demo`, `audit`, `mark` passed. 186/186 replays, zero new, 109 journals, 218 lines, 8 zero checks. After a host session interruption all services were stopped. Resumed with `serve -ProductRehearsal`, verified `history 1797337583`. Browser timing and two-replica reads exited 0. 96 reads at 84.4/s and 384 reads at 269.83/s. 35 plans with 12 samples each completed after restart.
+- Chromium 148 with the Fedora tool paths from [references](REFERENCES.md). At be6d463 all seven Lighthouse snapshots passed but the waiting document detached on provider logout, exit 1. Confirmed POST 200, provider 302, return GET 200, new identity 401. The driver now requires the full round trip. At ee7db7b `node verify/product/lighthouse.cjs verity-maple "$target.json" c89f720573598a066b681feb3097cf4e45904d7e` returned `PASS provider logout, anonymous identity and cleared workspace`. `PRODUCT_REVIEW=TXN-80433 node verify/product/journey.cjs verity-maple "$target" c89f720573598a066b681feb3097cf4e45904d7e` returned `PASS 149 layouts, 83 axe checks, 13 flows`. Both exit 0. Never count manual audit entries as automated passes.
+- `node verify/product/walkthrough.cjs verity-maple "$target.webm" c89f720573598a066b681feb3097cf4e45904d7e` returned `PASS 424 frames`. The initial 406-frame take omitted the posted lines from the viewport. The second take scrolls them into view. The Firefox script rejected the default trust store. With the product rehearsal store `node verify/site-browser.cjs verity-maple "$db"` returned `Browser workflow passed 15 observations`. Both exit 0. Raw local results remain private under `.local/product`.
+
 
 - Clean-clone `bash scripts/build-local-release.sh c89f720573598a066b681feb3097cf4e45904d7e` exited 0. Image `sha256:f83e86177610b3a2226d2287200a572d802b3ce055eb90269b6fd4438b507d53`. `pwsh -NoProfile -File scripts/verify-local-provenance.ps1 -Revision c89f720573598a066b681feb3097cf4e45904d7e` exited 0. `PASS release checks: 2 accepted, 6 rejected` and `PASS 219 components including 79 nested jars`. The 10 console assets matched the JAR and source. Companion inventory includes the font and verification tooling. `python -B -m unittest discover -s verify -p "test_site*.py"` returned `Ran 19 tests`, `OK`. Public claims enrolled and checked locally for both builds, unknown and revoked cases failed as required in the provenance and enrollment rehearsals. See private `.local/product/trust-c89f720-*.log`. The private test keys were ephemeral.
 - First rehearsal, 55c8a3f only. `history 1797335993`, `product-demo` and `audit` succeeded after upgrade. The first integrated browser run performed a real review then failed a separate Node certificate check. The corrected driver used the authenticated browser's own trust and fresh TXN-80423. At 6d819e5, `PASS 149 layouts, 83 axe checks, 13 flows`. Lighthouse still failed the speech label check. The account label, chart contrast, focus and accessible breadcrumb group were corrected. Development Chrome verified `PASS 89 layouts, 41 axe checks, 5 flows` and `node --test verify/product/*.test.mjs` passed eight. First rollback to 3630245 and history succeeded. Preserve the failed attempts, earlier tour and timing logs.
@@ -39,7 +46,7 @@ A1–A4, B1–B12, C1–C2, D2, E1–E2, F1–F2, G1, H2, I1–I6, J1–J2, K1, 
 
 ## Running environments
 
-Only the isolated Maple site may be started for this rehearsal. Ports 58920–58923, subnet block 101. Use `.\scripts\site.ps1 verity-maple status` and `.\scripts\site.ps1 verity-maple stop`. The three design lab instances are stopped with their data intact. Preserve other projects and storage.
+Only the isolated Maple site is in use for this rehearsal. Ports 58920–58923, subnet block 101. Use `.\scripts\site.ps1 verity-maple status` and `.\scripts\site.ps1 verity-maple stop`. The three design lab instances are stopped with their data intact. Preserve other projects and storage.
 
 ## Known defects and open decisions
 
