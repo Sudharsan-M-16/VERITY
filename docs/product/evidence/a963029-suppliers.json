@@ -1,0 +1,299 @@
+{
+  "additional": {
+    "CVE-2026-131917": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-131917",
+      "cnaSha256": "842ef6a30564eaac943bb3ce3f94b6302d5392821d963ba87e38a4ff041e2520",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "0",
+      "source": "krb5",
+      "surface": "kadmind password service",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-131917",
+      "trackerSha256": "18353fdc853aa18e2614f0703f8ef89422c902e6e2ba11e1e689efc431ba533b",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    },
+    "CVE-2026-131918": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-131918",
+      "cnaSha256": "c6298f1d3f9e09373bb3201f4c9e1740ee1e8d0b474f97a229d1507a677ef43e",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "0",
+      "source": "krb5",
+      "surface": "KDC ticket-granting policy",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-131918",
+      "trackerSha256": "1475537bf0b018d951a8f3c8be38f3fff02e6e62281ec764204d8691db989dd3",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    },
+    "CVE-2026-137717": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-137717",
+      "cnaSha256": "46ee897faf3ff75e97d9c649504b54d9af549d515a2f44603332247e55106257",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "1.10",
+      "source": "krb5",
+      "surface": "KDC request processing",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-137717",
+      "trackerSha256": "caadb724b680ce0cdf1c3446d3ecffa947f02ea1307df314b39ac44fb3e0bc57",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    },
+    "CVE-2026-138338": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-138338",
+      "cnaSha256": "96f4f13bf8e42ce7aed81e609ef56d6f232e64d7348d655982d129c5ded7af3c",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "1.8",
+      "source": "krb5",
+      "surface": "KDC lockout accounting",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-138338",
+      "trackerSha256": "3f47a6e91cc08257974d0e1922e120a4fa101edfc551aa22be89fe607061a511",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    },
+    "CVE-2026-139841": {
+      "before": "2.21",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-139841",
+      "cnaSha256": "a8946dac9bc3bf911a26da53754564950d7c36cef5b6f45d1354f276e02ed92b",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "0",
+      "source": "perl",
+      "surface": "File::Path make_path",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-139841",
+      "trackerSha256": "46e10ae01152bda3dc4c4488365d681e9be5984f833435e21431e7d6ed33b504",
+      "trixie": "open",
+      "version": "5.40.1-6+deb13u1"
+    },
+    "CVE-2026-139842": {
+      "before": "2.21",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-139842",
+      "cnaSha256": "655da89938f1c40725612c112451d01fd9e580d70cc2a99780dd29ba993913e0",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "0",
+      "source": "perl",
+      "surface": "File::Path make_path",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-139842",
+      "trackerSha256": "6e843859426801ac2b3c9cb7957ee411c53621269903deb3e269e9dfaa5619a4",
+      "trixie": "open",
+      "version": "5.40.1-6+deb13u1"
+    },
+    "CVE-2026-139843": {
+      "before": "2.21",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-139843",
+      "cnaSha256": "e156906b47a281f794ab4ee97f7d84b85134c56e2c51ab7ca23222a9cd94428a",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "0",
+      "source": "perl",
+      "surface": "File::Path remove_tree",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-139843",
+      "trackerSha256": "f9c15730e4a2fb4f719c2b5dcac60d555770849aa2707d7cb578ebf520f8a39d",
+      "trixie": "open",
+      "version": "5.40.1-6+deb13u1"
+    },
+    "CVE-2026-139845": {
+      "before": "2.21",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-139845",
+      "cnaSha256": "4c1dbdde13b37ebb4e85daf080e4d9ff3e0a3014b29f00558f7b3046898bcb6d",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "2.12_008",
+      "source": "perl",
+      "surface": "File::Path remove_tree",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-139845",
+      "trackerSha256": "639d7ccf87db54ebce8524001070af14a44c0b631a950c2309a27f29d124edf4",
+      "trixie": "open",
+      "version": "5.40.1-6+deb13u1"
+    },
+    "CVE-2026-144713": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-144713",
+      "cnaSha256": "f4159eefe6cd60ef38fc02ac365adb7c1080f1931290beec7fbeb42cc29f84e4",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "1.8",
+      "source": "krb5",
+      "surface": "cross-realm authentication",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-144713",
+      "trackerSha256": "12071e444fee02cd4cc161412a6a7d3c5ec1fd1e8476f7dfb231b5082e33b60b",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    },
+    "CVE-2026-144714": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-144714",
+      "cnaSha256": "2bf7cbb676e1d969be269eaab4692bde2a7507610e386e21cbe271c67df42dd9",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "1.0",
+      "source": "krb5",
+      "surface": "KDC principal handling",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-144714",
+      "trackerSha256": "7492d8fa2b1612b566d65fdc332ca4a33de3612ae10b2f0971c0053ab5ab6487",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    },
+    "CVE-2026-144716": {
+      "before": "1.22.4",
+      "cna": "https://cveawg.mitre.org/api/cve/CVE-2026-144716",
+      "cnaSha256": "7d8379ef2317ae1ed8ce77cccb5ad8d46354b7701935bdc44047528ac6e46587",
+      "disposition": "UPSTREAM_BLOCKED",
+      "rangeStart": "1.7",
+      "source": "krb5",
+      "surface": "kadmind incremental propagation",
+      "tracker": "https://security-tracker.debian.org/tracker/CVE-2026-144716",
+      "trackerSha256": "7bc28b6172df69915221ed233ad41485852857f5ae2fb1f3dadfb255252f8855",
+      "trixie": "open",
+      "version": "1.21.3-5+deb13u2"
+    }
+  },
+  "application": "a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+  "checks": {
+    "apt": {
+      "command": "sh verify/debian_candidates.sh > apt.tsv 2> apt.log",
+      "exit": 0,
+      "stderr": "6cb303af66cfd0830c190f03c73f8228868b39fd924bb355d95d1602931bc4db",
+      "stdout": "70fc79f4dbefee9f55db02252b1896d326544768e258f6a36a1da51c9872bc0b"
+    },
+    "database": {
+      "additionalRows": 11,
+      "before": {
+        "exit": 1,
+        "id": "CVE-2026-131917",
+        "reason": "unreviewed tracker ID"
+      },
+      "command": "python3 -B -m verify.database_review apt.tsv apt.log",
+      "exit": 0,
+      "unchangedPriorRows": 150
+    },
+    "python": {
+      "command": "python -B -m unittest discover -s verify -p \"test_*.py\" -v",
+      "exit": 0,
+      "failures": 0,
+      "passed": 117,
+      "sha256": "aca06ebbe7e08c490f97e9e36683dd7ef31ad7ec10a0639597e3ea16bd9db659",
+      "skipped": 0
+    }
+  },
+  "comparedUtc": "2026-12-15T14:44:05.014997+00:00",
+  "comparisonRevision": "7d32d9dfae7d472e10393aa095c2019aeed5d068",
+  "databaseReportSha256": "6721571cf823d503b0e0417d1b832e778977965b3210d112983d0d35e55beac0",
+  "files": {
+    "command": "Read-only one-shot container, no network. dpkg-query -W, dpkg-query -S */File/Path.pm, dpkg-query -L perl-base perl-modules-5.40, sha256sum, test -e /usr/sbin/krb5kdc and /usr/sbin/kadmind.",
+    "exit": 0,
+    "observations": [
+      "perl-modules-5.40: /usr/share/perl/5.40.1/File/Path.pm",
+      "perl-base: /usr/lib/x86_64-linux-gnu/perl-base/File/Path.pm",
+      "$VERSION   = '2.18';",
+      "5ed8eb2a8f5f1c3d40caec1f3104174880f8c653f87daa9927facaaa8e0cc9e5  /usr/lib/x86_64-linux-gnu/perl-base/File/Path.pm",
+      "$VERSION   = '2.18';",
+      "a1aa35a2f08a57e1b2684733c32e435cadbcac7be6652b0a5a528a6a122211aa  /usr/share/perl/5.40.1/File/Path.pm",
+      "/usr/sbin/krb5kdc absent",
+      "/usr/sbin/kadmind absent"
+    ],
+    "sha256": "35e52951a277450ab14e507dad207bbd858a084fa9b05763fed66d27ab5cabee"
+  },
+  "hold": "UPSTREAM_BLOCKED. Source package comparison and file metadata only. No claim about invocation, exploitability, backports outside the recorded repositories or vendor assurance.",
+  "image": "sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433",
+  "indexCheckRevision": "41e4983871a6cfac7c56b6a9b1fcf5adae2a2935",
+  "locallyRetained": ".local/product/supplier-20261215T143749Z",
+  "packages": [
+    {
+      "bytes": 43409,
+      "http": 200,
+      "modified": "Tue, 15 Dec 2026 14:34:44 GMT",
+      "previous": "9186a1306695eeed077108632f68f67712c0b06d639e42675940721f88b06290",
+      "same": false,
+      "sha256": "50347a49e74bf09f699b3c411c530050c05089c0f33eeb80ba33062fc8374a97",
+      "source": "https://deb.debian.org/debian-security/dists/trixie-security/InRelease"
+    },
+    {
+      "bytes": 47340,
+      "http": 200,
+      "modified": "Tue, 15 Dec 2026 08:11:54 GMT",
+      "previous": "080a0a0f278d40a27d90cee3c7e6af340abd56ee587f8ca4739a833262c09963",
+      "same": false,
+      "sha256": "63e8383f36175a367f9426ac192151dc5e0739b92d671bad8e0e66ae5f4ec1d1",
+      "source": "https://deb.debian.org/debian/dists/trixie-updates/InRelease"
+    },
+    {
+      "bytes": 140420,
+      "http": 200,
+      "modified": "Sat, 21 Nov 2026 09:19:34 GMT",
+      "previous": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "same": true,
+      "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "source": "https://deb.debian.org/debian/dists/trixie/InRelease"
+    },
+    {
+      "bytes": 240897,
+      "http": 200,
+      "modified": "Tue, 15 Dec 2026 13:30:50 GMT",
+      "previous": "6ad450b5cb15cfc6f3583950c413c9c4edc9170a12eb398aa6a00e9b3346f12b",
+      "same": false,
+      "sha256": "3d6619bda7ff9f9589877596fe12cb243ed7e8488b09808e8fb36b62c5233abd",
+      "source": "https://apt.postgresql.org/pub/repos/apt/dists/trixie-pgdg/InRelease"
+    },
+    {
+      "bytes": 99729137,
+      "http": 200,
+      "modified": "Tue, 15 Dec 2026 13:45:26 GMT",
+      "previous": "95fce4d633a5258be652e5e63f884b5a6356ec05ecfdefdfef17e7d711fb00d7",
+      "same": false,
+      "sha256": "745ba61e4115b0ba0a884da11da03bd905283bc3aed834d0c4367f2a47eadb79",
+      "source": "https://security-tracker.debian.org/tracker/data/json"
+    },
+    {
+      "bytes": 2373,
+      "http": 200,
+      "modified": "Mon, 20 Jul 2026 16:15:53 GMT",
+      "published": "2026-07-20T15:10:05Z",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "sha256": "2e38daafbc806a65c512ee536317f05879942d9510632b7b5b8a74c78384a828",
+      "source": "https://api.github.com/repos/actions/checkout/releases/latest",
+      "tag": "v7.0.1",
+      "tagSha256": "8fd72eb8d6e4adddb14f05d0c396367bf41c14c8271a8062f215ac1ac223937a",
+      "tagSource": "https://api.github.com/repos/actions/checkout/commits/v7.0.1"
+    },
+    {
+      "bytes": 3826,
+      "http": 200,
+      "modified": "Sat, 14 Nov 2026 04:53:09 GMT",
+      "published": "2026-11-14T04:53:09Z",
+      "sha": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "sha256": "c1dfc66c303e26054dbe902ec77da11ca157847c0086ab1ab8bca8c36e6edbe7",
+      "source": "https://api.github.com/repos/actions/setup-java/releases/latest",
+      "tag": "v6.3.0",
+      "tagSha256": "b633cf03f3487e987122313656ab58e2a8ae13eaa846438f9694a3a110852f81",
+      "tagSource": "https://api.github.com/repos/actions/setup-java/commits/v6.3.0"
+    },
+    {
+      "bytes": 45918,
+      "http": 200,
+      "modified": "Mon, 09 Nov 2026 06:34:33 GMT",
+      "published": "2026-11-05T16:00:19Z",
+      "sha256": "2e1a12291880bd23ed4133b51fba84f64e409a9665071627d66d285faec60952",
+      "source": "https://api.github.com/repos/keycloak/keycloak/releases/latest",
+      "tag": "26.8.2"
+    },
+    {
+      "bytes": 82060,
+      "http": 200,
+      "modified": "Fri, 11 Dec 2026 09:08:54 GMT",
+      "published": "2026-12-11T09:08:54Z",
+      "sha256": "2fcefa10364547d858d9a5f0e5aef8336c48650110149437f5b43728af7634e2",
+      "source": "https://api.github.com/repos/prometheus/prometheus/releases/latest",
+      "tag": "v3.17.0"
+    }
+  ],
+  "previous": "fa79a57-database-review.json",
+  "prometheus": {
+    "3.13.7": {
+      "publishedDigest": "sha256:69b8fa6c5edd912da5f5ad1d8a89520c325cd859a0838b30bf98621e593dac89",
+      "release": "https://github.com/prometheus/prometheus/releases/tag/v3.13.7",
+      "sameAsRetained": true
+    },
+    "3.17.0": {
+      "publishedDigest": "sha256:9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427",
+      "release": "https://github.com/prometheus/prometheus/releases/tag/v3.17.0",
+      "sameAsRetained": true
+    }
+  }
+}

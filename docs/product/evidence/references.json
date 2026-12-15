@@ -1,0 +1,258 @@
+[
+  {
+    "url": "https://www.w3.org/TR/WCAG22/",
+    "resolved": "https://www.w3.org/TR/WCAG22/",
+    "status": 200
+  },
+  {
+    "url": "https://www.w3.org/WAI/WCAG22/quickref/",
+    "resolved": "https://www.w3.org/WAI/WCAG22/quickref/",
+    "status": 200
+  },
+  {
+    "url": "https://www.w3.org/WAI/ARIA/apg/",
+    "resolved": "https://www.w3.org/WAI/ARIA/apg/",
+    "status": 200
+  },
+  {
+    "url": "https://www.w3.org/WAI/tutorials/",
+    "resolved": "https://www.w3.org/WAI/tutorials/",
+    "status": 200
+  },
+  {
+    "url": "https://web.dev/articles/vitals",
+    "resolved": "https://web.dev/articles/vitals",
+    "status": 200
+  },
+  {
+    "url": "https://developer.chrome.com/docs/lighthouse",
+    "resolved": "https://developer.chrome.com/docs/lighthouse",
+    "status": 200
+  },
+  {
+    "url": "https://carbondesignsystem.com/",
+    "resolved": "https://www.carbondesignsystem.com/",
+    "status": 200
+  },
+  {
+    "url": "https://design-system.service.gov.uk/",
+    "resolved": "https://design-system.service.gov.uk/",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/docs/Web/Accessibility",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/Accessibility",
+    "status": 200
+  },
+  {
+    "url": "https://playwright.dev/",
+    "resolved": "https://playwright.dev/",
+    "status": 200
+  },
+  {
+    "url": "https://github.com/dequelabs/axe-core",
+    "resolved": "https://github.com/dequelabs/axe-core",
+    "status": 200
+  },
+  {
+    "url": "https://www.iso.org/iso-4217-currency-codes.html",
+    "resolved": "",
+    "status": 403
+  },
+  {
+    "url": "https://cheatsheetseries.owasp.org/",
+    "resolved": "https://cheatsheetseries.owasp.org/",
+    "status": 200
+  },
+  {
+    "url": "https://www.keycloak.org/downloads",
+    "resolved": "https://www.keycloak.org/downloads",
+    "status": 200
+  },
+  {
+    "url": "https://prometheus.io/download/",
+    "resolved": "https://prometheus.io/download/",
+    "status": 200
+  },
+  {
+    "url": "https://www.postgresql.org/support/versioning/",
+    "resolved": "https://www.postgresql.org/support/versioning/",
+    "status": 200
+  },
+  {
+    "url": "https://rsms.me/inter/",
+    "resolved": "https://rsms.me/inter/",
+    "status": 200
+  },
+  {
+    "url": "https://inclusive-components.design/",
+    "resolved": "https://inclusive-components.design/",
+    "status": 200
+  },
+  {
+    "url": "https://webaim.org/resources/contrastchecker/",
+    "resolved": "https://webaim.org/resources/contrastchecker/",
+    "status": 200
+  },
+  {
+    "url": "https://atlassian.design/",
+    "resolved": "https://atlassian.design/",
+    "status": 200
+  },
+  {
+    "url": "https://polaris.shopify.com/",
+    "resolved": "https://shopify.dev/docs/api/polaris",
+    "status": 200
+  },
+  {
+    "url": "https://primer.style/",
+    "resolved": "https://primer.style/",
+    "status": 200
+  },
+  {
+    "url": "https://designsystem.digital.gov/",
+    "resolved": "https://designsystem.digital.gov/",
+    "status": 200
+  },
+  {
+    "url": "https://m3.material.io/",
+    "resolved": "https://m3.material.io/",
+    "status": 200
+  },
+  {
+    "url": "https://www.designtokens.org/",
+    "resolved": "https://www.designtokens.org/",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-variant-numeric",
+    "status": 200
+  },
+  {
+    "url": "https://every-layout.dev/",
+    "resolved": "https://every-layout.dev/",
+    "status": 200
+  },
+  {
+    "url": "https://github.com/IBM/plex",
+    "resolved": "https://github.com/IBM/plex",
+    "status": 200
+  },
+  {
+    "url": "https://github.com/adobe-fonts/source-sans",
+    "resolved": "https://github.com/adobe-fonts/source-sans",
+    "status": 200
+  },
+  {
+    "url": "https://lucide.dev/",
+    "resolved": "https://lucide.dev/",
+    "status": 200
+  },
+  {
+    "url": "https://tabler.io/icons",
+    "resolved": "https://tabler.io/icons",
+    "status": 200
+  },
+  {
+    "url": "https://phosphoricons.com/",
+    "resolved": "https://phosphoricons.com/",
+    "status": 200
+  },
+  {
+    "url": "https://developer.chrome.com/docs/devtools/performance",
+    "resolved": "https://developer.chrome.com/docs/devtools/performance",
+    "status": 200
+  },
+  {
+    "url": "https://web.dev/articles/rendering-performance",
+    "resolved": "https://web.dev/articles/rendering-performance",
+    "status": 200
+  },
+  {
+    "url": "https://testing-library.com/docs/guiding-principles/",
+    "resolved": "https://testing-library.com/docs/guiding-principles/",
+    "status": 200
+  },
+  {
+    "url": "https://www.nvaccess.org/",
+    "resolved": "https://www.nvaccess.org/",
+    "status": 200
+  },
+  {
+    "url": "https://owasp.org/www-project-application-security-verification-standard/",
+    "resolved": "https://asvs.owasp.org/",
+    "status": 200
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
+    "resolved": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
+    "status": 200
+  },
+  {
+    "url": "https://spdx.dev/",
+    "resolved": "https://spdx.dev/",
+    "status": 200
+  },
+  {
+    "url": "https://cyclonedx.org/",
+    "resolved": "https://cyclonedx.org/",
+    "status": 200
+  },
+  {
+    "url": "https://github.com/leeoniya/uPlot",
+    "resolved": "https://github.com/leeoniya/uPlot",
+    "status": 200
+  },
+  {
+    "url": "https://www.chartjs.org/",
+    "resolved": "https://www.chartjs.org/",
+    "status": 200
+  },
+  {
+    "url": "https://github.com/rsms/inter/blob/master/LICENSE.txt",
+    "resolved": "https://github.com/rsms/inter/blob/master/LICENSE.txt",
+    "status": 200
+  },
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/main/docs/linux/cert_management.md",
+    "resolved": "https://chromium.googlesource.com/chromium/src/+/main/docs/linux/cert_management.md",
+    "status": 200
+  },
+  {
+    "url": "https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html",
+    "status": 200,
+    "sha256": "387360a362942ecd7dcdbb33196ae60618bc88c9f0d7d8a190116ad489f7ec4b"
+  },
+  {
+    "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml",
+    "status": 200,
+    "sha256": "33139b438657d1cee116ba737807ea71d19d6de4b90f799a09c56f0cc6a1b0ff",
+    "INR_minor_unit": "2"
+  }
+]

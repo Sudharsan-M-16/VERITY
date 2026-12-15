@@ -2,9 +2,11 @@
 
 ## Current phase and next exact action
 
-Refresh the supplier comparison. The signed Debian comparison passed against all 142 native binaries. The tracker added 11 records in krb5 and perl. Check the new rows against the distribution and vendor records, retain the earlier assessment and keep incoming record changes fail-closed. Next finish the route, measurement and qualification guides and the clean clone.
+Finish operator, reviewer and developer documentation, performance interpretation and the 42-dimension evidence map. Then run the clean local clone regression and tree audit. Do not rebuild or replace a963029 in either signed site. Run any new database test on an unoccupied private subnet.
 
 ## Completed acceptance IDs
+
+G1 recorded in [references](REFERENCES.md) with the local inventory and declared licenses. G2 refreshed at `7d32d9dfae7d472e10393aa095c2019aeed5d068`. [Supplier checks](evidence/a963029-suppliers.json) and [database packages](evidence/a963029-database.json) document the outstanding distribution limits. No supplier image changed.
 
 A1, A3, A4, C1 and I2 have [56 captures and interaction observations](DESIGN.md). I1, I3, I4, I5 and H2 passed at `8cdbef8f0879e473892d05ec41bd96e1a2a9837b` with application `a963029569ceab2876c5d3e03f8fcd8d977dca9e`. The [regression record](evidence/a963029-regression.json) and [site operations](evidence/a963029-site.json) distinguish suites, observations and protected historical reuse. C2 and B1–B12 have primary browser flows. Finish the row-level trace before sign-off.
 
@@ -22,9 +24,12 @@ A4 and I2 have packaged browser evidence at `ee7db7b625ba25f3760361b54888028f6e4
 
 ## Pending acceptance IDs
 
-A2, B1–B12 and C2 (evidence map), D2, E1–E2, F1–F2 (interpretation), G1, G2, I6, J1–J2, K1, L1 and Z1. D1 and H3 remain protected. X1–X4 require external evidence. [Frozen scope](ACCEPTANCE_MATRIX.md).
+A2, B1–B12 and C2 (route evidence), D2, E1–E2, F1–F2 (interpretation), I6, J1–J2, K1, L1 and Z1. Protect D1 and H3. Keep G2 UPSTREAM_BLOCKED and X1–X4 external.
 
 ## Last verification commands and their literal results
+
+- `sh verify/debian_candidates.sh` found 142 native rows, no newer signed candidate. At `41e4983871a6cfac7c56b6a9b1fcf5adae2a2935` the comparison exited 1 on CVE-2026-131917. At `7d32d9dfae7d472e10393aa095c2019aeed5d068` the refreshed comparison returned 0 with the same input, 159 open and 2 undetermined. All 150 prior rows matched. `python -B -m unittest discover -s verify -p "test_*.py" -v` reported `Ran 117 tests` and `OK` after the new regression. No runtime edits.
+- At `7d32d9dfae7d472e10393aa095c2019aeed5d068` the PowerShell Larch commands preflight, status, repeat install on 58940 and 120, validate, plan, links, logs and evidence exited 0. `PASS 8 Larch commands`, all nine containers exited. Private `.local/product/larch-commands-20261215-205309.log` SHA-256 `9965536c89f39eaae329051b4bf53cc0e2eab5a809b79357e5c68d29d76c1053`.
 
 - At `8cdbef8f0879e473892d05ec41bd96e1a2a9837b` `verify-local.ps1` returned `BUILD SUCCESS`, 12 unit, 47 integrations. Python `Ran 116 tests`, Node `pass 14`. 189 distinct, no failures or skips. `Matched 63 HTTP operations`. Six models exit 0, six expected counterexamples exit 12. `Both governance exports verified and 10 deliberate mutations rejected`. All scripts exit 0. The command ledger includes actual arguments and local evidence hashes.
 - `verify-business-console.ps1`, `verify-console.ps1 -Staging` and compatibility `verify-console.ps1` passed with 8, 16 and 8 zero SQL results. Both promtool rule suites returned `SUCCESS`. Larch `alert-drill`, `restart`, `history 1797343054`, `audit`, `health` and `stop` exited 0. Maple `3630245 → a963029 → 3630245 → a963029` retained all three scrapes and the fixed report at each hop. `product-demo` reported zero new and 186 verified replays. Both serve sessions exited 0.
@@ -61,8 +66,8 @@ No running qualification services. Larch 58940–58943 and block 120, Maple 5892
 
 ## Known defects and open decisions
 
-See [decisions](DECISIONS.md). No active product failure in the last integrated regression. The package checker correctly refused the unreviewed feed at CVE-2026-131917. No hosting, approval or production claims.
+[Decisions](DECISIONS.md) document the scope. The 11 additional supplier records have no fix in the signed comparison. Keep the supplier holds open. Independent acceptance is outstanding.
 
 ## Exact recovery instructions for a fresh agent
 
-Use only the isolated `codex/commercial-product` tree. Check `git status -sb`, `git log -3 --oneline` and `Get-FileHash docs/MASTER_PRD.md`. Retained policy and feed are in `.local/product/supplier-20261215T143749Z`. Preserve them and rerun `python3 -B -m verify.database_review` with the original two APT paths under Fedora after updating the reviewed set. Keep both sites stopped. Do not repeat signed governance or the historical load.
+Check `git status -sb`, `git log -3 --oneline` and `Get-FileHash docs/MASTER_PRD.md` in the isolated commercial tree. Use the product evidence and private logs under `.local/product` to finish acceptance documentation. Run the portable suite in a separate fresh local clone. Do not rerun signed reviews, prior paired recovery drills or the large benchmark.
