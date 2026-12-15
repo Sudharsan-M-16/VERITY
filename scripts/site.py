@@ -20,7 +20,7 @@ import site_backup
 
 ACTIONS = """
 preflight install validate start serve stop restart recreate health status logs evidence public
-plan rollback upgrade backup snapshot verify restore retention smoke audit check qualify
+plan rollback upgrade backup snapshot verify restore retention smoke product-demo audit check qualify
 history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill
 """.split()
 
@@ -203,6 +203,9 @@ def verify_site(runtime,action,value):
     if action=='smoke':
         from site_finance import run as financial_check
         print(json.dumps(financial_check(root,port,'smoke'),sort_keys=True))
+    elif action=='product-demo':
+        from site_finance import product_demo
+        print(json.dumps(product_demo(root,port),sort_keys=True))
     elif action=='governance':
         from site_governance import exercise
         exercise(root,port)
@@ -253,7 +256,7 @@ def execute(runtime,cfg,args):
     verify_release(cfg['revision'],spec)
     if not bootstrap:
         runtime.volumes(spec)
-    if action in ('check','qualify','audit','mark','history','smoke','rewrap','governance'):
+    if action in ('check','qualify','audit','mark','history','smoke','product-demo','rewrap','governance'):
         require(not bootstrap,'Start the site first')
         return verify_site(runtime,action,value)
     if action=='health':

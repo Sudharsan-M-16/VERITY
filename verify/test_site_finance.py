@@ -1,4 +1,9 @@
 import unittest
+from datetime import date
+from unittest.mock import patch
+
+from simulator.product import examples
+from scripts.site_finance import product_demo
 
 from scripts.site_finance import check_lines, fixture
 
@@ -15,6 +20,23 @@ class SiteFinanceTest(unittest.TestCase):
             self.assertTrue(original.isdisjoint(row.get(field) for row in fixture("second")))
         with self.assertRaises(RuntimeError):
             fixture("invalid batch")
+
+    def test_recorded_order_anchors_later_demo_replays(self):
+        with patch("scripts.site_finance.connection") as connect, \
+                patch("scripts.site_finance.admit", return_value=([], "", {})) as admit, \
+                patch("verify.product_fixture.verify", return_value={}):
+            connect.return_value = (lambda sql: ["2024-02-01"], None, {})
+            result = product_demo(None, 58920)
+        self.assertEqual(result["through"], "2024-03-01")
+        rows, payments, payouts = examples(date(2024, 3, 1))
+        self.assertEqual(admit.call_args.args[-1], rows)
+        self.assertEqual(len({(r["source"], r["sourceEventId"]) for r in rows}), len(rows))
+        self.assertEqual({r["currency"] for r in rows}, {"INR"})
+        self.assertEqual(len({r["occurredAt"][:10] for r in rows}), 30)
+        self.assertEqual(len(rows), 186)
+        self.assertEqual(len(payouts), len(payments))
+        self.assertEqual(set(payouts.values()),
+                         {"AMBIGUOUS", "MATCHED", "PENDING", "AMOUNT_MISMATCH", "MISSING_BANK"})
 
     def test_balanced_wrong_postings_fail(self):
         ids = ["order", "capture", "fee", "payout", "bank"]
