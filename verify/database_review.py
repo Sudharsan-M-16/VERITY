@@ -248,10 +248,31 @@ DIRECT = {
 }
 
 
+# New source records after the retained fa79a57 comparison. Keep the old
+# registry intact. Only the explicitly reviewed source/ID pairs may enter.
+# These are package observations on the pinned database image, never a
+# conclusion that a function is invoked or that a package is unaffected.
+PRODUCT_RECORDS = {
+    ("krb5", "CVE-2026-131917"): "kadmind password service",
+    ("krb5", "CVE-2026-131918"): "KDC ticket-granting policy",
+    ("krb5", "CVE-2026-137717"): "KDC request processing",
+    ("krb5", "CVE-2026-138338"): "KDC lockout accounting",
+    ("krb5", "CVE-2026-144713"): "cross-realm authentication",
+    ("krb5", "CVE-2026-144714"): "KDC principal handling",
+    ("krb5", "CVE-2026-144716"): "kadmind incremental propagation",
+    ("perl", "CVE-2026-139841"): "File::Path make_path",
+    ("perl", "CVE-2026-139842"): "File::Path make_path",
+    ("perl", "CVE-2026-139843"): "File::Path remove_tree",
+    ("perl", "CVE-2026-139845"): "File::Path remove_tree",
+}
+
+
 def exposure(identifier, source, linked, programs):
     if identifier in programs:
         require(programs[identifier]["source"] == source, "program identity differs")
         return "NAMED_PROGRAM_ABSENT"
+    if (source, identifier) in PRODUCT_RECORDS and source == "perl":
+        return "FILE_PRESENT_USE_UNCONFIRMED"
     if identifier in DIRECT:
         return "FILE_PRESENT_USE_UNCONFIRMED"
     if identifier == "CVE-2024-7883":
@@ -264,6 +285,7 @@ def exposure(identifier, source, linked, programs):
 def debian(raw, baseline):
     tracker = json.loads(raw)
     old = {(r["source"], r["id"]) for r in baseline["findings"]}
+    expected = old | {("less" if "145754" in i else "perl", i) for i in DIRECT} | PRODUCT_RECORDS.keys()
     available = {(s, v) for binary, s, v in inventory().values() if "pgdg" not in v}
     programs = record("database-programs")["checks"]
     absent, groups, examined = [], {}, set()
@@ -279,7 +301,10 @@ def debian(raw, baseline):
                 continue
             require(not release.get("fixed_version"), "new fixed threshold: " + key)
             require(version in release["repositories"].values(), "review distribution revision: " + source)
-            if key.startswith("TEMP-"):
+            require((source, key) in expected, f"new tracker record for review: {source} {key}")
+            if (source, key) in PRODUCT_RECORDS:
+                feature = PRODUCT_RECORDS[source, key]
+            elif key.startswith("TEMP-"):
                 require((source, key) in old, "new temporary record: " + key)
                 feature = "Debian temporary record, no upstream CVE label"
             else:
@@ -302,7 +327,7 @@ def debian(raw, baseline):
             mitigation, = [m for names, m in PRECAUTIONS.items() if source in names.split()]
             groups[source] = dict(revision=version, binaries={item["name"]: item["version"] for item in items},
                                   linked_from=linked, context=context, mitigation=mitigation, findings=issues)
-    require(old | {("less" if "145754" in i else "perl", i) for i in DIRECT} == examined, "tracker coverage changed")
+    require(expected == examined, "tracker coverage changed")
     require(absent == baseline["missing_tracker_sources"], "absent sources changed")
     return groups, absent
 

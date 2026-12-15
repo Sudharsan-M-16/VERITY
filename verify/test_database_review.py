@@ -1,5 +1,6 @@
 """Reconcile vendor evidence with the exact immutable database inventory."""
 from collections import Counter
+import json
 import unittest
 from verify import database_review as db
 
@@ -35,3 +36,39 @@ class DatabaseReview(unittest.TestCase):
         self.assertTrue(old <= observed.keys())
         self.assertEqual({i for s,i in observed.keys()-old}, set(db.DIRECT))
         self.assertEqual(Counter(observed.values()), result["status_counts"])
+
+    def test_fresh_source_pair_and_threshold_require_reassessment(self):
+        # A minimal, offline replay of the reviewed set. Synthetic order must
+        # not matter. Prior rows retain their exact source and status.
+        prior = db.record("fa79a57-database-review")
+        baseline = db.record("distribution-review")
+        feed = {s: {} for _, s, v in db.inventory().values()
+                if "pgdg" not in v and s not in prior["absent_tracker_sources"]}
+        for source, group in prior["sources"].items():
+            for name, issue in group["findings"].items():
+                trixie = {"status": issue["trixie"], "repositories": {"trixie": group["revision"]}}
+                feed[source][name] = {"releases": {"trixie": trixie}}
+        for source, name in db.PRODUCT_RECORDS:
+            version = prior["sources"][source]["revision"]
+            trixie = {"status": "open", "repositories": {"trixie": version}}
+            feed[source][name] = {"releases": {"trixie": trixie}}
+
+        def compare():
+            return db.debian(json.dumps(feed).encode(), baseline)[0]
+
+        groups = compare()
+        self.assertEqual(sum(len(g["findings"]) for g in groups.values()), 161)
+        self.assertEqual(groups["perl"]["findings"]["CVE-2026-139841"]["evidence"],
+                         "FILE_PRESENT_USE_UNCONFIRMED")
+        key = "CVE-2026-131917"
+        feed["perl"][key] = feed["perl"]["CVE-2026-139841"]
+        with self.assertRaisesRegex(ValueError, "new tracker record"):
+            compare()
+        del feed["perl"][key]
+        row = feed["krb5"][key]["releases"]["trixie"]
+        row["fixed_version"] = "future"
+        with self.assertRaisesRegex(ValueError, "fixed threshold"):
+            compare()
+        del feed["krb5"][key]
+        with self.assertRaisesRegex(ValueError, "coverage changed"):
+            compare()
