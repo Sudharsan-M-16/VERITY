@@ -113,14 +113,28 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
       ["from","From (UTC)",{required:false,type:"date"}],["to","Before (UTC)",{required:false,type:"date"}]
     ],"Filter " + kind,async query=>{
       if (query.from && query.to && query.from >= query.to) {
+        expand(true);
         filters.elements.to.focus();
         throw new UserMessage("Choose an end date after the start. The end day is excluded.");
       }
       await load(query);
     });
     filters.className = "filters";
+    const more = button("",()=>expand(more.getAttribute("aria-expanded") !== "true"),null,"more-filters");
+    filters.firstElementChild.after(more);
+    function expand(open) {
+      more.setAttribute("aria-expanded",String(open));
+      const {status,sort,from,to} = filters.elements;
+      const selected = [status.value,sort.value!=="reference_asc",from.value,to.value].filter(Boolean).length;
+      more.textContent = (open ? "Hide filters" : "More filters") + (selected ? " (" + selected + ")" : "");
+    }
+    const refresh = ()=>expand(more.getAttribute("aria-expanded") === "true");
+    filters.addEventListener("change",refresh);
+    filters.addEventListener("invalid",()=>expand(true),true);
+    expand(false);
     const reset = action("Clear filters",async () => {
       filters.reset();
+      refresh();
       await load(values());
       filters.elements.prefix.focus();
     },null,"quiet");

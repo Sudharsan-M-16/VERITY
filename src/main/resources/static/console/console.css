@@ -364,6 +364,7 @@ td:has(.uuid),td.uuid{font-family:ui-monospace,monospace;font-size:12px;min-widt
 .tools-panel{gap:0}
 .tools-panel .filters{border-bottom:var(--border);border-radius:0}
 .filters{gap:12px}
+.more-filters{display:none}
 .filters [name=from],.filters [name=to]{min-width:0}
 .filters label{flex-basis:149px}
 .filters label:first-child{flex-basis:165px}
@@ -413,7 +414,9 @@ td button.uuid{font-size:12px;font-family:ui-monospace,monospace}
   .amount-summary .money{font-size:17px}
   .segments button{padding-inline:8px}
   .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
-  .filters label:first-child{grid-column:1/-1}
+  .filters label:first-child{grid-column:1}
+  .filters .more-filters{display:inline-flex;align-self:end;font-size:13px}
+  .filters .more-filters[aria-expanded=false]~label{display:none}
   .filters button{min-height:40px;padding:7px 4px}
   .lookup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
   .lookup button{padding-inline:9px}

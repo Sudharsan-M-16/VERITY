@@ -53,6 +53,16 @@ export function shell(openPage) {
     if (small.matches) toggle.removeAttribute("aria-expanded");
     else toggle.setAttribute("aria-expanded", String(!collapsed));
   }
+  // Keep the current section in the narrow scroll strip when the viewport rotates.
+  function alignNavigation() {
+    const selected = nav.querySelector("[aria-current]");
+    if (!small.matches || !selected) return;
+    const rail = nav.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    if (item.left < rail.left || item.right > rail.right)
+      nav.scrollLeft += item.left - rail.left - (rail.width - item.width) / 2;
+  }
+  new ResizeObserver(alignNavigation).observe(nav);
   function findWorkspace() {
     dialog("Find a workspace", pane => {
       const search = node("input");
@@ -142,7 +152,7 @@ export function shell(openPage) {
       if (item.dataset.page === name) {
         item.setAttribute("aria-current","page");
         parent = item.parentElement.dataset.group;
-        if (small.matches) item.scrollIntoView({block:"nearest",inline:"nearest"});
+        if (small.matches) alignNavigation();
       } else item.removeAttribute("aria-current");
     }
     const crumbs = byId("crumbs");
