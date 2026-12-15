@@ -1,4 +1,4 @@
-import {UserMessage, byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts} from "./ui.js";
+import {UserMessage, byId, node, group, icon, button, callout, moment, amount, exactJson, human, badge, inr, facts, dialog} from "./ui.js";
 import {shell} from "./shell.js";
 import {insights} from "./insights.js";
 import {records, reasoning, disclosure} from "./records.js";
@@ -807,18 +807,37 @@ const pages = {
       ? "Use the exact identity provider subject. Keycloak manages accounts and MFA. Verity records grants and revocations. The site operator manages administrators separately."
       : "This profile uses configured local principals. The list is read-only. Contact the site operator for changes."));
     if (session.oidc) {
+      let saving = false;
+      function confirmAccess({subject,role,id}) {
+        if (saving) throw new UserMessage("An access change is already being recorded. Check the list before continuing.");
+        const revoke = id != null;
+        dialog(revoke ? "Revoke operator access?" : "Grant operator access?", pane => {
+          const cancel = button("Cancel",()=>pane.close());
+          cancel.autofocus = true;
+          const confirm = action(revoke ? "Confirm revocation" : "Confirm grant", async next => {
+            pane.close();
+            saving = true;
+            try {
+              await api("admin/operators" + (revoke ? "/" + encoded(id) + "/revoke" : ""),
+                {data:revoke ? {} : {subject,role}, signal:next});
+              if (!next.aborted) {
+                await openPage("Administration");
+                if (byId("view").dataset.route === "Administration" && !notice.classList.contains("error"))
+                  say(revoke ? "Access revoked." : "Access granted.");
+              }
+            } finally { saving = false; }
+          },null,revoke ? "danger" : "primary");
+          pane.append(facts([["Tenant",session.tenant],["Subject",subject],["Role",human(role)]]),
+            node("p",revoke ? "The operator will lose this grant. This does not delete their identity or history." :
+              "Check the identity provider subject and intended role before granting access to this tenant."),
+            group("actions",cancel,confirm));
+        });
+      }
       body.append(form([["subject", "Identity provider subject", {max: 255}], ["role", "Role", {choices:
-        [["ANALYST", "Analyst"], ["REVIEWER", "Reviewer"], ["AUDITOR", "Auditor"]]}]], "Grant operator access",
-        async (data, next) => {
-          await api("admin/operators", {data, signal: next});
-          if (!next.aborted) await openPage("Administration");
-        }));
+        [["ANALYST", "Analyst"], ["REVIEWER", "Reviewer"], ["AUDITOR", "Auditor"]]}]], "Grant operator access",confirmAccess));
       return pageCollection(body, "Operator access", "admin/operators", "id", ["Subject", "Role", "Status", "Action"],
         row => [row.subject, row.role, row.revoked ? "Revoked" : "Active", row.revoked || row.role === "ADMIN" ? "—"
-          : action("Revoke access to " + row.subject, async next => {
-            await api("admin/operators/" + encoded(row.id) + "/revoke", {data: {}, signal: next});
-            if (!next.aborted) await openPage("Administration");
-          })]);
+          : action("Revoke access to " + row.subject, () => confirmAccess(row),null,"danger")]);
     }
     const records = await api("console/admin/principals", {signal});
     if (!signal.aborted) table("Configured local principals", ["Username", "Tenant", "Roles"],
