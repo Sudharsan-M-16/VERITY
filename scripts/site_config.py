@@ -3,6 +3,7 @@ import base64
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 import uuid
@@ -58,11 +59,30 @@ def realm(port, people):
                                 'post.logout.redirect.uris':origin+'/console/index.html'})])
 
 
+def supplied_tls(source):
+    source = Path(source)
+    if (source.resolve() != source or source.is_relative_to(REPO)
+            or source.stat().st_uid != os.getuid() or source.stat().st_mode & 0o077):
+        raise RuntimeError('Use a private, owned absolute Linux directory outside the repository')
+    files = {}
+    for name in ('ca.crt','server.crt','server.key'):
+        path = source/name
+        if (path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid()
+                or path.stat().st_mode & (0o077 if name == 'server.key' else 0o022)):
+            raise RuntimeError('Check ownership and private permissions on supplied '+name)
+        data = path.read_bytes()
+        if name.endswith('.crt') and not re.fullmatch(
+                rb'-----BEGIN CERTIFICATE-----\s+[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----\s*',data):
+            raise RuntimeError('Supply exactly one PEM certificate in '+name)
+        files[name] = data
+    return files
+
+
 def tls(folder, supplied=None):
     folder.mkdir(mode=0o700)
     if supplied:
-        for name in ('ca.crt','server.crt','server.key'):
-            (folder/name).write_bytes((Path(supplied)/name).read_bytes())
+        for name,data in supplied_tls(supplied).items():
+            (folder/name).write_bytes(data)
     (folder/'password').write_text(secrets.token_hex(24))
     generate = '' if supplied else """
 openssl req -x509 -newkey rsa:3072 -nodes -days 730 -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' -subj /CN=Verity-Local -keyout ca.key -out ca.crt
@@ -73,14 +93,19 @@ basicConstraints=critical,CA:FALSE
 subjectAltName=IP:127.0.0.1,DNS:idp,DNS:api,DNS:peer' > ext
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 180 -extfile ext -out server.crt
 """
-    subprocess.run(['docker','run','--pull=never','--network','none','--user',f'{os.getuid()}:{os.getgid()}',
+    result = subprocess.run(['docker','run','--pull=never','--network','none','--user',f'{os.getuid()}:{os.getgid()}',
                     '-v',f'{folder}:/cert','-w','/cert','--entrypoint','sh',IMAGES['api'],'-ec',
                     generate+"""
-openssl verify -CAfile ca.crt -verify_ip 127.0.0.1 server.crt
-for name in idp api peer; do openssl verify -CAfile ca.crt -verify_hostname "$name" server.crt; done
-openssl pkcs12 -export -inkey server.key -in server.crt -certfile ca.crt -passout file:password -out web.p12
+verify_name() {
+    openssl verify -no-CApath -no-CAstore -CAfile ca.crt -purpose sslserver "$@" server.crt
+}
+verify_name -verify_ip 127.0.0.1
+for name in idp api peer; do verify_name -verify_hostname "$name"; done
+openssl pkcs12 -export -inkey server.key -in server.crt -certfile ca.crt -passin pass: -passout file:password -out web.p12
 keytool -importcert -noprompt -file ca.crt -keystore trust.p12 -storepass changeit -storetype PKCS12
-"""],check=True, capture_output=True)
+"""],capture_output=True,timeout=90)
+    if result.returncode:
+        raise RuntimeError('TLS preparation failed. Check image, PEM chain, key pair, server purpose, dates and names.')
     for name in ('ca.key','password'):
         if (folder/name).exists():
             (folder/name).chmod(0o600)

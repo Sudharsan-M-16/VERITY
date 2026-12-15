@@ -1,12 +1,14 @@
 """Offline assertions for the persistent site's operations. No Docker changes."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import errno
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import site_runtime as ops
@@ -127,8 +129,43 @@ class SiteRuntimeTest(unittest.TestCase):
                 ops.verify_release(config.CURRENT,{'services':{}})
             invoke.assert_not_called()
 
+    def test_rejected_maintenance_keeps_previously_healthy_members_supervised(self):
+        from scripts import site as cli
+        with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
+             patch.object(cli,'verify_release'), patch.object(cli,'tls',side_effect=RuntimeError('Rejected TLS')):
+            root = Path(tmp)
+            (root/'initialized').touch()
+            (root/'secrets/api').mkdir(parents=True)
+            (root/'secrets/tls').mkdir()
+            runtime = Mock(root=root,project='verity-tree')
+            runtime.sql.return_value = '1'
+            state = dict(port=59000,subnet=60,revision=config.CURRENT)
+            for action,reason in [('rotate-tls','Rejected TLS'),('rotate-wrap','rewrap')]:
+                with self.assertRaisesRegex(RuntimeError,reason):
+                    cli.execute(runtime,state,SimpleNamespace(action=action,value=None))
+                runtime.stop.assert_not_called()
+                runtime.disarm.assert_not_called()
+                runtime.compose.assert_not_called()
+                self.assertTrue((root/'secrets/tls').is_dir())
+
+    def test_failed_install_retains_attempt_without_claiming_a_usable_site_name(self):
+        from scripts import site as cli
+        args = SimpleNamespace(port=59000,subnet=60,certificates=None)
+        with TemporaryDirectory() as tmp, patch.object(cli,'fresh'), patch.object(cli,'verify_release'), \
+             patch.object(cli,'initialize',side_effect=RuntimeError('Rejected TLS')) as prepare:
+            root = Path(tmp)/'verity-tree'
+            with redirect_stderr(StringIO()), self.assertRaisesRegex(RuntimeError,'Rejected TLS'):
+                cli.install(root,args)
+            self.assertFalse(root.exists())
+            self.assertEqual(len(list(Path(tmp).glob('.verity-tree-incomplete-*'))),1)
+            root.mkdir()
+            (root/'owner').write_text('preserved')
+            with self.assertRaises(FileExistsError):
+                cli.install(root,args)
+            prepare.assert_called_once()
+            self.assertEqual((root/'owner').read_text(),'preserved')
+
     def test_monitoring_query_uses_the_original_timestamp_and_rejects_changed_samples(self):
-        from tempfile import TemporaryDirectory
         jobs = ['api:8080','peer:8080','idp:9000']
         frames = [{'schema':{'fields':[{}, {'labels':{'instance':name}}]},
                    'data':{'values':[[60000],[55.1+i]]}} for i,name in enumerate(jobs)]

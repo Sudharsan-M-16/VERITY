@@ -1,7 +1,6 @@
 """Manage one loopback-only, persistent VERITY site from Fedora WSL."""
 import argparse
 import base64
-import fcntl
 import hashlib
 import json
 import os
@@ -15,7 +14,7 @@ import sys
 import time
 from uuid import UUID
 
-from site_config import CURRENT, OLD, REPO, APPS, initialize, profile, key, tls, write
+from site_config import CURRENT, OLD, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
 from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
 import site_backup
 
@@ -44,10 +43,18 @@ def install(root,args):
     subnet = args.subnet if args.subnet is not None else 40
     fresh(root.name,port,subnet)
     verify_release(CURRENT,profile(root,port,CURRENT,subnet,True))
+    require(root.resolve()==root,'Indirect site directory')
     root.mkdir(mode=0o700,parents=True)
-    initialize(root,port,args.certificates)
-    atomic(root/'files.json',inventory(root/'secrets'))
-    atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=CURRENT))
+    try:
+        initialize(root,port,args.certificates)
+        atomic(root/'files.json',inventory(root/'secrets'))
+        atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=CURRENT))
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt):
+        # Only the exclusive mkdir above can enter here. Nothing has started.
+        incomplete = root.with_name('.'+root.name+'-incomplete-'+secrets.token_hex(10))
+        root.rename(incomplete)
+        print('Kept incomplete installation in',incomplete.name,file=sys.stderr)
+        raise
 
 
 def validate_material(root):
@@ -95,15 +102,15 @@ def rotate(runtime,action,value):
         for path,source in [('ca.crt','ca.crt'),('api/server.ssl.key-store-password','password')]:
             (next_set/path).rename(archive/Path(path).name)
             write(next_set/path,(next_set/'tls'/source).read_text())
-        runtime.stop('api','peer','grafana','prometheus','idp')
+        affected=('api','peer','grafana','prometheus','idp')
     elif action=='rotate-wrap':
         active = folder/'VERITY_SOURCE_KEY_WRAP_ID'
         previous = folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS'
         version = active.read_text() if active.exists() else 'legacy'
         require(re.fullmatch('legacy|wrap-[0-9a-f]{16}',version),'Unknown wrapping version')
-        runtime.stop('api','peer')
+        affected=('api','peer')
         pending=runtime.sql(f"SELECT count(*) FROM provisioned_source_keys WHERE wrapping_key_id <> '{version}'")
-        require(pending=='0','Run start then rewrap to finish the prior wrapping transition')
+        require(pending=='0','Run rewrap to finish the prior wrapping transition')
         for item in [previous,folder/'VERITY_SOURCE_KEY_WRAP_PREVIOUS_ID',active]:
             if item.exists():
                 item.rename(archive/item.name)
@@ -115,9 +122,12 @@ def rotate(runtime,action,value):
         password = folder/'VERITY_MONITOR_PASSWORD'
         password.rename(archive/password.name)
         write(password,secrets.token_hex(24))
-        runtime.stop('api','peer','prometheus')
+        affected=('api','peer','prometheus')
     manifest = inventory(next_set)
     shutil.copy2(root/'files.json',archive/'previous.json')
+    # Keep both the old material and its supervision live until preflight passes.
+    runtime.disarm()
+    runtime.stop(*affected)
     material.rename(archive/'previous')
     next_set.rename(material)
     atomic(root/'files.json',manifest)
@@ -215,6 +225,10 @@ def execute(runtime,cfg,args):
     if action=='install':
         require(args.port in (None,cfg['port']) and args.subnet in (None,cfg['subnet']),
                 'Installed site has different coordinates. Use its existing values.')
+        if args.certificates:
+            supplied = supplied_tls(args.certificates)
+            require(all((root/'secrets/tls'/name).read_bytes()==data for name,data in supplied.items()),
+                    'Installed certificates differ. Use rotate-tls for a planned replacement.')
     if action in ('rollback','upgrade'):
         revision = OLD if action=='rollback' else CURRENT
         require(value==revision,'Supply the full target revision from plan')
@@ -236,7 +250,7 @@ def execute(runtime,cfg,args):
         runtime.disarm()
         interruption(runtime,spec)
         return runtime.arm(spec)
-    if action not in ('install','validate'):
+    if action not in ('install','validate') and not action.startswith('rotate-'):
         runtime.disarm()
     if action in ('backup','snapshot'):
         require(not bootstrap,'Start the site first')
@@ -259,6 +273,7 @@ def execute(runtime,cfg,args):
 
 def supervise(runtime):
     """No automatic writer startup on WSL or Docker restart. One local supervisor."""
+    import fcntl
     root=runtime.root
     attempts={}
     while True:
@@ -289,6 +304,7 @@ def supervise(runtime):
 
 
 def main():
+    import fcntl
     os.umask(0o077)
     os.chdir(REPO)
     parser=argparse.ArgumentParser(description=__doc__)
@@ -314,11 +330,8 @@ def main():
     if args.action=='preflight':
         return inspect_space()
     root=Path.home()/'.local/share/verity-sites'/args.site
-    if args.action=='install':
-        if not root.exists():
-            install(root,args)
-        elif args.certificates:
-            parser.error('Use rotate-tls to change an installed site')
+    if args.action=='install' and not root.exists():
+        install(root,args)
     require(root.exists() and root.resolve()==root,'Unknown or indirect site directory')
     site_backup.private_directory(root)
     if args.action=='serve':
