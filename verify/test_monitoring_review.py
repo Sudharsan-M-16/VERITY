@@ -35,7 +35,12 @@ class MonitoringReviewTest(unittest.TestCase):
             self.assertEqual(self.review["images"][key], trial["active_images"][key])
         for path, expected in self.review["inputs"].items():
             with self.subTest(path=path):
-                self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected)
+                data = (ROOT / path).read_bytes()
+                # The measured dashboard used CRLF. Git exports LF per .gitattributes.
+                # Reconstruct only that known encoding, preserving all other bytes.
+                if path == "infra/monitoring/verity-dashboard.json" and b"\r" not in data:
+                    data = data.replace(b"\n", b"\r\n")
+                self.assertEqual(hashlib.sha256(data).hexdigest(), expected)
         prom = self.compose.split("\n  prometheus:\n")[1].split("\n  grafana:\n")[0]
         self.assertIn("prom/prometheus:v" + self.review["prometheus"]["active"] +
                       "@" + self.review["images"]["prometheus"], prom)
