@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "axe-core": "4.11.0",
+    "lighthouse": "13.8.0",
+    "playwright-core": "1.65.2"
+  },
+  "name": "verity-product-verification",
+  "private": true
+}

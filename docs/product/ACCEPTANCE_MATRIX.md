@@ -4,8 +4,8 @@ Scope frozen before implementation on `eb001ec7a5958740f5b260e0be0432352d35ad1c`
 
 | ID | Objective | Baseline status | Gap | Required change | Verification method | Evidence path | Exact revision | Final decision |
 |---|---|---|---|---|---|---|---|---|
-| P0 | Isolated named baseline | IMPLEMENTATION_REQUIRED | Only persistent checkout available | Branch from hosted main and preserve PRD and sites | Compare refs, PRD and disk | CHECKPOINT.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | IMPLEMENTATION_REQUIRED |
-| P1 | Genuine before state | IMPLEMENTATION_REQUIRED | No reference for this run | Exercise baseline on separate synthetic site and map routes | Browser captures, API map | ROUTES.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | IMPLEMENTATION_REQUIRED |
+| P0 | Isolated named baseline | IMPLEMENTATION_REQUIRED | Only persistent checkout available | Branch from hosted main and preserve PRD and sites | Compare refs, PRD and disk | CHECKPOINT.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | VERIFIED_LOCALLY |
+| P1 | Genuine before state | IMPLEMENTATION_REQUIRED | No reference for this run | Exercise baseline on separate synthetic site and map routes | Browser captures, API map | ROUTES.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | VERIFIED_LOCALLY |
 | A1 | Product identity and tokens | IMPLEMENTATION_REQUIRED | Basic masthead and text | Type, spacing, colour, icons, financial/status semantics | Visual review, exact amount cases | DESIGN.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | IMPLEMENTATION_REQUIRED |
 | A2 | Wayfinding and context | IMPLEMENTATION_REQUIRED | Flat list of tasks | Grouped navigation, heading, breadcrumbs, identity menu and scope | Keyboard and role journeys | ROUTES.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | IMPLEMENTATION_REQUIRED |
 | A3 | Shared components | IMPLEMENTATION_REQUIRED | Fragmented states and raw records | Consistent forms, tables, detail, feedback, dialog, charts, timeline | Screen and interaction audit | DESIGN.md | `eb001ec7a5958740f5b260e0be0432352d35ad1c` | IMPLEMENTATION_REQUIRED |
