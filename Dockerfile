@@ -13,6 +13,7 @@ RUN --mount=type=tmpfs,target=/var/lib/apt/lists set -eu; \
     packages update --error-on=any; \
     export DEBIAN_FRONTEND=noninteractive; \
     packages -y --only-upgrade --no-remove --no-install-recommends install \
+        gcc-16-base=16-20260322-1ubuntu1.1 libgcc-s1=16-20260322-1ubuntu1.1 libstdc++6=16-20260322-1ubuntu1.1 \
         bsdutils=1:2.41.3-3ubuntu2.4 libblkid1=2.41.3-3ubuntu2.4 libc-bin=2.43-2ubuntu2.8 \
         libc-gconv-modules-extra=2.43-2ubuntu2.8 libc6=2.43-2ubuntu2.8 libexpat1=2.7.4-1ubuntu0.5 \
         libmount1=2.41.3-3ubuntu2.4 libnghttp2-14=1.68.0-2ubuntu0.3 libsmartcols1=2.41.3-3ubuntu2.4 \

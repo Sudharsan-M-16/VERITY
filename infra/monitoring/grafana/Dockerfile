@@ -7,6 +7,7 @@ RUN --mount=type=tmpfs,target=/var/lib/apt/lists set -eu; \
     packages update --error-on=any; \
     export DEBIAN_FRONTEND=noninteractive; \
     packages -y --only-upgrade --no-remove --no-install-recommends install \
+        gcc-14-base=14.2.0-4ubuntu2~24.04.2 libgcc-s1=14.2.0-4ubuntu2~24.04.2 libstdc++6=14.2.0-4ubuntu2~24.04.2 \
         bsdutils=1:2.39.3-9ubuntu6.7 \
         libblkid1=2.39.3-9ubuntu6.7 \
         libc-bin=2.39-0ubuntu8.13 \
