@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Test classes sharing this process-local fixture run in isolation. */
 @org.junit.jupiter.api.parallel.Isolated
 abstract class PostgresFixture {
-    static final int SCHEMA_VERSION = 25;
+    static final int SCHEMA_VERSION = 26;
     static final String TENANT = "demo-merchant-01";
     static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");

@@ -273,8 +273,8 @@ def execute(runtime,cfg,args):
         members = runtime.containers('db')
         require(set(members)=={'db'}, 'Financial database unavailable')
         runtime.inspect_service('db',spec['services']['db'],members['db'])
-        require(runtime.sql("SELECT to_regprocedure('public.configure_queue_limit(text,integer,integer)') IS NOT NULL")=='t',
-                'Queue controls require the V2 migration')
+        require(runtime.sql("SELECT EXISTS(SELECT 1 FROM flyway_schema_history WHERE version='26' AND success)")=='t',
+                'Queue controls require V2 migration 26')
         print(json.dumps(site_queue.report(runtime,action,value),indent=2))
         return
     if action in ('check','qualify','audit','mark','history','smoke','product-demo','rewrap','governance'):

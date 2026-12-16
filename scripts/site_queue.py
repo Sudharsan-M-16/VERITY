@@ -1,4 +1,4 @@
-"""Explicit site-owner control of shared and per-tenant admission policy (schema 25+)."""
+"""Explicit site-owner control of shared and per-tenant admission policy (schema 26+)."""
 import json
 import re
 

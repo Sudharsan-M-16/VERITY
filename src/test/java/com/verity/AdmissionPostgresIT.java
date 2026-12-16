@@ -66,6 +66,10 @@ class AdmissionPostgresIT extends PostgresFixture {
         assertThat(ingest(capture("frozen-one").replace("123", "124"), 409).path("code").asString())
                 .isEqualTo("IDENTITY_CONFLICT");
         assertThat(worker.processOne()).isTrue();
+        // Retrying the same owner command after losing its acknowledgement
+        // cannot reopen admission while depth is still above the low mark.
+        ownerSql("SELECT configure_queue_limit(null,3,1)");
+        pressure(offer(port, OTHER, "frozen-four"));
         try (var peer = api(dbUrl)) {
             int target = ((WebServerApplicationContext) peer).getWebServer().getPort();
             pressure(offer(target, OTHER, "frozen-four"));
