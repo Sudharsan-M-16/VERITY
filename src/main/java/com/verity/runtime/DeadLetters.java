@@ -49,7 +49,8 @@ public class DeadLetters {
             return prior.getFirst();
         }
         var current = work.getFirst();
-        if (!"QUARANTINED".equals(current.state()) || !"RETRIES_EXHAUSTED".equals(current.reason())) {
+        if (!"QUARANTINED".equals(current.state()) || !("RETRIES_EXHAUSTED".equals(current.reason())
+                || "PROCESSING_DATA_ERROR".equals(current.reason()))) {
             return new Result(eventId, Disposition.NOT_ELIGIBLE, current.cycle(), correlation);
         }
         int cycle = Math.incrementExact(current.cycle());

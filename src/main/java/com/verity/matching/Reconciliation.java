@@ -68,6 +68,9 @@ public final class Reconciliation {
         String reason;
         if (hasReason(input, "ECONOMIC_CONFLICT")) {
             status = reason = "ECONOMIC_CONFLICT";
+        } else if (hasReason(input, "PROCESSING_DATA_ERROR")) {
+            status = "INVALID_LIFECYCLE";
+            reason = "PROCESSING_DATA_ERROR";
         } else if (exceedsCandidateLimit) {
             status = "AMBIGUOUS";
             reason = "BANK_CANDIDATE_LIMIT_EXCEEDED";
@@ -140,6 +143,9 @@ public final class Reconciliation {
         String reason;
         if (hasReason(input, "ECONOMIC_CONFLICT")) {
             status = reason = "ECONOMIC_CONFLICT";
+        } else if (hasReason(input, "PROCESSING_DATA_ERROR")) {
+            status = "INVALID_LIFECYCLE";
+            reason = "PROCESSING_DATA_ERROR";
         } else if (orders.size() > 1 || captures.size() > 1) {
             status = "AMBIGUOUS";
             reason = "MULTIPLE_EXACT_REFERENCE_CANDIDATES";
