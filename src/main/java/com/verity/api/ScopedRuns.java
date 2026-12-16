@@ -107,7 +107,7 @@ public class ScopedRuns {
                 FROM refs JOIN source_events e ON e.%1$s=refs.reference LEFT JOIN LATERAL (
                     SELECT a.action FROM audit_events a
                     WHERE (a.tenant_id,a.event_id)=(e.tenant_id,e.event_id) AND a.recorded_at<=?
-                      AND split_part(a.action,':',1) IN ('ACCEPTED','DONE','WAITING','RETRY','QUARANTINED','REDRIVEN','DEFERRED')
+                      AND split_part(a.action,':',1) IN ('ACCEPTED','DONE','WAITING','RETRY','QUARANTINED','REDRIVEN')
                     ORDER BY a.recorded_at DESC,a.audit_id DESC LIMIT 1
                 ) transition ON true
                 WHERE e.tenant_id=? AND e.received_at<=?
@@ -116,7 +116,7 @@ public class ScopedRuns {
                     String[] state = rs.getString(9).split(":", 2);
                     String status = switch (state[0]) {
                         case "ACCEPTED" -> "READY";
-                        case "REDRIVEN", "DEFERRED" -> "RETRY";
+                        case "REDRIVEN" -> "RETRY";
                         default -> state[0];
                     };
                     return new Evidence(rs.getString(10), new Reconciliation.Input(rs.getObject(1, UUID.class), rs.getString(2),

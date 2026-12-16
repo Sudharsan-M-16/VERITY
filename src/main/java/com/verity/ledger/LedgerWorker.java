@@ -254,7 +254,7 @@ public class LedgerWorker {
                 WHERE tenant_id=? AND event_id=?
                 """, ThreadLocalRandom.current().nextInt(500, 1501), event.tenant(), event.id());
         if (!"LOCK_CONTENTION".equals(work.reason())) {
-            jdbc.update("INSERT INTO audit_events (tenant_id,event_id,action,actor) VALUES (?,?,'DEFERRED:LOCK_CONTENTION','worker')",
+            jdbc.update("INSERT INTO audit_events (tenant_id,event_id,action,actor) VALUES (?,?,'RETRY:LOCK_CONTENTION','worker')",
                     event.tenant(), event.id());
         }
         contendedTenant.set(event.tenant());

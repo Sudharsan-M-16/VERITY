@@ -91,9 +91,9 @@ public class PayoutPolicies {
         return get(tenant, version);
     }
 
-    private static void validateScope(String payoutRef, OffsetDateTime asOf) {
+    private void validateScope(String payoutRef, OffsetDateTime asOf) {
         if (!EventCodec.validId(payoutRef) || asOf == null
-                || asOf.isAfter(OffsetDateTime.now())) {
+                || asOf.isAfter(jdbc.queryForObject("SELECT clock_timestamp()", OffsetDateTime.class))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide a payout reference and a past evidence cutoff");
         }
     }

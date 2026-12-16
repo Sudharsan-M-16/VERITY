@@ -1,6 +1,10 @@
 package com.verity;
 
 import static org.assertj.core.api.Assertions.*;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import com.verity.matching.PaymentCaseReviews;
+import com.verity.matching.PayoutPolicies;
+import com.verity.matching.PayoutResolutions;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -11,6 +15,199 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
 class V2PostgresIT extends PostgresFixture {
+    @Test
+    void upgradeQueuesOneReassessmentWithoutChangingOldDecisionsOrReposting() throws Exception {
+        String url = freshDatabase(23);
+        try (var prior = api(url)) {
+            var db = prior.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+            var processor = prior.getBean(com.verity.ledger.LedgerWorker.class);
+            String pay = "upgrade-v2-pay";
+            for (String body : List.of(
+                    event("up-order", "up-order", "ORDER_CREATED", pay, null, null, 900),
+                    event("up-cap", "up-cap", "CAPTURE", pay, null, null, 900),
+                    event("up-ref-a", "up-ref-a", "REFUND", pay, null, "up-cap", 100),
+                    event("up-ref-b", "up-ref-b", "REFUND", pay, null, "up-cap", 800),
+                    event("up-dispute", "up-dispute", "CHARGEBACK_DEBIT", pay, null, "up-cap", 100))) {
+                var raw = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                prior.getBean(com.verity.ingestion.Receipts.class).accept(
+                        prior.getBean(com.verity.ingestion.EventCodec.class).decode(raw), raw, "fixture", UUID.randomUUID());
+            }
+            drain(processor);
+            // Supply a version-one head using the actual historical replay, not an edited journal.
+            var runs = prior.getBean(com.verity.api.ScopedRuns.class);
+            UUID snapshot = UUID.randomUUID();
+            runs.accept(TENANT, "analyst", snapshot, new com.verity.api.ScopedRuns.Scope("payment", pay,
+                    db.queryForObject("SELECT clock_timestamp()", java.time.OffsetDateTime.class), null, null,
+                    "RECOMPUTE", 1, 1));
+            assertThat(runs.processOne()).isTrue();
+            var legacy = runs.get(TENANT, snapshot, 0, 1).results().getFirst().path("decision");
+            assertThat(legacy.path("status").asString()).isEqualTo("MATCHED");
+            long old = db.queryForObject("""
+                    INSERT INTO payment_decisions (tenant_id,payment_ref,status,details)
+                    VALUES (?,?,'MATCHED',?::jsonb) RETURNING decision_id
+                    """, Long.class, TENANT, pay, legacy.toString());
+            db.update("""
+                    INSERT INTO payment_evidence (tenant_id,payment_ref,decision_id,event_id)
+                    SELECT tenant_id,payment_ref,?,event_id FROM source_events
+                    """, old);
+            String journalSql = "SELECT row_to_json(j)::text FROM journals j ORDER BY journal_id";
+            var before = db.queryForList(journalSql, String.class);
+            assertThat(before).hasSize(4);
+            var flyway = org.flywaydb.core.Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load();
+            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(SCHEMA_VERSION - 23);
+            assertThat(db.queryForObject("SELECT count(*) FROM projection_refreshes WHERE pending", Long.class)).isOne();
+            assertThat(processor.processOne()).isTrue();
+            assertThat(processor.processOne()).isFalse();
+            assertThat(db.queryForList("SELECT details->>'status' FROM payment_decisions WHERE decision_id>=? ORDER BY decision_id",
+                    String.class, old)).containsExactly("MATCHED", "STATUS_MISMATCH");
+            assertThat(db.queryForList(journalSql, String.class)).isEqualTo(before);
+            assertThat(flyway.migrate().migrationsExecuted).isZero();
+            assertThat(processor.processOne()).isFalse();
+        }
+    }
+
+    private static void queue(String body) {
+        byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var codec = app.getBean(com.verity.ingestion.EventCodec.class);
+        var receipts = app.getBean(com.verity.ingestion.Receipts.class);
+        assertThat(receipts.accept(codec.decode(bytes), bytes, "fixture-ingestor", UUID.randomUUID()).disposition())
+                .isEqualTo("ACCEPTED");
+    }
+
+    @Test
+    void workersReviewerAndPolicyPublisherSerializeWithoutDroppingUnrelatedWork() throws Exception {
+        String pay = "v2-under-load";
+        String payout = "v2-load-group";
+        queue(event("v2-load-order", "v2-load-order", "ORDER_CREATED", pay, null, null, 200));
+        var first = ingest(event("v2-load-cap", "v2-load-cap", "CAPTURE", pay, payout, null, 190), 202);
+        drain();
+        var id = UUID.randomUUID();
+        long version = latestVersion("payment:" + pay);
+        String path = "/api/v1/payments/" + pay + "/investigation/proposals";
+        assertThat(request("POST", path, "analyst:" + ANALYST_PASSWORD,
+                proposal(id, version, UUID.fromString(first.path("eventId").asString()))).statusCode()).isEqualTo(200);
+        var service = app.getBean(PaymentCaseReviews.class);
+        var policies = app.getBean(PayoutPolicies.class);
+        int prior = jdbc.queryForObject("SELECT max(version) FROM payout_policies WHERE tenant_id=?", Integer.class, TENANT);
+        var preview = policies.preview(TENANT, new PayoutPolicies.Draft(prior, 2, payout,
+                jdbc.queryForObject("SELECT clock_timestamp()", java.time.OffsetDateTime.class)));
+        assertThatThrownBy(() -> policies.preview(TENANT, new PayoutPolicies.Draft(prior, 2, payout,
+                preview.draft().asOf().plusDays(1)))).isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("400 BAD_REQUEST");
+        for (int n = 0; n < 48; n++) {
+            String key = "v2-parallel-" + n;
+            queue(event(key, key, "CAPTURE", key, null, null, 100 + n));
+        }
+        var approval = new PaymentCaseReviews.Review(version, PayoutResolutions.Verdict.APPROVED, "Checked capture");
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+             var holder = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD);
+             var statement = holder.createStatement()) {
+            statement.execute("SELECT pg_advisory_lock(hashtextextended('demo-merchant-01',923732))");
+            var w1 = pool.submit(() -> worker.processBatch(4));
+            var w2 = pool.submit(() -> worker.processBatch(4));
+            var review = pool.submit(() -> service.review(TENANT, pay, "reviewer", id, approval));
+            var policy = pool.submit(() -> policies.publish(TENANT, "administrator", preview.draft(), preview.digest()));
+            try {
+                await(Duration.ofSeconds(2), () -> jdbc.queryForObject("""
+                        SELECT count(*) FROM pg_stat_activity
+                        WHERE datname=current_database() AND wait_event='advisory'
+                        """, Integer.class) >= 4);
+            } finally {
+                statement.execute("SELECT pg_advisory_unlock(hashtextextended('demo-merchant-01',923732))");
+            }
+            assertThat(review.get(10, SECONDS).verdict()).isEqualTo("APPROVED");
+            assertThat(policy.get(10, SECONDS).version()).isEqualTo(prior + 1);
+            assertThat(w1.get(10, SECONDS) + w2.get(10, SECONDS)).isEqualTo(8);
+        }
+        assertThat(request("POST", path + "/" + id + "/review", "reviewer:" + REVIEWER_PASSWORD,
+                JSON.createObjectNode().put("expectedVersion", version).put("verdict", "APPROVED")
+                        .put("reason", "Checked capture").toString()).statusCode()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM payment_case_reviews WHERE proposal_id=?", Long.class, id)).isOne();
+        assertThat(view("cases/payment:" + pay).path("history").get(0).path("caseStatus").asString())
+                .isEqualTo("MANUALLY_RESOLVED");
+        drain();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key LIKE 'PROCESSOR:CAPTURE:v2-parallel-%'",
+                Long.class)).isEqualTo(48);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM work_items w JOIN source_events e USING (tenant_id,event_id)
+                WHERE e.source_event_id LIKE 'v2-parallel-%' AND w.status='DONE' AND w.attempt_count=0
+                """, Long.class)).isEqualTo(48);
+    }
+
+    @Test
+    void sameReferenceNeverGrantsAccessToAnotherTenantsEvidenceOrReview() throws Exception {
+        String other = "demo-merchant-02";
+        String pay = "v2-same-pay";
+        String payout = "v2-same-payout";
+        for (String tenant : List.of(TENANT, other)) {
+            for (String body : List.of(
+                    event("v2-same-order", "v2-same-order", "ORDER_CREATED", pay, null, null, 400),
+                    event("v2-same-capture", "v2-same-capture", "CAPTURE", pay, payout, null, 350),
+                    event("v2-same-payout", "v2-same-payout", "PAYOUT_DECLARED", null, payout, null, 350),
+                    event("v2-same-bank", "v2-same-bank", "BANK_SETTLEMENT", null, payout, null, 320))) {
+                queue(body.replace(TENANT, tenant));
+            }
+        }
+        drain();
+        UUID foreign = jdbc.queryForObject("SELECT event_id FROM source_events WHERE tenant_id=? AND source_event_id='v2-same-capture'",
+                UUID.class, other);
+        long otherPayment = jdbc.queryForObject("SELECT max(decision_id) FROM payment_decisions WHERE tenant_id=? AND payment_ref=?",
+                Long.class, other, pay);
+        long otherPayout = jdbc.queryForObject("SELECT max(decision_id) FROM payout_decisions WHERE tenant_id=? AND payout_ref=?",
+                Long.class, other, payout);
+        var foreignPayment = UUID.randomUUID();
+        var foreignPayout = UUID.randomUUID();
+        app.getBean(PaymentCaseReviews.class).propose(other, pay, "fixture-maker-two",
+                new PaymentCaseReviews.Draft(foreignPayment, otherPayment, foreign, "Private payment review"));
+        app.getBean(PayoutResolutions.class).propose(other, payout, "fixture-maker-two",
+                new PayoutResolutions.Proposal(foreignPayout, otherPayout, foreign, "Private payout review", false));
+        for (boolean payment : List.of(true, false)) {
+            String path = payment ? "/api/v1/payments/" + pay + "/investigation/proposals"
+                    : "/api/v1/payouts/" + payout + "/resolutions";
+            long local = latestVersion(payment ? "payment:" + pay : payout);
+            UUID target = payment ? foreignPayment : foreignPayout;
+            var insert = request("POST", path, "analyst:" + ANALYST_PASSWORD, proposal(UUID.randomUUID(), local, foreign));
+            assertThat(insert.statusCode()).isEqualTo(409);
+            var reply = request("POST", path + "/" + target + "/review", "reviewer:" + REVIEWER_PASSWORD,
+                    review(payment ? otherPayment : otherPayout, "APPROVED"));
+            assertThat(reply.statusCode()).isEqualTo(404);
+            assertThat(reply.body()).doesNotContain("fixture-maker-two", foreign.toString());
+        }
+        assertThat(jdbc.queryForObject("""
+                SELECT (SELECT count(*) FROM payment_case_reviews WHERE payment_ref=?) +
+                       (SELECT count(*) FROM payout_resolution_reviews WHERE payout_ref=?) +
+                       (SELECT count(*) FROM payment_case_proposals WHERE payment_ref=? AND tenant_id=?) +
+                       (SELECT count(*) FROM payout_resolution_proposals WHERE payout_ref=? AND tenant_id=?)
+                """, Long.class, pay, payout, pay, TENANT, payout, TENANT)).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM journals j JOIN source_events e USING (tenant_id,event_id)
+                WHERE e.payout_ref=?
+                """, Long.class, payout)).isEqualTo(4);
+    }
+
+    @Test
+    void finiteBurstCanOutrunTheWorkerWithAdmissionDisabled() throws Exception {
+        long begin = System.nanoTime();
+        for (int n = 0; n < 64; n++) {
+            String ref = "v2-burst-" + n;
+            String body = event(ref, ref, "CAPTURE", ref, null, null, n + 1);
+            queue(n >= 60 ? body.replace(TENANT, "demo-merchant-02") : body);
+        }
+        long admitted = System.nanoTime();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM work_items w JOIN source_events e USING (tenant_id,event_id)
+                WHERE e.source_event_id LIKE 'v2-burst-%' AND w.status='READY'
+                """, Long.class)).isEqualTo(64);
+        for (int n = 0; n < 15; n++) assertThat(worker.processBatch(4)).isEqualTo(4);
+        assertThat(journalCount("PROCESSOR:CAPTURE:v2-burst-60")).isZero();
+        assertThat(worker.processBatch(4)).isEqualTo(4);
+        long done = System.nanoTime();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key LIKE 'PROCESSOR:CAPTURE:v2-burst-%'",
+                Long.class)).isEqualTo(64);
+        System.out.printf("BURST unrestricted accepted=64 ready=64 bulkBeforeSmall=60 admissionMs=%d drainMs=%d%n",
+                (admitted - begin) / 1_000_000, (done - admitted) / 1_000_000);
+    }
+
     @Test
     void reviewsCannotCloseAnOutdatedPaymentOrPayoutBeforeTheWorkerDrains() throws Exception {
         String payment = "v2-stale-pay";
@@ -198,6 +395,9 @@ class V2PostgresIT extends PostgresFixture {
             assertThat(reason(busy)).isEqualTo("LOCK_CONTENTION");
             assertThat(jdbc.queryForObject("SELECT attempt_count FROM work_items WHERE event_id=?", Integer.class, id)).isZero();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM work_failures WHERE event_id=?", Long.class, id)).isZero();
+            assertThat(jdbc.queryForObject("""
+                    SELECT count(*) FROM audit_events WHERE event_id=? AND action='RETRY:LOCK_CONTENTION'
+                    """, Long.class, id)).isOne();
             assertThat(journalCount("PROCESSOR:CAPTURE:v2-busy")).isZero();
             lock.rollback();
         }
