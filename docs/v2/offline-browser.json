@@ -1,0 +1,135 @@
+{
+  "revision": "c7f831512f3375a7bcbd9532317e6a34d63f9de6",
+  "chromium": "159.0.8154.6",
+  "axe": "4.11.0",
+  "pages": [
+    {
+      "name": "opening-1440",
+      "passes": 24,
+      "manual": [],
+      "violations": [],
+      "sha256": "5301f27d7c925939c7ec26a4f2146491cebca9ba1463a2ceae6a0be09507c341"
+    },
+    {
+      "name": "opening-1024",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "05f0fa461e21f7cace577a5a925c8431fe66c9aad5536b790a2d57db409ab649"
+    },
+    {
+      "name": "opening-768",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "fd8ea94d4e307e8cb5e8c0e9867c4e41390a4c37a7a11836b818186c05793fb4"
+    },
+    {
+      "name": "opening-390",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "d0f58fe4836afc0fb72ccb5ed364d9f35ff807f9fabe42652d97b8f4c817f192"
+    },
+    {
+      "name": "opening-320",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "a5bab78f0001b60c721e1c72187e80031f3127046c532154f6fdc7108342157c"
+    },
+    {
+      "name": "opening-1920",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "86e12ef6f9198f4be72fbdf72949ff10c1951c578b0f0beb7ad223905fdd6e51"
+    },
+    {
+      "name": "guide-1280",
+      "passes": 14,
+      "manual": [],
+      "violations": []
+    },
+    {
+      "name": "overlap-1280",
+      "passes": 24,
+      "manual": [],
+      "violations": [],
+      "sha256": "cd78fd4ec1d7b9008fc94110d4912700024b0b6fab456c9af647a82e69080316"
+    },
+    {
+      "name": "journal-1280",
+      "passes": 27,
+      "manual": [],
+      "violations": [],
+      "sha256": "7fc76dcfaccec39db179af68b3a71f874b61f1d5357682658a63912050b88e49"
+    },
+    {
+      "name": "evidence-1280",
+      "passes": 25,
+      "manual": [],
+      "violations": []
+    },
+    {
+      "name": "ambiguous-1280",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "8a59e341520593884df83d3285566112bd7b9be33a6469023e9001d96019fe65"
+    },
+    {
+      "name": "report-1280",
+      "passes": 19,
+      "manual": [],
+      "violations": [],
+      "sha256": "a3db434886c2d8452e59e2b283c0be0c7ed1d6047460f1c687b808cf7b190fbd"
+    },
+    {
+      "name": "guide-360",
+      "passes": 14,
+      "manual": [],
+      "violations": []
+    },
+    {
+      "name": "overlap-360",
+      "passes": 24,
+      "manual": [],
+      "violations": [],
+      "sha256": "c2b6aab0a6e529fdd3d95ee009e6a7c7510440a5e7d75fdf4e5b7122feef46b5"
+    },
+    {
+      "name": "journal-360",
+      "passes": 27,
+      "manual": [],
+      "violations": [],
+      "sha256": "7772f1742b2d3eb02d7758d2bbfbaa732f42548b9d6752689ad1a42e731055b2"
+    },
+    {
+      "name": "evidence-360",
+      "passes": 25,
+      "manual": [],
+      "violations": []
+    },
+    {
+      "name": "ambiguous-360",
+      "passes": 25,
+      "manual": [],
+      "violations": [],
+      "sha256": "d9e212cd715545f2367cdba3a50b5f01da10a1f8aa9fe14c2bdf5481f6efe054"
+    },
+    {
+      "name": "report-360",
+      "passes": 19,
+      "manual": [],
+      "violations": [],
+      "sha256": "f3f48b51c1f24f69ce08a314e81167932119d4e7dac45b9b801f789856d3f7c8"
+    }
+  ],
+  "observations": [
+    "File URL works offline. No page-level overflow at all six opening widths.",
+    "1280px: split, missing/late, ambiguous, disputed and reversed, duplicate/conflict, invalid, filters, keyboard, dialog focus, report and CSV",
+    "360px: split, missing/late, ambiguous, disputed and reversed, duplicate/conflict, invalid, filters, keyboard, dialog focus, report and CSV"
+  ],
+  "failures": []
+}
