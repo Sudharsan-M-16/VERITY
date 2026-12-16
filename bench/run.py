@@ -161,7 +161,11 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
             started = time.perf_counter_ns()
             try:
                 if http_batch == 1:
-                    status, receipt = request(url, "events", ingestor, payloads[0], timeout=12 if database_outage else 5)
+                    if queue_pressure:
+                        from bench.signed_request import submit as signed
+                        status, receipt = signed(url,batch[0],payloads[0],timeout=15)
+                    else:
+                        status, receipt = request(url, "events", ingestor, payloads[0], timeout=12 if database_outage else 5)
                     result = [receipt]
                     valid = (status == 202 and receipt["disposition"] == "ACCEPTED"
                              or resume and status == 200 and receipt["disposition"] == "DUPLICATE")
@@ -279,6 +283,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                                    replay_latency_ms=[round(replay_ns[(len(replay_ns)*p-1)//100]/1e6, 3)
                                                       for p in (50, 95, 99)] if replay_ns else [])
     if queue_pressure:
+        report["admission_authentication"] = "HMAC-SHA256"
         report["pressure"] = dict(rejections=len(pressure_samples), minimum_retry_after_seconds=2,
                                   response_ns=[latency for _,latency in pressure_samples],
                                   rejected_at_ns=[stamp for stamp,_ in pressure_samples],

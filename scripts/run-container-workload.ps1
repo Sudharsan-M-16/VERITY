@@ -82,13 +82,22 @@ try {
     foreach ($name in $passwords) {
         [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process')
     }
+    if ($AdmissionMode) {
+        $scopes = foreach($tenant in 'demo-merchant-01','demo-merchant-02') {
+            foreach($source in 'MERCHANT','PROCESSOR','BANK') {
+                $material = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+                "bench-$tenant-$($source.ToLowerInvariant()):$($tenant):$($source):$material"
+            }
+        }
+        $env:VERITY_SIGNING_KEYS = $scopes -join ';'
+    }
     $env:VERITY_HTTP_PORT = $HttpPort
     $env:VERITY_WORKER_BATCH_SIZE = $WorkerBatch
     $env:VERITY_WORKER_POLL_MS = $WorkerPollMs
     $env:VERITY_WORKER_ISOLATION = $Isolation
     $env:VERITY_WORKER_CLAIM_LAYOUT = $ClaimLayout
     $env:VERITY_WORKER_REWRITE_BATCHED_INSERTS = $RewriteBatchedInserts.IsPresent.ToString().ToLowerInvariant()
-    $variables = ($passwords + @('VERITY_HTTP_PORT','VERITY_WORKER_BATCH_SIZE','VERITY_WORKER_POLL_MS',
+    $variables = ($passwords + @('VERITY_SIGNING_KEYS','VERITY_HTTP_PORT','VERITY_WORKER_BATCH_SIZE','VERITY_WORKER_POLL_MS',
                                   'VERITY_WORKER_ISOLATION','VERITY_WORKER_CLAIM_LAYOUT',
                                   'VERITY_WORKER_REWRITE_BATCHED_INSERTS')) -join ':'
     $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
@@ -141,7 +150,7 @@ services:
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
         profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss; database_outage=[bool]$DatabaseOutage; pool_pressure=[bool]$PoolPressure
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
-        events_per_second=$EventsPerSecond
+        events_per_second=$EventsPerSecond; admission_mode=$AdmissionMode
         replay_percent=$ReplayPercent
         progress_probe=[bool]$ProgressProbe
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
