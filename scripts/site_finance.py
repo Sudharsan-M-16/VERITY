@@ -37,6 +37,17 @@ def keys(config):
     return result
 
 
+class QueuePressure(RuntimeError):
+    """Only the explicit 429 contract is safe for this client to retry."""
+
+    def __init__(self, response):
+        problem = json.loads(response.read(8192))
+        require(problem.get("code") == "QUEUE_PRESSURE" and response.getheader("Retry-After") == "2",
+                "Unexpected admission response. Inspect the site before replay.")
+        UUID(problem["correlationId"])
+        super().__init__("Queue pressure (HTTP 429). Wait at least two seconds and replay the same batch.")
+
+
 def submit(port, context, key, event):
     identifier, secret = key
     raw = json.dumps(event, separators=(",", ":")).encode()
@@ -49,6 +60,8 @@ def submit(port, context, key, event):
             "Content-Type": "application/json", "X-Verity-Key": identifier,
             "X-Verity-Timestamp": stamp, "X-Verity-Nonce": nonce, "X-Verity-Signature": signature})
         response = conn.getresponse()
+        if response.status == 429:
+            raise QueuePressure(response)
         require(response.status in (200, 202), f"Signed admission failed with HTTP {response.status}")
         return response.status, str(UUID(json.loads(response.read(8192))["eventId"]))
     finally:

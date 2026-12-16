@@ -165,6 +165,43 @@ class SiteRuntimeTest(unittest.TestCase):
         self.assertEqual(len(expected['journals']),6)
         self.assertEqual(sample('resolve',config.V2,final),(final,expected))
 
+    def test_queue_drill_never_holds_a_review_on_a_busy_or_unprepared_site(self):
+        import site_pressure
+        with patch.object(site_pressure,'report') as read, patch.object(site_pressure,'connection') as connect, \
+             patch.dict(site_pressure.os.environ,{'VERITY_TRUST_STORE':'unused'}):
+            with self.assertRaisesRegex(RuntimeError,'isolated'):
+                site_pressure.exercise(self.runtime)
+            read.assert_not_called()
+            site_pressure.os.environ['VERITY_TRUST_STORE'] = str(Path.home()/'.local/share/verity-v2-f474653')
+            shared, tenant = dict(queued=0,waiting=0,stopAt=20), dict(stopAt=4,resumeAt=1)
+            for change in [dict(queued=1),dict(waiting=1),dict(stopAt=4)]:
+                read.return_value = [dict(shared,**change),tenant]
+                with self.assertRaisesRegex(RuntimeError,'quiet site'):
+                    site_pressure.exercise(self.runtime)
+            read.return_value = [shared,dict(tenant,stopAt=0)]
+            with self.assertRaisesRegex(RuntimeError,'quiet site'):
+                site_pressure.exercise(self.runtime)
+            connect.assert_not_called()
+            read.return_value = [shared,tenant]
+            connect.return_value = (Mock(return_value=['1']),None,None)
+            with self.assertRaisesRegex(RuntimeError,'already exists'):
+                site_pressure.exercise(self.runtime)
+
+    def test_signed_queue_pressure_requires_the_exact_retry_contract(self):
+        from site_finance import QueuePressure
+        response = Mock()
+        response.read.return_value = b'{"code":"QUEUE_PRESSURE","correlationId":"00000000-0000-4000-8000-000000000001"}'
+        response.getheader.return_value = '2'
+        self.assertIn('HTTP 429',str(QueuePressure(response)))
+        response.getheader.assert_called_with('Retry-After')
+        response.getheader.return_value = None
+        with self.assertRaisesRegex(RuntimeError,'Unexpected admission'):
+            QueuePressure(response)
+        response.getheader.return_value = '2'
+        response.read.return_value = b'{"code":"OTHER"}'
+        with self.assertRaisesRegex(RuntimeError,'Unexpected admission'):
+            QueuePressure(response)
+
     def test_v2_readiness_requires_live_backlog_and_contention_on_both_peers(self):
         names = ('verity_queue_oldest_pending_seconds','verity_queue_lock_deferred')
         panel = {'targets':[{'expr':m} for m in names]}

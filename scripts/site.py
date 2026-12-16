@@ -22,7 +22,7 @@ import site_queue
 ACTIONS = """
 preflight install validate start serve stop restart recreate health status logs evidence public
 plan rollback upgrade backup snapshot verify restore retention smoke product-demo dispute-demo audit check qualify
-history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill queue queue-limit
+history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill queue queue-limit queue-drill
 """.split()
 
 
@@ -305,6 +305,12 @@ def execute(runtime,cfg,args):
     if action=='health':
         require(not bootstrap,'Start the site first')
         return runtime.ready(spec)
+    if action=='queue-drill':
+        require(not bootstrap and cfg['revision']==V2,'Requires an initialized V2 rehearsal')
+        from site_pressure import exercise
+        runtime.ready(spec)
+        print(json.dumps(exercise(runtime),sort_keys=True))
+        return
     if action=='alert-drill':
         from site_check import interruption
         runtime.disarm()
