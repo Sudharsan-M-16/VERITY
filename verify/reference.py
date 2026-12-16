@@ -1,5 +1,7 @@
 
-"""Sequential oracle for supported benchmark histories. Uses canonical input only."""
+"""Strict benchmark oracle. For ordered receipts, disputes, splits, incomplete
+histories and cutoff comparisons use verify.lifecycle and verify.compare_lifecycle.
+"""
 from collections import defaultdict
 
 

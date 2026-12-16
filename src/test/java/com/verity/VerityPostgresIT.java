@@ -1712,6 +1712,10 @@ class VerityPostgresIT extends PostgresFixture {
                             "SALES_REVENUE:-100", "SETTLEMENT_SHORTFALL_EXPENSE:0");
             java.nio.file.Files.writeString(Path.of("target", "shortfall-reversal-fixture.json"),
                     JSON.writeValueAsString(java.util.Map.of("reversal", reversingLines, "balances", finalBalances,
+                            "adjustment", localJdbc.queryForList("""
+                                    SELECT account_code || ':' || side || ':' || amount_minor FROM journal_lines
+                                    WHERE tenant_id=? AND journal_id=? ORDER BY line_no
+                                    """, String.class, TENANT, original),
                             "originalJournalId", original.toString(),
                             "reversalOf", localJdbc.queryForObject(
                                     "SELECT reversal_of::text FROM journals WHERE reversal_of IS NOT NULL", String.class))));

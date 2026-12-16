@@ -60,6 +60,8 @@ jobs:
           python3 -m unittest discover -s verify -p "test_*.py" -v
           python3 verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
           python3 verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+          python3 -m verify.governance_mutations target
+          python3 -m verify.compare_lifecycle target/lifecycle-observed.json
           python3 verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
       - name: Check local API and event contract syntax
         run: |

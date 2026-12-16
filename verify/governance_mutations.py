@@ -1,4 +1,4 @@
-"""Run against the two live exports from VerityPostgresIT in the specified directory."""
+"""Corrupt copies of live VerityPostgresIT exports to test the checkers, not the application."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -34,7 +34,7 @@ def verify(directory):
     reject(ownership, allocation, lambda r: r["manual"][0].update(recommendationId=None))
     reject(ownership, allocation, lambda r: r["automatic"][0]["eventIds"].append(r["automatic"][0]["eventIds"][0]))
     reject(ownership, allocation, lambda r: r["manual"][0].update(currency="USD"))
-    print("Both governance exports verified and 10 deliberate mutations rejected")
+    print("Both governance exports verified and 10 deliberate export corruptions rejected")
 
 
 if __name__ == "__main__":

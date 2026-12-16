@@ -14,6 +14,9 @@ def check(report):
     shortfall = capture - initial_settlement
     receiver = "PROCESSOR_RECEIVABLE"
     expense = "SETTLEMENT_SHORTFALL_EXPENSE"
+    if sorted(report.get("adjustment", [])) != sorted([
+            f"{expense}:DEBIT:{shortfall}", f"{receiver}:CREDIT:{shortfall}"]):
+        raise ValueError("Original journal does not recognize the worked shortfall")
     changes = Counter()
     for account, side, amount in (line.split(":") for line in report["reversal"]):
         if side not in ("DEBIT", "CREDIT") or not amount.isdecimal() or int(amount) <= 0:
@@ -34,4 +37,4 @@ def check(report):
 
 if __name__ == "__main__":
     check(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
-    print("Verified compensating lines and final ledger balances")
+    print("Verified shortfall posting, linked compensation and final ledger balances")
