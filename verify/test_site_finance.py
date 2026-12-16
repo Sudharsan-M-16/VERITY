@@ -1,14 +1,49 @@
 import unittest
 from datetime import date
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from simulator.product import examples
 from scripts.site_finance import product_demo
 
-from scripts.site_finance import check_lines, fixture
+from scripts.site_finance import QueuePressure, admit, check_lines, fixture
 
 
 class SiteFinanceTest(unittest.TestCase):
+    @staticmethod
+    def pressure():
+        response = Mock()
+        response.getheader.return_value = "2"
+        response.read.return_value = b'{"code":"QUEUE_PRESSURE","correlationId":"00000000-0000-4000-8000-000000000001"}'
+        return QueuePressure(response)
+
+    def test_signed_client_retries_only_the_deferred_row_and_preserves_acknowledgements(self):
+        rows = fixture("retry")[:2]
+        keys = {r["source"]: object() for r in rows}
+        with patch("scripts.site_finance.submit") as send, patch("scripts.site_finance.time.sleep") as pause:
+            send.side_effect = [(202,"a"), self.pressure(), (202,"b"), (200,"a"), (200,"b")]
+            ids, _, stats = admit(59000,None,keys,lambda _:["2"],rows)
+            pause.assert_called_once_with(2)
+            self.assertEqual(ids,["a","b"])
+            self.assertEqual([c.args[-1] for c in send.call_args_list], [rows[i] for i in (0,1,1,0,1)])
+            self.assertEqual(stats["new"],2)
+            self.assertEqual(stats["pressureRetries"],1)
+            self.assertEqual(stats["verified_replays"],2)
+
+    def test_client_stops_on_persistent_pressure_or_an_unknown_outcome(self):
+        rows = fixture("retry")[:1]
+        keys = {rows[0]["source"]: object()}
+        with patch("scripts.site_finance.submit") as send, patch("scripts.site_finance.time.sleep") as pause:
+            send.side_effect = self.pressure()
+            with self.assertRaises(QueuePressure):
+                admit(59000,None,keys,None,rows)
+            self.assertEqual(send.call_count,6)
+            self.assertEqual(pause.call_count,5)
+            send.reset_mock()
+            send.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                admit(59000,None,keys,None,rows)
+            send.assert_called_once()
+
     def test_identity_and_references_survive_replay_and_change_for_new_batch(self):
         first = fixture("smoke")
         self.assertEqual(first, fixture("smoke"))
