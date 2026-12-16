@@ -220,6 +220,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
         return entries, latency, sum(item["disposition"] == "ACCEPTED" for item in result), retries, durations, job[1]
 
     retries_total = 0
+    recorder_ns = 0
     replay_ns = []
     extra_count = 0
     with closing(rows), ThreadPoolExecutor(max_workers=clients) as pool:
@@ -228,7 +229,9 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
         for entries, latency, accepted_rows, retries, durations, extra in bounded_map(pool, submit, jobs, clients):
             replay_ns.extend(durations)
             extra_count += extra
+            recording_started = time.perf_counter_ns()
             spool.acknowledge(entries, latency)
+            recorder_ns += time.perf_counter_ns() - recording_started
             new_receipts += accepted_rows
             replayed_receipts += len(entries) - accepted_rows
             retries_total += retries
@@ -258,7 +261,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     spool.write_latencies(output / "receipt-latency-ns.txt")
     report = {"manifest": manifest, "python": platform.python_version(), "os": platform.platform(),
               "accepted": spool.receipts, **actual, "receipt_samples": spool.samples,
-              "progress_probe": probe,
+              "progress_probe": probe, "observer_receipt_recording_seconds": round(recorder_ns / 1e9, 6),
               "receipt_latency": spool.latency_percentiles(), "receipt_latency_file": "receipt-latency-ns.txt",
               "observed_spool_bytes": spool.path.stat().st_size, "expected_spool_bytes": expected["spool_bytes"],
               "expected_oracle_seconds": expected["seconds"],
