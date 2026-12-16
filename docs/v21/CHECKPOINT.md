@@ -2,42 +2,38 @@
 
 ## Current phase and next exact action
 
-Source and focused verification are in progress. No final V2.1 acceptance is claimed. Finish the running `return-direction` application mutation, then run `parent-limit` on an unused network. Next implement the four-mode repeated admission workload, inspect remaining worker failure classifications, RLS trade-offs, live contrast nodes and deterministic archive metadata. Requalify the affected final artifact and clean clone. Do not publish.
+Inspect `.local/v21/admission-repeat-driver.log`, each trial's exit and the actual Docker state before starting a demanding job. One complete round of four signed trials passed from `0f1b7cd`. The next trial was interrupted during setup and has no result. Its files remain under `.local/v21-admission-final/05-disabled.*`. Two more rounds launched from `d277600` on unused subnets 214–221, port 59031. The only intervening files at launch are the OpenAPI description and agent navigation. Keep each actual checkout revision from `configuration.json`. The frozen application and workload inputs are unchanged.
 
-Worktree `VERITY-v21`, branch `codex/verity-v2.1`, baseline `23632de5a0eb79875f57782792b169d40a5f7701`. Existing worktrees and sites are protected. [Acceptance register](ACCEPTANCE.md) is the scope ledger.
+After the driver exits, validate every per-tenant oracle, SQL check, trigger cost, snapshot, reviewer response, replay and resource log. Then run the signed deployment, browser and clean-clone regression on the final inputs. No publication.
 
-## Completed checkpoints
+## Completed focused checks
 
-See the appended observations in [ACCEPTANCE.md](ACCEPTANCE.md). CI portable Node tests, fresh V2 bootstrap defaults, generated PostgreSQL observations, HTTP 503 wait guidance and contribution/licensing preparation are committed in separate changes. Several still need final integrated verification.
+- Baseline `23632de5a0eb79875f57782792b169d40a5f7701`. Worktree `VERITY-v21`, branch `codex/verity-v2.1`. Master SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+- O1 `e31684b`, eight generated histories agreed at 24 PostgreSQL boundaries. Original three boundaries still agree. V1 `6ae6a0c`, the three added Java mutants were rejected on the intended mismatches at `e401af7` and `ca76a86`. Raw per-mutant source and output checksums remain in `.local/mutant-*/result.txt`.
+- Q1 `1ba182a`, live fresh V2 defaults and replay succeeded. Storage response `f418953` passed the previously failing wait-hint and redaction test. Site controller `c6f3aac` passed 23 site tests. W1, RLS and B1 conclusions are in [the review](REVIEW.md).
+- App `d08752a3392787b9a8990030877f551ee0927957`, image `sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7`. Windows and pinned Linux builds produced the same JAR. Preserve the clean build clone `.local/v21/build-d08752a` and original build evidence.
+- C1 `3b20569`, D1 `e401af7` and `06738ad`, contribution, reporting, owner decision and native Node CI checks in place. Hosted execution remains excluded.
 
-## Pending acceptance
+## Pending acceptance IDs
 
-F1, W1, Q1 restart/explicit-mode checking, P1 measurement, V1 remaining mutation runs, A1, B1, S1, U1, R1, D1 clean reproduction and L1 hosting checks. O1 generated PostgreSQL comparison passed, subject to final regression. C1 local tests passed, hosted run requires separate publication authorization. H1 remains external.
+F1, W1 full regression, Q1 restart and upgrade, P1 analysis, A1, C1 final local checks, S1 inventory and review, U1, R1, D1 clean reproduction and L1. H1 is external. See [acceptance](ACCEPTANCE.md). No new marketplace features, outreach, distributor terms or licenses.
 
-## Last verification
+## Last verification commands and results
 
-- `node --test verify/test-console-pagination.cjs verify/product/charts.test.mjs verify/product/contrast.test.mjs verify/product/format.test.mjs` passed 14, no failures/skips.
-- `python -B -m unittest verify.test_site_runtime -v` passed 23.
-- Existing `scripts/verify-local.ps1` with local PostgreSQL image, port 59038 and network 10.111.198.0/24 ran `GeneratedLifecyclePostgresIT,LifecyclePostgresIT` plus `EventCodecTest`. Three unit and two integration tests passed, zero failures/skips.
-- `python -B -m verify.compare_generated target/generated-lifecycle-observed.json` reported eight histories and 24 matching boundaries.
-- Original lifecycle comparison and demo generator check passed.
-- `./mvnw.cmd -B -ntp -Dtest=EventStorageFailureTest test` with cached dependencies passed after the expected missing-header failure.
-- Refund-direction application mutation rejected as intended.
+`python -B -m verify.compare_generated target/generated-lifecycle-observed.json` reported eight histories and 24 boundaries. `./mvnw.cmd -B -ntp -Dtest=EventStorageFailureTest test` reported one pass, no errors or skips. First workload round reported four exits of zero. Repetition command already launched, do not duplicate it.
 
-Private logs and preserved generated exports are under `.local/v21/`. Application mutation directories are under `.local/mutant-*`. Unsuccessful attempts remain retained.
+```powershell
+python -B -u -m bench.admission_trials --input .local/v21/input81 --revision d08752a3392787b9a8990030877f551ee0927957 --image sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7 --database-image sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 --trials 2 --first-subnet 214 --name v21-admission-repeat
+```
 
-## Environments
+## Running environments and safe recovery
 
-Cedar `verity-cedar21` uses base port 59060 and networks beginning at 10.111.190.0/24. It was stopped and disarmed, with all data retained. The focused test database at 10.111.198.0/24 was stopped by the harness. The first mutant at 10.111.200.0/24 stopped. The second mutant currently uses 10.111.201.0/24 and port 59041.
-
-An agent-owned WSL `cat` session keeps Fedora alive during controlled tests. It must be terminated only after our workloads are stopped. Do not stop owner processes or use Docker cleanup. Check current resource usage and unused ports/subnets before each demanding run.
+The trial runner uses one fresh project per test and stops each stack while keeping the volumes. Check the exact project in the current log. Do not prune, remove resources or stop unrelated processes. Use only the named workload's Compose stop command if the driver was interrupted with an active stack. Cedar `verity-cedar21` (base 59060, networks starting at 10.111.190.0/24) was stopped and disarmed on V2. Keep it for populated upgrade. Site stop is `pwsh -File scripts/site.ps1 verity-cedar21 stop -V2Rehearsal`. Stop the test-only WSL keepalive when all testing ends.
 
 ## Known limitations and decisions
 
-Fresh defaults are conservative lab starting limits, pending comparative capacity measurements. Existing initialized deployments are preserved. Queue limits are not disk quotas. A 503 wait hint does not establish an uncommitted transaction. The signed client still retries only known queue refusals. Integrity, projection and unknown failures remain fail-closed. No expansion of worker quarantine is justified yet.
+Queue thresholds are bounded starting settings. Confirm measured headroom before tuning. A storage wait hint cannot establish commit outcome. Unknown and integrity failures retain transaction rollback. No additional reachable record-local error or justification for a blanket SQLSTATE policy was established. Accounting interpretation, organizational trust and human use remain external.
 
-Claude's full remaining findings were supplied in chat. The original benchmark oracle remains intentionally strict. The new generated lifecycle oracle is separate. No RLS or dependency changes are authorized merely to increase a subjective rating.
+## Recovery instructions for a fresh agent
 
-## Recovery instructions
-
-Inspect `git status -sb` and latest logs. Read the source and test diff before making changes. Do not rerun completed V2 gates without an affected input. Reuse the installed toolchains and image pins. The V2.1 wrapper runs from this worktree, with owner-local tool binaries available separately. Run generated checks using committed seed inputs. Preserve the original PRD checksum `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
+Verify branch, tree, PRD and resources. Reuse successful trials and immutable inputs. Incomplete trials have no exit and must never enter aggregates. If necessary use a new evidence name, a fresh unused /24 sequence and only missing rounds. Raw logs, private site settings, trust material and databases stay outside Git.
