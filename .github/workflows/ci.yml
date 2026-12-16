@@ -64,6 +64,10 @@ jobs:
           python3 -m verify.compare_lifecycle target/lifecycle-observed.json
           python3 -m verify.review_demo target/lifecycle-observed.json
           python3 verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+      - name: Verify portable console behavior
+        run: |
+          node --version
+          node --test verify/test-console-pagination.cjs verify/product/charts.test.mjs verify/product/contrast.test.mjs verify/product/format.test.mjs
       - name: Check local API and event contract syntax
         run: |
           python3 -m json.tool specs/openapi.json >/dev/null
