@@ -31,6 +31,8 @@ class QueueMetricsTest {
         var up = registry.get("verity.queue.snapshot.up").gauge();
         var ready = registry.get("verity.queue.items").tag("state", "READY").gauge();
         var age = registry.get("verity.queue.oldest.ready.seconds").gauge();
+        var pending = registry.get("verity.queue.oldest.pending.seconds").gauge();
+        var deferred = registry.get("verity.queue.lock.deferred").gauge();
         var adjustments = registry.get("verity.payout.adjustment.records").gauge();
         assertThat(up.value()).isZero();
         assertThat(ready.value()).isNaN();
@@ -39,11 +41,15 @@ class QueueMetricsTest {
         assertThat(up.value()).isOne();
         assertThat(ready.value()).isZero();
         assertThat(age.value()).isEqualTo(12.0);
+        assertThat(pending.value()).isEqualTo(12.0);
+        assertThat(deferred.value()).isEqualTo(12.0);
         clock.add(Duration.ofSeconds(1));
         assertThat(up.value()).isZero();
         assertThat(ready.value()).isNaN();
         assertThat(age.value()).isNaN();
         assertThat(adjustments.value()).isNaN();
+        assertThat(pending.value()).isNaN();
+        assertThat(deferred.value()).isNaN();
         metrics.refresh();
         assertThat(up.value()).isOne();
         assertThat(adjustments.value()).isZero();

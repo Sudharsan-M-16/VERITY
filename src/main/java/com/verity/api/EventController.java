@@ -115,15 +115,15 @@ class EventController {
         if (failure.getApplicationException() instanceof DataAccessResourceFailureException
                 || failure.getApplicationException() instanceof TransientDataAccessException
                 || failure.getCause() instanceof java.sql.SQLTransientConnectionException) {
-            return unavailable();
+            return unavailable(failure);
         }
         throw failure;
     }
 
     @ExceptionHandler({DataAccessResourceFailureException.class, TransientDataAccessException.class,
             CannotCreateTransactionException.class})
-    ProblemDetail unavailable() {
-        return problem(HttpStatus.SERVICE_UNAVAILABLE.value(), "STORAGE_UNAVAILABLE", UUID.randomUUID());
+    ProblemDetail unavailable(RuntimeException failure) {
+        return ReconciliationProblems.storageProblem(failure);
     }
 
     private static ProblemDetail problem(int status, String code, UUID correlation) {
@@ -131,5 +131,19 @@ class EventController {
         problem.setProperty("code", code);
         problem.setProperty("correlationId", correlation);
         return problem;
+    }
+}
+
+@RestControllerAdvice(assignableTypes = {EventController.class, SignedIngestController.class})
+class AdmissionProblems {
+    @ExceptionHandler(Receipts.QueueFull.class)
+    ResponseEntity<ProblemDetail> busy(Receipts.QueueFull error) {
+        var body = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+                "Processing backlog. Retry the same source identities after the indicated delay. "
+                + "Earlier batch rows may already be recorded.");
+        body.setProperty("code", "QUEUE_PRESSURE");
+        body.setProperty("correlationId", error.correlation());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "2")
+                .header("Cache-Control", "no-store").body(body);
     }
 }

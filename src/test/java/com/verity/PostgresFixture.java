@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.sql.DriverManager;
@@ -26,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Test classes sharing this process-local fixture run in isolation. */
 @org.junit.jupiter.api.parallel.Isolated
 abstract class PostgresFixture {
-    static final int SCHEMA_VERSION = 24;
+    static final int SCHEMA_VERSION = 25;
     static final String TENANT = "demo-merchant-01";
     static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
     static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
@@ -222,5 +223,26 @@ abstract class PostgresFixture {
                 JOIN source_events e USING (tenant_id,event_id)
                 WHERE e.payout_ref=? AND l.account_code=?
                 """, BigDecimal.class, payout, account);
+    }
+
+    static HttpRequest signed(int port, String key, byte[] secret, long time, UUID nonce, String signed, String sent)
+            throws Exception {
+        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(secret, "HmacSHA256"));
+        byte[] digest = mac.doFinal(("verity-ingest-v1\n" + key + "\n" + TENANT + "\nPROCESSOR\n" + time
+                + "\n" + nonce + "\n" + signed).getBytes(StandardCharsets.UTF_8));
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/signed-events"))
+                .timeout(Duration.ofSeconds(15)).header("Content-Type", "application/json")
+                .header("X-Verity-Key", key).header("X-Verity-Timestamp", Long.toString(time))
+                .header("X-Verity-Nonce", nonce.toString()).header("X-Verity-Signature", java.util.HexFormat.of().formatHex(digest))
+                .POST(HttpRequest.BodyPublishers.ofString(sent)).build();
+    }
+
+    static HttpResponse<String> postNdjson(String body, String auth) throws Exception {
+        var encoded = java.util.Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/events/batch"))
+                .header("Authorization", "Basic " + encoded).header("Content-Type", "application/x-ndjson")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        return HTTP.send(request, HttpResponse.BodyHandlers.ofString());
     }
 }

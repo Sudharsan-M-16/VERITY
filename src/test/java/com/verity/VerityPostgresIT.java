@@ -205,19 +205,6 @@ class VerityPostgresIT extends PostgresFixture {
         }
     }
 
-    private static HttpRequest signed(int port, String key, byte[] secret, long time, UUID nonce, String signed, String sent)
-            throws Exception {
-        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
-        mac.init(new javax.crypto.spec.SecretKeySpec(secret, "HmacSHA256"));
-        byte[] digest = mac.doFinal(("verity-ingest-v1\n" + key + "\n" + TENANT + "\nPROCESSOR\n" + time
-                + "\n" + nonce + "\n" + signed).getBytes(StandardCharsets.UTF_8));
-        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/signed-events"))
-                .timeout(Duration.ofSeconds(15)).header("Content-Type", "application/json")
-                .header("X-Verity-Key", key).header("X-Verity-Timestamp", Long.toString(time))
-                .header("X-Verity-Nonce", nonce.toString()).header("X-Verity-Signature", java.util.HexFormat.of().formatHex(digest))
-                .POST(HttpRequest.BodyPublishers.ofString(sent)).build();
-    }
-
     @Test
     void cleanMigrationHasTenantCurrencyForeignKeyAndApiIsHealthy() throws Exception {
         assertThat(request("GET", "/actuator/health", null, null).statusCode()).isEqualTo(200);
@@ -2395,14 +2382,6 @@ class VerityPostgresIT extends PostgresFixture {
         drain();
         assertThat(journalCount("PROCESSOR:CAPTURE:partial-a")).isOne();
         assertThat(journalCount("PROCESSOR:CAPTURE:partial-b")).isOne();
-    }
-
-    private static HttpResponse<String> postNdjson(String body, String auth) throws Exception {
-        var encoded = java.util.Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
-        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/events/batch"))
-                .header("Authorization", "Basic " + encoded).header("Content-Type", "application/x-ndjson")
-                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
-        return HTTP.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     @Test

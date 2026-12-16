@@ -30,9 +30,22 @@ class ReconciliationProblems {
 
     @ExceptionHandler({TransientDataAccessException.class, RecoverableDataAccessException.class,
             DataAccessResourceFailureException.class, TransactionSystemException.class, CannotCreateTransactionException.class})
-    ResponseEntity<ProblemDetail> temporaryStorageFailure() {
-        return ResponseEntity.of(ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
-                "Reconciliation storage temporarily unavailable")).build();
+    ResponseEntity<ProblemDetail> temporaryStorageFailure(RuntimeException failure) {
+        return ResponseEntity.of(storageProblem(failure)).build();
+    }
+
+    static ProblemDetail storageProblem(RuntimeException failure) {
+        var correlation = java.util.UUID.randomUUID();
+        String category = failure instanceof CannotCreateTransactionException ? "acquisition"
+                : failure instanceof TransactionSystemException ? "transaction"
+                : failure instanceof TransientDataAccessException ? "transient" : "resource";
+        org.slf4j.LoggerFactory.getLogger(ReconciliationProblems.class)
+                .warn("Storage unavailable category={} correlation={}", category, correlation);
+        var body = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "Reconciliation storage temporarily unavailable");
+        body.setProperty("code", "STORAGE_UNAVAILABLE");
+        body.setProperty("correlationId", correlation);
+        return body;
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

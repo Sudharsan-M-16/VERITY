@@ -19,10 +19,10 @@ import org.springframework.stereotype.Component;
 @Profile("api")
 @ConditionalOnProperty(name = "verity.monitoring.enabled", havingValue = "true")
 class QueueMetrics {
-    private record Sample(Map<String, Long> counts, Map<String, Long> outcomes, double oldest, double retries,
-                          double median, double p95, long startedAt) {}
+    private record Sample(Map<String, Long> counts, Map<String, Long> outcomes, double oldest, double pending,
+                          double deferred, double retries, double median, double p95, long startedAt) {}
     private static final Sample UNAVAILABLE =
-            new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0);
+            new Sample(Map.of(), Map.of(), Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, 0);
     private volatile Sample sample = UNAVAILABLE;
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -39,6 +39,8 @@ class QueueMetrics {
                     .tag("state", state).register(registry);
         }
         gauge("verity.queue.oldest.ready.seconds", s -> s.oldest()).register(registry);
+        gauge("verity.queue.oldest.pending.seconds", Sample::pending).register(registry);
+        gauge("verity.queue.lock.deferred", Sample::deferred).register(registry);
         gauge("verity.worker.retry.records", s -> s.retries()).register(registry);
         gauge("verity.worker.receipt.to.done.seconds", s -> s.median())
                 .tag("quantile", "0.50").register(registry);
@@ -83,6 +85,14 @@ class QueueMetrics {
                     FROM work_items w JOIN source_events e USING (tenant_id,event_id)
                     WHERE w.status='READY' OR (w.status='RETRY' AND w.available_at<=statement_timestamp())
                     """, Double.class);
+            double pending = jdbc.queryForObject("""
+                    SELECT coalesce(extract(epoch FROM clock_timestamp()-min(e.received_at)),0)
+                    FROM work_items w JOIN source_events e USING (tenant_id,event_id)
+                    WHERE w.status IN ('READY','RETRY','WAITING')
+                    """, Double.class);
+            double deferred = jdbc.queryForObject("""
+                    SELECT count(*) FROM work_items WHERE status='RETRY' AND reason='LOCK_CONTENTION'
+                    """, Double.class);
             double retries = jdbc.queryForObject("SELECT count(*) FROM work_failures", Double.class);
             double[] latency = jdbc.queryForObject("""
                     SELECT percentile_cont(0.50) WITHIN GROUP (ORDER BY age_seconds),
@@ -102,7 +112,7 @@ class QueueMetrics {
                     UNION ALL SELECT 'adjustment',count(*) FROM payout_shortfall_adjustments
                     """, (org.springframework.jdbc.core.RowCallbackHandler) rs ->
                     outcomes.put(rs.getString(1), rs.getLong(2)));
-            sample = new Sample(Map.copyOf(counts), Map.copyOf(outcomes), oldest, retries,
+            sample = new Sample(Map.copyOf(counts), Map.copyOf(outcomes), oldest, pending, deferred, retries,
                     latency[0], latency[1], startedAt);
         } catch (DataAccessException failure) {
             sample = UNAVAILABLE;

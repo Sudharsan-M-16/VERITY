@@ -55,7 +55,15 @@ tests:
       - {series: 'up{job="verity",instance="api"}', values: '1x18'}
       - {series: 'verity_queue_snapshot_up{job="verity",instance="api"}', values: '1x18'}
       - {series: 'http_server_requests_seconds_count{job="verity",method="POST",status="503",uri="/api/v1/events",instance="api"}', values: '0+1x7 7x10'}
+      - {series: 'http_server_requests_seconds_count{job="verity",method="POST",status="429",uri="/api/v1/signed-events",instance="api"}', values: '0+2x7 14x10'}
     alert_rule_test:
+      - {eval_time: 45s, alertname: VerityQueueAdmissionPaused, exp_alerts: []}
+      - eval_time: 1m30s
+        alertname: VerityQueueAdmissionPaused
+        exp_alerts:
+          - exp_labels: {job: verity, severity: warning}
+            exp_annotations: {summary: "Slow producers and inspect pending work, contention and worker progress"}
+      - {eval_time: 3m, alertname: VerityQueueAdmissionPaused, exp_alerts: []}
       - {eval_time: 45s, alertname: VerityAdmissionUnavailable, exp_alerts: []}
       - eval_time: 1m30s
         alertname: VerityAdmissionUnavailable
