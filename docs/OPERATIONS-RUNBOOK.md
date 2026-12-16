@@ -1,5 +1,11 @@
 # Local operations runbook
 
+## V2 site triage
+
+Use [V2 rehearsal](PERSISTENT-DEPLOYMENT.md#v2-rehearsal) for Ash or Willow. A 429 with `QUEUE_PRESSURE` and `Retry-After: 2` means the new delivery was refused. Preserve the original event identity and payload, wait at least two seconds and use a fresh signature for the retry. The fixture client bounds retries to five per row and 60 for the batch. Unknown outcomes require receipt reconciliation. A changed payload under the same identity can produce a conflict.
+
+Check `queue` and service health before raising any limit. Distinguish ready or retry work, contention deferrals, and prerequisites waiting for evidence. Look at the age of the oldest work and both API metrics. A zero current queue is compatible with an earlier refusal. Repeated integrity failures require investigation before redrive. Preserve the correlation ID, ledger and receipt history. Never reset the database to clear a backlog. See [failure handling](v2/engineering.md#reproductions-and-decisions).
+
 ## Commercial console triage
 
 Use the [site and browser procedure](PERSISTENT-DEPLOYMENT.md). The commercial rehearsal is **verity-larch**. Preserve Spruce, Orchid and all retained sites. In a terminal at the product root check the target before acting.

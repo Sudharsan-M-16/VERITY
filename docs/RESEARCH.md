@@ -1,5 +1,9 @@
 # Research evidence by application revision
 
+## V2 admission and recovery evidence
+
+The [controlled 64-event comparison](v2/engineering.md#controlled-burst-and-recovery) isolates the effect of configured limits on backlog and the second tenant. The [signed two-peer pressure drill and 186-event sample](v2/engineering.md#queue-and-monitoring) also checked retry instructions, monitoring and preservation of admitted work. These functional experiments do not estimate sustained capacity. No historical throughput is assigned to V2.
+
 ## Commercial console and tenant reads
 
 The [commercial measurements](product/performance.md) compare the `3630245` and `a963029` applications on separate signed local sites with the same synthetic cohort. The new shell improved the initial layout-shift result and increased the transferred bytes. Read samples involve one and four clients, not sustained writes. The [PostgreSQL comparison](product/evidence/a963029-queries.json) uses both sets of SQL on one snapshot, with two warmups and twelve measured rounds. These short trials establish neither a maximum tenant size nor a production latency budget.

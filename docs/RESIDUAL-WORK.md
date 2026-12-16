@@ -1,5 +1,16 @@
 # Enterprise qualification register
 
+## V2 handoff decision
+
+The current [local V2 run](v2/engineering.md) closes the assigned offline demo, regression and evidence work. No required engineering task remains for this handoff. All release decisions below still need their own evidence for **V2**. Prior commercial publication and hosted CI cannot authorize this revision. No V2 push, hosted job, distribution or licensing decision is part of this handoff.
+
+- **Supplier evidence** remains open under G2.a–c. The application component list was checked against the prior inventory. Matching hashes do not resolve an advisory.
+- **Owner and independent review** remain open under X1, X2 and X4. Include the new overlapping-debit policy, contention and admission tests, the difference between missing and zero amounts, and the contrast observations from the [browser checks](v2/engineering.md#browser-coverage).
+- **External infrastructure** remains open under X3. The two V2 rehearsal recoveries used distinct destinations on one host. No off-host recovery, representative sustained capacity, production uptime or incident delivery has been established.
+- **Product validation** remains owner-led and outside release qualification. No independent user adoption or representative provider and bank export formats have been established. The replay accepts no uploads. A real-data pilot, adapter development and any distribution terms require a separate decision.
+
+The commercial register below describes its own historical baseline. For V2, use the [current reproduction steps](EXTERNAL-REPRODUCTION.md#v2-local-checkout) for X2.b and substitute the [V2 identities](RELEASE-CANDIDATE.md#v2-local-evaluation) in all requests for review.
+
 ## Commercial decision register
 
 Use this section for the commercial branch. [Exact source and results](product/verification.md) and the [frozen acceptance matrix](product/ACCEPTANCE_MATRIX.md) supersede the historical next steps below. V20-A has scoped local evidence across the 63 mapped operations, commercial role journeys and populated financial and administrative continuation. V22-A, V22-B and V22-C remain open. V29-A depends on these and on decisions outside the local run. There is no release approval.
