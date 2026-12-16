@@ -23,6 +23,24 @@ FAULTS = {
         'new Posting("PROCESSOR_RECEIVABLE", "PROCESSING_FEE_EXPENSE", amount)',
         "journal PROCESSOR:PROCESSING_FEE:fee-101",
     ),
+    "refund-direction": (
+        "ledger/PostingPolicy.java",
+        'new Posting("SALES_RETURNS", "PROCESSOR_RECEIVABLE", amount)',
+        'new Posting("PROCESSOR_RECEIVABLE", "SALES_RETURNS", amount)',
+        "journal PROCESSOR:REFUND:ref-105-a",
+    ),
+    "return-direction": (
+        "ledger/PostingPolicy.java",
+        'new Posting("PROCESSOR_RECEIVABLE", "CHARGEBACK_EXPENSE", amount)',
+        'new Posting("CHARGEBACK_EXPENSE", "PROCESSOR_RECEIVABLE", amount)',
+        "journal PROCESSOR:CHARGEBACK_REVERSAL:debit-return-105-a",
+    ),
+    "parent-limit": (
+        "ledger/LedgerWorker.java",
+        'e.type() != Type.PROCESSING_FEE && exceedsParent(e, parent)',
+        'false && exceedsParent(e, parent)',
+        "worker disposition",
+    ),
     "missed-overlap": (
         "matching/Reconciliation.java", "excess.signum() > 0", "excess.signum() < 0", "PAY-105 status",
     ),
