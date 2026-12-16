@@ -2,7 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VERITY local API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "A 503 problem with code STORAGE_UNAVAILABLE carries Retry-After: 2 and Cache-Control: no-store. This wait hint does not establish whether a transaction committed. Check receipt state before retrying and preserve original source identities and payloads. Signed retries use a fresh timestamp and nonce. Other 503 conditions retain their individual contracts."
   },
   "servers": [
     {
