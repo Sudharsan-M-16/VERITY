@@ -14,12 +14,41 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import site_runtime as ops
 import site_config as config
 import site_check
+import site_queue
 
 
 class SiteRuntimeTest(unittest.TestCase):
     def setUp(self):
         self.root = Path('/home/fixture/verity-tree')
         self.runtime = ops.Runtime(self.root, {'project':'verity-tree','port':59000})
+
+    def test_queue_reads_cannot_alter_policy_and_invalid_scopes_never_reach_the_database(self):
+        runtime = Mock()
+        for action, arg in [('queue', 'global:50:10'), ('queue-limit', None),
+                            ('queue-limit', 'tenant=merchant:0:1'), ('queue-limit', 'global:500:500'),
+                            ('queue-limit', 'tenant=:8:1'), ('queue-limit', 'global:1000001:1'),
+                            ('queue-limit', 'global:-1:0'), ('queue', 'tenant=two merchants')]:
+            with self.subTest(action=action, value=arg), self.assertRaises(RuntimeError):
+                site_queue.report(runtime, action, arg)
+        runtime.sql.assert_not_called()
+        runtime.sql.return_value = '{"scope":"global","queued":0}'
+        self.assertEqual(0, site_queue.report(runtime, 'queue', None)[0]['queued'])
+        query = runtime.sql.call_args.args[0]
+        self.assertIn('BEGIN READ ONLY', query)
+        self.assertNotIn('configure_queue_limit', query)
+        with self.assertRaisesRegex(RuntimeError, 'Unknown tenant'):
+            site_queue.report(runtime, 'queue', 'tenant=missing')
+
+    def test_queue_updates_are_scoped_and_checked_against_observed_policy(self):
+        runtime = Mock()
+        runtime.sql.return_value = '{"scope":"global"}\n{"scope":"selected tenant","stopAt":32,"resumeAt":8}'
+        self.assertEqual(2,len(site_queue.report(runtime,'queue-limit','tenant=demo-merchant-01:32:8')))
+        self.assertIn("configure_queue_limit('demo-merchant-01',32,8)",runtime.sql.call_args.args[0])
+        with self.assertRaisesRegex(RuntimeError, 'differs'):
+            site_queue.report(runtime,'queue-limit','tenant=demo-merchant-01:32:7')
+        runtime.sql.return_value = '{"scope":"global","stopAt":0,"resumeAt":0}'
+        site_queue.report(runtime,'queue-limit','global:0:0')
+        self.assertIn('configure_queue_limit(NULL,0,0)',runtime.sql.call_args.args[0])
 
     def test_adjacent_releases_select_explicit_application_and_keep_infrastructure(self):
         from scripts import site as cli

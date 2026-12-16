@@ -17,11 +17,12 @@ from uuid import UUID
 from site_config import CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
 from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
 import site_backup
+import site_queue
 
 ACTIONS = """
 preflight install validate start serve stop restart recreate health status logs evidence public
 plan rollback upgrade backup snapshot verify restore retention smoke product-demo audit check qualify
-history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill
+history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill queue queue-limit
 """.split()
 
 
@@ -267,6 +268,15 @@ def execute(runtime,cfg,args):
     verify_release(cfg['revision'],spec)
     if not bootstrap:
         runtime.volumes(spec)
+    if action in ('queue','queue-limit'):
+        require(not bootstrap,'Start the site first')
+        members = runtime.containers('db')
+        require(set(members)=={'db'}, 'Financial database unavailable')
+        runtime.inspect_service('db',spec['services']['db'],members['db'])
+        require(runtime.sql("SELECT to_regprocedure('public.configure_queue_limit(text,integer,integer)') IS NOT NULL")=='t',
+                'Queue controls require the V2 migration')
+        print(json.dumps(site_queue.report(runtime,action,value),indent=2))
+        return
     if action in ('check','qualify','audit','mark','history','smoke','product-demo','rewrap','governance'):
         require(not bootstrap,'Start the site first')
         return verify_site(runtime,action,value)
@@ -352,7 +362,9 @@ def main():
         parser.error('Site coordinates and --certificates are install options')
     if args.action!='restore' and (args.identity or args.posting_port or args.restore_subnet):
         parser.error('Recovery options require restore')
-    if args.value and args.action not in ('verify','restore','upgrade','rollback','rotate-tls','history'):
+    if args.action in ('queue','queue-limit'):
+        site_queue.parse(args.action,args.value)
+    elif args.value and args.action not in ('verify','restore','upgrade','rollback','rotate-tls','history'):
         parser.error('Unexpected argument for '+args.action)
     local_engine()
     if args.action=='preflight':
