@@ -12,6 +12,7 @@ param(
     [switch]$WorkerLoss,
     [switch]$DatabaseOutage,
     [switch]$PoolPressure,
+    [switch]$ProfileGates,
     [ValidateSet('','disabled','shared','tenant','combined')][string]$AdmissionMode = '',
     [ValidateRange(25,2000)][Nullable[int]]$EventsPerSecond,
     [ValidateRange(0,300)][int]$ReplayPercent = 0,
@@ -67,6 +68,9 @@ try {
     }
     if ($multiTenant -and ($ProfileDrain -or $RecoveryReplay -or $Clients -lt 2)) {
         throw 'Two-tenant workload requires at least two HTTP clients and concurrent admission'
+    }
+    if ($ProfileGates -and !$AdmissionMode) {
+        throw 'Nested gate measurements are for the admission comparison only'
     }
     if ($AdmissionMode -and (!$multiTenant -or $manifest.logical_payments -gt 1000 -or
         !$ProfileConcurrent -or $HttpBatch -ne 1 -or $DatabaseOutage -or $WorkerLoss -or $PoolPressure -or $ReplayPercent)) {
@@ -126,10 +130,13 @@ networks:
         $composeFiles += @('-f',"$run/network.yml")
     }
     if ($collectProfile) {
+        # Nested SQL separates the gate-row SELECT from work-item insertion.
+        # Track it only in the backlog experiment, never on a deployed database.
+        $nested = if ($ProfileGates) { ', "-c", "pg_stat_statements.track=all"' } else { '' }
         @"
 services:
   db:
-    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "track_wal_io_timing=on"]
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "track_wal_io_timing=on"$nested]
 "@ | Set-Content "$run/profile.yml"
         $composeFiles += @('-f',"$run/profile.yml")
     }
@@ -150,7 +157,7 @@ services:
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
         profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss; database_outage=[bool]$DatabaseOutage; pool_pressure=[bool]$PoolPressure
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
-        events_per_second=$EventsPerSecond; admission_mode=$AdmissionMode
+        events_per_second=$EventsPerSecond; admission_mode=$AdmissionMode; profile_gates=[bool]$ProfileGates
         replay_percent=$ReplayPercent
         progress_probe=[bool]$ProgressProbe
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
