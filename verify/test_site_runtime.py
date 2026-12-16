@@ -22,6 +22,27 @@ class SiteRuntimeTest(unittest.TestCase):
         self.root = Path('/home/fixture/verity-tree')
         self.runtime = ops.Runtime(self.root, {'project':'verity-tree','port':59000})
 
+    def test_fresh_v2_provision_bounds_admission_and_preserves_existing_sites(self):
+        from scripts import site as cli
+        for revision in (config.V2, config.CURRENT):
+            with self.subTest(revision=revision), TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root/'secrets').mkdir()
+                (root/'secrets/people.json').write_text(json.dumps([
+                    dict(subject='00000000-0000-0000-0000-000000000001',role='AUDITOR')]))
+                runtime = Mock(root=root,issuer='https://fixture')
+                runtime.sql.return_value = '1'
+                cli.provision(runtime, revision)
+                sql = runtime.sql.call_args.args[0]
+                if revision == config.V2:
+                    self.assertIn('configure_queue_limit(NULL,256,128)',sql)
+                    self.assertIn('configure_queue_limit(t.tenant_id,64,32)',sql)
+                    self.assertIn('WHERE NOT EXISTS',sql)
+                else:
+                    self.assertNotIn('configure_queue_limit',sql)
+                self.assertTrue((root/'initialized').exists())
+                self.assertLess(sql.index('BEGIN;'), sql.index('COMMIT;'))
+
     def test_queue_reads_cannot_alter_policy_and_invalid_scopes_never_reach_the_database(self):
         runtime = Mock()
         for action, arg in [('queue', 'global:50:10'), ('queue-limit', None),
