@@ -7,7 +7,7 @@ decision, create a manual resolution or mutate the database via the reader.
 import hashlib
 import json
 
-from site_config import CURRENT, V2
+from site_config import CURRENT, V2_REVISIONS
 from site_finance import REPO, TENANT, admit, connection, require
 from verify.lifecycle import History, canonical, transport
 
@@ -18,7 +18,7 @@ REF = "PAY-105"
 
 def sample(step, revision, present):
     require(step in STEPS, "Use dispute-demo open, partial or resolve")
-    require(revision == V2 or revision == CURRENT and step == "open",
+    require(revision in V2_REVISIONS or revision == CURRENT and step == "open",
             "Only the opening sample is available for a commercial-to-V2 upgrade")
     stages = json.loads((REPO / "src/test/resources/settlement-lifecycle.json").read_bytes())
     batches = [[r for r in stage["deliveries"] if r.get("paymentRef") == REF] for stage in stages]
@@ -63,7 +63,7 @@ def exercise(root, port, revision, step):
     require(len(details) == 1, "Missing dispute projection")
     payment = json.loads(details[0])
     expected_head = truth["payments"][REF]
-    if revision == V2:
+    if revision in V2_REVISIONS:
         require(all(payment.get(k) == v for k, v in expected_head.items() if k != "evidence"),
                 "V2 outcome differs from source evidence")
     else:

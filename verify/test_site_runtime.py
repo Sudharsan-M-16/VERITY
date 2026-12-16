@@ -24,7 +24,7 @@ class SiteRuntimeTest(unittest.TestCase):
 
     def test_fresh_v2_provision_bounds_admission_and_preserves_existing_sites(self):
         from scripts import site as cli
-        for revision in (config.V2, config.CURRENT):
+        for revision in (config.V2, config.V21, config.CURRENT):
             with self.subTest(revision=revision), TemporaryDirectory() as folder:
                 root = Path(folder)
                 (root/'secrets').mkdir()
@@ -34,7 +34,7 @@ class SiteRuntimeTest(unittest.TestCase):
                 runtime.sql.return_value = '1'
                 cli.provision(runtime, revision)
                 sql = runtime.sql.call_args.args[0]
-                if revision == config.V2:
+                if revision in config.V2_REVISIONS:
                     self.assertIn('configure_queue_limit(NULL,256,128)',sql)
                     self.assertIn('configure_queue_limit(t.tenant_id,64,32)',sql)
                     self.assertIn('WHERE NOT EXISTS',sql)
@@ -114,6 +114,9 @@ class SiteRuntimeTest(unittest.TestCase):
     def test_v2_pins_forward_before_migrating_after_a_verified_backup(self):
         from scripts import site as cli
         self.assertEqual(cli.target('upgrade',config.CURRENT),config.V2)
+        self.assertEqual(cli.target('upgrade',config.V2),config.V21)
+        self.assertEqual(cli.target('rollback',config.V21),config.V2)
+        self.assertIsNone(cli.target('upgrade',config.V21))
         self.assertIsNone(cli.target('rollback',config.V2))
         with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
              patch.object(cli,'verify_release'), patch.object(cli.site_backup,'backup') as backup:
