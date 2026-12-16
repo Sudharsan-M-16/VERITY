@@ -9,12 +9,26 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class Receipts {
+    public static final class QueueFull extends RuntimeException {
+        private final UUID correlation;
+
+        private QueueFull(UUID correlation, DataAccessException cause) {
+            super("Queue admission paused", cause);
+            this.correlation = correlation;
+        }
+
+        public UUID correlation() {
+            return correlation;
+        }
+    }
+
     public record Receipt(UUID eventId, String disposition, String processingStatus, String reason,
                           OffsetDateTime receivedAt, UUID correlationId) {}
     private record Stored(UUID id, String hash, byte[] canonical, String status, String reason, OffsetDateTime received) {}
@@ -41,7 +55,14 @@ public class Receipts {
                 e.relatedRecordRef(), e.occurredAt().atOffset(ZoneOffset.UTC), e.amountMinor(), e.currency(),
                 new String(decoded.canonical(), StandardCharsets.UTF_8), decoded.canonical(), raw, decoded.hash());
         if (!received.isEmpty()) {
-            jdbc.update("INSERT INTO work_items (tenant_id,event_id) VALUES (?,?)", tenant, id);
+            try {
+                jdbc.update("INSERT INTO work_items (tenant_id,event_id) VALUES (?,?)", tenant, id);
+            } catch (DataAccessException failure) {
+                if (failure.getMostSpecificCause() instanceof SQLException sql && "PV429".equals(sql.getSQLState())) {
+                    throw new QueueFull(correlation, failure);
+                }
+                throw failure;
+            }
             audit(tenant, id, "ACCEPTED", actor, correlation);
             return new Receipt(id, "ACCEPTED", "READY", null, received.getFirst(), correlation);
         }

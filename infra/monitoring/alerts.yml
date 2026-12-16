@@ -27,6 +27,12 @@ groups:
         for: 1m
         labels: {severity: warning}
         annotations: {summary: "Investigate isolated work before any authorized redrive"}
+      - alert: VerityQueueAdmissionPaused
+        expr: |
+          max by (job) (increase(http_server_requests_seconds_count{job="verity",method="POST",status="429",uri=~"/api/v1/(events|events/batch|signed-events)"}[1m]) and on(job, instance) (up{job="verity"} == 1)) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Slow producers and inspect pending work, contention and worker progress"}
       - alert: VerityAdmissionUnavailable
         expr: |
           max by (job) (increase(http_server_requests_seconds_count{job="verity",method="POST",status="503",uri=~"/api/v1/(events|events/batch|signed-events)"}[1m]) and on(job, instance) (up{job="verity"} == 1)) > 0

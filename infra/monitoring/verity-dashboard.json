@@ -2,7 +2,7 @@
   "title": "VERITY operations",
   "uid": "verity-operations",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "time": {
     "from": "now-30m",
     "to": "now"
@@ -31,7 +31,8 @@
     },
     {
       "id": 2,
-      "title": "Oldest eligible receipt",
+      "title": "Oldest open work (seconds)",
+      "description": "Ready includes due retries. Pending includes waiting children and deferred items. Both samples describe one shared queue.",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -46,13 +47,19 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "verity_queue_oldest_ready_seconds"
+          "expr": "verity_queue_oldest_ready_seconds",
+          "legendFormat": "Ready · {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "verity_queue_oldest_pending_seconds",
+          "legendFormat": "Pending · {{instance}}"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Recorded retry attempts",
+      "title": "Processing failures and lock deferrals",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -67,7 +74,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "verity_worker_retry_records"
+          "expr": "verity_worker_retry_records",
+          "legendFormat": "Recorded failures (all time) · {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "verity_queue_lock_deferred",
+          "legendFormat": "Currently waiting for locks · {{instance}}"
         }
       ]
     },

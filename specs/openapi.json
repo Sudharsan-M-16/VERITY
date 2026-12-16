@@ -239,7 +239,8 @@
         "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"events.schema.json"}}}},
         "responses":{"400":{"description": "Invalid request input"},"200":{"description":"Existing receipt"},"202":{"description":"Accepted event"},
           "401":{"description":"Invalid or expired signature or revoked key"},"403":{"description":"Source or tenant denied"},
-          "409":{"description":"Nonce replay or event identity conflict"},"422":{"description":"Unsupported or invalid event"}}
+          "409":{"description":"Nonce replay or event identity conflict"},"422":{"description":"Unsupported or invalid event"},
+          "429":{"$ref":"#/components/responses/QueuePressure"},"503":{"description":"Storage unavailable. Retry the original identity with a fresh signature and nonce."}}
       }
     },
     "/api/v1/admin/signing-keys/{key}/revoke": {
@@ -363,7 +364,7 @@
           "kind":{"enum":["payment","payout"]},"reference":{"type":"string"},"asOf":{"type":"string","format":"date-time"},
           "from":{"type":"string","format":"date-time"},"until":{"type":"string","format":"date-time"},
           "mode":{"enum":["REVIEW","RECOMPUTE"],"default":"REVIEW"},
-          "ruleVersion":{"type":"integer","const":1},"policyVersion":{"type":"integer","minimum":1}
+          "ruleVersion":{"type":"integer","enum":[1,2],"description":"Rule 1 reproduces the original comparison. Rule 2 is payment-only and reports confirmed refund and chargeback debits above capture, net of linked reversals."},"policyVersion":{"type":"integer","minimum":1,"description":"Use policy 1 for payments and a retained tenant policy for payouts."}
         }}}}},
         "responses":{"401":{"description":"Authentication required or invalid credentials"},"403":{"description":"Insufficient permission"},"202":{"description":"Accepted or replayed run"},"400":{"description":"Invalid scope"},"409":{"description":"Key belongs to a different scope"},"422":{"description":"Snapshot exceeds resource limits"}}
       }
@@ -546,6 +547,7 @@
               }
             }
           },
+          "429": {"$ref":"#/components/responses/QueuePressure"},
           "503": {
             "description": "Storage unavailable",
             "content": {
@@ -1536,8 +1538,8 @@
     },
     "/api/v1/admin/dead-letter/{eventId}/redrive": {
       "post": {
-        "summary": "Requeue an exhausted transient work item",
-        "description": "Administrator only. An exact request replay returns its original correlation ID and retry cycle.",
+        "summary": "Retry a failed receipt after a verified repair",
+        "description": "Administrator only. Only RETRIES_EXHAUSTED or PROCESSING_DATA_ERROR may be redriven. An exact replay returns its original correlation ID and retry cycle.",
         "parameters": [
           {
             "name": "eventId",
@@ -1611,14 +1613,22 @@
           "413": {
             "description": "Batch or individual event exceeds size limit"
           },
+          "429": {"$ref":"#/components/responses/QueuePressure"},
           "503": {
-            "description": "Storage error; earlier events may have committed"
+            "description": "Storage error. Earlier events may have committed."
           }
         }
       }
     }
   },
   "components": {
+    "responses": {
+      "QueuePressure": {
+        "description":"Admission paused. The refused row has no receipt. Replay unchanged source identities after the delay. Earlier batch rows can already be committed. Sign retries with a fresh nonce.",
+        "headers":{"Retry-After":{"required":true,"schema":{"type":"integer","const":2}}},
+        "content":{"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      }
+    },
     "securitySchemes": {
       "basic": {
         "type": "http",

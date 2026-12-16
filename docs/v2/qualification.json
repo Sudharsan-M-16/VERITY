@@ -1,0 +1,552 @@
+{
+  "scope": "Local synthetic INR only. Recorded hashes identify evidence. They grant no trust or deployment approval.",
+  "revisions": {
+    "publishedBase": "592048054b42455322231d1e7dc6c21722f4af31",
+    "application": "f474653d771c37c63e9aa036ed363a9fa93afe9d",
+    "siteTools": "acefe3880ee55813fd875183e02cab87568668e9",
+    "offlineDemo": "c7f831512f3375a7bcbd9532317e6a34d63f9de6",
+    "siteProfile": "3c07ba2245c6eb28bcf5cf0df9e07150c4703389",
+    "siteUpgrade": "06e2d001d50ebc5bdf914142f6151cc119ba7083",
+    "disputeChecks": "e04d87269234bec5b275ae667fbb21c9136a96ca",
+    "pressureDrill": "e1fe14d9b4c90aab6cd20f0411a41bbe1b4ee3ab"
+  },
+  "masterPrdSha256": "b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378",
+  "environment": {
+    "platform": "Windows, FedoraLinux-42 WSL, PostgreSQL 18.7",
+    "java": "21.0.13",
+    "maven": "3.9.16",
+    "python": "3.12.4",
+    "nodeWindows": "24.15.0"
+  },
+  "publicFileSha256": {
+    "demo/desk.css": "3e3ff57d998f4317b276385cf379dc8ec627d7bbd7a9a625ecf6ede8dc672336",
+    "demo/desk.js": "40257b2114f927c5d508c35befd669e99df056b81b7f224483abfacc9944669e",
+    "demo/index.html": "297954cc34f0e812fe96e769a9b43fff4ff477c1bad95c3f19c0b0c7d72c06c8",
+    "demo/observations.js": "1a084067c64e522432c63458cefe6439000c5da6f4b83dcbd1c115a97adf231f",
+    "docs/v2/allocation-reacquisition-fixture.json": "15335ad7a31b99eaf89b7e047b1486212278b460aa82c3dc1afb3490d813c822",
+    "docs/v2/f474653-bom.json": "b51bcf56637728484657337600c0dbc82e8b9a01406d2173e56ad4a42317b4f2",
+    "docs/v2/historical-integrity-fixture.json": "476d93f1d5c280f1145fe5055ae0ab78a5fbf602fd5136ca11ece62b4a5d7084",
+    "docs/v2/historical-run-fixture.json": "d82bce032c0528b1d74ee253a53aeb416585e2de411fce9ca2a72faddc0c7a9a",
+    "docs/v2/historical-window-fixture.json": "8db302be68bc0a6948308df52b131cbdc8226abfe1b7945b7970f9e70260e6b4",
+    "docs/v2/lifecycle-observed.json": "2ffcea4ba1d7e4d4abf1e8ae2f6a8d4361126140ec4b438513d9ad390a211a81",
+    "docs/v2/offline-browser.json": "15e8380175908ec9aa68688ff08feda44871757c47a8332c34a63349c8fc35cd",
+    "docs/v2/opening-1024.png": "05f0fa461e21f7cace577a5a925c8431fe66c9aad5536b790a2d57db409ab649",
+    "docs/v2/shortfall-reversal-fixture.json": "27947f279acb476c56f25a1e35b67c6fc992458a308ef1115d18c423352f88fb",
+    "src/test/resources/settlement-lifecycle.json": "cb179927a2585bdf20844dc71362319c982dc9b922a8dda09128e3be8afe77ea"
+  },
+  "artifacts": {
+    "applicationImage": "sha256:e630398376d45cad77816925c5715f5b841009be6db6eb2e381cea75a9367582",
+    "sourceArchiveSha256": "be3299a731edb0b009029f3c940eeb6a5bd57201f29b226ccd4f67393dda7b28",
+    "linuxJarSha256": "10260d664ef7c5cd0fe5daf83d5a67a4630e4f9f2e6490d3850195de6bf80199",
+    "windowsTestJarSha256": "f6b37c15cf98df773880e163a06512d6ea93430726ee0a325de23aa30b7b75da",
+    "matchingTestJarEntries": {
+      "nestedJars": 79,
+      "console": 10,
+      "migrations": 26
+    },
+    "components": 219,
+    "offlineZip": {
+      "source": "c7f831512f3375a7bcbd9532317e6a34d63f9de6",
+      "command": "git archive --format=zip --output=VERITY-V2-demo-c7f8315.zip c7f831512f3375a7bcbd9532317e6a34d63f9de6 demo",
+      "sha256": "8d978c445e7fb2558de763927607330b686f22e13d43920ce25499247e88a0fa"
+    }
+  },
+  "regression": {
+    "distinctPassing": 223,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tests": {
+      "javaUnit": 12,
+      "postgres": 62,
+      "python": 135,
+      "node": 14
+    },
+    "java": {
+      "revision": "f474653d771c37c63e9aa036ed363a9fa93afe9d",
+      "command": "pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97 -DbPort 58986 -NetworkSubnet 10.111.146.0/24 -HttpPort 59066 -SmokePayments 20 -DatabaseVerify -Durability",
+      "privateLog": "full-f474653.log",
+      "logSha256": "4c880eaa2a6eabf3cdaf362b564b93647f07e9bd4c5511f3d124f87025c63f73",
+      "exit": 0,
+      "testsByClass": {
+        "com.verity.AdmissionPostgresIT": 5,
+        "com.verity.api.EventStorageFailureTest": 1,
+        "com.verity.api.OperatorTokenTest": 1,
+        "com.verity.ArrivalPostgresIT": 1,
+        "com.verity.ingestion.EventCodecTest": 3,
+        "com.verity.LifecyclePostgresIT": 1,
+        "com.verity.matching.PayoutPolicyTest": 1,
+        "com.verity.matching.SubsetRecommendationTest": 2,
+        "com.verity.monitoring.QueueMetricsTest": 4,
+        "com.verity.V2PostgresIT": 8,
+        "com.verity.VerityPostgresIT": 47
+      }
+    },
+    "pythonCleanClone": {
+      "revision": "c7f831512f3375a7bcbd9532317e6a34d63f9de6",
+      "command": "python -B -m unittest discover -s verify -p \"test_*.py\" -v",
+      "privateLog": "final-c7f8315-python.log",
+      "logSha256": "7626f891468d20e006fd3ae3b3e816aa04abdf77d9bd67cafdf8f7d4b1842c93",
+      "exit": 0
+    },
+    "node": {
+      "revision": "61747a74f04f580620ab3018898d248d06753ff9",
+      "command": "node --test verify/test-console-pagination.cjs verify/product/charts.test.mjs verify/product/contrast.test.mjs verify/product/format.test.mjs",
+      "privateLog": "clone617-node.log",
+      "logSha256": "baddbbab8d8b32d31d88ec6b0ccad68ef84396a69b33029bacf122ae48656307",
+      "exit": 0
+    },
+    "httpOperations": 63,
+    "apiMatrix": {
+      "revision": "61747a74f04f580620ab3018898d248d06753ff9",
+      "command": "python -B -m verify.api_matrix",
+      "privateLog": "clone617-matrix.log",
+      "logSha256": "5c26b9750950a0cdce34299ca0a98c8dff2c27009ba32d37d2ce047f5103ae13",
+      "exit": 0
+    },
+    "inheritedBoundedModels": {
+      "revision": "8cdbef8f0879e473892d05ec41bd96e1a2a9837b",
+      "unchangedInputs": [
+        "verify/formal",
+        "scripts/check-models.ps1"
+      ],
+      "normal": 6,
+      "expectedCounterexamples": 6
+    },
+    "applicationMutants": {
+      "revision": "d8f48bb26894f71e8d7ef5c93c04be174dd45400",
+      "observations": [
+        "missed-overlap: PAY-105 status differs from the source-only reconstruction",
+        "fee-direction: journal PROCESSOR:PROCESSING_FEE:fee-101 differs from the source-only reconstruction"
+      ]
+    }
+  },
+  "persistentBrowser": {
+    "willow-journey": {
+      "harness": "06e2d001d50ebc5bdf914142f6151cc119ba7083",
+      "note": "Main journey before dedicated dispute checks",
+      "browser": "148.0.7778.96",
+      "workflows": 13,
+      "layouts": 149,
+      "axe": 83,
+      "reportedViolations": 0,
+      "manualContrastObservations": 44,
+      "screenshotsVerified": 143,
+      "reportSha256": "296e8fe15eeefef13fd09ff9a60fcf09dcb737a75b9e1555e2badf3455530ce3"
+    },
+    "willow-open1": {
+      "harness": "e04d87269234bec5b275ae667fbb21c9136a96ca",
+      "note": "Executed with the pending dispute harness before its commit",
+      "browser": "148.0.7778.96",
+      "workflows": 1,
+      "layouts": 20,
+      "axe": 8,
+      "reportedViolations": 0,
+      "manualContrastObservations": 3,
+      "screenshotsVerified": 20,
+      "reportSha256": "3d10e7c295b97ec0d48f1d2e53bcf991b056252fb06d2bd7149bf6a39807b535"
+    },
+    "willow-partial": {
+      "harness": "e04d87269234bec5b275ae667fbb21c9136a96ca",
+      "note": "One paisa remaining",
+      "browser": "148.0.7778.96",
+      "workflows": 1,
+      "layouts": 20,
+      "axe": 8,
+      "reportedViolations": 0,
+      "manualContrastObservations": 3,
+      "screenshotsVerified": 20,
+      "reportSha256": "d90157c247be3d16063e2fdc39cd98bb87ef4786ac33dc4130b37d83c0b8eb94"
+    },
+    "willow-resolved": {
+      "harness": "e04d87269234bec5b275ae667fbb21c9136a96ca",
+      "note": "Both returns linked",
+      "browser": "148.0.7778.96",
+      "workflows": 1,
+      "layouts": 20,
+      "axe": 8,
+      "reportedViolations": 0,
+      "manualContrastObservations": 3,
+      "screenshotsVerified": 20,
+      "reportSha256": "a6142987aa5da8f36d8bf0b9307b6aa6afdbf2fedb8c8f0bf0a0be7baa42ce18"
+    }
+  },
+  "offlineBrowser": {
+    "revision": "c7f831512f3375a7bcbd9532317e6a34d63f9de6",
+    "command": "node verify/review-demo.cjs",
+    "privateLog": "replay-c7f8315.log",
+    "logSha256": "2d5296b1215084e3d25bdbf51bf613a36bdfdf61ca49b7bcf43098ae5cbe110b",
+    "exit": 0,
+    "views": 18,
+    "recordedScreenshotsVerified": 14,
+    "reportedViolations": 0,
+    "manual": 0
+  },
+  "lifecycle": {
+    "snapshots": [
+      {
+        "deliveries": 34,
+        "receipts": 32,
+        "journals": 16,
+        "payments": 8,
+        "payouts": 7,
+        "owners": 6,
+        "name": "Closing review"
+      },
+      {
+        "deliveries": 10,
+        "receipts": 42,
+        "journals": 24,
+        "payments": 8,
+        "payouts": 8,
+        "owners": 11,
+        "name": "Late evidence"
+      },
+      {
+        "deliveries": 3,
+        "receipts": 45,
+        "journals": 25,
+        "payments": 8,
+        "payouts": 8,
+        "owners": 6,
+        "name": "Dispute resolution"
+      }
+    ],
+    "privateReport": "retained-evidence-c7f8315.log",
+    "privateReportSha256": "3c368acacb8464cfca60a037601cc3a7a942df19da2d9cbe51203339a5ef5140"
+  },
+  "durability": {
+    "canonical_sha256": "bedaadbb3e221aea452bd9f0b7b7dd3b3645a5d3dec05f4cc913b99415b1f435",
+    "verified_journals": 49,
+    "verified_payouts": 4,
+    "zeroViolations": [
+      "unbalanced_journals",
+      "events_without_work",
+      "duplicate_economic_effects",
+      "work_not_done",
+      "cross_payout_reuse",
+      "allocation_projection_disagreements",
+      "posted_without_economic_fact",
+      "payment_case_evidence_disagreements"
+    ],
+    "observations": [
+      "PASS: An ingest retry during the database outage returned 503 STORAGE_UNAVAILABLE.",
+      "PASS: An accepted scoped run survived PostgreSQL restart and completed after workers restarted.",
+      "PASS: PostgreSQL restarted with persistent receipt IDs and financial effects."
+    ],
+    "accepted": 73,
+    "verifiedPaymentProjections": 20
+  },
+  "upgrade": {
+    "unchangedCounts": {
+      "source_events": 196,
+      "journals": 116,
+      "journal_lines": 232,
+      "payout_decisions": 158,
+      "work_items": 196,
+      "economic_facts": 196,
+      "payout_movement_ownership": 87,
+      "operator_grants": 5
+    },
+    "priorPaymentDecisions": 114,
+    "afterPaymentDecisions": 115,
+    "dispute": [
+      {
+        "step": "open",
+        "done": 5,
+        "new": 5,
+        "rule": 1,
+        "status": "MATCHED",
+        "excessMinor": null,
+        "journalLines": 8,
+        "verified_replays": 5
+      },
+      {
+        "step": "open",
+        "done": 5,
+        "new": 0,
+        "rule": 2,
+        "status": "STATUS_MISMATCH",
+        "excessMinor": 100000,
+        "journalLines": 8,
+        "verified_replays": 5
+      },
+      {
+        "step": "partial",
+        "done": 6,
+        "new": 1,
+        "rule": 2,
+        "status": "STATUS_MISMATCH",
+        "excessMinor": 1,
+        "journalLines": 10,
+        "verified_replays": 6
+      },
+      {
+        "step": "resolve",
+        "done": 7,
+        "new": 1,
+        "rule": 2,
+        "status": "MATCHED",
+        "excessMinor": 0,
+        "journalLines": 12,
+        "verified_replays": 7
+      },
+      {
+        "step": "resolve",
+        "done": 7,
+        "new": 0,
+        "rule": 2,
+        "status": "MATCHED",
+        "excessMinor": 0,
+        "journalLines": 12,
+        "verified_replays": 7
+      }
+    ]
+  },
+  "ash-initial-07-product-demo": {
+    "done": 186,
+    "exact_lines": 218,
+    "journals": 109,
+    "new": 186,
+    "outcomes": {
+      "AMBIGUOUS": 2,
+      "AMOUNT_MISMATCH": 3,
+      "MATCHED": 27,
+      "MISSING_BANK": 2,
+      "PENDING": 2
+    },
+    "payments": 36,
+    "payouts": 36,
+    "pressureRetries": 41,
+    "receipt_sha256": "cdedae2e5fe5b25b9fba2afdffd5917d3d737db8cc5edae126213d545688829f",
+    "receipts": 186,
+    "single_bank_oracle": 27,
+    "sums_minor": {
+      "BANK_SETTLEMENT": 110142007,
+      "CAPTURE": 127671350,
+      "PROCESSING_FEE": 2170412
+    },
+    "verified_replays": 186,
+    "zero_checks": 8
+  },
+  "ash-return-03-product-demo": {
+    "done": 186,
+    "exact_lines": 218,
+    "journals": 109,
+    "new": 0,
+    "outcomes": {
+      "AMBIGUOUS": 2,
+      "AMOUNT_MISMATCH": 3,
+      "MATCHED": 27,
+      "MISSING_BANK": 2,
+      "PENDING": 2
+    },
+    "payments": 36,
+    "payouts": 36,
+    "pressureRetries": 0,
+    "receipt_sha256": "cdedae2e5fe5b25b9fba2afdffd5917d3d737db8cc5edae126213d545688829f",
+    "receipts": 186,
+    "single_bank_oracle": 27,
+    "sums_minor": {
+      "BANK_SETTLEMENT": 110142007,
+      "CAPTURE": 127671350,
+      "PROCESSING_FEE": 2170412
+    },
+    "verified_replays": 186,
+    "zero_checks": 8
+  },
+  "willow-pressure-01-queue-drill": {
+    "bank_minor": 98000,
+    "clearedAfterSeconds": 16.1,
+    "contended": 2,
+    "done": 5,
+    "fees_minor": 2000,
+    "journal_count": 3,
+    "new": 1,
+    "observedAfterSeconds": 22.12,
+    "payment_status": "MATCHED",
+    "payout_status": "MATCHED",
+    "peakQueued": 4,
+    "peersRejecting": 2,
+    "receipt_sha256": "8a29b9c01981b09c6c17eba46794975879a2d9ce17bb9b84f50adccdf34d2cdb",
+    "receivable_minor": 0,
+    "retryAfterSeconds": 2,
+    "verified_replays": 5,
+    "zero_checks": 8
+  },
+  "restore": {
+    "prior": {
+      "tables": {
+        "identitydb": 101,
+        "db": 44
+      },
+      "enabledOperators": 5,
+      "zeroChecksBefore": 8,
+      "postRestore": {
+        "zero_checks": 8,
+        "new": 5,
+        "done": 5,
+        "pressureRetries": 0,
+        "verified_replays": 5,
+        "payment_status": "MATCHED",
+        "payout_status": "MATCHED",
+        "journal_count": 3,
+        "bank_minor": 98000,
+        "fees_minor": 2000,
+        "receivable_minor": 0,
+        "cutoff_sha256": "e8461e99dfb32d41c9a1ec1c32daac84e0aaa444d53276f5e7dd6c2976da6ce2"
+      }
+    },
+    "v2": {
+      "tables": {
+        "identitydb": 101,
+        "db": 45
+      },
+      "enabledOperators": 5,
+      "zeroChecksBefore": 8,
+      "postRestore": {
+        "zero_checks": 8,
+        "new": 5,
+        "done": 5,
+        "pressureRetries": 1,
+        "verified_replays": 5,
+        "payment_status": "MATCHED",
+        "payout_status": "MATCHED",
+        "journal_count": 3,
+        "bank_minor": 98000,
+        "fees_minor": 2000,
+        "receivable_minor": 0,
+        "cutoff_sha256": "e8461e99dfb32d41c9a1ec1c32daac84e0aaa444d53276f5e7dd6c2976da6ce2"
+      }
+    }
+  },
+  "privateSiteEvidence": {
+    "willow-upgrade-01-upgrade.log": {
+      "revision": "06e2d001d50ebc5bdf914142f6151cc119ba7083",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 upgrade f474653d771c37c63e9aa036ed363a9fa93afe9d -V2Rehearsal",
+      "privateLog": "willow-upgrade-01-upgrade.log",
+      "logSha256": "0e3461b649333c8558b2397e83877fe49e6a483ca230353737dda83805ad4e7e",
+      "exit": 0
+    },
+    "willow-limits-06-qualify.log": {
+      "revision": "e04d87269234bec5b275ae667fbb21c9136a96ca",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 qualify -V2Rehearsal",
+      "privateLog": "willow-limits-06-qualify.log",
+      "logSha256": "68eab370864b867d424e9a3f8ca4786e82653eb427afdb94898fc9791896b94d",
+      "exit": 0
+    },
+    "willow-limits-07-governance.log": {
+      "revision": "e04d87269234bec5b275ae667fbb21c9136a96ca",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 governance -V2Rehearsal",
+      "privateLog": "willow-limits-07-governance.log",
+      "logSha256": "532bb5c833a015c419c119a5f89f589f845c5add06d82408bd6c228011544a7b",
+      "exit": 0
+    },
+    "willow-pressure-01-queue-drill.log": {
+      "revision": "e1fe14d9b4c90aab6cd20f0411a41bbe1b4ee3ab",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 queue-drill -V2Rehearsal",
+      "privateLog": "willow-pressure-01-queue-drill.log",
+      "logSha256": "fe2aa82d3af98fba4b6f6dd91b711fd5aeb2be91d00bcdf4ef80ce04e1ecdb76",
+      "exit": 0
+    },
+    "willow-cold-02-restart.log": {
+      "revision": "e1fe14d9b4c90aab6cd20f0411a41bbe1b4ee3ab",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 restart -V2Rehearsal",
+      "privateLog": "willow-cold-02-restart.log",
+      "logSha256": "6da07c7a35f98fdb66d9efd698f5f258aff376834f0f2deee87cb579b12def96",
+      "exit": 0
+    },
+    "willow-restore-prior-01-restore.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 restore <verified-paired-backup-id> -Identity -PostingPort 59040 -RestoreSubnet 10.111.180.0/24 -V2Rehearsal",
+      "privateLog": "willow-restore-prior-01-restore.log",
+      "logSha256": "257edf7ac9235b35b680f4f38b4f49eaa4a31fa744aa191c42c3167a0e80431f",
+      "exit": 0
+    },
+    "willow-restore-v2-01-restore.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 restore <verified-paired-backup-id> -Identity -PostingPort 59040 -RestoreSubnet 10.111.181.0/24 -V2Rehearsal",
+      "privateLog": "willow-restore-v2-01-restore.log",
+      "logSha256": "f1827563bab441435a7fad77a2f93a8d3a155d870b3064d1a2c856a44ce060b4",
+      "exit": 0
+    },
+    "willow-source-02-history.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 history 1797427799 -V2Rehearsal",
+      "privateLog": "willow-source-02-history.log",
+      "logSha256": "bce1dece57b8e9d3f9041a671ea1f3c0a4e99a36a0363eb8626504352c1320cd",
+      "exit": 0
+    },
+    "willow-source-03-audit.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 audit -V2Rehearsal",
+      "privateLog": "willow-source-03-audit.log",
+      "logSha256": "4a1ca89c07df8a93e2771fd65eba14d5399046df07f605c9b5ad4ee0e97cec31",
+      "exit": 0
+    },
+    "willow-source-07-stop.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-willowv2 stop -V2Rehearsal",
+      "privateLog": "willow-source-07-stop.log",
+      "logSha256": "ee8a6aa7f055d0ccd6c9a0d143770a401bea210c5d87f12a07a5177a86cfc663",
+      "exit": 0
+    },
+    "ash-initial-01-install.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 install f474653d771c37c63e9aa036ed363a9fa93afe9d -Port 59052 -Subnet 184 -V2Rehearsal",
+      "privateLog": "ash-initial-01-install.log",
+      "logSha256": "ecf4f97747120441ab392e316577f97c79c13951f1f5a66c35d9f3878259ba50",
+      "exit": 0
+    },
+    "ash-initial-02-install.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 install f474653d771c37c63e9aa036ed363a9fa93afe9d -Port 59052 -Subnet 184 -V2Rehearsal",
+      "privateLog": "ash-initial-02-install.log",
+      "logSha256": "54f7dcdf88cbe0cc28a4e26b0e11b02b2a27bebfc04707c4b7e67e2874a43aee",
+      "exit": 0
+    },
+    "ash-initial-07-product-demo.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 product-demo -V2Rehearsal",
+      "privateLog": "ash-initial-07-product-demo.log",
+      "logSha256": "2f8a92f69b5d04c76ef7446595baa1e0c4dd62df8ed007b25211082ef8097c92",
+      "exit": 0
+    },
+    "ash-incompatible-01-rollback.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 rollback a963029569ceab2876c5d3e03f8fcd8d977dca9e -V2Rehearsal",
+      "privateLog": "ash-incompatible-01-rollback.log",
+      "logSha256": "73c1008257b0ddc8557815efc8f65f24e01510b761766f095ff71e97491c750a",
+      "exit": 1,
+      "expected": "Refuse incompatible application rollback after V24"
+    },
+    "ash-return-03-product-demo.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 product-demo -V2Rehearsal",
+      "privateLog": "ash-return-03-product-demo.log",
+      "logSha256": "9e474899c9a990f09f8871660b8cfd2b706d40ae12d2bbc0b9f502cd7afbacd3",
+      "exit": 0
+    },
+    "ash-return-05-audit.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 audit -V2Rehearsal",
+      "privateLog": "ash-return-05-audit.log",
+      "logSha256": "4763d4773b89a18c3ef45ebc01fce914b10129aa55b5666fa6ec913cd0905c6d",
+      "exit": 0
+    },
+    "ash-end-01-stop.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 stop -V2Rehearsal",
+      "privateLog": "ash-end-01-stop.log",
+      "logSha256": "54134dfed1455a4414a90147713b91f7d14a8591b0206742cd3383164d6ccba2",
+      "exit": 0
+    },
+    "ash-end-02-status.log": {
+      "revision": "acefe3880ee55813fd875183e02cab87568668e9",
+      "command": "pwsh -NoProfile -File scripts/site.ps1 verity-ashv2 status -V2Rehearsal",
+      "privateLog": "ash-end-02-status.log",
+      "logSha256": "1a0bbff2dbc188a089d711b38a46e42e4e5d102d0d91404a9c7dde30c895cc28",
+      "exit": 0
+    }
+  }
+}

@@ -1,6 +1,15 @@
-# Commercial product handoff
+# VERITY V2 handoff
 
-[Latest run and revisions](product/verification.md) · [Resume record](product/CHECKPOINT.md) · [Scope and results](product/ACCEPTANCE_MATRIX.md) · [Operator guide](PERSISTENT-DEPLOYMENT.md) · [Decisions still open](RESIDUAL-WORK.md)
+**Local evaluation complete.** Branch `codex/verity-v2` in the dedicated `VERITY-v2` checkout starts at `592048054b42455322231d1e7dc6c21722f4af31`. No further engineering or publication is requested in this handoff. No V2 release has been published. Unconditional V29 acceptance and production authorization remain withheld.
+
+- **Open the demo** from the checkout root with `Start-Process (Resolve-Path .\demo\index.html).Path`. Keep the four files together. The [walkthrough](v2/engineering.md#try-the-offline-review) covers the split, missing bank evidence, overlapping debits, linked returns and CSV semantics.
+- **Use the existing signed installation** only when needed. [Ash and Willow](PERSISTENT-DEPLOYMENT.md#v2-rehearsal) were both stopped and disarmed after testing. Leave them stopped for offline review. Retain both databases, monitoring history, trust records and backups.
+- **Verify the result.** Application `f474653`, site scripts `acefe38`, offline replay `c7f8315` and evidence `6b91728` are separate identities. [223 applicable tests](v2/qualification.json) passed. The [decision record](v2/engineering.md) explains evidence reuse and failed attempts. Use `git log -1 --format=%H -- docs/STATUS.md` for this handoff revision.
+- **Inspect the outgoing range** from the clean worktree with `python -B -m verify.outgoing 592048054b42455322231d1e7dc6c21722f4af31`. This checks tracked trees and local Markdown targets only. See [remaining decisions](RESIDUAL-WORK.md) before considering any change of scope.
+
+## Earlier commercial product handoff
+
+[Commercial run and revisions](product/verification.md) · [Resume record](product/CHECKPOINT.md) · [Scope and results](product/ACCEPTANCE_MATRIX.md) · [Operator guide](PERSISTENT-DEPLOYMENT.md) · [Decisions still open](RESIDUAL-WORK.md)
 
 Use `codex/commercial-product` in the dedicated `VERITY-product` worktree, with published parent `eb001ec7a5958740f5b260e0be0432352d35ad1c`. The commercial application is `a963029569ceab2876c5d3e03f8fcd8d977dca9e` with site configuration `89f63627739f155520755a23fcf69dff6849a9af`. The retained rehearsal site is **Larch**. Both commercial qualification sites are stopped. No changes to owner sites, publication, hosted jobs or production settings are authorized.
 

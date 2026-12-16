@@ -10,13 +10,17 @@ import com.verity.ingestion.EventCodec;
 import com.verity.ingestion.Receipts;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.TransactionSystemException;
 
 class EventStorageFailureTest {
     @Test
-    void failedRollbackDuringShutdownIsUnavailableWithoutExposingSql() throws Exception {
+    @ExtendWith(OutputCaptureExtension.class)
+    void failedRollbackDuringShutdownIsUnavailableWithoutExposingSql(CapturedOutput recorded) throws Exception {
         var receipts = mock(Receipts.class);
         var failure = new TransactionSystemException("JDBC rollback failed", new SQLException("closed"));
         failure.initApplicationException(new DataAccessResourceFailureException("private query"));
@@ -34,6 +38,10 @@ class EventStorageFailureTest {
             assertThat(response.getStatus()).isEqualTo(503);
             assertThat(response.getContentAsString()).contains("STORAGE_UNAVAILABLE", "correlationId")
                     .doesNotContain("private query", "closed", "rollback", "eventId");
+            String correlation = tools.jackson.databind.json.JsonMapper.builder().build()
+                    .readTree(response.getContentAsString()).path("correlationId").asString();
+            assertThat(recorded.getAll()).contains("category=transaction correlation=" + java.util.UUID.fromString(correlation))
+                    .doesNotContain("private query", "demo-merchant-01", "JDBC rollback failed");
         }
     }
 }

@@ -333,6 +333,9 @@ async function investigation(caseId, signal) {
         node("p",reasoning(latest.reason),"muted"),
         group("amount-summary",...[[payment ? "Order" : "Expected net",expected], [payment ? "Capture" : "Observed net",observed],
           ["Difference",latest.deltaMinor]].map(([name,value])=>group("",node("span",name),amount(value,latest.currency)))));
+      if (payment && latest.excessDebitMinor != null) {
+        summary.append(group("split",node("strong","Debits above capture"),amount(latest.excessDebitMinor,latest.currency)));
+      }
       if (latest.caseStatus !== "OPEN")
         summary.append(node("p","Resolved cases retain their original evidence. A manual resolution does not replace a bank or processor record.","hint"));
       governance.querySelectorAll("[data-proposal-version]").forEach(updateReview);
@@ -699,11 +702,13 @@ const pages = {
       ["until", "Window end (ISO 8601)", {max: 40, required: false}],
       ["asOf", "Historical cutoff (ISO 8601)", {max: 40}],
       ["mode", "Run mode", {choices: [["REVIEW", "Review recorded decisions"], ["RECOMPUTE", "Recompute raw evidence"]]}],
+      ["paymentRule", "Payment recomputation rule", {choices: [["2", "2 · Check refund and dispute overlap"], ["1", "1 · Original comparison"]]}],
       ["policyVersion", "Policy version for recomputation", {max: 10, required: false}]
     ], "Run historical review", async (values, signal) => {
-      const scope = Object.fromEntries(Object.entries(values).filter(([key, value]) => value && key !== "policyVersion"));
+      const scope = Object.fromEntries(Object.entries(values).filter(([key, value]) =>
+        value && key !== "policyVersion" && key !== "paymentRule"));
       if (scope.mode === "RECOMPUTE") {
-        scope.ruleVersion = 1;
+        scope.ruleVersion = scope.kind === "payment" ? Number(values.paymentRule) : 1;
         scope.policyVersion = Number(values.policyVersion);
         if (!Number.isSafeInteger(scope.policyVersion) || scope.policyVersion < 1) throw new UserMessage("Specify a policy version.");
       }

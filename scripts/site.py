@@ -14,14 +14,15 @@ import sys
 import time
 from uuid import UUID
 
-from site_config import CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
+from site_config import V2, CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
 from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
 import site_backup
+import site_queue
 
 ACTIONS = """
 preflight install validate start serve stop restart recreate health status logs evidence public
-plan rollback upgrade backup snapshot verify restore retention smoke product-demo audit check qualify
-history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill
+plan rollback upgrade backup snapshot verify restore retention smoke product-demo dispute-demo audit check qualify
+history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill queue queue-limit queue-drill
 """.split()
 
 
@@ -41,14 +42,16 @@ def inventory(folder):
 def install(root,args):
     port = args.port if args.port is not None else 58670
     subnet = args.subnet if args.subnet is not None else 40
+    revision = getattr(args,'value',None) or CURRENT
+    require(revision in (CURRENT,V2),'Install requires the full commercial or V2 revision')
     fresh(root.name,port,subnet)
-    verify_release(CURRENT,profile(root,port,CURRENT,subnet,True))
+    verify_release(revision,profile(root,port,revision,subnet,True))
     require(root.resolve()==root,'Indirect site directory')
     root.mkdir(mode=0o700,parents=True)
     try:
         initialize(root,port,args.certificates)
         atomic(root/'files.json',inventory(root/'secrets'))
-        atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=CURRENT))
+        atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=revision))
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt):
         # Only the exclusive mkdir above can enter here. Nothing has started.
         incomplete = root.with_name('.'+root.name+'-incomplete-'+secrets.token_hex(10))
@@ -153,7 +156,18 @@ def start(runtime,cfg,spec,action):
         # Remove the one-use realm import and bootstrap credential mounts.
         runtime.compose('up','-d','--force-recreate','idp')
         runtime.identity_ready()
-    runtime.compose('up','-d',*recreate,'api','peer','worker','prometheus','grafana')
+    services = ['api','peer','worker','prometheus','grafana']
+    if cfg['revision']==V2:
+        # V24 schedules overlapping debit projections. Never serve pre-rule-2
+        # case heads after an upgrade, even when resuming an interrupted start.
+        runtime.compose('up','-d',*recreate,'worker')
+        services.remove('worker')
+        for attempt in range(61):
+            if runtime.sql('SELECT EXISTS (SELECT FROM projection_refreshes WHERE pending)')=='f':
+                break
+            require(attempt<60,'Pending projection refreshes. Inspect the worker and retry start.')
+            time.sleep(2)
+    runtime.compose('up','-d',*recreate,*services)
     runtime.ready(spec)
     atomic(runtime.root/'site.json',cfg)
     runtime.arm(spec)
@@ -173,9 +187,9 @@ def log_levels(lines):
 def target(action, revision):
     """Only adjacent tested application changes. No reverse schema operations."""
     if action == 'upgrade':
-        return {LEGACY: OLD, OLD: CURRENT, CURRENT: CURRENT}[revision]
+        return {LEGACY: OLD, OLD: CURRENT, CURRENT: V2, V2: None}[revision]
     if action == 'rollback':
-        return {LEGACY: LEGACY, OLD: LEGACY, CURRENT: OLD}[revision]
+        return {LEGACY: LEGACY, OLD: LEGACY, CURRENT: OLD, V2: None}[revision]
     raise ValueError('Unknown transition')
 
 
@@ -183,7 +197,9 @@ def observe(runtime,action,cfg):
     if action=='plan':
         print(cfg,'supported',APPS)
         for change in ('upgrade','rollback'):
-            print(change,target(change,cfg['revision']))
+            print(change,target(change,cfg['revision']) or 'unavailable for this revision')
+        if cfg['revision']==CURRENT:
+            print('V2 requires online databases for a paired backup. No rollback on migrated volumes.')
     elif action=='stop':
         runtime.disarm()
         runtime.stop()
@@ -207,16 +223,19 @@ def observe(runtime,action,cfg):
             print(run('docker','stats','--no-stream','--format','{{.Name}} {{.MemUsage}} {{.CPUPerc}}',*running))
 
 
-def verify_site(runtime,action,value):
+def verify_site(runtime,action,value,revision):
     from site_check import monitor, check, history
     root,port = runtime.root,runtime.port
-    monitor(root,port)
+    monitor(root,port,v2=revision==V2)
     if action=='smoke':
         from site_finance import run as financial_check
         print(json.dumps(financial_check(root,port,'smoke'),sort_keys=True))
     elif action=='product-demo':
         from site_finance import product_demo
         print(json.dumps(product_demo(root,port),sort_keys=True))
+    elif action=='dispute-demo':
+        from site_dispute import exercise
+        print(json.dumps(exercise(root,port,revision,value),sort_keys=True))
     elif action=='governance':
         from site_governance import exercise
         exercise(root,port)
@@ -251,6 +270,7 @@ def execute(runtime,cfg,args):
                                   subnet=args.restore_subnet,identity=args.identity))
         return
     if action=='install':
+        require(value in (None,cfg['revision']),'Already installed. Use plan for a revision change.')
         require(args.port in (None,cfg['port']) and args.subnet in (None,cfg['subnet']),
                 'Installed site has different coordinates. Use its existing values.')
         if args.certificates:
@@ -259,20 +279,38 @@ def execute(runtime,cfg,args):
                     'Installed certificates differ. Use rotate-tls for a planned replacement.')
     if action in ('rollback','upgrade'):
         revision = target(action,cfg['revision'])
+        require(revision is not None,f'No compatible {action} for this revision')
         require(value==revision,'Supply the full target revision from plan')
         cfg['revision']=revision
     bootstrap = not (root/'initialized').exists()
+    entering_v2 = action=='upgrade' and cfg['revision']==V2
+    require(not entering_v2 or not bootstrap,'Start and verify the source before upgrading')
     spec = profile(root,cfg['port'],cfg['revision'],cfg['subnet'],bootstrap)
     validate_material(root)
     verify_release(cfg['revision'],spec)
     if not bootstrap:
         runtime.volumes(spec)
-    if action in ('check','qualify','audit','mark','history','smoke','product-demo','rewrap','governance'):
+    if action in ('queue','queue-limit'):
         require(not bootstrap,'Start the site first')
-        return verify_site(runtime,action,value)
+        members = runtime.containers('db')
+        require(set(members)=={'db'}, 'Financial database unavailable')
+        runtime.inspect_service('db',spec['services']['db'],members['db'])
+        require(runtime.sql("SELECT EXISTS(SELECT 1 FROM flyway_schema_history WHERE version='26' AND success)")=='t',
+                'Queue controls require V2 migration 26')
+        print(json.dumps(site_queue.report(runtime,action,value),indent=2))
+        return
+    if action in ('check','qualify','audit','mark','history','smoke','product-demo','dispute-demo','rewrap','governance'):
+        require(not bootstrap,'Start the site first')
+        return verify_site(runtime,action,value,cfg['revision'])
     if action=='health':
         require(not bootstrap,'Start the site first')
         return runtime.ready(spec)
+    if action=='queue-drill':
+        require(not bootstrap and cfg['revision']==V2,'Requires an initialized V2 rehearsal')
+        from site_pressure import exercise
+        runtime.ready(spec)
+        print(json.dumps(exercise(runtime),sort_keys=True))
+        return
     if action=='alert-drill':
         from site_check import interruption
         runtime.disarm()
@@ -280,12 +318,16 @@ def execute(runtime,cfg,args):
         return runtime.arm(spec)
     if action not in ('install','validate') and not action.startswith('rotate-'):
         runtime.disarm()
-    if action in ('backup','snapshot'):
+    if action in ('backup','snapshot') or entering_v2:
         require(not bootstrap,'Start the site first')
         runtime.stop('api','peer','worker','idp')
         print('Backup',site_backup.backup(root,project),flush=True)
         if action=='backup':
             return
+        if entering_v2:
+            # The snapshot still binds the old revision. From this point a
+            # crash must resume with V2 even if only part of Flyway committed.
+            atomic(root/'site.json',cfg)
     previous = None
     if action.startswith('rotate-'):
         previous = rotate(runtime,action,value)
@@ -352,7 +394,9 @@ def main():
         parser.error('Site coordinates and --certificates are install options')
     if args.action!='restore' and (args.identity or args.posting_port or args.restore_subnet):
         parser.error('Recovery options require restore')
-    if args.value and args.action not in ('verify','restore','upgrade','rollback','rotate-tls','history'):
+    if args.action in ('queue','queue-limit'):
+        site_queue.parse(args.action,args.value)
+    elif args.value and args.action not in ('install','verify','restore','upgrade','rollback','rotate-tls','history','dispute-demo'):
         parser.error('Unexpected argument for '+args.action)
     local_engine()
     if args.action=='preflight':

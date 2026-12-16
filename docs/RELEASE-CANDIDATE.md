@@ -1,5 +1,22 @@
 # VERITY Enterprise local release decision
 
+## V2 local evaluation
+
+The handoff on `codex/verity-v2` descends from `592048054b42455322231d1e7dc6c21722f4af31`. Commercial publication and hosted results below belong to earlier revisions. V2 remains local. See the [applicable test runs and failure history](v2/engineering.md), [exact inventory](v2/f474653-bom.json) and [manifest](v2/qualification.json).
+
+| Component | Frozen identity |
+|---|---|
+| Application and PostgreSQL migrations through V26 | `f474653d771c37c63e9aa036ed363a9fa93afe9d` |
+| Site scripts and bounded signed delivery | `acefe3880ee55813fd875183e02cab87568668e9` |
+| Offline demo and final browser assertions | `c7f831512f3375a7bcbd9532317e6a34d63f9de6` |
+| Reconciled evidence | `6b91728c233a525bb81efa1fbcf64deb94f6a50d` |
+| Installed application image | `sha256:e630398376d45cad77816925c5715f5b841009be6db6eb2e381cea75a9367582` |
+| Source archive SHA-256 | `be3299a731edb0b009029f3c940eeb6a5bd57201f29b226ccd4f67393dda7b28` |
+| Linux application JAR SHA-256 | `10260d664ef7c5cd0fe5daf83d5a67a4630e4f9f2e6490d3850195de6bf80199` |
+| CycloneDX inventory SHA-256 | `b51bcf56637728484657337600c0dbc82e8b9a01406d2173e56ad4a42317b4f2` |
+
+The [V2 site](PERSISTENT-DEPLOYMENT.md#v2-rehearsal) must use its own explicitly enrolled rehearsal trust. A commercial application rollback on the migrated database is blocked. Keep the paired pre-upgrade backup and use isolated recovery. V29 and production permission remain withheld. The older candidate notes below retain the branch and publication status as recorded at the time.
+
 ## Commercial application and review branch
 
 Branch `codex/commercial-product` starts at published `eb001ec7a5958740f5b260e0be0432352d35ad1c`. Use [the measured run](product/verification.md) for the candidate, [site operation](PERSISTENT-DEPLOYMENT.md) for the installed rehearsal and [remaining decisions](RESIDUAL-WORK.md) for approval. No change in this branch has been published.

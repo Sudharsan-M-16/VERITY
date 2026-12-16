@@ -1,5 +1,45 @@
 # Persistent VERITY on Windows and Fedora WSL
 
+## V2 rehearsal
+
+For the read-only review, simply [open the offline demo](v2/engineering.md#try-the-offline-review). The instructions here apply only to the two retained V2 installations in the owner's FedoraLinux-42 environment. No fresh install, reseed, upgrade or trust change is needed. **Ash** (`verity-ashv2`) holds the smoke and product batches. **Willow** (`verity-willowv2`) holds the completed dispute and recovery history. Operate one at a time. Keep Spruce, Orchid and the commercial sites separate.
+
+Use the original Windows and Fedora accounts. Start a PowerShell terminal with Fedora Docker available and keep it open until a planned stop. Check the preflight output and the target before running `serve`. The V2 flag selects the enrolled **local rehearsal** store. Never replace it with an unverified identity.
+
+```powershell
+Set-Location "$HOME\VERITY-v2"
+$site = 'verity-ashv2'
+.\scripts\site.ps1 $site preflight
+.\scripts\site.ps1 $site status
+.\scripts\site.ps1 $site validate -V2Rehearsal
+.\scripts\site.ps1 $site serve -V2Rehearsal
+```
+
+Wait for `Ready`. In a second PowerShell terminal inspect readiness and the site addresses.
+
+```powershell
+Set-Location "$HOME\VERITY-v2"
+$site = 'verity-ashv2'
+.\scripts\site.ps1 $site health -V2Rehearsal
+.\scripts\site.ps1 $site queue 'tenant=demo-merchant-01' -V2Rehearsal
+.\scripts\site.ps1 $site links
+```
+
+For the first visit only, run `.\scripts\site.ps1 $site browser-setup`. Verify the site's public CA fingerprint with the owner, import the printed CA only into the dedicated Firefox profile and close that window. Then run `.\scripts\site.ps1 $site open`. The launcher opens both VERITY and Grafana. Ash uses HTTPS on loopback ports 59052 and 59055. For Willow, set `$site = 'verity-willowv2'` in **both** terminals and use its separate CA and ports 59040 and 59043.
+
+Use the [browser trust and login](#browser-trust-and-login) procedure with the selected site's directory in place of `verity-larch`. On the private Fedora terminal the auditor enrollment file for Ash is `~/.local/share/verity-sites/verity-ashv2/secrets/enrollment/operator-auditor`. Use its time-based second factor. Keep passwords, setup keys and recovery data off screen shares and out of Git. In Transactions inspect `TXN-80405`, then follow its receipt to the ledger. To review the resolved case on Willow, search for `PAY-105` and inspect decision history. Do not replay earlier dispute stages against a later state.
+
+For a planned stop use the second terminal. Start again with the first block. The stop command preserves volumes.
+
+```powershell
+.\scripts\site.ps1 $site stop
+.\scripts\site.ps1 $site status
+```
+
+For a backup during a separate maintenance window, `.\scripts\site.ps1 $site snapshot -V2Rehearsal` pauses writers and resumes after success. Run `.\scripts\site.ps1 $site verify BACKUP_ID` with the returned identifier. Follow [the recovery procedure](site-backup.md) in an isolated destination with the V2 rehearsal selector and source stopped for dual restore. Retain the pre-upgrade pair. The commercial binary cannot be rolled back in place after migration to V2. Never restore over either source database. See [the verified pair of restores](v2/engineering.md#financial-regression-and-upgrade).
+
+The signed V2 application is explicitly selected by its [full source revision](RELEASE-CANDIDATE.md#v2-local-evaluation). The controller's default installation still selects the commercial version. The following Larch instructions concern the older installation.
+
 This profile keeps synthetic INR, identity and monitoring data on one host. Use it for local qualification and operator training. The [commercial run](product/verification.md) covers the transition between `3630245` and `a963029`. The [original deployment evidence](evidence/persistent-site.md) describes the previous pair and infrastructure. The commercial checkout is separate. Do not use it to modify Spruce or Orchid. [Release approval](RESIDUAL-WORK.md) remains open. The [disposable staging harness](design/enterprise-staging.md) has a separate lifecycle and does not own any of these volumes.
 
 ## On the qualified host

@@ -37,6 +37,18 @@ def keys(config):
     return result
 
 
+class QueuePressure(RuntimeError):
+    """Only the explicit 429 contract is safe for this client to retry."""
+
+    def __init__(self, response):
+        problem = json.loads(response.read(8192))
+        require(isinstance(problem, dict) and problem.get("code") == "QUEUE_PRESSURE"
+                and response.getheader("Retry-After") == "2",
+                "Unexpected admission response. Inspect the site before replay.")
+        UUID(problem["correlationId"])
+        super().__init__("Queue pressure (HTTP 429). Wait at least two seconds and replay the same batch.")
+
+
 def submit(port, context, key, event):
     identifier, secret = key
     raw = json.dumps(event, separators=(",", ":")).encode()
@@ -49,6 +61,8 @@ def submit(port, context, key, event):
             "Content-Type": "application/json", "X-Verity-Key": identifier,
             "X-Verity-Timestamp": stamp, "X-Verity-Nonce": nonce, "X-Verity-Signature": signature})
         response = conn.getresponse()
+        if response.status == 429:
+            raise QueuePressure(response)
         require(response.status in (200, 202), f"Signed admission failed with HTTP {response.status}")
         return response.status, str(UUID(json.loads(response.read(8192))["eventId"]))
     finally:
@@ -93,7 +107,20 @@ def connection(root, port):
 
 
 def admit(port, context, producers, query, events):
-    first = [submit(port, context, producers[row["source"]], row) for row in events]
+    # A signed nonce is per request. Preserve the document and delivery
+    # identity while submit() issues a fresh timestamp, nonce and signature.
+    first = []
+    retries = 0
+    for row in events:
+        for attempt in range(6):
+            try:
+                first.append(submit(port, context, producers[row["source"]], row))
+                break
+            except QueuePressure:
+                if attempt == 5 or retries >= 60:
+                    raise
+                retries += 1
+                time.sleep(2)
     ids = [event_id for _, event_id in first]
     require(len(set(ids)) == len(events) > 0, "Unexpected receipt count")
     for row, event_id in zip(events, ids):
@@ -107,7 +134,7 @@ def admit(port, context, producers, query, events):
                 f"AND event_id IN ({selected}) AND status='DONE'") != [str(len(events))]:
         require(time.monotonic() < deadline, "Worker did not complete all fixture receipts")
         time.sleep(.5)
-    counts = dict(new=sum(status == 202 for status, _ in first), done=len(ids),
+    counts = dict(new=sum(status == 202 for status, _ in first), done=len(ids), pressureRetries=retries,
                   receipt_sha256=hashlib.sha256("\n".join(ids).encode()).hexdigest(),
                   verified_replays=len(ids))
     return ids, selected, counts

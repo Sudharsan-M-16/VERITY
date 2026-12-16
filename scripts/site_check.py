@@ -236,7 +236,7 @@ def interruption(runtime, spec):
     await_state(False)
 
 
-def monitor(root,port):
+def monitor(root,port,*,v2=False):
     dashboard=grafana(root,port,'dashboards/uid/verity-operations')['dashboard']
     require(len(dashboard['panels'])==8,'Missing operations panels')
     targets={r['metric']['instance'] for r in query(root,port,'up == 1')}
@@ -244,6 +244,14 @@ def monitor(root,port):
     require(len(query(root,port,'verity_queue_snapshot_up{job="verity"} == 1'))==2,
             'Waiting for queue data from both instances')
     require(query(root,port,'jvm_memory_used_bytes{job="verity-identity"}'),'Waiting for identity JVM data')
+    if v2:
+        expressions={t['expr'] for panel in dashboard['panels'] for t in panel['targets']}
+        for metric in ('verity_queue_oldest_pending_seconds','verity_queue_lock_deferred'):
+            require(metric in expressions,'Missing dashboard query '+metric)
+            rows=query(root,port,metric+'{job="verity"} >= 0')
+            require({r['metric']['instance'] for r in rows}=={'api:8080','peer:8080'},
+                    'Waiting for both V2 instances to report '+metric)
+        print('Verified both V2 backlog and contention series')
     print('Verified eight dashboard panels, both API queues and identity metrics')
 
 

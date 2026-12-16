@@ -1,5 +1,29 @@
 # Reproduce the scoped local candidate
 
+## V2 local checkout
+
+Use `codex/verity-v2` from the authorized local checkout. The previous commercial branch and its exact console hash checker apply only to their original files. V2 has [its own manifest](v2/qualification.json), [retained financial checks](v2/engineering.md#check-the-retained-evidence) and [offline playback](v2/engineering.md#try-the-offline-review). The published base `5920480` does not include this V2 work.
+
+To inspect the evaluation in a fresh directory without Docker, run the following from the V2 worktree with Python 3.12, Git and Node 24. Check each exit code. The Python and Node suites should report 135 and 14 passes respectively. The final command opens the local read-only demo. No private material is copied from the installation.
+
+```powershell
+$expected = (git rev-parse HEAD).Trim()
+$copy = Join-Path $env:TEMP ("verity-v2-review-" + [guid]::NewGuid().ToString("N"))
+git clone --config core.autocrlf=false --no-hardlinks --single-branch --branch codex/verity-v2 --quiet . $copy
+if ($LASTEXITCODE) { throw 'Clone failed' }
+Set-Location -LiteralPath $copy
+if ((git rev-parse HEAD).Trim() -ne $expected -or (git status --porcelain)) { throw 'Wrong tree' }
+python -B -m verify.compare_lifecycle docs/v2/lifecycle-observed.json
+python -B -m verify.review_demo docs/v2/lifecycle-observed.json
+python -B -m verify.api_matrix
+python -B -m unittest discover -s verify -p "test_*.py" -v
+node --test verify/test-console-pagination.cjs verify/product/charts.test.mjs verify/product/contrast.test.mjs verify/product/format.test.mjs
+git status --short
+Start-Process (Resolve-Path .\demo\index.html).Path
+```
+
+With Playwright Core 1.65.2, its compatible Chromium binary and axe-core 4.11.0 available, set `NODE_PATH` to the directory containing the two packages and run `node verify/review-demo.cjs`. The application has no runtime dependency on those tools. For the database, use the [Java command in the manifest](v2/qualification.json) in a separate worktree, with verified PostgreSQL image and unused local ports and subnet. The [recorded run](v2/engineering.md#integrated-service-results) explains the scope and environment. The [existing operator sites](PERSISTENT-DEPLOYMENT.md#v2-rehearsal) are excluded from independent reproduction.
+
 ## Commercial checkout
 
 Start with an authorized **full** local checkout of `codex/commercial-product`. The published baseline `eb001ec7a5958740f5b260e0be0432352d35ad1c` does not contain these changes. Obtain the exact review commit and previously enrolled public trust material through the owner, separately. Compare it with the [decision and candidate record](RELEASE-CANDIDATE.md). Use a clean copy, dedicated synthetic tenant and one service fixture at a time. Never use retained owner data or sites for a new experiment.

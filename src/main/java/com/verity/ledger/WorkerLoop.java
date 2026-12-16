@@ -20,6 +20,11 @@ class WorkerLoop {
         this.batchSize = batchSize;
     }
 
+    @Scheduled(fixedDelay = 1_000)
+    void refreshAfterMigrationOrFailure() {
+        worker.refreshOne();
+    }
+
     @Scheduled(fixedDelayString = "${VERITY_WORKER_POLL_MS:100}")
     void drain() {
         int processed = 0;

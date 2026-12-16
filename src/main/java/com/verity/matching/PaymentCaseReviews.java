@@ -99,6 +99,9 @@ public class PaymentCaseReviews {
                 """, Boolean.class, version, tenant, ref);
         if (current.isEmpty()) throw problem(HttpStatus.NOT_FOUND, "Unknown payment");
         if (!current.getFirst()) throw problem(HttpStatus.CONFLICT, "Payment decision is stale or not open");
+        if (!ReconciliationLock.evidenceCurrent(jdbc, ReconciliationLock.Scope.PAYMENT, tenant, ref, version)) {
+            throw problem(HttpStatus.CONFLICT, "Payment evidence changed or is incomplete. Refresh after processing.");
+        }
     }
 
     private Entry entry(String tenant, String ref, UUID id) {

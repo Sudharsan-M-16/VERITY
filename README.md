@@ -2,7 +2,15 @@
 
 A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is ₹20 missing, or was there a fee? VERITY follows the order, capture, fee and settlement back to their source receipts. When the records disagree, an investigator can show the evidence and a second operator can review the decision.
 
-[Run the console](docs/PERSISTENT-DEPLOYMENT.md) · [Try the guided case](docs/DEMO.md) · [Watch the 42-second tour](docs/product/walkthrough.webm) · [Inspect the evidence](docs/product/verification.md) · [Review the release](docs/RESIDUAL-WORK.md)
+**Try V2 offline.** Open [demo/index.html](demo/index.html) from a local checkout, or extract the entire demo folder from the ZIP first. On Windows, run `Start-Process (Resolve-Path .\demo\index.html).Path` from the project root. Select **Guide** to trace a split settlement, investigate a disputed debit and export a report. This read-only example uses three verified snapshots of synthetic INR evidence. It needs no account, server, upload or bank connection.
+
+[Offline walkthrough](docs/v2/engineering.md#try-the-offline-review) · [Signed V2 console](docs/PERSISTENT-DEPLOYMENT.md#v2-rehearsal) · [Qualification evidence](docs/v2/qualification.json) · [Release limits](docs/RESIDUAL-WORK.md)
+
+**V2 is a local evaluation.** The [applicable suites](docs/v2/engineering.md#local-qualification-decision) passed 223 tests with no failures or skips. The signed service surfaced a refund and chargeback overlap, retained prior decisions across a populated upgrade and verified recovery from two same-host backup sets. Published console screenshots, tour, hosted checks and scale measurements below retain their original revisions.
+
+## Earlier commercial console
+
+[Try the guided case](docs/DEMO.md) · [Watch the 42-second tour](docs/product/walkthrough.webm) · [Inspect the evidence](docs/product/verification.md) · [Review the release](docs/RESIDUAL-WORK.md)
 
 ![VERITY auditor overview with posted INR balances, daily captures and bank receipts, reconciliation counts and recent settlements](docs/product/screens/overview-1440.png)
 
@@ -18,7 +26,7 @@ https://github.com/user-attachments/assets/ccfe6cbe-6879-4432-b45e-14b558973be1
 
 *Walkthrough recorded on revision `c89f720`. Screenshots represent the qualified application `a963029`.*
 
-## Engineering highlights
+## Commercial engineering highlights
 
 | Metric | Verified result |
 |---|---:|
@@ -52,14 +60,14 @@ The [operator guide](docs/PERSISTENT-DEPLOYMENT.md) covers a named Windows and F
 To inspect the supplied evidence without starting services, use Python 3.12 or newer in the repository root.
 
 ```powershell
-python -B verify/product/check_evidence.py
+python -B -m verify.review_demo docs/v2/lifecycle-observed.json
 python -B -m verify.api_matrix
 python -B -m verify.financial_reproduction
 ```
 
-Expect 56 matching gallery images and 63 mapped operations. The third command independently recomputes an [earlier recorded run](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) with 20 payments, 49 journals and a ₹1.50 receivable. It requires no live banking connection.
+Expect agreement at three PostgreSQL boundaries and 63 mapped operations. The original gallery checker belongs to the commercial checkout. The third command independently recomputes an [earlier recorded run](docs/EXTERNAL-REPRODUCTION.md#offline-financial-check) with 20 payments, 49 journals and a ₹1.50 receivable. It requires no live banking connection.
 
-## Local Enterprise qualification
+## Commercial application qualification
 
 | Evidence | Observed result | Limit |
 |---|---|---|
@@ -99,7 +107,7 @@ For current behavior see [source contracts](docs/design/contracts.md), [operator
 
 ## Local verification on Windows
 
-Use PowerShell 7, Java 21, Python 3.12 or newer and Docker Compose in Fedora WSL. The [scoped financial regression](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) runs from a fresh archive to preserve earlier Maven reports. It checks populated migrations, competing workers, interrupted reconciliation, exact financial results and restart. For current Edge, Node.js and dashboard verification use the [recorded commercial commands](docs/product/evidence/a963029-regression.json). The [earlier browser run](docs/EXTERNAL-REPRODUCTION.md#business-browser-and-monitoring) remains reproducible separately.
+Use PowerShell 7, Java 21, Python 3.12 or newer and Docker Compose in Fedora WSL. The [scoped financial regression](docs/EXTERNAL-REPRODUCTION.md#scoped-financial-regression) runs from a fresh archive to preserve earlier Maven reports. It checks populated migrations, competing workers, interrupted reconciliation, exact financial results and restart. For V2, use the [local checkout procedure](docs/EXTERNAL-REPRODUCTION.md#v2-local-checkout). For the earlier Edge, Node.js and dashboard verification use the [recorded commercial commands](docs/product/evidence/a963029-regression.json). The [earlier browser run](docs/EXTERNAL-REPRODUCTION.md#business-browser-and-monitoring) remains reproducible separately.
 
 The existing full local integration entry point is `pwsh -NoProfile -File scripts/verify-local.ps1 -Distro FedoraLinux-42 -DbPort 55432 -Durability`. Use it only for a full regression in a separate checkout. A direct Maven invocation without the integration database URL can report skipped tests. Always read the counts and native exit code.
 

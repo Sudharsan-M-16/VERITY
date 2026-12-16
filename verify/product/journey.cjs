@@ -566,6 +566,69 @@ async function accessChange(page,proof,status) {
   proof.pass("Simulated HTTP "+status+" clears confidential view, tenant context and navigation");
 }
 
+// The staged dispute is optional. Each run observes one real boundary produced
+// by site.py dispute-demo. These checks never advance the financial state.
+async function dispute(page,proof,stage) {
+  const {go,filter,act,body,grid,firstColumn,label,button} = controls(page);
+  const [cash,delivery,paise] = {
+    open:["₹1,000.00","debit-105","100000"],
+    partial:["₹0.01","debit-return-105-a","99999"],
+    resolve:["₹0.00","debit-return-105-b","1"]
+  }[stage];
+  const resolved = stage==="resolve";
+  const status = resolved ? "MATCHED" : "STATUS_MISMATCH";
+  const ref = "PAY-105";
+  await go("Transactions");
+  await filter("payments",ref,status);
+  assert.deepEqual(await firstColumn("Payment results"),[ref]);
+  await act(ref);
+  const header = grid("Reconciliation in INR").locator("tbody tr td");
+  assert.equal(await header.nth(1).textContent(),status);
+  assert.equal(await header.last().textContent(),"₹0.00","Order and capture still agree");
+  const exposure = body.locator("dl.facts").filter({hasText:"Debits above capture"});
+  assert.equal(await exposure.locator("dd").textContent(),cash);
+  if (!resolved) assert.match(await body.innerText(),/linked reversals/);
+  await proof.record(page,"debit-"+stage);
+  if (!resolved) {
+    await act("Open investigation");
+  } else {
+    await go("Investigations");
+    await label("Case reference prefix").fill("payment:"+ref);
+    await label("Status").selectOption("RESOLVED");
+    await act("Filter cases");
+    await act("payment:"+ref);
+  }
+  const decisions = grid("Decision history").locator("tbody tr");
+  assert.equal(await decisions.first().locator("td").nth(1).textContent(),"OPEN");
+  assert.equal(await decisions.last().locator("td").nth(1).textContent(),resolved?"RESOLVED":"OPEN");
+  assert.equal(await decisions.last().locator("td").nth(3).textContent(),"2");
+  const total = body.locator(".split").filter({has:page.getByText("Debits above capture",{exact:true})});
+  assert.equal(await total.locator(".money").innerText(),cash);
+  await proof.record(page,"dispute-history-"+stage,compact);
+  await act("View source record");
+  const movements = grid("Evidence lifecycle").locator("tbody tr");
+  const event = movements.filter({has:page.getByText(delivery,{exact:true})}).first();
+  await event.locator("td").nth(8).getByRole("button").click();
+  await ready(page);
+  const postings = grid("Posted journals").locator("tbody tr");
+  assert.equal(await postings.count(),1);
+  await postings.getByRole("button").first().click();
+  const entries = grid("Journal entries").locator("tbody tr");
+  assert.deepEqual(await entries.locator("td:last-child").allTextContents(),[paise,paise]);
+  const debit = ["CHARGEBACK_EXPENSE","PROCESSOR_RECEIVABLE"];
+  assert.deepEqual(await entries.locator("td:nth-child(2)").allTextContents(),
+    stage==="open" ? debit : debit.reverse());
+  await proof.record(page,"dispute-journal-"+stage,compact);
+  if (stage!=="open") {
+    await act("View original journal");
+    await postings.getByRole("button").first().click();
+    await body.getByText("debit-105",{exact:true}).waitFor();
+    await act("Find compensating entries");
+    assert.equal(await postings.count(),resolved ? 2 : 1);
+  } else assert.equal(await button("View original journal").count(),0);
+  proof.pass("Dispute "+stage+" preserves the order delta and links the excess to its own journal");
+}
+
 const groups = {
   auditor:["operator-auditor",async (page,proof)=>{
     await role(page,"auditor");
@@ -597,6 +660,9 @@ async function run() {
   try {
     assert.equal(meta.revision,revision);
     const requested = subset.length ? subset : Object.keys(groups);
+    for (const step of ["open","partial","resolve"]) {
+      groups["dispute-"+step]=["operator-auditor",(page,proof)=>dispute(page,proof,step)];
+    }
     Object.assign(proof.report,{browser:browser.version(),site,requested,makerRef});
     const welcome = await pageFor(null,undefined,observe);
     await welcome.locator("#oidc-sign-in").waitFor();

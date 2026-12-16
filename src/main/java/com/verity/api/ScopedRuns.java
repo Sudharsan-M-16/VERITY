@@ -141,7 +141,7 @@ public class ScopedRuns {
 
     private JsonNode recomputedRow(Scope scope, PayoutPolicies.Policy policy, String reference, List<Reconciliation.Input> evidence) {
         JsonNode decision = policy == null
-                ? json.valueToTree(Reconciliation.payment(reference, evidence))
+                ? json.valueToTree(Reconciliation.payment(reference, evidence, scope.ruleVersion()))
                 : json.valueToTree(Reconciliation.payout(reference, evidence, policy.version(), policy.maxBankCandidates()));
         var result = json.createObjectNode().put("reference", reference)
                 .put("status", decision.path("status").asString()).put("ruleVersion", scope.ruleVersion())
@@ -239,7 +239,9 @@ public class ScopedRuns {
         }
         String mode = scope.mode();
         if ("RECOMPUTE".equals(mode)) {
-            if (!Integer.valueOf(1).equals(scope.ruleVersion())
+            boolean supportedRule = Integer.valueOf(1).equals(scope.ruleVersion())
+                    || ("payment".equals(scope.kind()) && Integer.valueOf(2).equals(scope.ruleVersion()));
+            if (!supportedRule
                     || scope.policyVersion() == null || scope.policyVersion() < 1
                     || ("payment".equals(scope.kind()) && scope.policyVersion() != 1)) {
                 throw problem(HttpStatus.BAD_REQUEST, "Recomputation requires supported rule and policy versions");

@@ -14,7 +14,7 @@ import tempfile
 import time
 from urllib import request
 
-from site_config import APPS, REPO
+from site_config import APPS, REPO, V2
 
 
 def require(ok, message):
@@ -57,6 +57,12 @@ def atomic(path, data):
         f.flush()
         os.fsync(f.fileno())
     os.replace(f.name, path)
+    if sys.platform == 'linux':
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 def local_engine():
@@ -242,7 +248,7 @@ class Runtime:
         from site_check import monitor
         for attempt in range(20):
             try:
-                monitor(self.root,self.port)
+                monitor(self.root,self.port,v2=spec['services']['api']['image']==APPS[V2])
                 break
             except (RuntimeError,OSError):
                 if attempt==19:

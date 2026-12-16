@@ -1,5 +1,9 @@
 # Evidence scorecard
 
+## V2 evidence update
+
+The [V2 record](v2/engineering.md) updates the evidence for financial correctness, contention recovery, overload response, reproducibility and onboarding. The applicable suites passed 223 tests. The offline example requires no account, network or service installation. The signed evaluation demonstrated a populated upgrade, durable replay, bounded retries and two isolated same-host recoveries. The browser identified contrast cases requiring human inspection. These results establish no production service level, independent accounting judgment or user adoption. The commercial scorecard below retains its original measurements.
+
 ## Commercial product assessment
 
 Assess application `a963029569ceab2876c5d3e03f8fcd8d977dca9e` and site tooling `89f63627739f155520755a23fcf69dff6849a9af`. Read these observations with the [exact run ledger](product/verification.md), [frozen matrix](product/ACCEPTANCE_MATRIX.md) and [remaining decisions](RESIDUAL-WORK.md). A status applies to the criterion in the same row. Local evidence cannot certify a participant, supplier or operating organization. The right column names the missing evidence or the limit on extrapolation. No subjective total is assigned.
