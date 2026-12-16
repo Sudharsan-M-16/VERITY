@@ -22,6 +22,24 @@ class DatabaseReview(unittest.TestCase):
             self.assertEqual(inv[row["binary"]], (row["installed"], row["source"], row["revision"]))
             self.assertEqual(row["installed"], max(row["available"], key=db.published_rank))
 
+    def test_v21_changes_only_reviewed_native_packages(self):
+        inv = db.inventory(db.V21)
+        result = json.loads((db.V21.parent / "review.json").read_bytes())
+        self.assertEqual(result["inventory_sha256"], db.sha256(db.V21.read_bytes()).hexdigest())
+        self.assertEqual(result["image"], db.V21.with_suffix(".id").read_text().strip())
+        self.assertEqual(result["policy"]["binaries"], sum("pgdg" not in v for _, _, v in inv.values()))
+        self.assertEqual(result["policy"]["newer"], [])
+        self.assertEqual(set(result["pgdg"]["packages"]), set(db.PG_SCOPE))
+        for row in result["pgdg"]["packages"].values():
+            self.assertEqual(inv[row["binary"]], (row["installed"], row["source"], row["revision"]))
+        self.assertEqual(result["pgdg"]["index"]["signer"], db.pgdg.FINGERPRINT)
+        actual = {(s, key) for s, group in result["sources"].items() for key in group["findings"]}
+        prior = db.record("fa79a57-database-review")
+        expected = {(s, key) for s, group in prior["sources"].items() for key in group["findings"]}
+        self.assertEqual(actual, expected | db.PRODUCT_RECORDS.keys() | db.V21_RECORDS.keys())
+        self.assertEqual(result["sources"]["shadow"]["binaries"],
+                         {"login.defs": db.SHADOW, "passwd": db.SHADOW})
+
     def test_retained_and_new_tracker_rows(self):
         prior = db.record("distribution-review")
         result = db.record("fa79a57-database-review")
