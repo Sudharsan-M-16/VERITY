@@ -81,7 +81,30 @@ async function accessibility(page, label) {
     const uncertain = result.incomplete.map(({id,impact,nodes})=>{
       // A partially clipped scroll item or SVG still requires inspection.
       // Retain plain, opaque style pairs for the reviewer without node text.
-      const causes = {}, colors = {};
+      const causes = {}, colors = {}, regions = {};
+      // Explain incomplete checks with geometry only. An opaque style pair
+      // cannot prove the contrast of overlaid text or complex graphics.
+      function region(el) {
+        if (!el) return "unavailable";
+        const modal = document.querySelector("dialog:modal");
+        if (modal && !modal.contains(el)) return "behind modal";
+        const box = el.getBoundingClientRect();
+        const strip = el.closest("#navigation");
+        if (strip) {
+          const area = strip.getBoundingClientRect();
+          if (box.right<=area.left || box.left>=area.right) return "outside navigation scrollport";
+          if (box.left<area.left || box.right>area.right) return "partly in navigation scrollport";
+          return "navigation";
+        }
+        if (el instanceof SVGElement) return "SVG";
+        if (box.bottom<=0 || box.top>=innerHeight || box.left>=innerWidth || box.right<=0)
+          return "outside viewport";
+        const atCenter = document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+        if (atCenter && !el.contains(atCenter)) return "covered center";
+        if (el.closest("dialog")) return "dialog";
+        if (el.closest("table")) return "table";
+        return "other visible";
+      }
       function swatch(el) {
         if (!el) return "unavailable";
         const style = getComputedStyle(el);
@@ -108,16 +131,36 @@ async function accessibility(page, label) {
       }
       if (id==="color-contrast") {
         for (const {element} of nodes) {
+          const area=region(element);
+          regions[area]=(regions[area] || 0)+1;
           const name=swatch(element);
           colors[name]=(colors[name] || 0)+1;
         }
       }
-      return {id,impact,count:nodes.length,causes,colors};
+      return {id,impact,count:nodes.length,causes,colors,regions};
     });
     return {engine:result.testEngine.version,passes:result.passes.length,
       incomplete:uncertain,violations:summary(result.violations)};
   });
+  for (const item of scanned.incomplete.filter(x=>x.id==="color-contrast")) {
+    item.ratios = Object.fromEntries(Object.keys(item.colors).map(pair=>[pair,styleContrast(pair)]));
+  }
   return {label,...scanned};
+}
+
+// WCAG relative luminance for observed opaque sRGB pairs only. Check
+// unrounded values. Keep composite and image results open for human review.
+function styleContrast(pair) {
+  if (!/^#[\da-f]{6} on #[\da-f]{6}$/.test(pair)) return null;
+  const luminance = hex=>{
+    const [r,g,b] = hex.match(/[\da-f]{2}/g).map(part=>{
+      const value = parseInt(part,16)/255;
+      return value<=0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4;
+    });
+    return 0.2126*r+0.7152*g+0.0722*b;
+  };
+  const [a,b] = pair.split(" on ").map(luminance);
+  return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
 }
 
 function recorder(output, revision) {
@@ -171,6 +214,13 @@ function recorder(output, revision) {
     assert(report.checks.every(x=>x.violations.length===0),"Resolve axe violations");
     assert(report.checks.every(x=>x.incomplete.every(i=>i.id==="color-contrast")),
       "Investigate additional unresolved axe checks");
+    for (const check of report.checks) {
+      for (const item of check.incomplete) {
+        assert.equal(Object.values(item.regions).reduce((a,b)=>a+b,0),item.count);
+        for (const [pair,ratio] of Object.entries(item.ratios))
+          assert(ratio!==null && ratio>=4.5,check.label+" needs contrast review for "+pair);
+      }
+    }
     console.log("PASS",report.layouts.length,"layouts,",report.checks.length,"axe checks,",report.flows.length,"flows");
   }
   return {report,save,record,pass,finish};
