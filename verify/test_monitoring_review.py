@@ -36,10 +36,8 @@ class MonitoringReviewTest(unittest.TestCase):
         for path, expected in self.review["inputs"].items():
             with self.subTest(path=path):
                 data = (ROOT / path).read_bytes()
-                # The measured dashboard used CRLF. Git exports LF per .gitattributes.
-                # Reconstruct only that known encoding, preserving all other bytes.
-                if path == "infra/monitoring/verity-dashboard.json" and b"\r" not in data:
-                    data = data.replace(b"\n", b"\r\n")
+                if path == "infra/monitoring/verity-dashboard.json":
+                    data = self.original_dashboard(data)
                 self.assertEqual(hashlib.sha256(data).hexdigest(), expected)
         prom = self.compose.split("\n  prometheus:\n")[1].split("\n  grafana:\n")[0]
         self.assertIn("prom/prometheus:v" + self.review["prometheus"]["active"] +
@@ -47,6 +45,25 @@ class MonitoringReviewTest(unittest.TestCase):
         self.assertNotIn("ports:", prom)
         self.assertIn("127.0.0.1:", self.compose)
         self.assertIn("api:8080", (ROOT / "infra/monitoring/prometheus.yml").read_text())
+
+    def original_dashboard(self, data):
+        # Enforce both identities. Dashboard 3 adds only a second query and
+        # labels to panels 2 and 3. The recorded V22-B bytes used CRLF.
+        normalized = data.replace(b"\r\n", b"\n")
+        self.assertEqual(hashlib.sha256(normalized).hexdigest(),
+                         "f8b51341ad1de596606b6f6a37384c68fc5307ff460840c5cf52e7955a0f4bcc")
+        dashboard = json.loads(normalized)
+        self.assertEqual(dashboard["version"], 3)
+        dashboard["version"] = 2
+        panels = {p["id"]: p for p in dashboard["panels"]}
+        for index, title, metric in ((2, "Oldest eligible receipt", "verity_queue_oldest_pending_seconds"),
+                                     (3, "Recorded retry attempts", "verity_queue_lock_deferred")):
+            panel = panels[index]
+            self.assertEqual(panel["targets"].pop()["expr"], metric)
+            panel["targets"][0].pop("legendFormat")
+            panel["title"] = title
+        panels[2].pop("description")
+        return (json.dumps(dashboard, indent=2, ensure_ascii=False) + "\n").replace("\n", "\r\n").encode()
 
     def test_unlisted_plugins_reconcile_both_grafana_profiles(self):
         graph = self.review["grafana"]

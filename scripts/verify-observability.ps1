@@ -153,13 +153,18 @@ networks:
             }
         }
         if ($dashboard.dashboard.panels.Count -ne 8) { throw 'Grafana dashboard did not provision correctly' }
+        $targets = @($dashboard.dashboard.panels | ForEach-Object { $_.targets } | ForEach-Object { $_.expr })
+        foreach ($queryName in 'verity_queue_oldest_pending_seconds','verity_queue_lock_deferred') {
+            if ($targets -cnotcontains $queryName) { throw "Dashboard missing $queryName" }
+        }
         $monitor = Basic 'monitor' $env:VERITY_MONITOR_PASSWORD
         $metrics = Invoke-WebRequest "$api/actuator/prometheus" -Headers $monitor
         $samples = @($metrics.Content -split "\n" |
             Where-Object { $_ -match '^(verity_|hikaricp_connections_|http_server_requests_seconds_count\{.*uri="/api/v1/events")' })
         foreach ($series in @('hikaricp_connections_pending','hikaricp_connections_acquire_seconds_count',
                 'hikaricp_connections_acquire_seconds_sum','http_server_requests_seconds_count',
-                'verity_queue_items','verity_payout_decision_records')) {
+                'verity_queue_items','verity_payout_decision_records',
+                'verity_queue_oldest_pending_seconds','verity_queue_lock_deferred')) {
             if (!($samples -match "^$series(\{| )")) { throw "Missing live metric $series" }
         }
         if ($samples -match '(?i)(tenant|eventId|paymentRef|payoutRef|principal|username|email)=|demo-merchant-|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-') {
