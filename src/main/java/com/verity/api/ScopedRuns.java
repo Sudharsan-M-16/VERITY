@@ -107,7 +107,7 @@ public class ScopedRuns {
                 FROM refs JOIN source_events e ON e.%1$s=refs.reference LEFT JOIN LATERAL (
                     SELECT a.action FROM audit_events a
                     WHERE (a.tenant_id,a.event_id)=(e.tenant_id,e.event_id) AND a.recorded_at<=?
-                      AND split_part(a.action,':',1) IN ('ACCEPTED','DONE','WAITING','RETRY','QUARANTINED','REDRIVEN')
+                      AND split_part(a.action,':',1) IN ('ACCEPTED','DONE','WAITING','RETRY','QUARANTINED','REDRIVEN','DEFERRED')
                     ORDER BY a.recorded_at DESC,a.audit_id DESC LIMIT 1
                 ) transition ON true
                 WHERE e.tenant_id=? AND e.received_at<=?
@@ -116,7 +116,7 @@ public class ScopedRuns {
                     String[] state = rs.getString(9).split(":", 2);
                     String status = switch (state[0]) {
                         case "ACCEPTED" -> "READY";
-                        case "REDRIVEN" -> "RETRY";
+                        case "REDRIVEN", "DEFERRED" -> "RETRY";
                         default -> state[0];
                     };
                     return new Evidence(rs.getString(10), new Reconciliation.Input(rs.getObject(1, UUID.class), rs.getString(2),
@@ -141,7 +141,7 @@ public class ScopedRuns {
 
     private JsonNode recomputedRow(Scope scope, PayoutPolicies.Policy policy, String reference, List<Reconciliation.Input> evidence) {
         JsonNode decision = policy == null
-                ? json.valueToTree(Reconciliation.payment(reference, evidence))
+                ? json.valueToTree(Reconciliation.payment(reference, evidence, scope.ruleVersion()))
                 : json.valueToTree(Reconciliation.payout(reference, evidence, policy.version(), policy.maxBankCandidates()));
         var result = json.createObjectNode().put("reference", reference)
                 .put("status", decision.path("status").asString()).put("ruleVersion", scope.ruleVersion())
@@ -239,7 +239,9 @@ public class ScopedRuns {
         }
         String mode = scope.mode();
         if ("RECOMPUTE".equals(mode)) {
-            if (!Integer.valueOf(1).equals(scope.ruleVersion())
+            boolean supportedRule = Integer.valueOf(1).equals(scope.ruleVersion())
+                    || ("payment".equals(scope.kind()) && Integer.valueOf(2).equals(scope.ruleVersion()));
+            if (!supportedRule
                     || scope.policyVersion() == null || scope.policyVersion() < 1
                     || ("payment".equals(scope.kind()) && scope.policyVersion() != 1)) {
                 throw problem(HttpStatus.BAD_REQUEST, "Recomputation requires supported rule and policy versions");

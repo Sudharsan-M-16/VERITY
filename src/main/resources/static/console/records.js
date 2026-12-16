@@ -5,6 +5,8 @@ const reasons = {
   EXACT_PAYMENT_REFERENCE_AGREES:"The order and processor capture agree on the exact payment reference and amount.",
   EXPLICIT_PAYOUT_NET_AGREES:"The declaration and eligible bank movements agree with the expected net.",
   INVALID_LIFECYCLE:"The source events do not form a valid lifecycle. Check the linked originals, returns and reversals.",
+  PROCESSING_DATA_ERROR:"A record could not be posted. Ask an administrator to inspect the failed receipt and confirm a repair before retrying.",
+  REFUND_AND_DISPUTE_EXCEED_CAPTURE:"Refunds and outstanding chargeback debits together exceed the capture. Check each processor debit and its linked reversals. An order can agree with the capture while this exposure remains open.",
   PROCESSOR_REPORTED_CAPTURE_FAILURE:"A processor failure conflicts with the merchant record. Check the capture outcome before resolving.",
   ORDER_REFERENCE_DIFFERS:"The order and capture point to different order references. Verify both originals.",
   BANK_DECLARATION_REFERENCE_DIFFERS:"The bank movement points to a different declaration. Verify the exact reference before allocating.",
@@ -58,6 +60,10 @@ export function records({body,api,has,openPage,table,pageCollection,selection,fo
     if (!pay) actions.append(button("Inspect allocation",()=>openPage("Allocations",{ref}),"assignment"));
     const summary = group("panel stack",group("split",group("record-title",title,node("strong",ref),badge(data.status)),actions),
       callout(human(data.reason),reasoning(data.reason)));
+    if (pay && data.excessDebitMinor != null) {
+      summary.append(facts([["Debits above capture",cash(data.excessDebitMinor)]]),
+        node("p","Refunds plus chargebacks less linked chargeback reversals, above the captured amount. Fees are excluded.","hint"));
+    }
     if (!pay) {
       summary.append(group("breakdown",
         facts([["Gross captures",cash(data.grossMinor)],["Processing fees",cash(data.feeMinor)],

@@ -27,7 +27,9 @@ public final class Reconciliation {
                          OffsetDateTime bankCutoff, List<UUID> evidenceEventIds, List<UUID> allocatedEventIds) {}
 
     public record Payment(String paymentRef, String currency, int ruleVersion, String status, String reason,
-                          Long expectedMinor, Long observedMinor, BigInteger deltaMinor, List<UUID> evidenceEventIds) {}
+                          Long expectedMinor, Long observedMinor, BigInteger deltaMinor, List<UUID> evidenceEventIds,
+                          @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                          BigInteger excessDebitMinor) {}
 
     public static Payout payout(String ref, List<Input> input) {
         return payout(ref, input, 1, null);
@@ -129,6 +131,16 @@ public final class Reconciliation {
     }
 
     public static Payment payment(String ref, List<Input> input) {
+        // Preserve the original rule for histories outside the new overlap policy.
+        boolean overlap = input.stream().anyMatch(i -> i.eligible() && i.type() == Type.REFUND)
+                && input.stream().anyMatch(i -> i.eligible() && i.type() == Type.CHARGEBACK_DEBIT);
+        return payment(ref, input, overlap ? 2 : 1);
+    }
+
+    public static Payment payment(String ref, List<Input> input, int version) {
+        if (version != 1 && version != 2) {
+            throw new IllegalArgumentException("Unsupported payment rule version");
+        }
         List<Input> eligible = input.stream().filter(Input::eligible).toList();
         var orders = ofType(eligible, Type.ORDER_CREATED);
         var captures = ofType(eligible, Type.CAPTURE);
@@ -139,6 +151,13 @@ public final class Reconciliation {
         Long observed = capture == null ? null : capture.amount();
         BigInteger delta = expected == null || observed == null ? null
                 : BigInteger.valueOf(observed).subtract(BigInteger.valueOf(expected));
+        // Posted refunds and confirmed dispute debits are separate cash claims.
+        // Neither can erase the other. Only linked reversals reduce the latter.
+        BigInteger excess = version == 2 && capture != null
+                ? sum(eligible, Type.REFUND).add(sum(eligible, Type.CHARGEBACK_DEBIT))
+                    .subtract(sum(eligible, Type.CHARGEBACK_REVERSAL))
+                    .subtract(BigInteger.valueOf(capture.amount())).max(BigInteger.ZERO)
+                : null;
         String status;
         String reason;
         if (hasReason(input, "ECONOMIC_CONFLICT")) {
@@ -151,6 +170,9 @@ public final class Reconciliation {
             reason = "MULTIPLE_EXACT_REFERENCE_CANDIDATES";
         } else if (hasReason(input, "INVALID_LIFECYCLE") || hasReason(input, "RETRIES_EXHAUSTED")) {
             status = reason = "INVALID_LIFECYCLE";
+        } else if (excess != null && excess.signum() > 0) {
+            status = "STATUS_MISMATCH";
+            reason = "REFUND_AND_DISPUTE_EXCEED_CAPTURE";
         } else if (order != null && !failures.isEmpty()) {
             status = "STATUS_MISMATCH";
             reason = "PROCESSOR_REPORTED_CAPTURE_FAILURE";
@@ -176,8 +198,8 @@ public final class Reconciliation {
             status = "MATCHED";
             reason = "EXACT_PAYMENT_REFERENCE_AGREES";
         }
-        return new Payment(ref, "INR", 1, status, reason, expected, observed, delta,
-                input.stream().map(Input::eventId).toList());
+        return new Payment(ref, "INR", version, status, reason, expected, observed, delta,
+                input.stream().map(Input::eventId).toList(), excess);
     }
 
     private static boolean closes(List<Input> evidence, Type closingType, Input counterpart) {

@@ -141,6 +141,9 @@ public class PayoutResolutions {
                 || current.status().equals("PENDING") || current.status().equals("MATCHED")) {
             throw problem(HttpStatus.CONFLICT, "Payout case has changed or is not open");
         }
+        if (!ReconciliationLock.evidenceCurrent(jdbc, ReconciliationLock.Scope.PAYOUT, tenant, payout, expectedVersion)) {
+            throw problem(HttpStatus.CONFLICT, "Payout evidence changed or is incomplete. Refresh after processing.");
+        }
     }
 
     private Entry entry(String tenant, String payout, UUID id) {
