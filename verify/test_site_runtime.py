@@ -90,6 +90,104 @@ class SiteRuntimeTest(unittest.TestCase):
         self.assertFalse(client['fullScopeAllowed'])
         self.assertEqual(client['redirectUris'],['https://127.0.0.1:59000/login/oauth2/code/operator'])
 
+    def test_v2_pins_forward_before_migrating_after_a_verified_backup(self):
+        from scripts import site as cli
+        self.assertEqual(cli.target('upgrade',config.CURRENT),config.V2)
+        self.assertIsNone(cli.target('rollback',config.V2))
+        with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
+             patch.object(cli,'verify_release'), patch.object(cli.site_backup,'backup') as backup:
+            root = Path(tmp)
+            (root/'initialized').touch()
+            runtime = Mock(root=root,project='verity-tree')
+            old = dict(port=59000,subnet=60,project=runtime.project,revision=config.CURRENT)
+            ops.atomic(root/'site.json',old)
+            params = SimpleNamespace(action='upgrade',value=config.V2)
+            def snapshot(folder, project):
+                runtime.stop.assert_called_once_with('api','peer','worker','idp')
+                self.assertEqual(json.loads((folder/'site.json').read_bytes()),old)
+                runtime.write.assert_not_called()
+                self.assertEqual(project,runtime.project)
+                return 'verified'
+            backup.side_effect = snapshot
+            runtime.write.side_effect = RuntimeError('interrupted')
+            with self.assertRaisesRegex(RuntimeError,'interrupted'), redirect_stdout(StringIO()):
+                cli.execute(runtime,old.copy(),params)
+            backup.assert_called_once()
+            selected = json.loads((root/'site.json').read_bytes())
+            self.assertEqual(selected,dict(old,revision=config.V2))
+            for service in ('api','peer','worker','migrate'):
+                self.assertEqual(runtime.write.call_args.args[0]['services'][service]['image'],config.APPS[config.V2])
+            runtime.reset_mock()
+            for value in (None, config.CURRENT):
+                with self.assertRaisesRegex(RuntimeError,'rollback'):
+                    cli.execute(runtime,selected,SimpleNamespace(action='rollback',value=value))
+            runtime.disarm.assert_not_called()
+            runtime.stop.assert_not_called()
+            runtime.write.assert_not_called()
+
+    def test_v2_selection_is_explicit_and_cannot_replace_an_install(self):
+        from scripts import site as cli
+        args = SimpleNamespace(port=59000,subnet=60,certificates=None,value='f474653')
+        with TemporaryDirectory() as tmp, patch.object(cli,'fresh') as preflight, \
+             patch.object(cli,'verify_release') as signed, patch.object(cli,'initialize') as prepare, \
+             patch.object(cli,'inventory',return_value={}):
+            root = Path(tmp)/'verity-tree'
+            with self.assertRaisesRegex(RuntimeError,'full'):
+                cli.install(root,args)
+            preflight.assert_not_called()
+            args.value = config.V2
+            cli.install(root,args)
+            state = json.loads((root/'site.json').read_bytes())
+            self.assertEqual(state['revision'],config.V2)
+            self.assertEqual(signed.call_args.args[0],config.V2)
+            args.action,args.value = 'install',config.CURRENT
+            with self.assertRaisesRegex(RuntimeError,'Already installed'):
+                cli.execute(Mock(root=root,project=root.name),state,args)
+            prepare.assert_called_once()
+
+    def test_v2_readiness_requires_live_backlog_and_contention_on_both_peers(self):
+        names = ('verity_queue_oldest_pending_seconds','verity_queue_lock_deferred')
+        panel = {'targets':[{'expr':m} for m in names]}
+        dashboard = {'dashboard':{'panels':[panel]*8}}
+        samples = [dict(metric=dict(instance=name)) for name in ('api:8080','peer:8080','idp:9000')]
+        for missing in names:
+            def data(root,port,expr):
+                if expr=='up == 1':
+                    return samples
+                return samples[:1 if expr.startswith(missing) else 2]
+            with patch.object(site_check,'grafana',return_value=dashboard), patch.object(site_check,'query',data):
+                with self.assertRaisesRegex(RuntimeError,missing):
+                    site_check.monitor(self.root,59000,v2=True)
+
+    def test_failed_v2_snapshot_cannot_change_the_selected_build(self):
+        from scripts import site as cli
+        with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
+             patch.object(cli,'verify_release'), patch.object(cli.site_backup,'backup',side_effect=RuntimeError('unverified')):
+            root = Path(tmp)
+            (root/'initialized').touch()
+            runtime = Mock(root=root,project='verity-tree')
+            old = dict(port=59000,subnet=60,project=runtime.project,revision=config.CURRENT)
+            ops.atomic(root/'site.json',old)
+            with self.assertRaisesRegex(RuntimeError,'unverified'):
+                cli.execute(runtime,old.copy(),SimpleNamespace(action='upgrade',value=config.V2))
+            self.assertEqual(json.loads((root/'site.json').read_bytes()),old)
+            runtime.write.assert_not_called()
+            runtime.compose.assert_not_called()
+
+    def test_v2_does_not_open_the_apis_while_old_payment_projections_are_pending(self):
+        from scripts import site as cli
+        with TemporaryDirectory() as tmp, patch.object(cli.time,'sleep'):
+            root = Path(tmp)
+            (root/'initialized').touch()
+            runtime = Mock(root=root)
+            runtime.sql.return_value = 't'
+            with self.assertRaisesRegex(RuntimeError,'refresh'), redirect_stdout(StringIO()):
+                cli.start(runtime,dict(revision=config.V2),{},'start')
+            services = {arg for call in runtime.compose.call_args_list for arg in call.args}
+            self.assertIn('worker',services)
+            self.assertFalse(services.intersection({'api','peer'}))
+            runtime.arm.assert_not_called()
+
     def test_disarm_before_stopping_writers_and_then_storage(self):
         events = []
         def docker(*args):

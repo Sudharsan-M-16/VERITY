@@ -7,6 +7,7 @@ param(
     [Parameter(Position=2)][string]$Value,
     [switch]$Rehearsal,
     [switch]$ProductRehearsal,
+    [switch]$V2Rehearsal,
     [ValidateRange(1024,65532)][int]$Port,
     [ValidateRange(0,252)][int]$Subnet,
     [string]$Certificates,
@@ -20,13 +21,14 @@ $PSNativeCommandUseErrorActionPreference = $false
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $prefix = @('-d', $Distribution, '--')
-    if ($ProductRehearsal -and $Rehearsal) { throw 'Choose a single rehearsal trust store' }
-    if ($Rehearsal -or $ProductRehearsal) {
+    $stores = @($Rehearsal,$ProductRehearsal,$V2Rehearsal) | Where-Object { $_ }
+    if (@($stores).Count -gt 1) { throw 'Choose a single rehearsal trust store' }
+    if ($Rehearsal -or $ProductRehearsal -or $V2Rehearsal) {
         $linuxHome = wsl.exe @prefix printenv HOME
         if ($LASTEXITCODE -ne 0 -or $linuxHome -notmatch '^/home/[^/]+$') {
             throw 'Could not locate the Fedora operator account'
         }
-        $store = if ($ProductRehearsal) { 'verity-product-a963029' } else { 'verity-rehearsal-9535cbb' }
+        $store = if ($V2Rehearsal) { 'verity-v2-f474653' } elseif ($ProductRehearsal) { 'verity-product-a963029' } else { 'verity-rehearsal-9535cbb' }
         $prefix += @('env', "VERITY_TRUST_STORE=$linuxHome/.local/share/$store")
     }
     $prefix += @('python3','-Bu','scripts/site.py',$Site)
