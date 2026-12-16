@@ -120,6 +120,20 @@ async function verify(browser) {
       await isText("#detail", /Matched/);
       await button(/Closing review/).click();
       await isText("#detail", /Missing bank/);
+      await click("#report");
+      const closingDownload = page.waitForEvent("download");
+      await button(/Export all decisions/).click();
+      const closing = fs.readFileSync(await (await closingDownload).path(), "utf8").trimEnd().split("\r\n");
+      // These fixed synthetic cells contain no embedded delimiters.
+      const columns = closing[0].split(",").map(cell=>cell.replaceAll('"',""));
+      const byColumn = i => Object.fromEntries(closing[i].split(",").map((cell,j)=>[columns[j],cell]));
+      assert.equal(byColumn(6).payment,'"PAY-106"');
+      assert.equal(byColumn(6).expected_net_paise,"","Missing capture has no expected settlement");
+      assert.equal(byColumn(6).processor_subtotal_paise,"0");
+      assert.equal(byColumn(3).bank_net_paise,"");
+      assert.equal(byColumn(5).expected_net_paise,"-100000");
+      assert.equal(byColumn(1).delta_paise,"0");
+      await key("Escape");
       await button(/^Review [0-9]/).click();
       await button(/Late evidence/, at("#stages")).click();
       await isText("#selection", /keep PAY-103/);
@@ -128,6 +142,13 @@ async function verify(browser) {
       await button(/Dispute resolution/).click();
       await button(/SET-108/).click();
       await isText("#detail", /Invalid lifecycle/);
+      await click("#report");
+      const finalDownload = page.waitForEvent("download");
+      await button(/Export all decisions/).click();
+      const settled = fs.readFileSync(await (await finalDownload).path(), "utf8").trimEnd().split("\r\n");
+      assert.equal(settled[0],closing[0]);
+      assert.equal(settled[5].split(",")[columns.indexOf("expected_net_paise")],"0","Known zero must survive export");
+      await key("Escape");
       if (width < 768) {
         await button(/Back to records/).click();
         assert.ok(await at("#results button[aria-pressed=true]").evaluate(b => b === document.activeElement));

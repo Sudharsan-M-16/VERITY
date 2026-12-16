@@ -74,6 +74,9 @@ const sample = () => REVIEW[stage];
 const choices = ["All", "Review", "Pending", "Matched"];
 const sections = ["Summary", "Evidence", "Journal", "History"];
 const feedback = text => { byId("announcement").textContent = text; };
+// No posted capture means the raw processor subtotal is not a settlement expectation.
+const expectedNet = payout => payout?.grossMinor ? payout.expectedNetMinor : null;
+const payoutDelta = payout => expectedNet(payout) == null ? null : payout.deltaMinor;
 const rowsFor = entry => entry.receipts.map(key => sample().receipts[key]);
 function totals() {
   const snap = sample();
@@ -115,7 +118,7 @@ function pick(ref, view = "Summary") {
 function listRow(entry) {
   const payout = sample().payouts[entry.payout];
   const payment = sample().payments[entry.payment];
-  const price = payout ? (payout.grossMinor ? payout.expectedNetMinor : null) : payment.expectedMinor;
+  const price = payout ? expectedNet(payout) : payment.expectedMinor;
   const issue = [payment, payout].find(d => d && !["MATCHED","PENDING"].includes(d.status));
   const reason = issue ? title(issue.status) : entry.bucket === "Pending" ? "Incomplete" : "Both agree";
   const control = button(null, () => pick(entry.payment), "record");
@@ -224,7 +227,7 @@ const reasons = {
 function summary(body, payment, payout, entry) {
   const steps = [
     ["Order", payment.expectedMinor], ["Captured", payment.observedMinor],
-    ["Expected net", payout?.grossMinor ? payout.expectedNetMinor : null], ["Bank net", payout?.observedNetMinor]
+    ["Expected net", expectedNet(payout)], ["Bank net", payout?.observedNetMinor]
   ];
   body.append(box("flow", ...steps.map(([name, amount]) => item(name, money(amount)))));
   for (const [name, head] of [["Payment", payment], ["Payout", payout]]) {
@@ -235,7 +238,7 @@ function summary(body, payment, payout, entry) {
       node("p", reasons[head.reason] || title(head.reason))
     );
     const delta = name === "Payment" ? "Capture less order" : "Bank less expected";
-    block.append(line(delta, money(head.deltaMinor)));
+    block.append(line(delta, money(name === "Payment" ? head.deltaMinor : payoutDelta(head))));
     if (head.excessDebitMinor != null) block.append(line("Debits above capture", money(head.excessDebitMinor)));
     if (name === "Payout") block.append(line("Declared by processor", money(head.declaredNetMinor)));
     body.append(block);
@@ -352,13 +355,13 @@ function exportCsv() {
   const rows = [["snapshot", "payment", "payout", "currency", "order_paise", "capture_paise", "payment_status",
     "payment_reason", "excess_debit_paise", "gross_paise", "fee_paise", "refund_paise", "dispute_paise",
     "returned_dispute_paise", "expected_net_paise", "declared_net_paise", "bank_net_paise", "delta_paise",
-    "payout_status", "payout_reason", "source_events"]];
+    "payout_status", "payout_reason", "source_events", "processor_subtotal_paise"]];
   for (const item of snap.cases) {
     const pay = snap.payments[item.payment], out = snap.payouts[item.payout];
     rows.push([snap.name, item.payment, item.payout, "INR", pay.expectedMinor, pay.observedMinor, pay.status,
       pay.reason, pay.excessDebitMinor, out?.grossMinor, out?.feeMinor, out?.refundMinor, out?.chargebackMinor,
-      out?.chargebackReversalMinor, out?.expectedNetMinor, out?.declaredNetMinor, out?.observedNetMinor,
-      out?.deltaMinor, out?.status, out?.reason, item.receipts.join(" ")]);
+      out?.chargebackReversalMinor, expectedNet(out), out?.declaredNetMinor, out?.observedNetMinor,
+      payoutDelta(out), out?.status, out?.reason, item.receipts.join(" "), out?.expectedNetMinor]);
   }
   const cell = value => {
     if (value == null) return "";
@@ -380,7 +383,7 @@ function report() {
   const rows = snap.cases.map(c => {
     const p = snap.payments[c.payment], s = snap.payouts[c.payout];
     return [button(c.payment, () => visit(stage, c.payment), "link"), title(p.status), c.payout || "—",
-      money(s?.grossMinor ? s.expectedNetMinor : null), money(s?.observedNetMinor), s ? title(s.status) : "No evidence"];
+      money(expectedNet(s)), money(s?.observedNetMinor), s ? title(s.status) : "No evidence"];
   });
   modal("Snapshot report",
     node("p", snap.name + " · All records · Synthetic INR", "eyebrow"),
@@ -389,7 +392,7 @@ function report() {
     table("All payment and payout decisions", ["Payment", "Payment result", "Payout", "Expected", "Bank", "Payout result"], rows, [3, 4]),
     box("duo", item("Total debits", money(snap.debitMinor)), item("Total credits", money(snap.creditMinor))),
     node("h3", "Net account balances"),
-    node("p", "Debits are positive. Credits are negative. Unknown bank totals remain blank in the CSV.", "note"),
+    node("p", "Debits are positive. Credits are negative. Unknown amounts are blank in the CSV. A zero means the amount is known.", "note"),
     ...Object.entries(snap.balances).map(([account, net]) => line(title(account), money(net))),
     button("Export all decisions · CSV in paise", exportCsv, "primary"),
     node("p", "Includes IDs, reasons and raw processor subtotals. Without a posted capture the expected amount is unknown, even if the raw subtotal is zero.", "note")
