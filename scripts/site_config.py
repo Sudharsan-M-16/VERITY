@@ -23,6 +23,8 @@ APPS = {
     OLD: IMAGES['api'],
     LEGACY: 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03',
 }
+PG21 = 'sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4'
+KC21 = 'quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222'
 KC = 'quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43'
 
 
@@ -173,7 +175,12 @@ SQL
     write(s/'api/server.ssl.key-store-password',(s/'tls/password').read_text())
 
 
-def profile(root,port,revision,subnet,bootstrap):
+def profile(root,port,revision,subnet,bootstrap,platform=None):
+    # A V2 application rollback must keep the upgraded identity schema and
+    # database binaries. Pre-V2.1 sites have no platform marker.
+    if platform is not None and (platform != 'v21' or revision not in V2_REVISIONS):
+        raise ValueError('Unsupported deployment platform')
+    updated = revision == V21 or platform == 'v21'
     s=root/'secrets'
     monitor=REPO/'infra/monitoring'
     issuer=f'https://127.0.0.1:{port+2}/realms/verity'
@@ -189,14 +196,14 @@ def profile(root,port,revision,subnet,bootstrap):
         service.update(kw)
         services[name]=service
     for name,user,database,net in [('db','verity_bootstrap','verity','finance'),('identitydb','postgres','keycloak','identity')]:
-        add(name,IMAGES['db'],net,dict(POSTGRES_USER=user,POSTGRES_DB=database,
+        add(name,PG21 if updated else IMAGES['db'],net,dict(POSTGRES_USER=user,POSTGRES_DB=database,
             POSTGRES_PASSWORD_FILE='/init/bootstrap'),[name+':/var/lib/postgresql',
             f'{s/name}:/init:ro',f'{s/name}/init.sh:/docker-entrypoint-initdb.d/10-site.sh:ro'],'640m',
             healthcheck=dict(test=['CMD','pg_isready','-h','127.0.0.1','-U',user,'-d',database],
                              interval='3s',timeout='3s',retries=40))
     web=[f'{s}/tls/server.crt:/web.crt:ro',f'{s}/tls/server.key:/web.key:ro']
     init=['--import-realm'] if bootstrap else []
-    add('idp',KC,'identity login metrics',dict(KC_CACHE='local',KC_DB='postgres',KC_DB_USERNAME='keycloak',
+    add('idp',KC21 if updated else KC,'identity login metrics',dict(KC_CACHE='local',KC_DB='postgres',KC_DB_USERNAME='keycloak',
         KC_DB_URL='jdbc:postgresql://identitydb:5432/keycloak',KC_HOSTNAME=f'https://127.0.0.1:{port+2}',
         KC_HTTPS_CERTIFICATE_FILE='/web.crt',KC_HTTPS_CERTIFICATE_KEY_FILE='/web.key',
         KC_HEALTH_ENABLED='true',KC_METRICS_ENABLED='true'),

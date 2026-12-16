@@ -214,9 +214,10 @@ def restored_post(work, folder, port, subnet, identity):
     # The per-site root stays 0700. Configtree mounts need traverse for UID 10001.
     for directory in ("worker", "api"):
         (work / "secrets" / directory).chmod(0o755)
-    revision = json.loads((work/"site.json").read_bytes())["revision"]
+    site = json.loads((work/"site.json").read_bytes())
+    revision = site["revision"]
     require(revision in site_config.APPS, "Unsupported backup application")
-    services = site_config.profile(work, port, revision, 1, False)["services"]
+    services = site_config.profile(work, port, revision, 1, False, site.get("platform"))["services"]
     image = site_config.APPS[revision]
     subprocess.run([sys.executable, str(Path(__file__).with_name("operator_sign.py")),
                     "verify", revision, image], check=True, stdout=subprocess.DEVNULL)

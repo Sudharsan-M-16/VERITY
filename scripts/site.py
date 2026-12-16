@@ -51,7 +51,10 @@ def install(root,args):
     try:
         initialize(root,port,args.certificates)
         atomic(root/'files.json',inventory(root/'secrets'))
-        atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=revision))
+        cfg = dict(project=root.name,port=port,subnet=subnet,revision=revision)
+        if revision == V21:
+            cfg['platform'] = 'v21'
+        atomic(root/'site.json',cfg)
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt):
         # Only the exclusive mkdir above can enter here. Nothing has started.
         incomplete = root.with_name('.'+root.name+'-incomplete-'+secrets.token_hex(10))
@@ -159,7 +162,7 @@ def start(runtime,cfg,spec,action):
     runtime.identity_ready()
     if not (runtime.root/'initialized').exists():
         provision(runtime,cfg['revision'])
-        spec = profile(runtime.root,runtime.port,cfg['revision'],cfg['subnet'],False)
+        spec = profile(runtime.root,runtime.port,cfg['revision'],cfg['subnet'],False,cfg.get('platform'))
         runtime.write(spec)
         # Remove the one-use realm import and bootstrap credential mounts.
         runtime.compose('up','-d','--force-recreate','idp')
@@ -212,7 +215,7 @@ def observe(runtime,action,cfg):
         runtime.disarm()
         runtime.stop()
     elif action=='logs':
-        known = profile(runtime.root,cfg['port'],cfg['revision'],cfg['subnet'],False)['services']
+        known = profile(runtime.root,cfg['port'],cfg['revision'],cfg['subnet'],False,cfg.get('platform'))['services']
         names = set(runtime.containers())
         require(names <= known.keys(), 'Unexpected site service')
         counts = {name:log_levels(runtime.compose('logs','--tail','100','--no-color',
@@ -289,11 +292,14 @@ def execute(runtime,cfg,args):
         revision = target(action,cfg['revision'])
         require(revision is not None,f'No compatible {action} for this revision')
         require(value==revision,'Supply the full target revision from plan')
+        if V21 in (cfg['revision'],revision):
+            require(cfg.get('platform','v21')=='v21','Unsupported deployment platform')
+            cfg['platform']='v21'
         cfg['revision']=revision
     bootstrap = not (root/'initialized').exists()
     entering_v2 = action=='upgrade' and cfg['revision'] in V2_REVISIONS
     require(not entering_v2 or not bootstrap,'Start and verify the source before upgrading')
-    spec = profile(root,cfg['port'],cfg['revision'],cfg['subnet'],bootstrap)
+    spec = profile(root,cfg['port'],cfg['revision'],cfg['subnet'],bootstrap,cfg.get('platform'))
     validate_material(root)
     verify_release(cfg['revision'],spec)
     if not bootstrap:
@@ -371,7 +377,7 @@ def supervise(runtime):
                 continue
             cfg=json.loads((root/'site.json').read_bytes())
             require(cfg['project']==root.name,'Unexpected project')
-            spec=profile(root,cfg['port'],cfg['revision'],cfg['subnet'],False)
+            spec=profile(root,cfg['port'],cfg['revision'],cfg['subnet'],False,cfg.get('platform'))
             validate_material(root)
             verify_release(cfg['revision'],spec)
             runtime.volumes(spec)
