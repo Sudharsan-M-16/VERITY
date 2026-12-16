@@ -58,7 +58,7 @@ def query(keys):
     return json.dumps({"queries": rows}, separators=(",", ":")).encode()
 
 
-def notice_licenses(notice, libs):
+def notice_licenses(notice, libs, *, release=VERSION):
     identifiers = {}
     for license_id, html in re.findall(
             r'<td>([^<]+)</td>\s*<td>\s*<div class="dependencies">(.*?)</div>', notice, re.S):
@@ -75,7 +75,7 @@ def notice_licenses(notice, libs):
         name = re.sub(r"-linux-(?:aarch_64|x86_64)\.jar$", ".jar", Path(path).name)
         if name in identifiers:
             result[path] = identifiers[name]
-        elif any(m["groupId"] == "org.keycloak" and m["version"] == VERSION for m in meta["maven"]):
+        elif any(m["groupId"] == "org.keycloak" and m["version"] == release for m in meta["maven"]):
             result[path] = "Keycloak-project"
         elif path.startswith("lib/quarkus"):
             result[path] = "Distribution-generated"
