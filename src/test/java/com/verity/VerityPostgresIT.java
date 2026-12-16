@@ -2231,7 +2231,7 @@ class VerityPostgresIT extends PostgresFixture {
                 CREATE TRIGGER test_retry BEFORE INSERT ON journals FOR EACH ROW EXECUTE FUNCTION test_retry_journal();
                 """);
         try {
-            var exhausted = ingest(event("retry-exhausted", "retry-exhausted", "CAPTURE", "retry-pay", null, null, 17), 202);
+            var exhausted = ingest(event("retry-exhausted", "retry-exhausted", "CAPTURE", "retry-pay", "retry-payout", null, 17), 202);
             var recovered = ingest(event("retry-once", "retry-once", "CAPTURE", "recover-pay", null, null, 19), 202);
             UUID exhaustedId = UUID.fromString(exhausted.path("eventId").asString());
             UUID recoveredId = UUID.fromString(recovered.path("eventId").asString());
@@ -2241,6 +2241,7 @@ class VerityPostgresIT extends PostgresFixture {
                         && "DONE".equals(receipt(recovered).path("processingStatus").asString());
             });
             assertThat(reason(exhausted)).isEqualTo("RETRIES_EXHAUSTED");
+            assertThat(view("payouts/retry-payout").path("status").asString()).isEqualTo("INVALID_LIFECYCLE");
             assertThat(jdbc.queryForList("SELECT sqlstate FROM work_failures WHERE event_id=? ORDER BY attempt",
                     String.class, exhaustedId)).containsExactly("40001", "40001", "40001", "40001", "40001");
             assertThat(jdbc.queryForList("SELECT sqlstate FROM work_failures WHERE event_id=? ORDER BY attempt",
@@ -2272,6 +2273,7 @@ class VerityPostgresIT extends PostgresFixture {
                     exhaustedId)).isEqualTo(1);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM journals WHERE event_id=?", Long.class, exhaustedId))
                     .isEqualTo(1);
+            assertThat(view("payouts/retry-payout").path("status").asString()).isEqualTo("PENDING");
         } finally {
             ownerSql("DROP TRIGGER IF EXISTS test_retry ON journals");
         }

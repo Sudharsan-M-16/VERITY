@@ -179,17 +179,32 @@ public class LedgerWorker {
                 """.formatted(prerequisite);
     }
 
+    // Reserve one opportunity during sustained ingress too. The usual drain
+    // path handles any remaining refreshes as soon as the queue goes idle.
+    public boolean refreshOne() {
+        return Boolean.TRUE.equals(tx.execute(status -> refreshProjection()));
+    }
+
     private boolean refreshProjection() {
+        // V7 and V24 rebuild payment heads only. Reapplying the *current*
+        // payout policy here could silently supersede an earlier attribution.
+        // An exhausted receipt, on the other hand, invalidates both heads.
+        record Refresh(Fact event, boolean failed) {}
         var pending = jdbc.query("""
-                SELECT e.* FROM projection_refreshes r JOIN source_events e USING (tenant_id,event_id)
+                SELECT e.*,w.reason='RETRIES_EXHAUSTED' AS failed
+                FROM projection_refreshes r JOIN source_events e USING (tenant_id,event_id)
+                JOIN work_items w USING (tenant_id,event_id)
                 WHERE r.pending ORDER BY r.tenant_id,r.event_id LIMIT 1 FOR UPDATE OF r SKIP LOCKED
-                """, (rs, row) -> fact(rs));
+                """, (rs, row) -> new Refresh(fact(rs), rs.getBoolean("failed")));
         if (pending.isEmpty()) {
             return false;
         }
-        Fact event = pending.getFirst();
-        lockTenant(event.tenant());
-        decisions.update(event.tenant(), event.payment(), event.payout());
+        Refresh refresh = pending.getFirst();
+        Fact event = refresh.event();
+        if (!ReconciliationLock.tryForTenant(jdbc, event.tenant())) {
+            return false;
+        }
+        decisions.update(event.tenant(), event.payment(), refresh.failed() ? event.payout() : null);
         jdbc.update("UPDATE projection_refreshes SET pending=false WHERE tenant_id=? AND event_id=?",
                 event.tenant(), event.id());
         return true;

@@ -22,11 +22,13 @@ class V2PostgresIT extends PostgresFixture {
             var db = prior.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
             var processor = prior.getBean(com.verity.ledger.LedgerWorker.class);
             String pay = "upgrade-v2-pay";
+            String payout = "upgrade-v2-payout";
             for (String body : List.of(
                     event("up-order", "up-order", "ORDER_CREATED", pay, null, null, 900),
-                    event("up-cap", "up-cap", "CAPTURE", pay, null, null, 900),
-                    event("up-ref-a", "up-ref-a", "REFUND", pay, null, "up-cap", 100),
-                    event("up-ref-b", "up-ref-b", "REFUND", pay, null, "up-cap", 800),
+                    event("up-cap", "up-cap", "CAPTURE", pay, payout, null, 900),
+                    event("up-ref-a", "up-ref-a", "REFUND", pay, payout, "up-cap", 100),
+                    event("up-ref-b", "up-ref-b", "REFUND", pay, payout, "up-cap", 800),
+                    event("up-decl", "up-decl", "PAYOUT_DECLARED", null, payout, null, 0),
                     event("up-dispute", "up-dispute", "CHARGEBACK_DEBIT", pay, null, "up-cap", 100))) {
                 var raw = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 prior.getBean(com.verity.ingestion.Receipts.class).accept(
@@ -48,19 +50,34 @@ class V2PostgresIT extends PostgresFixture {
                     """, Long.class, TENANT, pay, legacy.toString());
             db.update("""
                     INSERT INTO payment_evidence (tenant_id,payment_ref,decision_id,event_id)
-                    SELECT tenant_id,payment_ref,?,event_id FROM source_events
+                    SELECT tenant_id,payment_ref,?,event_id FROM source_events WHERE payment_ref IS NOT NULL
                     """, old);
             String journalSql = "SELECT row_to_json(j)::text FROM journals j ORDER BY journal_id";
             var before = db.queryForList(journalSql, String.class);
             assertThat(before).hasSize(4);
+            // The payment-only upgrade is not evidence for a new payout decision.
+            var policies = prior.getBean(PayoutPolicies.class);
+            var preview = policies.preview(TENANT, new PayoutPolicies.Draft(1, 2, payout,
+                    db.queryForObject("SELECT clock_timestamp()", java.time.OffsetDateTime.class)));
+            policies.publish(TENANT, "administrator", preview.draft(), preview.digest());
+            String payoutSql = "SELECT row_to_json(d)::text FROM payout_decisions d ORDER BY decision_id";
+            var payoutBefore = db.queryForList(payoutSql, String.class);
+            assertThat(payoutBefore).isNotEmpty();
             var flyway = org.flywaydb.core.Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load();
             assertThat(flyway.migrate().migrationsExecuted).isEqualTo(SCHEMA_VERSION - 23);
             assertThat(db.queryForObject("SELECT count(*) FROM projection_refreshes WHERE pending", Long.class)).isOne();
-            assertThat(processor.processOne()).isTrue();
+            try (var holder = DriverManager.getConnection(url, "verity_runtime", RUNTIME_PASSWORD);
+                 var command = holder.createStatement()) {
+                command.execute("SELECT pg_advisory_lock(hashtextextended('demo-merchant-01',923732))");
+                assertThat(processor.refreshOne()).isFalse();
+                assertThat(db.queryForObject("SELECT count(*) FROM projection_refreshes WHERE pending", Long.class)).isOne();
+            }
+            assertThat(processor.refreshOne()).isTrue();
             assertThat(processor.processOne()).isFalse();
             assertThat(db.queryForList("SELECT details->>'status' FROM payment_decisions WHERE decision_id>=? ORDER BY decision_id",
                     String.class, old)).containsExactly("MATCHED", "STATUS_MISMATCH");
             assertThat(db.queryForList(journalSql, String.class)).isEqualTo(before);
+            assertThat(db.queryForList(payoutSql, String.class)).isEqualTo(payoutBefore);
             assertThat(flyway.migrate().migrationsExecuted).isZero();
             assertThat(processor.processOne()).isFalse();
         }

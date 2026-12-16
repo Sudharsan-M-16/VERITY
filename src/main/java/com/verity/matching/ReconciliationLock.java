@@ -11,6 +11,11 @@ public final class ReconciliationLock {
                 (RowCallbackHandler) result -> {}, tenant);
     }
 
+    public static boolean tryForTenant(JdbcTemplate jdbc, String tenant) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT pg_try_advisory_xact_lock(hashtextextended(?, 923732))",
+                Boolean.class, tenant));
+    }
+
     static void forPayoutReceipts(JdbcTemplate jdbc, String tenant, String payout) {
         jdbc.query("SELECT lock_payout_receipts(?,?)", (RowCallbackHandler) result -> {}, tenant, payout);
     }
@@ -31,13 +36,15 @@ public final class ReconciliationLock {
                 SELECT NOT EXISTS (
                     SELECT FROM source_events e
                     LEFT JOIN work_items w USING (tenant_id,event_id)
+                    LEFT JOIN projection_refreshes r USING (tenant_id,event_id)
                     LEFT JOIN %1$s_evidence proof ON proof.tenant_id=e.tenant_id AND proof.event_id=e.event_id
                         AND proof.%1$s_ref=e.%1$s_ref AND proof.decision_id=?
                     WHERE e.tenant_id=? AND e.%1$s_ref=? AND (
                         proof.event_id IS NULL OR w.status IS NULL OR w.status IN ('READY','RETRY','WAITING')
+                        OR (r.pending AND ?)
                         OR w.reason IN ('PROCESSING_DATA_ERROR','RETRIES_EXHAUSTED')
                     )
                 )
-                """.formatted(kind), Boolean.class, version, tenant, ref));
+                """.formatted(kind), Boolean.class, version, tenant, ref, scope == Scope.PAYMENT));
     }
 }
