@@ -162,6 +162,23 @@ class KeycloakDistribution(unittest.TestCase):
         self.assertEqual(labels["lib/lib/main/com.h2database.h2-2.4.240.jar"], "EPL-1.0")
         self.assertEqual(labels["lib/lib/main/com.google.protobuf.protobuf-java-4.35.0.jar"], "BSD-3-Clause")
 
+    def test_persistent_update_matches_reviewed_release_and_prior_records(self):
+        from verify import identity_update as current
+        report = json.loads((ROOT / "docs/v21/identity.json").read_bytes())
+        self.assertEqual(report["image"], current.KC21)
+        self.assertEqual(report["release"], current.VERSION)
+        self.assertEqual(report["archive_sha256"], current.ARCHIVE)
+        self.assertEqual(report["notice_sha256"], current.NOTICE)
+        self.assertEqual(sum(report["licenses"]["counts"].values()), report["jars"])
+        prior = record("fa79a57-identity-review")
+        ids = {identifier for ids in prior["osv"]["hits"].values() for identifier in ids}
+        self.assertEqual(set(report["advisories"]), ids)
+        self.assertEqual({key for key, row in report["updated_coordinates"].items()
+                          if row["central"] != row["jar"]}, {"com.h2database:h2:2.5.252"})
+        for key, hits in report["osv"]["hits"].items():
+            for advisory in hits:
+                self.assertIn(key.rsplit(":", 1)[0], {r[0] for r in report["advisories"][advisory]["rows"]})
+
     def test_every_match_has_a_disposition(self):
         review = record("fa79a57-identity-review")
         keys = coordinates(record("identity-libraries")["libraries"])

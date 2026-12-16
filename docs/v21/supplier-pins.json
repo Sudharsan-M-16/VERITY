@@ -1,0 +1,43 @@
+{
+  "releases": [
+    {
+      "matched": true,
+      "previous": "v7.0.1",
+      "published": "2026-07-20T15:10:05Z",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "sha256": "d26ce34d8a027f60da7103224161a1b9dbaa8bbe15fcd38424b348a25b9002a8",
+      "source": "https://api.github.com/repos/actions/checkout/releases/latest",
+      "tag": "v7.0.1",
+      "tagSource": "https://api.github.com/repos/actions/checkout/commits/v7.0.1"
+    },
+    {
+      "matched": true,
+      "previous": "v6.3.0",
+      "published": "2026-11-14T04:53:09Z",
+      "sha": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "sha256": "a577cbf7f606a6a1d1eca22d5a8a4f5725d0990661a266b0d78974ca8a80a9c6",
+      "source": "https://api.github.com/repos/actions/setup-java/releases/latest",
+      "tag": "v6.3.0",
+      "tagSource": "https://api.github.com/repos/actions/setup-java/commits/v6.3.0"
+    },
+    {
+      "assets": {
+        "keycloak-26.8.3.zip": "sha256:288125e5bcb833cd4fee47deeee4a01ede0d5100d2a024cd50f0955df077b726",
+        "third-party-notice-keycloak.html": "sha256:0ecf1fc284c80c067ee9f4a6a821f90cc09231022b8ec409c69e74f7d5281c31"
+      },
+      "previous": "26.8.2",
+      "published": "2026-12-15T15:53:20Z",
+      "sha256": "9f3dc8c89ce44c485538474b46bdbee7edbe383c6cf3cec4d1332ee86923f8f0",
+      "source": "https://api.github.com/repos/keycloak/keycloak/releases/latest",
+      "tag": "26.8.3"
+    },
+    {
+      "previous": "v3.17.0",
+      "published": "2026-12-11T09:08:54Z",
+      "sha256": "a291e3a430df3e75c35acf6280dd2ae0048120657d83be994ca56ed4daf736d3",
+      "source": "https://api.github.com/repos/prometheus/prometheus/releases/latest",
+      "tag": "v3.17.0"
+    }
+  ],
+  "time": "2026-12-16T18:39:26.640427+00:00"
+}
