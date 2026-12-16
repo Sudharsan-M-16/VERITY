@@ -185,7 +185,7 @@ def execute(args):
         directory = args.output / tenant
         run(args.url, directory / "input", directory / "oracle", clients, args.http_batch, args.database_container,
             args.distro, completion_timeout=args.completion_timeout, tenant=tenant, pacer=pacers.get(tenant),
-            replay_percent=args.replay_percent, database_outage=args.database_outage)
+            replay_percent=args.replay_percent, database_outage=args.database_outage, queue_pressure=getattr(args,"queue_pressure",False))
         command = database_state.command(args.database_container, args.distro, manifest["seed"], tenant)
 
         def export(sql):
@@ -218,16 +218,24 @@ def execute(args):
             stats["size_rejections_413"] = 3
         return stats
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    reviewer = None
+    if getattr(args, "queue_pressure", False):
+        from bench.reviewer_probe import prepare, measure
+        reviewer = prepare(args.url,args.database_container,args.distro,manifest["seed"])
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        review_job = pool.submit(measure,args.url,reviewer) if reviewer else None
         jobs = {tenant: pool.submit(verify_tenant, tenant, clients) for tenant, clients in
                 zip(groups, (args.clients // 2, args.clients - args.clients // 2), strict=True)}
         results = {tenant: job.result() for tenant, job in jobs.items()}
+        review_samples = review_job.result() if review_job else []
     first = min(datetime.fromisoformat(result["first_receipt"]) for result in results.values())
     last = max(datetime.fromisoformat(result["last_done"]) for result in results.values())
     report = {"manifest": manifest, "tenants": results,
               "aggregate_receipt_to_done_seconds": (last - first).total_seconds(),
               "aggregate_durable_events_per_second": sum(result["events"] for result in results.values())
               / (last - first).total_seconds()}
+    if review_samples:
+        report["reviewer_samples"] = review_samples
     (args.output / "multi-tenant-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
@@ -245,4 +253,5 @@ if __name__ == "__main__":
     parser.add_argument("--events-per-second", type=int, help="Combined offered event budget, weighted by input")
     parser.add_argument("--replay-percent", type=int, default=0, choices=range(301))
     parser.add_argument("--database-outage", action="store_true")
+    parser.add_argument("--queue-pressure", action="store_true")
     execute(parser.parse_args())

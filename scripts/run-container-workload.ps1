@@ -12,6 +12,7 @@ param(
     [switch]$WorkerLoss,
     [switch]$DatabaseOutage,
     [switch]$PoolPressure,
+    [ValidateSet('','disabled','shared','tenant','combined')][string]$AdmissionMode = '',
     [ValidateRange(25,2000)][Nullable[int]]$EventsPerSecond,
     [ValidateRange(0,300)][int]$ReplayPercent = 0,
     [switch]$ProgressProbe,
@@ -67,12 +68,17 @@ try {
     if ($multiTenant -and ($ProfileDrain -or $RecoveryReplay -or $Clients -lt 2)) {
         throw 'Two-tenant workload requires at least two HTTP clients and concurrent admission'
     }
+    if ($AdmissionMode -and (!$multiTenant -or $manifest.logical_payments -gt 1000 -or
+        !$ProfileConcurrent -or $HttpBatch -ne 1 -or $DatabaseOutage -or $WorkerLoss -or $PoolPressure -or $ReplayPercent)) {
+        throw 'Admission comparison requires a bounded two-tenant concurrent single-event workload without other faults'
+    }
     $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
     $run = ".local/$project-workload"
     New-Item -ItemType Directory -Path "$run/docker" | Out-Null
     $passwords = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_DB_PASSWORD',
                    'VERITY_INGEST_PASSWORD','VERITY_AUDIT_PASSWORD')
     if ($multiTenant) { $passwords += 'VERITY_SECOND_INGEST_PASSWORD' }
+    if ($AdmissionMode) { $passwords += @('VERITY_ANALYST_PASSWORD','VERITY_REVIEWER_PASSWORD') }
     foreach ($name in $passwords) {
         [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process')
     }
@@ -180,6 +186,21 @@ services:
             if ($LASTEXITCODE) { throw 'Golden source generation failed' }
             python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/golden.json"
             if ($LASTEXITCODE) { throw 'Golden verification failed' }
+        }
+        if ($AdmissionMode) {
+            $limits = "BEGIN; SELECT configure_queue_limit(NULL,0,0); " +
+                "SELECT configure_queue_limit(tenant_id,0,0) FROM tenants;"
+            if ($AdmissionMode -in 'shared','combined') {
+                $limits += "SELECT configure_queue_limit(NULL,256,128);"
+            }
+            if ($AdmissionMode -in 'tenant','combined') {
+                $limits += "SELECT configure_queue_limit(tenant_id,64,32) FROM tenants;"
+            }
+            $limits += "COMMIT; SELECT coalesce(tenant_id,'GLOBAL'),stop_at,resume_at FROM queue_admission_limits ORDER BY tenant_id NULLS FIRST;"
+            $limits | wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity |
+                Set-Content "$run/admission-policy.txt"
+            if ($LASTEXITCODE) { throw 'Admission configuration failed' }
+            $admissionArgs += '--queue-pressure'
         }
         if ($collectProfile) {
             if ($ProfileDrain) {
