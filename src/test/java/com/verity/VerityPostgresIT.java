@@ -2604,6 +2604,99 @@ class VerityPostgresIT {
 
 
     @Test
+    void v2PersistentRecordErrorCannotBlockValidReceiptsAndRedriveIsAudited() throws Exception {
+        String broken = event("v2-row", "v2-row", "CAPTURE", "v2-row-pay", null, null, 115);
+        ingest(event("v2-good", "v2-good", "CAPTURE", "v2-good-pay", null, null, 110), 202);
+        var row = ingest(broken, 202);
+        UUID id = UUID.fromString(row.path("eventId").asString());
+        ingest(event("v2-next", "v2-next", "CAPTURE", "v2-next-pay", null, null, 120), 202);
+        var other = event("v2-other", "v2-other", "CAPTURE", "v2-other-pay", null, null, 135)
+                .replace(TENANT, "demo-merchant-02");
+        assertThat(request("POST", "/api/v1/events", "ingestor-two:" + SECOND_INGEST, other).statusCode()).isEqualTo(202);
+        ownerSql("""
+                CREATE FUNCTION v2_reject_row() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    RAISE EXCEPTION 'test record does not fit' USING ERRCODE='22003';
+                END $$;
+                CREATE TRIGGER v2_reject_row AFTER INSERT ON journals FOR EACH ROW
+                    WHEN (NEW.economic_effect_key='PROCESSOR:CAPTURE:v2-row') EXECUTE FUNCTION v2_reject_row();
+                """);
+        try {
+            int aborted = 0;
+            for (int poll = 0; poll < 6; poll++) {
+                try {
+                    worker.processBatch(4);
+                } catch (org.springframework.dao.DataAccessException failed) {
+                    assertThat(failed.getMostSpecificCause()).isInstanceOf(SQLException.class);
+                    assertThat(((SQLException) failed.getMostSpecificCause()).getSQLState()).isEqualTo("22003");
+                    aborted++;
+                }
+            }
+            assertThat(List.of(aborted, journalCount("PROCESSOR:CAPTURE:v2-good"), journalCount("PROCESSOR:CAPTURE:v2-next"),
+                    journalCount("PROCESSOR:CAPTURE:v2-other"), reason(row)))
+                    .as("aborted batches, preceding, following, other tenant journals, fault reason")
+                    .containsExactly(0, 1L, 1L, 1L, "PROCESSING_DATA_ERROR");
+            assertThat(receipt(row).path("processingStatus").asString()).isEqualTo("QUARANTINED");
+            assertThat(view("payments/v2-row-pay").path("reason").asString()).isEqualTo("PROCESSING_DATA_ERROR");
+            assertThat(journalCount("PROCESSOR:CAPTURE:v2-row")).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM economic_facts WHERE event_id=?", Long.class, id)).isZero();
+            assertThat(jdbc.queryForList("SELECT sqlstate FROM work_failures WHERE event_id=?", String.class, id))
+                    .containsExactly("22003");
+            assertThat(jdbc.queryForList("SELECT action FROM audit_events WHERE event_id=?", String.class, id))
+                    .contains("QUARANTINED:PROCESSING_DATA_ERROR");
+            var list = request("GET", "/api/v1/admin/dead-letter", "administrator:" + ADMIN_PASSWORD, null);
+            assertThat(JSON.readTree(list.body()).valueStream().map(e -> e.path("eventId").asString()).toList())
+                    .contains(id.toString());
+        } finally {
+            ownerSql("DROP TRIGGER v2_reject_row ON journals");
+            drain();
+        }
+        String path = "/api/v1/admin/dead-letter/" + id + "/redrive";
+        assertThat(request("POST", path, "administrator:" + ADMIN_PASSWORD, null, "v2-repair").statusCode()).isEqualTo(202);
+        drain();
+        assertThat(request("POST", path, "administrator:" + ADMIN_PASSWORD, null, "v2-repair").statusCode()).isEqualTo(200);
+        assertThat(ingest(broken, 200).path("eventId")).isEqualTo(row.path("eventId"));
+        assertThat(receipt(row).path("processingStatus").asString()).isEqualTo("DONE");
+        assertThat(journalCount("PROCESSOR:CAPTURE:v2-row")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM work_failures WHERE event_id=?", Long.class, id)).isOne();
+    }
+
+    @Test
+    void v2TenantContentionOutlastsFailureBudgetWithoutLosingWork() throws Exception {
+        String body = event("v2-busy", "v2-busy", "CAPTURE", "v2-busy-pay", null, null, 301);
+        var busy = ingest(body, 202);
+        UUID id = UUID.fromString(busy.path("eventId").asString());
+        String other = event("v2-free", "v2-free", "CAPTURE", "v2-free-pay", null, null, 302)
+                .replace(TENANT, "demo-merchant-02");
+        assertThat(request("POST", "/api/v1/events", "ingestor-two:" + SECOND_INGEST, other).statusCode()).isEqualTo(202);
+        try (var lock = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD)) {
+            lock.setAutoCommit(false);
+            try (var stmt = lock.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?,923732))")) {
+                stmt.setString(1, TENANT);
+                stmt.execute();
+            }
+            assertThat(worker.processOne()).isTrue();
+            assertThat(worker.processOne()).isTrue();
+            assertThat(journalCount("PROCESSOR:CAPTURE:v2-free")).isOne();
+            for (int i = 1; i < 5; i++) {
+                await(Duration.ofSeconds(8), worker::processOne);
+            }
+            assertThat(receipt(busy).path("processingStatus").asString()).isEqualTo("RETRY");
+            assertThat(reason(busy)).isEqualTo("LOCK_CONTENTION");
+            assertThat(jdbc.queryForObject("SELECT attempt_count FROM work_items WHERE event_id=?", Integer.class, id)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM work_failures WHERE event_id=?", Long.class, id)).isZero();
+            assertThat(journalCount("PROCESSOR:CAPTURE:v2-busy")).isZero();
+            lock.rollback();
+        }
+        await(Duration.ofSeconds(8), () -> {
+            drain();
+            return "DONE".equals(receipt(busy).path("processingStatus").asString());
+        });
+        assertThat(ingest(body, 200).path("eventId")).isEqualTo(busy.path("eventId"));
+        assertThat(journalCount("PROCESSOR:CAPTURE:v2-busy")).isOne();
+    }
+
+    @Test
     void workerBatchRollsBackAllEntriesOnNonRetryableJournalFailure() throws Exception {
         var first = ingest(event("batch-first", "batch-first", "CAPTURE", "batch-first-pay", null, null, 125), 202);
         var second = ingest(event("batch-fault", "batch-fault", "CAPTURE", "batch-fault-pay", null, null, 275), 202);
