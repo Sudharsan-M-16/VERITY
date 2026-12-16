@@ -31,8 +31,8 @@ def gate_timings(folder):
             key = "work_insert"
         elif "queue_admission_limits" in statement and "for update" in statement:
             key = "gate_select"
-        elif "public.work_items" in statement and "limit bound" in statement:
-            key = "tenant_depth" if "gate.tenant_id" in statement else "shared_depth"
+        elif statement.startswith("select count(*) from (select from public.work_items ") and "limit " in statement:
+            key = "tenant_depth" if "tenant_id" in statement else "shared_depth"
         else:
             continue
         require(key not in gates, "Unexpected duplicate statement group")
@@ -71,6 +71,8 @@ def verify_trial(run, source):
     timings = gate_timings(run)
     if nested:
         require("gate_select" in timings, "Missing nested gate measurements")
+        require(("tenant_depth" in timings) == (local != "0|0") and
+                ("shared_depth" in timings) == (shared != "0|0"), "Missing or unexpected gate counts")
     samples = [json.loads(line) for line in
                (run / "drain-samples.ndjson").read_text(encoding="utf-8-sig").splitlines()]
     require(len(samples) > 1, "No useful queue activity samples")

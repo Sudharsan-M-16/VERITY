@@ -11,16 +11,24 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
+import time
 
+MODES = ('disabled', 'shared', 'tenant', 'combined')
 ROOT=Path(__file__).resolve().parents[1]
 
 
 def preflight(distro, subnet):
     query="[long](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"
     listeners = "[bool]([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object Port -eq 59031)"
-    if subprocess.check_output(["powershell","-NoProfile","-Command",listeners],text=True).strip() == "True":
-        raise RuntimeError("Qualification port 59031 is already in use")
+    # WSL's loopback relay can outlive a just-stopped stack for a few seconds.
+    # Wait only for an observed free port. Never stop another listener.
+    for attempt in range(6):
+        result = subprocess.check_output(["powershell","-NoProfile","-Command",listeners],text=True).strip()
+        if result == "False":
+            break
+        if result != "True" or attempt == 5:
+            raise RuntimeError("Qualification port 59031 is in use or availability is unknown")
+        time.sleep(2)
     windows_kib=int(subprocess.check_output(["powershell","-NoProfile","-Command",query],text=True).strip())
     if windows_kib < 2*1024**2 or shutil.disk_usage(ROOT).free < 10*1024**3:
         raise RuntimeError("Insufficient measured host headroom for another fixture")
@@ -55,12 +63,14 @@ def main(args):
         raise ValueError("Use exact source and local image identities")
     if not 1<=args.trials<=3 or not 1<=args.first_subnet<=253-4*args.trials:
         raise ValueError("Bounded comparison permits one to three rounds and unused /24s")
+    if len(set(args.modes)) != len(args.modes):
+        raise ValueError("Repeated modes must be separate rounds")
     folder=ROOT/".local"/args.name
     folder.mkdir(exist_ok=False)
     source=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     plan=[]
     for trial in range(1,args.trials+1):
-        for mode in ("disabled","shared","tenant","combined"):
+        for mode in args.modes:
             subnet=f"10.111.{args.first_subnet+len(plan)}.0/24"
             command=["pwsh","-NoProfile","-File","scripts/run-container-workload.ps1",
                 "-InputDirectory",str(args.input.resolve()),"-ReleaseRevision",args.revision,
@@ -102,6 +112,8 @@ if __name__=="__main__":
     parser.add_argument("--distro",default="FedoraLinux-42")
     parser.add_argument("--first-subnet",type=int,required=True)
     parser.add_argument("--trials",type=int,default=3)
+    parser.add_argument("--modes",nargs="+",choices=MODES,default=MODES,
+                        help="Select only missing modes when resuming an interrupted round in a fresh directory.")
     parser.add_argument("--backlog",action="store_true",
                         help="One slow-polling worker and nested gate SQL timing. Keep separate from normal trials.")
     parser.add_argument("--name",required=True)
