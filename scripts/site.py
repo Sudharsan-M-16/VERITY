@@ -21,7 +21,7 @@ import site_queue
 
 ACTIONS = """
 preflight install validate start serve stop restart recreate health status logs evidence public
-plan rollback upgrade backup snapshot verify restore retention smoke product-demo audit check qualify
+plan rollback upgrade backup snapshot verify restore retention smoke product-demo dispute-demo audit check qualify
 history mark rotate-tls rotate-monitor rotate-wrap rewrap governance alert-drill queue queue-limit
 """.split()
 
@@ -223,16 +223,19 @@ def observe(runtime,action,cfg):
             print(run('docker','stats','--no-stream','--format','{{.Name}} {{.MemUsage}} {{.CPUPerc}}',*running))
 
 
-def verify_site(runtime,action,value):
+def verify_site(runtime,action,value,revision):
     from site_check import monitor, check, history
     root,port = runtime.root,runtime.port
-    monitor(root,port)
+    monitor(root,port,v2=revision==V2)
     if action=='smoke':
         from site_finance import run as financial_check
         print(json.dumps(financial_check(root,port,'smoke'),sort_keys=True))
     elif action=='product-demo':
         from site_finance import product_demo
         print(json.dumps(product_demo(root,port),sort_keys=True))
+    elif action=='dispute-demo':
+        from site_dispute import exercise
+        print(json.dumps(exercise(root,port,revision,value),sort_keys=True))
     elif action=='governance':
         from site_governance import exercise
         exercise(root,port)
@@ -296,9 +299,9 @@ def execute(runtime,cfg,args):
                 'Queue controls require V2 migration 26')
         print(json.dumps(site_queue.report(runtime,action,value),indent=2))
         return
-    if action in ('check','qualify','audit','mark','history','smoke','product-demo','rewrap','governance'):
+    if action in ('check','qualify','audit','mark','history','smoke','product-demo','dispute-demo','rewrap','governance'):
         require(not bootstrap,'Start the site first')
-        return verify_site(runtime,action,value)
+        return verify_site(runtime,action,value,cfg['revision'])
     if action=='health':
         require(not bootstrap,'Start the site first')
         return runtime.ready(spec)
@@ -387,7 +390,7 @@ def main():
         parser.error('Recovery options require restore')
     if args.action in ('queue','queue-limit'):
         site_queue.parse(args.action,args.value)
-    elif args.value and args.action not in ('install','verify','restore','upgrade','rollback','rotate-tls','history'):
+    elif args.value and args.action not in ('install','verify','restore','upgrade','rollback','rotate-tls','history','dispute-demo'):
         parser.error('Unexpected argument for '+args.action)
     local_engine()
     if args.action=='preflight':

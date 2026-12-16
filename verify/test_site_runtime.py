@@ -145,6 +145,26 @@ class SiteRuntimeTest(unittest.TestCase):
                 cli.execute(Mock(root=root,project=root.name),state,args)
             prepare.assert_called_once()
 
+    def test_dispute_sample_refuses_out_of_order_steps_and_modified_evidence(self):
+        from site_dispute import sample
+        opening, expected = sample('open',config.CURRENT,[])
+        self.assertEqual(expected['payments']['PAY-105']['excessDebitMinor'],100000)
+        self.assertEqual(sample('open',config.V2,opening), (opening,expected))
+        with self.assertRaisesRegex(RuntimeError,'occupied'):
+            sample('open',config.V2,[dict(opening[0],amountMinor=42000)])
+        with self.assertRaisesRegex(RuntimeError,'previous'):
+            sample('resolve',config.V2,opening)
+        with self.assertRaisesRegex(RuntimeError,'opening'):
+            sample('partial',config.CURRENT,opening)
+        partial, expected = sample('partial',config.V2,opening)
+        self.assertEqual(expected['payments']['PAY-105']['excessDebitMinor'],1)
+        with self.assertRaisesRegex(RuntimeError,'advanced'):
+            sample('open',config.V2,partial)
+        final, expected = sample('resolve',config.V2,partial)
+        self.assertEqual(expected['payments']['PAY-105']['excessDebitMinor'],0)
+        self.assertEqual(len(expected['journals']),6)
+        self.assertEqual(sample('resolve',config.V2,final),(final,expected))
+
     def test_v2_readiness_requires_live_backlog_and_contention_on_both_peers(self):
         names = ('verity_queue_oldest_pending_seconds','verity_queue_lock_deferred')
         panel = {'targets':[{'expr':m} for m in names]}
