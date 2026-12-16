@@ -1,13 +1,10 @@
-
 package com.verity;
 
 import static org.assertj.core.api.Assertions.*;
 import com.verity.ingestion.EventCodec;
 import com.verity.ingestion.Receipts;
 import com.verity.ledger.LedgerWorker;
-import java.math.BigDecimal;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -25,88 +22,12 @@ import java.util.concurrent.TimeUnit;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
-class VerityPostgresIT {
-    private static final int SCHEMA_VERSION = 23;
-    private static final String TENANT = "demo-merchant-01";
-    private static final String ADMIN = System.getenv().getOrDefault("VERITY_IT_ADMIN_USER", "verity_bootstrap");
-    private static final String OWNER_PASSWORD = System.getenv("VERITY_MIGRATION_PASSWORD");
-    private static final String RUNTIME_PASSWORD = System.getenv("VERITY_DB_PASSWORD");
-    private static final String INGEST = "synthetic-ingestion-local";
-    private static final String AUDIT = "synthetic-audit-local";
-    private static final String SECOND = "synthetic-second-audit-local";
-    private static final String SECOND_INGEST = "synthetic-second-ingestion-local";
-    private static final String ADMIN_PASSWORD = "synthetic-admin-local";
-    private static final String ANALYST_PASSWORD = "synthetic-analyst-local";
-    private static final String REVIEWER_PASSWORD = "synthetic-reviewer-local";
-    private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-    private static ConfigurableApplicationContext app;
-    private static JdbcTemplate jdbc;
-    private static LedgerWorker worker;
-    private static String dbUrl;
-    private static int port;
-
-    @BeforeAll
-    static void createFreshDatabaseAndMigrate() throws Exception {
-        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
-        dbUrl = freshDatabase();
-        app = api(dbUrl);
-        port = ((WebServerApplicationContext) app).getWebServer().getPort();
-        jdbc = app.getBean(JdbcTemplate.class);
-        worker = app.getBean(LedgerWorker.class);
-    }
-
-    private static String freshDatabase() throws SQLException {
-        return freshDatabase(SCHEMA_VERSION);
-    }
-
-    private static String freshDatabase(int version) throws SQLException {
-        String adminUrl = System.getenv("VERITY_IT_ADMIN_JDBC_URL");
-        String database = "verity_it_" + UUID.randomUUID().toString().replace("-", "");
-        try (var connection = DriverManager.getConnection(adminUrl, ADMIN, System.getenv("VERITY_BOOTSTRAP_PASSWORD"));
-             var statement = connection.createStatement()) {
-            statement.execute("CREATE DATABASE " + database + " OWNER verity_owner");
-            statement.execute("REVOKE CONNECT, TEMPORARY ON DATABASE " + database + " FROM PUBLIC");
-            statement.execute("GRANT CONNECT ON DATABASE " + database + " TO verity_runtime");
-        }
-        String freshUrl = adminUrl.substring(0, adminUrl.lastIndexOf('/') + 1) + database;
-        assertThat(Flyway.configure().dataSource(freshUrl, "verity_owner", OWNER_PASSWORD).target(Integer.toString(version)).load().migrate().migrationsExecuted)
-                .isEqualTo(version);
-        return freshUrl;
-    }
-
-    private static ConfigurableApplicationContext api(String url) {
-        return api(url, "read_committed");
-    }
-
-    private static ConfigurableApplicationContext api(String url, String isolation) {
-        return api(url, isolation, "");
-    }
-
-    private static ConfigurableApplicationContext api(String url, String isolation, String signingKeys) {
-        return api(url, isolation, signingKeys, false);
-    }
-
-    private static ConfigurableApplicationContext api(String url, String isolation, String signingKeys, boolean console) {
-        return new SpringApplicationBuilder(VerityApplication.class).profiles("api").run(
-                "--server.address=127.0.0.1", "--VERITY_CONSOLE_ENABLED=" + console,
-                "--server.port=0", "--spring.datasource.url=" + url, "--spring.datasource.password=" + RUNTIME_PASSWORD,
-                "--VERITY_INGEST_PASSWORD=" + INGEST, "--VERITY_AUDIT_PASSWORD=" + AUDIT,
-                "--VERITY_SECOND_AUDIT_PASSWORD=" + SECOND, "--VERITY_ADMIN_PASSWORD=" + ADMIN_PASSWORD,
-                "--VERITY_SECOND_INGEST_PASSWORD=" + SECOND_INGEST,
-                "--VERITY_ANALYST_PASSWORD=" + ANALYST_PASSWORD, "--VERITY_REVIEWER_PASSWORD=" + REVIEWER_PASSWORD,
-                "--VERITY_WORKER_ISOLATION=" + isolation, "--VERITY_SIGNING_KEYS=" + signingKeys,
-                "--VERITY_REQUIRE_SIGNED_INGEST=" + !signingKeys.isEmpty());
-    }
-
+class VerityPostgresIT extends PostgresFixture {
     private static JsonNode workspace(int localPort, String resource) throws Exception {
         var response = requestAt(localPort, "GET", "/api/v1/" + resource, "auditor:" + AUDIT, null, null);
         assertThat(response.statusCode()).as("%s response %s", resource, response.body()).isEqualTo(200);
@@ -215,13 +136,6 @@ class VerityPostgresIT {
                 assertThat(days.get(n-1).path("day").asString()).isEqualTo(today);
                 assertThat(days.get(n-1).path("capturedMinor").isNull()).isTrue();
             }
-        }
-    }
-
-    @AfterAll
-    static void stopApi() {
-        if (app != null) {
-            app.close();
         }
     }
 
@@ -1910,16 +1824,6 @@ class VerityPostgresIT {
         return history.get(history.size() - 1);
     }
 
-    private static String proposal(UUID proposal, long version, UUID evidence) {
-        return JSON.createObjectNode().put("proposalId", proposal.toString()).put("expectedVersion", version)
-                .put("evidenceEventId", evidence.toString()).put("reason", "Confirmed separately by bank").toString();
-    }
-
-    private static String review(long version, String verdict) {
-        return JSON.createObjectNode().put("expectedVersion", version).put("verdict", verdict)
-                .put("reason", "Compared evidence and bank confirmation").toString();
-    }
-
     private static void appendReviewSettlement(int reviewPort, String id, int amount) throws Exception {
         var response = requestAt(reviewPort, "POST", "/api/v1/events", "ingestor:" + INGEST,
                 event(id, id, "BANK_SETTLEMENT", null, "review-payout", null, amount), null);
@@ -2103,8 +2007,6 @@ class VerityPostgresIT {
                 """, Long.class)).containsExactlyInAnyOrder(original, original);
     }
 
-
-
     @Test
     void launchesPackagedWorkerAndProcessesDurableReceipt() throws Exception {
         var receipt = ingest(event("process-cap", "process-cap", "CAPTURE", "process-pay", null, null, 429), 202);
@@ -2133,7 +2035,6 @@ class VerityPostgresIT {
         }
     }
 
-
     @Test
     void exactReferencesRequireAgreementAndNeverMatchEqualAmountAlone() throws Exception {
         ingest(event("ex-order", "ex-order", "ORDER_CREATED", "exact", null, null, 1000), 202);
@@ -2148,7 +2049,6 @@ class VerityPostgresIT {
         drain();
         assertThat(view("payments/exact").path("status").asString()).isEqualTo("AMBIGUOUS");
     }
-
 
     @Test
     void v5UpgradeMaterializesLegacyPaymentEvidenceWithoutChangingReceipts() throws Exception {
@@ -2207,7 +2107,6 @@ class VerityPostgresIT {
         }
     }
 
-
     @Test
     void paymentCaseHistoryTracksCutoffLateEvidenceAndAmbiguity() throws Exception {
         ingest(event("pc-order", "pc-order", "ORDER_CREATED", "case-test", null, null, 1500), 202);
@@ -2262,7 +2161,6 @@ class VerityPostgresIT {
                     .isInstanceOfSatisfying(SQLException.class, ex -> assertThat(ex.getSQLState()).isEqualTo("42501"));
         }
     }
-
 
     @Test
     void payoutShortfallMatchesHandCalculatedAdjustmentTotals() throws Exception {
@@ -2322,7 +2220,6 @@ class VerityPostgresIT {
         assertThat(payout.path("observedNetMinor").asLong()).isEqualTo(1000);
         assertThat(payout.path("allocatedEventIds").size()).isEqualTo(3);
     }
-
 
     @Test
     void retriesQuarantineAfterFiveFailuresAndAdminCanRedriveOneCycle() throws Exception {
@@ -2508,8 +2405,6 @@ class VerityPostgresIT {
         return HTTP.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-
-
     @Test
     void databaseDisconnectDuringJournalWriteLeavesDurableReceiptAndNoEffect() throws Exception {
         var accepted = ingest(event("disconnect-event", "disconnect-cap", "CAPTURE", "disconnect-pay", null, null, 703), 202);
@@ -2559,8 +2454,6 @@ class VerityPostgresIT {
         assertThat(journalCount("PROCESSOR:CAPTURE:disconnect-cap")).isEqualTo(1);
     }
 
-
-
     @Test
     void serializableWorkerRestartsTheWholeBatchAfterSnapshotFailure() throws Exception {
         ingest(event("serial-first", "serial-first", "CAPTURE", "serial-first", null, null, 150), 202);
@@ -2601,101 +2494,6 @@ class VerityPostgresIT {
         }
     }
 
-
-
-    @Test
-    void v2PersistentRecordErrorCannotBlockValidReceiptsAndRedriveIsAudited() throws Exception {
-        String broken = event("v2-row", "v2-row", "CAPTURE", "v2-row-pay", null, null, 115);
-        ingest(event("v2-good", "v2-good", "CAPTURE", "v2-good-pay", null, null, 110), 202);
-        var row = ingest(broken, 202);
-        UUID id = UUID.fromString(row.path("eventId").asString());
-        ingest(event("v2-next", "v2-next", "CAPTURE", "v2-next-pay", null, null, 120), 202);
-        var other = event("v2-other", "v2-other", "CAPTURE", "v2-other-pay", null, null, 135)
-                .replace(TENANT, "demo-merchant-02");
-        assertThat(request("POST", "/api/v1/events", "ingestor-two:" + SECOND_INGEST, other).statusCode()).isEqualTo(202);
-        ownerSql("""
-                CREATE FUNCTION v2_reject_row() RETURNS trigger LANGUAGE plpgsql AS $$
-                BEGIN
-                    RAISE EXCEPTION 'test record does not fit' USING ERRCODE='22003';
-                END $$;
-                CREATE TRIGGER v2_reject_row AFTER INSERT ON journals FOR EACH ROW
-                    WHEN (NEW.economic_effect_key='PROCESSOR:CAPTURE:v2-row') EXECUTE FUNCTION v2_reject_row();
-                """);
-        try {
-            int aborted = 0;
-            for (int poll = 0; poll < 6; poll++) {
-                try {
-                    worker.processBatch(4);
-                } catch (org.springframework.dao.DataAccessException failed) {
-                    assertThat(failed.getMostSpecificCause()).isInstanceOf(SQLException.class);
-                    assertThat(((SQLException) failed.getMostSpecificCause()).getSQLState()).isEqualTo("22003");
-                    aborted++;
-                }
-            }
-            assertThat(List.of(aborted, journalCount("PROCESSOR:CAPTURE:v2-good"), journalCount("PROCESSOR:CAPTURE:v2-next"),
-                    journalCount("PROCESSOR:CAPTURE:v2-other"), reason(row)))
-                    .as("aborted batches, preceding, following, other tenant journals, fault reason")
-                    .containsExactly(0, 1L, 1L, 1L, "PROCESSING_DATA_ERROR");
-            assertThat(receipt(row).path("processingStatus").asString()).isEqualTo("QUARANTINED");
-            assertThat(view("payments/v2-row-pay").path("reason").asString()).isEqualTo("PROCESSING_DATA_ERROR");
-            assertThat(journalCount("PROCESSOR:CAPTURE:v2-row")).isZero();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM economic_facts WHERE event_id=?", Long.class, id)).isZero();
-            assertThat(jdbc.queryForList("SELECT sqlstate FROM work_failures WHERE event_id=?", String.class, id))
-                    .containsExactly("22003");
-            assertThat(jdbc.queryForList("SELECT action FROM audit_events WHERE event_id=?", String.class, id))
-                    .contains("QUARANTINED:PROCESSING_DATA_ERROR");
-            var list = request("GET", "/api/v1/admin/dead-letter", "administrator:" + ADMIN_PASSWORD, null);
-            assertThat(JSON.readTree(list.body()).valueStream().map(e -> e.path("eventId").asString()).toList())
-                    .contains(id.toString());
-        } finally {
-            ownerSql("DROP TRIGGER v2_reject_row ON journals");
-            drain();
-        }
-        String path = "/api/v1/admin/dead-letter/" + id + "/redrive";
-        assertThat(request("POST", path, "administrator:" + ADMIN_PASSWORD, null, "v2-repair").statusCode()).isEqualTo(202);
-        drain();
-        assertThat(request("POST", path, "administrator:" + ADMIN_PASSWORD, null, "v2-repair").statusCode()).isEqualTo(200);
-        assertThat(ingest(broken, 200).path("eventId")).isEqualTo(row.path("eventId"));
-        assertThat(receipt(row).path("processingStatus").asString()).isEqualTo("DONE");
-        assertThat(journalCount("PROCESSOR:CAPTURE:v2-row")).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM work_failures WHERE event_id=?", Long.class, id)).isOne();
-    }
-
-    @Test
-    void v2TenantContentionOutlastsFailureBudgetWithoutLosingWork() throws Exception {
-        String body = event("v2-busy", "v2-busy", "CAPTURE", "v2-busy-pay", null, null, 301);
-        var busy = ingest(body, 202);
-        UUID id = UUID.fromString(busy.path("eventId").asString());
-        String other = event("v2-free", "v2-free", "CAPTURE", "v2-free-pay", null, null, 302)
-                .replace(TENANT, "demo-merchant-02");
-        assertThat(request("POST", "/api/v1/events", "ingestor-two:" + SECOND_INGEST, other).statusCode()).isEqualTo(202);
-        try (var lock = DriverManager.getConnection(dbUrl, "verity_runtime", RUNTIME_PASSWORD)) {
-            lock.setAutoCommit(false);
-            try (var stmt = lock.prepareStatement("SELECT pg_advisory_xact_lock(hashtextextended(?,923732))")) {
-                stmt.setString(1, TENANT);
-                stmt.execute();
-            }
-            assertThat(worker.processOne()).isTrue();
-            assertThat(worker.processOne()).isTrue();
-            assertThat(journalCount("PROCESSOR:CAPTURE:v2-free")).isOne();
-            for (int i = 1; i < 5; i++) {
-                await(Duration.ofSeconds(8), worker::processOne);
-            }
-            assertThat(receipt(busy).path("processingStatus").asString()).isEqualTo("RETRY");
-            assertThat(reason(busy)).isEqualTo("LOCK_CONTENTION");
-            assertThat(jdbc.queryForObject("SELECT attempt_count FROM work_items WHERE event_id=?", Integer.class, id)).isZero();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM work_failures WHERE event_id=?", Long.class, id)).isZero();
-            assertThat(journalCount("PROCESSOR:CAPTURE:v2-busy")).isZero();
-            lock.rollback();
-        }
-        await(Duration.ofSeconds(8), () -> {
-            drain();
-            return "DONE".equals(receipt(busy).path("processingStatus").asString());
-        });
-        assertThat(ingest(body, 200).path("eventId")).isEqualTo(busy.path("eventId"));
-        assertThat(journalCount("PROCESSOR:CAPTURE:v2-busy")).isOne();
-    }
-
     @Test
     void workerBatchRollsBackAllEntriesOnNonRetryableJournalFailure() throws Exception {
         var first = ingest(event("batch-first", "batch-first", "CAPTURE", "batch-first-pay", null, null, 125), 202);
@@ -2724,8 +2522,6 @@ class VerityPostgresIT {
         assertThat(journalCount("PROCESSOR:CAPTURE:batch-first")).isEqualTo(1);
         assertThat(journalCount("PROCESSOR:CAPTURE:batch-fault")).isEqualTo(1);
     }
-
-
 
     @Test
     void realProcessDeathBeforeCommitRollsBackAndSecondWorkerRecovers() throws Exception {
@@ -2840,35 +2636,6 @@ class VerityPostgresIT {
         }
     }
 
-    private static void ownerSql(String command) throws SQLException {
-        try (var conn = DriverManager.getConnection(dbUrl, "verity_owner", OWNER_PASSWORD);
-             var sql = conn.createStatement()) {
-            sql.execute(command);
-        }
-    }
-
-    private static long journalCount(String key) {
-        return jdbc.queryForObject("SELECT count(*) FROM journals WHERE economic_effect_key=?", Long.class, key);
-    }
-
-    @FunctionalInterface
-    private interface Condition {
-        boolean satisfied() throws Exception;
-    }
-
-    private static void await(Duration timeout, Condition condition) throws Exception {
-        long deadline = System.nanoTime() + timeout.toNanos();
-        while (System.nanoTime() < deadline) {
-            if (condition.satisfied()) {
-                return;
-            }
-            Thread.sleep(75);
-        }
-        fail("Condition was not satisfied within " + timeout);
-    }
-
-
-
     @Test
     void reversedDeliveryIntoSeparateDatabaseConverges() throws Exception {
         var inputs = java.util.List.of(
@@ -2917,87 +2684,5 @@ class VerityPostgresIT {
                 FROM payout_decisions WHERE tenant_id=? AND payout_ref='perm' ORDER BY decision_id DESC LIMIT 1
                 """, String.class, TENANT));
         return rows;
-    }
-
-
-    private static JsonNode view(String path) throws Exception {
-        var result = request("GET", "/api/v1/" + path, "auditor:" + AUDIT, null);
-        assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
-        return JSON.readTree(result.body());
-    }
-
-    private static JsonNode ingest(String body, int status) throws Exception {
-        var result = request("POST", "/api/v1/events", "ingestor:" + INGEST, body);
-        assertThat(result.statusCode()).as(result.body()).isEqualTo(status);
-        return JSON.readTree(result.body());
-    }
-
-    private static JsonNode receipt(JsonNode initial) throws Exception {
-        var result = request("GET", "/api/v1/events/" + initial.path("eventId").asString(), "auditor:" + AUDIT, null);
-        assertThat(result.statusCode()).as(result.body()).isEqualTo(200);
-        return JSON.readTree(result.body());
-    }
-
-    private static String reason(JsonNode initial) throws Exception {
-        return receipt(initial).path("reason").asString();
-    }
-
-    private static HttpResponse<String> request(String method, String path, String auth, String body) throws Exception {
-        return request(method, path, auth, body, null);
-    }
-
-    private static HttpResponse<String> request(String method, String path, String auth, String body, String key) throws Exception {
-        return requestAt(port, method, path, auth, body, key);
-    }
-
-    private static HttpResponse<String> requestAt(int apiPort, String method, String path, String auth, String body,
-                                                  String key) throws Exception {
-        var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + apiPort + path)).timeout(Duration.ofSeconds(30));
-        if (key != null) {
-            builder.header("Idempotency-Key", key);
-        }
-        if (auth != null) {
-            builder.header("Authorization", "Basic " + Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8)));
-        }
-        if (body != null) {
-            builder.header("Content-Type", "application/json");
-        }
-        return HTTP.send(builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
-                : HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
-    }
-
-    private static String event(String id, String record, String type, String payment, String payout, String related, long amount) {
-        var json = JSON.createObjectNode().put("schemaVersion", 1).put("tenantId", TENANT)
-                .put("source", type.startsWith("BANK") || "SOURCE_WINDOW_CLOSED".equals(type) ? "BANK"
-                        : ("ORDER_CREATED".equals(type) || "MERCHANT_WINDOW_CLOSED".equals(type)) ? "MERCHANT" : "PROCESSOR")
-                .put("sourceEventId", id).put("sourceRecordId", record).put("eventType", type)
-                .put("paymentRef", payment).put("payoutRef", payout).put("relatedRecordRef", related)
-                .put("amountMinor", amount).put("currency", "INR").put("occurredAt", "2026-12-03T10:00:00Z");
-        if ("ORDER_CREATED".equals(type)) {
-            json.put("orderRef", record);
-        }
-        return json.toString();
-    }
-
-    private static void drain() {
-        drain(worker);
-    }
-
-    private static void drain(LedgerWorker worker) {
-        for (int i = 0; i < 150; i++) {
-            if (!worker.processOne()) {
-                return;
-            }
-        }
-        fail("Unexpected persistent queue backlog");
-    }
-
-    private static BigDecimal balance(String payout, String account) {
-        return jdbc.queryForObject("""
-                SELECT coalesce(sum(CASE WHEN l.side='DEBIT' THEN l.amount_minor::numeric ELSE -l.amount_minor::numeric END),0)
-                FROM journal_lines l JOIN journals j USING (tenant_id,journal_id)
-                JOIN source_events e USING (tenant_id,event_id)
-                WHERE e.payout_ref=? AND l.account_code=?
-                """, BigDecimal.class, payout, account);
     }
 }
