@@ -8,7 +8,35 @@ const {createHash} = require("node:crypto");
 const {execFileSync} = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 
-async function verify(browser) {
+const assets = new Map([["index.html","text/html"],["desk.css","text/css"],
+  ["desk.js","text/javascript"],["observations.js","text/javascript"]]);
+const hosted = process.argv[2] === "--http";
+if (process.argv[2] && !hosted && process.argv[2] !== "--file" || process.argv.length > 4)
+  throw new Error("Usage: node verify/review-demo.cjs [--file|--http [extracted-demo-directory]]");
+const demo = path.resolve(process.argv[3] || path.join(root,"demo"));
+const revision = execFileSync("git", ["rev-parse", "HEAD"], {cwd:root, encoding:"utf8"}).trim();
+assert.deepEqual(fs.readdirSync(demo).sort(), [...assets.keys()].sort(), "Demo must contain exactly the reviewed files");
+for (const name of assets.keys()) {
+  const payload = execFileSync("git", ["show", revision+":demo/"+name], {cwd:root});
+  assert.ok(payload.equals(fs.readFileSync(path.join(demo,name))), "Unverified demo resource "+name);
+}
+
+// Serve only the four checked resources. A subdirectory catches root-relative links.
+// The loopback listener exists only during this verification.
+async function loopback() {
+  const routes = new Map([...assets].map(([name, type])=>["/review/"+name,
+    {type, bytes:fs.readFileSync(path.join(demo,name))}]));
+  const server = require("node:http").createServer((req,res)=>{
+    const resource = routes.get(req.url);
+    if (req.method !== "GET" || !resource) return res.writeHead(404).end();
+    res.writeHead(200, {"Content-Type":resource.type+"; charset=utf-8","X-Content-Type-Options":"nosniff"});
+    res.end(resource.bytes);
+  });
+  await new Promise((resolve,reject)=>server.once("error",reject).listen(0,"127.0.0.1",resolve));
+  return server;
+}
+
+async function verify(browser, entry) {
   const directory = fs.mkdtempSync(path.join(root, ".local/replay-"));
   console.log("Private results", path.basename(directory));
   const context = await browser.newContext({acceptDownloads:true, reducedMotion:"reduce"});
@@ -17,13 +45,16 @@ async function verify(browser) {
   const failures = [];
   const pages = [];
   const observations = [];
-  const revision = execFileSync("git", ["rev-parse", "HEAD"], {cwd:root, encoding:"utf8"}).trim();
-  const report = {revision, chromium:browser.version(), axe:require("axe-core").version, pages, observations, failures};
+  const resources = new Map([...assets.keys()].map(name=>[new URL(name,entry).href,name]));
+  const fetched = new Set();
+  const report = {revision, mode:hosted ? "loopback" : "file", chromium:browser.version(), axe:require("axe-core").version, pages, observations, failures};
   const result = path.join(directory, "result.json");
   page.on("pageerror", error => failures.push(error.message));
   page.on("console", msg => { if (msg.type() === "error") failures.push(msg.text()); });
   page.on("request", request => {
-    if (!request.url().startsWith("file:")) failures.push("unexpected request " + request.url().split(":")[0]);
+    if (!resources.has(request.url()) || request.method() !== "GET")
+      failures.push("unexpected request " + request.url().split(":")[0]);
+    else fetched.add(resources.get(request.url()));
   });
   const at = selector => page.locator(selector);
   const click = selector => at(selector).click();
@@ -53,15 +84,19 @@ async function verify(browser) {
     save();
   }
   try {
-    await context.setOffline(true);
-    await page.goto(pathToFileURL(path.join(root, "demo/index.html")).href);
+    if (!hosted) await context.setOffline(true);
+    else await context.route("**/*", route=>resources.has(route.request().url())
+      && route.request().method() === "GET" ? route.continue() : route.abort());
+    await page.goto(entry);
+    assert.deepEqual([...fetched].sort(), [...assets.keys()].sort(), "Missing demo resources");
     await at("#workspace").waitFor({state:"visible"});
     for (const width of [1440, 1024, 768, 390, 320, 1920]) {
       await page.setViewportSize({width,height:width <= 768 ? 855 : 990});
       await scan("opening", width);
     }
     assert.deepEqual(failures, []);
-    observations.push("File URL works offline. No page-level overflow at all six opening widths.");
+    observations.push((hosted ? "Loopback subdirectory." : "File URL works offline.") +
+      " Only four reviewed files requested. No page-level overflow at all six opening widths.");
     for (const width of [1280,360]) {
       await page.setViewportSize({width,height:850});
       await page.reload();
@@ -169,9 +204,14 @@ async function verify(browser) {
 (async () => {
   fs.mkdirSync(path.join(root, ".local"), {recursive:true});
   const browser = await chromium.launch({headless:true});
+  let server;
   try {
-    await verify(browser);
+    if (hosted) server = await loopback();
+    const entry = hosted ? "http://127.0.0.1:"+server.address().port+"/review/index.html"
+      : pathToFileURL(path.join(demo,"index.html")).href;
+    await verify(browser, entry);
   } finally {
+    if (server) server.close();
     await browser.close();
   }
 })().catch(error => { console.error(error.message.slice(0,1000)); process.exitCode = 1; });
