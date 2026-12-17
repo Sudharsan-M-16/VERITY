@@ -2,7 +2,7 @@
 
 ## Current phase and next exact action
 
-Browser packaging and final regression. Use the clean `codex/verity-v2.1` checkout, check resources and run `git archive --format=zip --output=.local/v21/portable/verity-demo.zip HEAD demo` with a fresh destination. Test its four extracted files with `node verify/review-demo.cjs --file DIRECTORY` and `--http DIRECTORY`. Run the protected PostgreSQL and portable gates in a fresh clone. No publication, external service, license change or pilot.
+Clean-clone checks, commercial site rehearsal, portable ZIP and benchmark are reconciled. Complete the operator and reviewer links, frozen acceptance register and final outgoing history audit against `23632de5a0eb79875f57782792b169d40a5f7701`. No license selection, publication, external service or pilot.
 
 ## Completed focused checks
 
@@ -13,11 +13,16 @@ Browser packaging and final regression. Use the clean `codex/verity-v2.1` checko
 - B1 signed application `d08752a3392787b9a8990030877f551ee0927957`. See [build and isolation review](REVIEW.md). S1 `0eceb53` and `055c7f2` retain the 219-component inventory, database package results and persistent identity review. Supplier holds remain.
 - A1 `09b4b39` compiled checks and four local counterexamples. C1 `3b20569` and D1 `e401af7`, `06738ad` add CI, guidance and a portable entry point.
 
+- F1/W1/A1/C1/U1/L1/D1 [clean-clone and browser record](qualification.json) for `f3a07d6c357208981f6761da00fff013a4261f6a`. The [measured comparison](PERFORMANCE.md) reconciles all policy modes. Per-tenant progress, aggregate rate and durable completion are distinct.
+
 ## Pending acceptance IDs
 
-F1, W1, A1, C1 and D1 integrated regression. U1 and L1 static browser verification. P1 interpretation. S1 supplier dispositions. Reconcile [the frozen register](ACCEPTANCE.md), independent handoff and outgoing audit. H1 remains external.
+D1 documentation entry points and range audit, S1 supplier dispositions and final update of [the frozen register](ACCEPTANCE.md). H1 remains external.
 
 ## Last verification commands and results
+
+- The command in `qualification.json` under `regression.command` ran from `.local/v21/clean-f3a07d6`. Retained `BUILD SUCCESS`, 12 unit, 63 PostgreSQL, 0 failures, errors or skips, 503 outage, recovered accepted run, matching golden result, 73-event durable batch and final database stop. The parent terminal exit was unavailable after an interruption. See `.local/v21/integrated-f3a07d6.log` and the clone's reports. All final output files and assertions checked.
+- `python -B scripts/check-portable.py` passed 142 Python and 14 Node tests. The compiled dependency guard, fresh historical and lifecycle comparisons, governance and demo checks passed. Commands and exit codes retained in `.local/v21/views-f3a07d6.log`. Total 231 distinct tests, no skips. The four-file archive in `.local/v21/portable` passed `node verify/review-demo.cjs` in both file and loopback modes. Each has 18 views, 14 verified screenshot hashes and six CSV checks. No new service is needed.
 
 `python -B -m unittest verify.test_admission_profile verify.test_tenant_pacing` passed 14 focused tests. `python -B -u -m bench.admission_trials` with `--input .local/v21/input81` and the recorded application and database identities used `--trials 2 --first-subnet 232 --name v21-paced`. The seventh call timed out while connecting for a post-drain negative control. Exit 1 and private log `.local/v21-paced/07-shared.log` retained. Only the missing pair resumed (`--trials 1 --first-subnet 149 --name v21-resume2 --modes shared disabled`, exit 0). Rotated third round `--trials 1 --first-subnet 151 --name v21-paced3 --modes tenant disabled combined shared`, exit 0. `python3 -B -m bench.admission_evidence RUN .local/v21/input81` exited 0 for all 12 retained results at `.local/v21/measurements/paced-01.json` through `paced-12.json`. Database plan checks used only a private copy.
 
