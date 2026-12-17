@@ -1,0 +1,375 @@
+{
+  "advisories": {
+    "GHSA-4jq2-8v3c-97w8": {
+      "rows": [
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.0.0, < 3.3.7",
+          "3.3.7"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.4.0, < 3.4.5",
+          "3.4.5"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.5.0, < 3.5.11",
+          "3.5.11"
+        ]
+      ],
+      "sha256": "d1d20b109c560b5c6b1f3e4f0b63ba7d14cdd4d84e90b5e1525b974388974ccc",
+      "url": "https://github.com/advisories/GHSA-4jq2-8v3c-97w8"
+    },
+    "GHSA-8hxp-qmph-w5gq": {
+      "rows": [
+        [
+          "org.keycloak:keycloak-model-storage-services",
+          "< 26.2.9",
+          null
+        ],
+        [
+          "org.keycloak:keycloak-model-storage-services",
+          ">= 26.3.0, < 26.3.4",
+          "26.3.4"
+        ]
+      ],
+      "sha256": "2b82cf474782832069212939e94b853c637f0c307691c8795e0b8598c14b9e4a",
+      "url": "https://github.com/advisories/GHSA-8hxp-qmph-w5gq"
+    },
+    "GHSA-ccrj-gw8r-854m": {
+      "rows": [
+        [
+          "io.opentelemetry:opentelemetry-api",
+          "<= 1.66.0",
+          "1.67.0"
+        ]
+      ],
+      "sha256": "331b9dd623220f05a9243632a27636a1073e32d37d9015fdaa5ab2f0cb79f4ca",
+      "url": "https://github.com/advisories/GHSA-ccrj-gw8r-854m"
+    },
+    "GHSA-fhx5-2xqw-2cgm": {
+      "rows": [
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.0.0, < 3.3.7",
+          "3.3.7"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.4.0, < 3.4.5",
+          "3.4.5"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.5.0, < 3.5.11",
+          "3.5.11"
+        ]
+      ],
+      "sha256": "7949eddef37bdaba2b30fa1f8b2b926a2190f5be00256806bd9759abb58981b8",
+      "url": "https://github.com/advisories/GHSA-fhx5-2xqw-2cgm"
+    },
+    "GHSA-grfq-r75j-rw9x": {
+      "rows": [
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.0.0, < 3.3.7",
+          "3.3.7"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.4.0, < 3.4.5",
+          "3.4.5"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.5.0, < 3.5.11",
+          "3.5.11"
+        ]
+      ],
+      "sha256": "5c9563ed530c20d0c89ebbe8482537614657e2641f836a4649d1ac4abb14378e",
+      "url": "https://github.com/advisories/GHSA-grfq-r75j-rw9x"
+    },
+    "GHSA-h599-m3w5-9m7x": {
+      "rows": [
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.0.0, < 3.3.7",
+          "3.3.7"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.4.0, < 3.4.5",
+          "3.4.5"
+        ],
+        [
+          "org.mariadb.jdbc:mariadb-java-client",
+          ">= 3.5.0, < 3.5.11",
+          "3.5.11"
+        ]
+      ],
+      "sha256": "584acd3adabf7ab6cc84a49b70a37f5dd3fa532a839277f68993dfb9f958b907",
+      "url": "https://github.com/advisories/GHSA-h599-m3w5-9m7x"
+    },
+    "GHSA-jgwc-jh89-rpgq": {
+      "rows": [
+        [
+          "org.keycloak:keycloak-quarkus-server",
+          "< 24.0.9",
+          null
+        ],
+        [
+          "org.keycloak:keycloak-quarkus-server",
+          ">= 25.0.0, < 26.0.6",
+          "26.0.6"
+        ]
+      ],
+      "sha256": "716c92958e37d3aca7bded7fddf501893961b485826ef05a4e42774b6e89c78a",
+      "url": "https://github.com/advisories/GHSA-jgwc-jh89-rpgq"
+    },
+    "GHSA-xxph-c9ww-hj94": {
+      "rows": [
+        [
+          "com.google.guava:guava",
+          ">= 4.0, <= 33.7.1-jre",
+          "33.7.2-android"
+        ]
+      ],
+      "sha256": "b83dbde6c19d016e8cf1cd8c93706b55c997a102cd756000b4b9fdd77ba5089f",
+      "url": "https://github.com/advisories/GHSA-xxph-c9ww-hj94"
+    }
+  },
+  "archive_sha256": "288125e5bcb833cd4fee47deeee4a01ede0d5100d2a024cd50f0955df077b726",
+  "checked": "2026-12-16T19:12:00.041011+00:00",
+  "image": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
+  "jar_index_sha256": "52002592a6f674ee6b372d10c6c46af098ba9bdad65a735d813bad58491d8861",
+  "jars": 479,
+  "licenses": {
+    "counts": {
+      "Apache-2.0": 389,
+      "BSD-2-Clause": 4,
+      "BSD-3-Clause": 21,
+      "BouncyCastle": 3,
+      "Distribution-generated": 3,
+      "EPL-1.0": 1,
+      "EPL-2.0": 10,
+      "GPL-2.0-only": 2,
+      "GPL-2.0-with-classpath-exception": 1,
+      "Keycloak-project": 37,
+      "LGPL-2.1-or-later": 1,
+      "MIT": 4,
+      "MIT-0": 1,
+      "UPL-1.0": 2
+    },
+    "other_than_apache_2_0": {
+      "BSD-2-Clause": [
+        "lib/lib/boot/org.crac.crac-1.5.0.jar",
+        "lib/lib/main/org.hdrhistogram.HdrHistogram-2.2.2.jar",
+        "lib/lib/main/org.latencyutils.LatencyUtils-2.0.3.jar",
+        "lib/lib/main/org.postgresql.postgresql-42.7.14.jar"
+      ],
+      "BSD-3-Clause": [
+        "lib/lib/main/com.google.protobuf.protobuf-java-4.35.0.jar",
+        "lib/lib/main/com.sun.istack.istack-commons-runtime-3.0.10.jar",
+        "lib/lib/main/com.sun.xml.messaging.saaj.saaj-impl-2.0.1.jar",
+        "lib/lib/main/jakarta.activation.jakarta.activation-api-2.1.4.jar",
+        "lib/lib/main/jakarta.mail.jakarta.mail-api-2.1.1.jar",
+        "lib/lib/main/jakarta.persistence.jakarta.persistence-api-3.2.0.jar",
+        "lib/lib/main/jakarta.xml.bind.jakarta.xml.bind-api-4.0.5.jar",
+        "lib/lib/main/jakarta.xml.soap.jakarta.xml.soap-api-3.0.0.jar",
+        "lib/lib/main/org.antlr.antlr4-runtime-4.13.2.jar",
+        "lib/lib/main/org.eclipse.angus.angus-activation-2.0.3.jar",
+        "lib/lib/main/org.eclipse.angus.angus-mail-2.0.5.jar",
+        "lib/lib/main/org.glassfish.jaxb.jaxb-core-4.0.9.jar",
+        "lib/lib/main/org.glassfish.jaxb.jaxb-runtime-4.0.9.jar",
+        "lib/lib/main/org.glassfish.jaxb.txw2-4.0.9.jar",
+        "lib/lib/main/org.jvnet.staxex.stax-ex-2.0.1.jar",
+        "lib/lib/main/org.locationtech.jts.jts-core-1.19.0.jar",
+        "lib/lib/main/org.ow2.asm.asm-9.11.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-analysis-9.11.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-commons-9.11.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-tree-9.11.1.jar",
+        "lib/lib/main/org.ow2.asm.asm-util-9.11.1.jar"
+      ],
+      "BouncyCastle": [
+        "lib/lib/main/org.bouncycastle.bcpkix-jdk18on-1.86.jar",
+        "lib/lib/main/org.bouncycastle.bcprov-jdk18on-1.86.jar",
+        "lib/lib/main/org.bouncycastle.bcutil-jdk18on-1.86.jar"
+      ],
+      "Distribution-generated": [
+        "lib/quarkus-run.jar",
+        "lib/quarkus/generated-bytecode.jar",
+        "lib/quarkus/transformed-bytecode.jar"
+      ],
+      "EPL-1.0": [
+        "lib/lib/main/com.h2database.h2-2.5.252.jar"
+      ],
+      "EPL-2.0": [
+        "lib/lib/boot/jakarta.json.jakarta.json-api-2.1.3.jar",
+        "lib/lib/boot/org.eclipse.parsson.parsson-1.1.9.jar",
+        "lib/lib/deployment/jakarta.servlet.jakarta.servlet-api-6.0.0.jar",
+        "lib/lib/main/jakarta.annotation.jakarta.annotation-api-3.0.0.jar",
+        "lib/lib/main/jakarta.el.jakarta.el-api-6.0.1.jar",
+        "lib/lib/main/jakarta.interceptor.jakarta.interceptor-api-2.2.0.jar",
+        "lib/lib/main/jakarta.resource.jakarta.resource-api-2.1.0.jar",
+        "lib/lib/main/jakarta.transaction.jakarta.transaction-api-2.0.1.jar",
+        "lib/lib/main/jakarta.ws.rs.jakarta.ws.rs-api-3.1.0.jar",
+        "lib/lib/main/org.glassfish.expressly.expressly-6.0.0.jar"
+      ],
+      "GPL-2.0-only": [
+        "lib/lib/main/com.mysql.mysql-connector-j-26.7.0.jar",
+        "lib/lib/main/org.openjdk.nashorn.nashorn-core-15.4.jar"
+      ],
+      "GPL-2.0-with-classpath-exception": [
+        "lib/lib/deployment/io.smallrye.classfile.jdk-classfile-backport-26.jar"
+      ],
+      "Keycloak-project": [
+        "lib/app/keycloak.jar",
+        "lib/lib/deployment/org.keycloak.keycloak-quarkus-server-deployment-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-account-ui-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-admin-ui-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-admin-v2-api-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-admin-v2-services-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-authz-policy-common-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-authzen-services-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-common-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-config-api-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-core-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-crypto-default-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-crypto-fips1402-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-ipatuura-federation-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-kerberos-federation-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-ldap-federation-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-infinispan-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-jpa-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-storage-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-storage-private-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-model-storage-services-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-quarkus-server-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-rest-admin-ui-ext-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-saml-core-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-saml-core-public-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-scim-core-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-scim-model-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-scim-services-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-server-spi-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-server-spi-private-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-services-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-ssf-core-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-ssf-services-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-ssf-transmitter-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-sssd-federation-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-themes-26.8.3.jar",
+        "lib/lib/main/org.keycloak.keycloak-themes-vendor-26.8.3.jar"
+      ],
+      "LGPL-2.1-or-later": [
+        "lib/lib/main/org.mariadb.jdbc.mariadb-java-client-3.5.11.jar"
+      ],
+      "MIT": [
+        "lib/lib/main/com.github.hypfvieh.dbus-java-core-5.2.0.jar",
+        "lib/lib/main/com.github.hypfvieh.dbus-java-transport-native-unixsocket-5.2.0.jar",
+        "lib/lib/main/com.microsoft.sqlserver.mssql-jdbc-13.6.2.jre11.jar",
+        "lib/lib/main/org.slf4j.slf4j-api-2.0.18.jar"
+      ],
+      "MIT-0": [
+        "lib/lib/main/org.reactivestreams.reactive-streams-1.0.4.jar"
+      ],
+      "UPL-1.0": [
+        "lib/lib/deployment/org.graalvm.sdk.nativeimage-25.0.4.1.jar",
+        "lib/lib/deployment/org.graalvm.sdk.word-25.0.4.1.jar"
+      ]
+    },
+    "project_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "linux_amd64": "sha256:95de2c5998d1992acdaea863aa4c71054cce7ee2e07db80936c8785564308c4e",
+  "notice_sha256": "0ecf1fc284c80c067ee9f4a6a821f90cc09231022b8ec409c69e74f7d5281c31",
+  "observed_jars": {
+    "lib/lib/main/com.google.guava.guava-33.7.2-jre.jar": "b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c",
+    "lib/lib/main/io.opentelemetry.opentelemetry-api-1.62.0.jar": "d58143928c049233653e6bf1282ff8a767ebdd5e6a82b3f336158c30e40b431d",
+    "lib/lib/main/org.keycloak.keycloak-model-storage-services-26.8.3.jar": "19a759b74698915880a0648244fbe5edb975a7d7416dae6824b1a063005ec2fe",
+    "lib/lib/main/org.keycloak.keycloak-quarkus-server-26.8.3.jar": "bdfe07954931ba28bb2c62bea35b687f73e2dc0f93db2a3fefd3ee08052dad3d",
+    "lib/lib/main/org.mariadb.jdbc.mariadb-java-client-3.5.11.jar": "42604178b9e57ec08ee0035079961516f086e455d0141f0b22c6eff29fb2fff4"
+  },
+  "osv": {
+    "coordinates": 487,
+    "endpoint": "https://api.osv.dev/v1/querybatch",
+    "hits": {
+      "io.opentelemetry:opentelemetry-api:1.62.0": [
+        "GHSA-ccrj-gw8r-854m"
+      ],
+      "org.keycloak:keycloak-model-storage-services:26.8.3": [
+        "GHSA-8hxp-qmph-w5gq"
+      ],
+      "org.keycloak:keycloak-quarkus-server:26.8.3": [
+        "GHSA-jgwc-jh89-rpgq"
+      ]
+    },
+    "request_sha256": "52824de5579360bf6228cd718cf87e28d56959fbe77798f337a29ead39007fe9",
+    "response_sha256": "16084c91b69bc3631ae4f6d1fb86ced81e4fe571b17bf5fb91a45a0359ff8faf"
+  },
+  "publisher": "https://api.github.com/repos/keycloak/keycloak/releases/tags/26.8.3",
+  "release": "26.8.3",
+  "scope": "Regular JARs in /opt/keycloak/lib. Three distribution-generated JARs have no Maven coordinate. Identifier matches and their absence do not establish runtime impact.",
+  "updated_coordinates": {
+    "com.h2database:h2:2.5.252": {
+      "basis": "VERSION_HINT_ONLY",
+      "central": "90b11dc413da82070ef15fc943282c1408e6ffd34fa68998335fea8603b5ff20",
+      "jar": "c2c3aac5a653d9ccdc5484791c6729a226bc4538ccb610d2d72d60722f2c58f2"
+    },
+    "com.mysql:mysql-connector-j:26.7.0": {
+      "basis": "MATCH",
+      "central": "69084713593a4aa8d07c383619b9639276f08bccf8faf1c562178147d389b1e1",
+      "jar": "69084713593a4aa8d07c383619b9639276f08bccf8faf1c562178147d389b1e1"
+    },
+    "org.hibernate.orm:hibernate-community-dialects:7.4.17.Final": {
+      "basis": "MATCH",
+      "central": "7bc8f04a9b68fe45158ec9d5989ba41ccaa19ce4af3d8a3ccac55a1a9270b59f",
+      "jar": "7bc8f04a9b68fe45158ec9d5989ba41ccaa19ce4af3d8a3ccac55a1a9270b59f"
+    },
+    "org.hibernate.orm:hibernate-core:7.4.17.Final": {
+      "basis": "MATCH",
+      "central": "201c3874ac0598f6c7a61341eca1c96bbde81fcf6b7b30b96f0844fa1892e08b",
+      "jar": "201c3874ac0598f6c7a61341eca1c96bbde81fcf6b7b30b96f0844fa1892e08b"
+    },
+    "org.hibernate.orm:hibernate-graalvm:7.4.17.Final": {
+      "basis": "MATCH",
+      "central": "8ecd79eddd84e030c9c7b955c7ee64e35c990f36d2d0a7e422d3d8dfb190364f",
+      "jar": "8ecd79eddd84e030c9c7b955c7ee64e35c990f36d2d0a7e422d3d8dfb190364f"
+    },
+    "org.hibernate.orm:hibernate-jcache:7.4.17.Final": {
+      "basis": "MATCH",
+      "central": "cea678bbf259f31d1219a1a9749d042a2bd4ae0ac818824b2b414bce3a5bd135",
+      "jar": "cea678bbf259f31d1219a1a9749d042a2bd4ae0ac818824b2b414bce3a5bd135"
+    },
+    "org.ow2.asm:asm-analysis:9.11.1": {
+      "basis": "MATCH",
+      "central": "3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2",
+      "jar": "3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2"
+    },
+    "org.ow2.asm:asm-commons:9.11.1": {
+      "basis": "MATCH",
+      "central": "6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661",
+      "jar": "6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661"
+    },
+    "org.ow2.asm:asm-tree:9.11.1": {
+      "basis": "MATCH",
+      "central": "2b15c3c1b288a9fad3bb2cd6d988ba9521554914ed1f2a2029141fa3f483154a",
+      "jar": "2b15c3c1b288a9fad3bb2cd6d988ba9521554914ed1f2a2029141fa3f483154a"
+    },
+    "org.ow2.asm:asm-util:9.11.1": {
+      "basis": "MATCH",
+      "central": "23fdffacdfc38f447cbd8b80e058f462451fa5d4709e437067d530fa6513579d",
+      "jar": "23fdffacdfc38f447cbd8b80e058f462451fa5d4709e437067d530fa6513579d"
+    },
+    "org.ow2.asm:asm:9.11.1": {
+      "basis": "MATCH",
+      "central": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c",
+      "jar": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c"
+    },
+    "org.postgresql:postgresql:42.7.14": {
+      "basis": "MATCH",
+      "central": "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c",
+      "jar": "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c"
+    }
+  }
+}

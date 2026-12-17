@@ -58,7 +58,7 @@ def query(keys):
     return json.dumps({"queries": rows}, separators=(",", ":")).encode()
 
 
-def notice_licenses(notice, libs):
+def notice_licenses(notice, libs, *, release=VERSION):
     identifiers = {}
     for license_id, html in re.findall(
             r'<td>([^<]+)</td>\s*<td>\s*<div class="dependencies">(.*?)</div>', notice, re.S):
@@ -75,7 +75,7 @@ def notice_licenses(notice, libs):
         name = re.sub(r"-linux-(?:aarch_64|x86_64)\.jar$", ".jar", Path(path).name)
         if name in identifiers:
             result[path] = identifiers[name]
-        elif any(m["groupId"] == "org.keycloak" and m["version"] == VERSION for m in meta["maven"]):
+        elif any(m["groupId"] == "org.keycloak" and m["version"] == release for m in meta["maven"]):
             result[path] = "Keycloak-project"
         elif path.startswith("lib/quarkus"):
             result[path] = "Distribution-generated"
@@ -161,6 +161,23 @@ class KeycloakDistribution(unittest.TestCase):
         self.assertEqual(Counter(labels.values()), review["licenses"]["counts"])
         self.assertEqual(labels["lib/lib/main/com.h2database.h2-2.4.240.jar"], "EPL-1.0")
         self.assertEqual(labels["lib/lib/main/com.google.protobuf.protobuf-java-4.35.0.jar"], "BSD-3-Clause")
+
+    def test_persistent_update_matches_reviewed_release_and_prior_records(self):
+        from verify import identity_update as current
+        report = json.loads((ROOT / "docs/v21/identity.json").read_bytes())
+        self.assertEqual(report["image"], current.KC21)
+        self.assertEqual(report["release"], current.VERSION)
+        self.assertEqual(report["archive_sha256"], current.ARCHIVE)
+        self.assertEqual(report["notice_sha256"], current.NOTICE)
+        self.assertEqual(sum(report["licenses"]["counts"].values()), report["jars"])
+        prior = record("fa79a57-identity-review")
+        ids = {identifier for ids in prior["osv"]["hits"].values() for identifier in ids}
+        self.assertEqual(set(report["advisories"]), ids)
+        self.assertEqual({key for key, row in report["updated_coordinates"].items()
+                          if row["central"] != row["jar"]}, {"com.h2database:h2:2.5.252"})
+        for key, hits in report["osv"]["hits"].items():
+            for advisory in hits:
+                self.assertIn(key.rsplit(":", 1)[0], {r[0] for r in report["advisories"][advisory]["rows"]})
 
     def test_every_match_has_a_disposition(self):
         review = record("fa79a57-identity-review")

@@ -95,18 +95,28 @@ def read_http_state(url, folder, manifest, spool, clients, deadline):
         after = "&after=" + page[-1]["journalId"]
 
 
+def queue_retry_after(error):
+    """Only a declared queue refusal is known not to have admitted this event."""
+    if error.code != 429:
+        return None
+    problem = json.load(error)
+    if problem.get("code") != "QUEUE_PRESSURE" or error.headers.get("Retry-After") != "2":
+        raise RuntimeError("Unrecognized pressure response")
+    return 2
+
+
 def run(url, folder, output, clients, http_batch=1, database_container=None, distro="FedoraLinux-42",
         admission_marker=None, completion_timeout=None, resume=False, tenant="demo-merchant-01", probe=False,
-        pacer=None, replay_percent=0, database_outage=False):
+        pacer=None, replay_percent=0, database_outage=False, queue_pressure=False):
     if probe and not database_container:
         raise ValueError("The progress probe requires database verification")
     with open_spool(output) as spool:
         run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer, replay_percent, database_outage)
+                     admission_marker, completion_timeout, resume, tenant, spool, probe, pacer, replay_percent, database_outage, queue_pressure)
 
 
 def run_workload(url, folder, output, clients, http_batch, database_container, distro,
-                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None, replay_percent=0, database_outage=False):
+                 admission_marker, completion_timeout, resume, tenant, spool, probe=False, pacer=None, replay_percent=0, database_outage=False, queue_pressure=False):
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     if tenant not in {"demo-merchant-01", "demo-merchant-02"}:
         raise ValueError("Input tenant must agree with the selected ingestion principal")
@@ -131,6 +141,12 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     new_receipts = 0
     replayed_receipts = 0
 
+    if queue_pressure and (http_batch != 1 or resume or replay_percent or database_outage):
+        raise ValueError("Queue comparison requires fresh single-event requests without other faults")
+    pressure_samples = []
+    # Trace the actual client window and attempts separately from the configured
+    # budget. Only the bounded, single-event comparison records this trace.
+    attempts = []
     failure_ms = []
     failures = []
     recovered = []
@@ -148,7 +164,12 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
             started = time.perf_counter_ns()
             try:
                 if http_batch == 1:
-                    status, receipt = request(url, "events", ingestor, payloads[0], timeout=12 if database_outage else 5)
+                    if queue_pressure:
+                        from bench.signed_request import submit as signed
+                        status, receipt = signed(url,batch[0],payloads[0],timeout=15)
+                        attempts.append((offered, started, time.perf_counter_ns(), status))
+                    else:
+                        status, receipt = request(url, "events", ingestor, payloads[0], timeout=12 if database_outage else 5)
                     result = [receipt]
                     valid = (status == 202 and receipt["disposition"] == "ACCEPTED"
                              or resume and status == 200 and receipt["disposition"] == "DUPLICATE")
@@ -160,6 +181,13 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
             except HTTPError as error:
                 with error:
                     retry = resume and error.code == 503 and retries < 4
+                    pressure = queue_pressure and error.code == 429
+                    if pressure:
+                        queue_retry_after(error)
+                        returned = time.perf_counter_ns()
+                        attempts.append((offered, started, returned, 429))
+                        pressure_samples.append((time.time_ns(), returned - started))
+                        retry = retries < 30
                     if database_outage and error.code == 503 and retries < 6:
                         retry = json.load(error).get("code") == "STORAGE_UNAVAILABLE"
                         if retry:
@@ -168,7 +196,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                 if not retry:
                     raise
                 retries += 1
-                time.sleep(retries)
+                time.sleep(2 if pressure else retries)
         latency = time.perf_counter_ns() - offered
         allowed = {"ACCEPTED", "DUPLICATE"} if resume else {"ACCEPTED"}
         if not valid or any(item["disposition"] not in allowed for item in result):
@@ -198,6 +226,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
         return entries, latency, sum(item["disposition"] == "ACCEPTED" for item in result), retries, durations, job[1]
 
     retries_total = 0
+    recorder_ns = 0
     replay_ns = []
     extra_count = 0
     with closing(rows), ThreadPoolExecutor(max_workers=clients) as pool:
@@ -206,7 +235,9 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
         for entries, latency, accepted_rows, retries, durations, extra in bounded_map(pool, submit, jobs, clients):
             replay_ns.extend(durations)
             extra_count += extra
+            recording_started = time.perf_counter_ns()
             spool.acknowledge(entries, latency)
+            recorder_ns += time.perf_counter_ns() - recording_started
             new_receipts += accepted_rows
             replayed_receipts += len(entries) - accepted_rows
             retries_total += retries
@@ -236,7 +267,7 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
     spool.write_latencies(output / "receipt-latency-ns.txt")
     report = {"manifest": manifest, "python": platform.python_version(), "os": platform.platform(),
               "accepted": spool.receipts, **actual, "receipt_samples": spool.samples,
-              "progress_probe": probe,
+              "progress_probe": probe, "observer_receipt_recording_seconds": round(recorder_ns / 1e9, 6),
               "receipt_latency": spool.latency_percentiles(), "receipt_latency_file": "receipt-latency-ns.txt",
               "observed_spool_bytes": spool.path.stat().st_size, "expected_spool_bytes": expected["spool_bytes"],
               "expected_oracle_seconds": expected["seconds"],
@@ -249,7 +280,9 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
               "method": "Closed-loop HTTP admission; latency samples are per request; state verified after intake and drain"}
     if pacer:
         report.update(method="Rate-limited closed-loop HTTP admission; request latency excludes pacing waits",
-                      target_events_per_second=pacer.share)
+                      target_events_per_second=pacer.share,
+                      pacing_clock=pacer.clock.__name__,
+                      pacing_resolution_s=time.get_clock_info(pacer.clock.__name__).resolution)
         if extra_count != event_count * replay_percent // 100:
             raise RuntimeError("Replay count mismatch")
         replay_ns.sort()
@@ -260,6 +293,17 @@ def run_workload(url, folder, output, clients, http_batch, database_container, d
                                    replay_requests=len(replay_ns), initial_requests=spool.samples,
                                    replay_latency_ms=[round(replay_ns[(len(replay_ns)*p-1)//100]/1e6, 3)
                                                       for p in (50, 95, 99)] if replay_ns else [])
+    if queue_pressure:
+        report["admission_authentication"] = "HMAC-SHA256"
+        if len(pressure_samples) != retries_total or len(attempts) != event_count+retries_total:
+            raise RuntimeError("Unaccounted admission attempt")
+        with (output/"admission-attempts.json").open("x",encoding="ascii") as trace:
+            json.dump(sorted(attempts),trace)
+        report["pressure"] = dict(start_ns=start, end_ns=accepted,
+                                  rejections=len(pressure_samples), minimum_retry_after_seconds=2,
+                                  response_ns=[latency for _,latency in pressure_samples],
+                                  rejected_at_ns=[stamp for stamp,_ in pressure_samples],
+                                  offered_requests=len(attempts))
     if database_outage:
         if not failures or not recovered or retries_total != len(failures):
             raise RuntimeError("Outage did not exercise storage rejection and recovery")

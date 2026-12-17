@@ -15,6 +15,19 @@ flowchart LR
     Journal --> Auditor[Scoped audit reads]
 ```
 
+## V2.1 scope and executable controls
+
+Use the [current artifacts](../RELEASE-CANDIDATE.md#v21-local-evaluation) for the local synthetic profile. The persistent console uses HTTPS and OIDC with PKCE, enrolled second factors and shared sessions. The separate signed intake uses tenant-bound producer keys. HTTP Basic verification probes, offline playback and the historical fixtures below exercise different boundaries.
+
+| Failure or misuse | Evidence and remaining trust |
+|---|---|
+| A caller reuses another tenant's reference or races an approval against newer evidence | [V2PostgresIT](../../src/test/java/com/verity/V2PostgresIT.java) checks foreign writes, reviewer contention and unchanged decision state. The shared database role remains trusted. [RLS evaluation](../v21/REVIEW.md#row-level-security) explains the trade-off. |
+| A signed delivery is replayed, rejected for pressure or loses its response | [AdmissionPostgresIT](../../src/test/java/com/verity/AdmissionPostgresIT.java) checks nonce rollback, exact replay, concurrent limits and prerequisites. [VerityPostgresIT](../../src/test/java/com/verity/VerityPostgresIT.java) checks tampering, revocation, concurrent identity and recovery. A 503 cannot establish commit status. |
+| Privileged or stale sessions disclose protected evidence | [Site and live-browser results](../v21/operations.json) cover grants, revocation, shared identity and stale review rejection. Client-side 401 and 403 display checks used controlled responses. Retain server authorization checks independently. |
+| Tampered application or inadequate recovery inputs | [Rehearsal policy results](../v21/qualification.json) bind source, archive, image, inventory and enrolled public key. [Paired recovery](../v21/operations.json) checks both databases on the same host. Production custody, off-host recovery and supplier review remain [open](../RESIDUAL-WORK.md#v21-release-holds). |
+
+## Earlier service profile
+
 The local deployment binds the API and Grafana to loopback and keeps PostgreSQL on the Compose network. The runtime account has distinct migration credentials and table-specific grants. Sources cannot choose their tenant or their posting policy. Application role separation governs reviewer identity. PostgreSQL constrains distinct maker and reviewer names, proposal evidence, tenant and currency linkage, one write-off per payout, and balanced journal lines.
 
 Receipt durability and immutable original journals protect against client replay, duplicate delivery, worker interruption and operator corrections. With a shortfall approval, review and posting are one transaction. The database owns the trigger and the runtime role lacks direct insertion permission on the adjustment origin. The adjustment fixture tests this privilege and forces an insert failure to prove rollback.

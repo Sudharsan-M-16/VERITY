@@ -1,5 +1,49 @@
 # Persistent VERITY on Windows and Fedora WSL
 
+## V2.1 on the qualified host
+
+For a read-only tour, [open the offline replay](EXTERNAL-REPRODUCTION.md#v21-local-checkout) and leave all services stopped. For real synthetic operations use **Maple**. It is already installed with the [V2.1 application and service images](v21/qualification.json). Do not reinstall, reseed or rotate credentials to inspect it. Use the same Windows and FedoraLinux-42 accounts, PowerShell 7 and the existing private Fedora Docker daemon. Keep all other sites stopped. Maple and the older Willow use the same port block.
+
+In the first terminal check memory, disk, active workloads, routes and ports 59040–59043. Stop on a failed check, wrong site or unexpected listener. The switch selects the enrolled local V2 rehearsal store. No production trust follows from it.
+
+```powershell
+Set-Location "$HOME\VERITY-v21"
+$site = 'verity-maple21'
+.\scripts\site.ps1 $site preflight
+.\scripts\site.ps1 $site status
+.\scripts\site.ps1 $site validate -V2Rehearsal
+.\scripts\site.ps1 $site serve -V2Rehearsal
+```
+
+Keep that terminal open for supervision. After `Ready`, in a second terminal run the following.
+
+```powershell
+Set-Location "$HOME\VERITY-v21"
+$site = 'verity-maple21'
+.\scripts\site.ps1 $site health -V2Rehearsal
+.\scripts\site.ps1 $site queue 'tenant=demo-merchant-01' -V2Rehearsal
+.\scripts\site.ps1 $site links
+```
+
+First visit only, run `.\scripts\site.ps1 $site browser-setup`. Verify the public CA fingerprint with the operator, import that CA under Authorities in the dedicated Firefox profile and close it. Never bypass a browser warning. Then run `.\scripts\site.ps1 $site open` to open both `https://127.0.0.1:59040/console/index.html` and `https://127.0.0.1:59043/d/verity-operations`. Follow [browser trust and login](#browser-trust-and-login) using `verity-maple21` in place of `verity-larch`. Use `operator-auditor` and its enrolled time-based second factor. Read only the needed enrollment file on a private Fedora terminal. Keep credentials out of screen shares, tickets and logs.
+
+In Transactions inspect `TXN-80405`, follow a receipt through the ledger, then inspect the settlement evidence and a fixed-cutoff report. In Grafana check target availability and queue age. On failure inspect `status`, `logs` and `evidence` before acting. A failed write with HTTP 503 has an uncertain outcome. Wait at least the advertised two seconds, reconcile the original receipt and preserve its exact identity and payload. Only a confirmed `QUEUE_PRESSURE` refusal qualifies for the bounded automatic signed retry.
+
+Use the second terminal for a planned stop. Run the first block again to resume. An in-place restart uses `.\scripts\site.ps1 $site restart -V2Rehearsal` followed by `health`.
+
+```powershell
+.\scripts\site.ps1 $site stop
+.\scripts\site.ps1 $site status
+```
+
+### V2.1 maintenance and new sites
+
+- In a separate maintenance window with the site running, `.\scripts\site.ps1 $site snapshot -V2Rehearsal` pauses writers, takes a paired backup and resumes on success. For the quiescent path exercised on Maple use `backup` instead. Check `status` before resuming. Verify the returned identifier with `.\scripts\site.ps1 $site verify BACKUP_ID -V2Rehearsal`. Replace `BACKUP_ID` with the printed ID. Retain the pair and all recovery keys.
+- For a [paired restore rehearsal](site-backup.md), stop the source, confirm the original port block is free and supply a **new, unused** /24 in place of `NEW_CIDR`. Use `.\scripts\site.ps1 $site restore BACKUP_ID -Identity -PostingPort 59040 -RestoreSubnet NEW_CIDR -V2Rehearsal`. Verify both manifests, fresh posting, replay and source backup again. Never target the source. The [146-table comparison](v21/operations.json) excludes monitoring history and uses one host.
+- For change control use `.\scripts\site.ps1 $site plan` and a verified paired backup. Only use the full adjacent target printed by `plan` with `upgrade` or `rollback`, the correct trust selector and verified images. The V2.1 to V2 application rollback keeps the updated database and identity service pins. An earlier commercial writer cannot run on this migrated schema. **Cedar** (`verity-cedar21`, ports 59060–59063) holds the completed `PAY-105` dispute and transition evidence. Leave it stopped during Maple use. Inspect history only, without rerunning earlier stages.
+- For a new site follow [host preparation](#install-another-local-site) and [signer enrollment](operator-signing.md) with the [V2.1 pins](../scripts/site_config.py). The default install now selects `d08752a3392787b9a8990030877f551ee0927957`. On a prepared rehearsal host, choose an unused site name in `$newSite`, four unused ports starting at `$port` and four free /24s starting at `$subnet`. Run `.\scripts\site.ps1 $newSite preflight` then `.\scripts\site.ps1 $newSite install -Port $port -Subnet $subnet -V2Rehearsal`. Use the new name in both terminal blocks. Only on a fresh synthetic fixture, `.\scripts\site.ps1 $newSite smoke -V2Rehearsal` writes the five-event example. An independent operator must enroll and verify their own trusted artifacts and omit the rehearsal switch.
+- Fresh V2 and V2.1 bootstraps set stop/resume thresholds of **256/128 globally and 64/32 for each initial tenant**. Inspect both scopes for every later tenant. Startup, recovery and upgrade preserve existing or absent limits. `queue` reports READY and RETRY separately from evidence waiting for prerequisites. For **isolated unbounded benchmarks only**, record current settings first. Use `queue-limit 'global:0:0'` and `queue-limit 'tenant=demo-merchant-01:0:0'` for each relevant tenant with the site command and appropriate trust selector. Restore original values with the same command, inspect `queue` and verify again after restart. Review [the measured trade-off](v21/PERFORMANCE.md) before changing limits.
+
 ## V2 rehearsal
 
 For the read-only review, simply [open the offline demo](v2/engineering.md#try-the-offline-review). The instructions here apply only to the two retained V2 installations in the owner's FedoraLinux-42 environment. No fresh install, reseed, upgrade or trust change is needed. **Ash** (`verity-ashv2`) holds the smoke and product batches. **Willow** (`verity-willowv2`) holds the completed dispute and recovery history. Operate one at a time. Keep Spruce, Orchid and the commercial sites separate.
@@ -38,7 +82,7 @@ For a planned stop use the second terminal. Start again with the first block. Th
 
 For a backup during a separate maintenance window, `.\scripts\site.ps1 $site snapshot -V2Rehearsal` pauses writers and resumes after success. Run `.\scripts\site.ps1 $site verify BACKUP_ID` with the returned identifier. Follow [the recovery procedure](site-backup.md) in an isolated destination with the V2 rehearsal selector and source stopped for dual restore. Retain the pre-upgrade pair. The commercial binary cannot be rolled back in place after migration to V2. Never restore over either source database. See [the verified pair of restores](v2/engineering.md#financial-regression-and-upgrade).
 
-The signed V2 application is explicitly selected by its [full source revision](RELEASE-CANDIDATE.md#v2-local-evaluation). The controller's default installation still selects the commercial version. The following Larch instructions concern the older installation.
+The signed V2 application is explicitly selected by its [full source revision](RELEASE-CANDIDATE.md#v2-local-evaluation). At the V2 checkpoint the controller defaulted to the commercial version. Use the V2.1 section above for the current default. The following Larch instructions concern the older installation.
 
 This profile keeps synthetic INR, identity and monitoring data on one host. Use it for local qualification and operator training. The [commercial run](product/verification.md) covers the transition between `3630245` and `a963029`. The [original deployment evidence](evidence/persistent-site.md) describes the previous pair and infrastructure. The commercial checkout is separate. Do not use it to modify Spruce or Orchid. [Release approval](RESIDUAL-WORK.md) remains open. The [disposable staging harness](design/enterprise-staging.md) has a separate lifecycle and does not own any of these volumes.
 

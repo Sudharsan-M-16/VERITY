@@ -1,5 +1,9 @@
 # VERITY Enterprise milestone traceability
 
+## V2.1 engineering trace
+
+[Acceptance IDs and revisions](v21/ACCEPTANCE.md) govern the local V2.1 evaluation. F1, W1, O1 and V1 connect financial writes, isolation and negative controls to [executable results](v21/qualification.json). Q1 and P1 cover [persistent limits and measured contention](v21/PERFORMANCE.md). A1, B1 and C1 cover compiled boundaries, rebuilds and CI configuration. R1, S1 and U1 cover [site transitions, access and browser observations](v21/operations.json) and [the review](v21/REVIEW.md). D1 and L1 cover [reproduction and the demo](EXTERNAL-REPRODUCTION.md#v21-local-checkout). H1 and the [release holds](RESIDUAL-WORK.md#v21-release-holds) require separate evidence. No change to the master requirements, ledger policy or schema was needed.
+
 ## Commercial product trace
 
 Scope was frozen before implementation in the [46-row matrix](product/ACCEPTANCE_MATRIX.md). The [candidate identities and results](product/verification.md) apply to these rows. Earlier records retain their original revisions. The [decision record](product/DECISIONS.md) explains the need for each extension and the schema boundary.

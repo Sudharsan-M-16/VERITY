@@ -1,0 +1,793 @@
+{
+  "command": "pwsh -NoProfile -File scripts/site.ps1 verity-{site}21 {action} -V2Rehearsal",
+  "columns": [
+    "action",
+    "exit",
+    "elapsed_seconds",
+    "private_log_sha256"
+  ],
+  "actions_by_group": {
+    "cedar-bootstrap": {
+      "source": "1ba182aab667e23301ea70b36d45bcc28b3ae824",
+      "actions": [
+        [
+          "install f474653d771c37c63e9aa036ed363a9fa93afe9d -Port 59060 -Subnet 190",
+          0,
+          20.2,
+          "a24d90e2601c7f4182aaccccc4976e19f86fa2d9951d459ba783b053a28d5d55"
+        ],
+        [
+          "start",
+          0,
+          80.56,
+          "2762d7e9fa6b4f3a14fd1c14b4d5f54cb6eede9d4dfafc691c55ca385aed52b4"
+        ],
+        [
+          "queue tenant=demo-merchant-01",
+          0,
+          6.84,
+          "41b27eb8ce53fdb5e0dbecea51a42464f3dd9ed368e957a7fa7376e95b8ba3d7"
+        ],
+        [
+          "smoke",
+          0,
+          6.95,
+          "942354110d61c6c4528896fffb6b37114e7f0f7732dfb953967acdb90f4d66fd"
+        ],
+        [
+          "stop",
+          0,
+          3.94,
+          "577aaf27fe8d7570d4610b81c07204c19e6496832b69c1b7c1515a8f2d78aba5"
+        ],
+        [
+          "status",
+          0,
+          1.3,
+          "ed175fa3795e6f6b5dac1a2410ebbd2424e747d5585d033dfc05a02da8eb59bb"
+        ]
+      ]
+    },
+    "cedar-up": {
+      "source": "09b4b397c85c715da80616a4d6123a1f522c203a",
+      "actions": [
+        [
+          "plan",
+          0,
+          1.12,
+          "5e622de7afcfc43796f9b3e3ca7dd29fd904a48e6ad260ed216513b6dea150a7"
+        ],
+        [
+          "start",
+          0,
+          34.78,
+          "e5da0fde6298fc4c32245f53d95b9a4faa968991c590e1908991ba32b240cc6d"
+        ],
+        [
+          "queue tenant=demo-merchant-01",
+          0,
+          4.44,
+          "1fb85431302092e1672bfe6f61c0b976cfd29ea16e74854c7ae6bd373e7f307d"
+        ],
+        [
+          "smoke",
+          0,
+          4.78,
+          "9587190dc4e0d87ccec2f9f5dea480d3162b4b5c8fad4215d1d1f23ba9f1b890"
+        ],
+        [
+          "audit",
+          0,
+          10.14,
+          "f847e7f9c1517bedca76cb18547e565574696fe42f5e606fc06b747193c07a05"
+        ],
+        [
+          "queue-limit global:0:0",
+          0,
+          4.74,
+          "ff0d1b762ffb0fc201c8082a0bb59579edc597f9e2886ba4b75879533d5b5d02"
+        ],
+        [
+          "queue-limit tenant=demo-merchant-01:0:0",
+          0,
+          4.23,
+          "1ae100a128346d8ae0e2f68c2f20cdc99366776558f245f961e6e025ea4b5517"
+        ],
+        [
+          "queue-limit tenant=demo-merchant-02:40:16",
+          0,
+          4.36,
+          "44b42a6da00adf1a5546922d3c15dac4f4ffa50864583f533f650b4286819417"
+        ],
+        [
+          "mark",
+          0,
+          5.92,
+          "ce9707c580e8e7639dd25a4a92014c1bbc490d5b1c515cc8fd6fe2502ce9f7f5"
+        ],
+        [
+          "upgrade d08752a3392787b9a8990030877f551ee0927957",
+          0,
+          40.58,
+          "c3abe9cf3ad3d3da905b9c7b43006ff5df7b870cdf9e2b6cd46632527a4356bd"
+        ],
+        [
+          "queue tenant=demo-merchant-01",
+          0,
+          6.47,
+          "2d99556e75b964d5bdc135c1a6d0c5f049c42193a15793b115ba06d1418efaf3"
+        ],
+        [
+          "queue tenant=demo-merchant-02",
+          0,
+          7.97,
+          "efc10be35fb0dcf7e6a719ead8798a526e041f39f51d96d9dbb8e5430806a56d"
+        ],
+        [
+          "audit",
+          0,
+          6.44,
+          "8fff47db47e75574655a8ef98a81fa04c64d6b62b218d7becc2f3a641abc22ca"
+        ],
+        [
+          "smoke",
+          0,
+          4.94,
+          "f22d73b49cddd5fc0e4e60abb18cadaa9fa0ecbc7a05e5b3c5f649fd414dead9"
+        ]
+      ]
+    },
+    "cedar-rollback": {
+      "source": "09b4b397c85c715da80616a4d6123a1f522c203a",
+      "actions": [
+        [
+          "history 1797449244",
+          0,
+          4.97,
+          "20aeee511419dc41659e2e3491caee90c90442e1a4673ea587748aedd7602857"
+        ],
+        [
+          "verify <backup>",
+          0,
+          1.47,
+          "60d5d3bf7345a77d08272f76c3aec9a750ef553402ce1339e03fad00db18ace1"
+        ],
+        [
+          "dispute-demo open",
+          0,
+          5.34,
+          "48d5777eb563db3675718566b6064982ae168f163ecaac1483b8dee8606b2be4"
+        ],
+        [
+          "rollback f474653d771c37c63e9aa036ed363a9fa93afe9d",
+          0,
+          28.64,
+          "3d342723ed238b479f0f5e7ec399fcae8cb60c5ef909d0356915db42262a7e5b"
+        ],
+        [
+          "queue tenant=demo-merchant-02",
+          0,
+          4.66,
+          "b13f852c768c48a6dfd889a9be1c84dc56d858cb7c429ba89b6bf2cd87bd8f1b"
+        ],
+        [
+          "health",
+          0,
+          4.47,
+          "7bd9bb178d411dd89cbaf823d090e7725d58f3bdb8e4ac52aac71b3977fca853"
+        ],
+        [
+          "dispute-demo partial",
+          0,
+          6.44,
+          "b872258895c50c73e4de4c691c102ca235c6174482171a0a760f233dbd9ec8f7"
+        ],
+        [
+          "smoke",
+          0,
+          6.22,
+          "05bceb71e5de88679e820dc473d538c3c7686e15120fd321f46df64255de627e"
+        ],
+        [
+          "audit",
+          0,
+          7.08,
+          "9a7a2635cddde877a646d085b2c521debb7a183491edee850dd457b09390edc8"
+        ],
+        [
+          "plan",
+          0,
+          1.14,
+          "64d97d159d941df4ed2b91a9fc0330fbc40c80851d7e3fe6abb7c26d3f274517"
+        ]
+      ]
+    },
+    "cedar-block": {
+      "source": "09b4b397c85c715da80616a4d6123a1f522c203a",
+      "actions": [
+        [
+          "rollback a963029569ceab2876c5d3e03f8fcd8d977dca9e",
+          1,
+          1.12,
+          "cf07ac61b2c1b3c650cafc9859f3230fcdf75eebbf5b988629871c83f867db9f"
+        ]
+      ]
+    },
+    "cedar-return": {
+      "source": "09b4b397c85c715da80616a4d6123a1f522c203a",
+      "actions": [
+        [
+          "health",
+          0,
+          4.8,
+          "2054e7252cf7070167551dc21fa089090f6f899d0e80832c8d1893f472b1f07f"
+        ],
+        [
+          "upgrade d08752a3392787b9a8990030877f551ee0927957",
+          0,
+          39.77,
+          "8cf369eb47f205fc5fc05073127c3c108b6da22eb16e881f9dcefff7fbfd6015"
+        ],
+        [
+          "queue tenant=demo-merchant-02",
+          0,
+          4.66,
+          "2cc869d3f916effec0640ae7d5a1561ac097abec30d22c1ecc9c0928a1f526d9"
+        ],
+        [
+          "dispute-demo resolve",
+          0,
+          5.81,
+          "33fecc3dc54eb2f5fa558fa80aa4fb0bac47deb2883025efd20b8905861aa5e3"
+        ],
+        [
+          "smoke",
+          0,
+          5.34,
+          "21eefb6abeed122a011e96d7ee0d36906d01457dd0701a7522f81610bcad81b5"
+        ],
+        [
+          "audit",
+          0,
+          5.92,
+          "e323c022869f4462010b0364890534601dc9ee2cb75780f011f9d9dccaeac959"
+        ],
+        [
+          "queue-limit global:256:128",
+          0,
+          4.98,
+          "9f276a2e34647abdb25f808420d0acd4f08b4ecc489aae8cc26e2bd232f65871"
+        ],
+        [
+          "queue-limit tenant=demo-merchant-01:64:32",
+          0,
+          6.0,
+          "9c9f2589362fc57420cb2c2c8529fdfb1ff46fff4eb19493e340f6cd95f1907a"
+        ],
+        [
+          "queue-limit tenant=demo-merchant-02:64:32",
+          0,
+          6.22,
+          "048560ee46459ad4c1d0a6fd44333336d083f731e6ec0e639f1102f540cd42e4"
+        ],
+        [
+          "restart",
+          0,
+          25.05,
+          "732a054cd2a57ceeadeca8a735fa460e657b27b8772c2caa37e7db58951b371e"
+        ],
+        [
+          "health",
+          0,
+          5.28,
+          "70de9c3bd1e3f08115c57dac06fb6fe3e0f45c44c23e86023f3fc47d5f1ee53b"
+        ],
+        [
+          "queue tenant=demo-merchant-01",
+          0,
+          8.06,
+          "89adc81e7d2cd133f699dbcd478979dcc37cf753bd850ac0a11d5a9e0411da87"
+        ],
+        [
+          "dispute-demo resolve",
+          0,
+          5.05,
+          "9bd9c87e5c31d5b2dd9b3e0344a340f79383f02f0af480e8fe51d016da07f5eb"
+        ],
+        [
+          "audit",
+          0,
+          7.61,
+          "a6486e7ada675e154591eb3eb91fc34e0505f4513d0efc4c8c96efaff8f6709b"
+        ],
+        [
+          "stop",
+          0,
+          3.77,
+          "841e2b76b8306322a59305fc6f1ffc04cd9018c7e5976b3810d62613a5a50021"
+        ],
+        [
+          "status",
+          0,
+          1.36,
+          "439b0a3c8a4289038f276158e8f1b89482aa75be870df133fcb24766fa7c1e79"
+        ]
+      ]
+    },
+    "maple-start": {
+      "source": "055c7f24a424b60e9bfead7ca450eb9c2e9ae2d3",
+      "actions": [
+        [
+          "install -Port 59040 -Subnet 226",
+          0,
+          10.0,
+          "b33d39dff5014ce245f3f3a748a5827fa4a13eb48c29cfad4d466fe6bd4f8c75"
+        ],
+        [
+          "install -Port 59040 -Subnet 226",
+          0,
+          5.45,
+          "9121f828a1e2ef7cdd63b37e7ce6699ecee1f3a2fef64abc8989d30c885167d7"
+        ],
+        [
+          "validate",
+          0,
+          5.58,
+          "277fe84780e2a571552bdd89fa17f2df09c6eb4c600fbeb491e0d09611d05b7b"
+        ],
+        [
+          "start",
+          0,
+          61.83,
+          "1f53b40c5c1455af8f7f5ba07298eb444dc316423c49c72b82c1e92b1e346ef6"
+        ],
+        [
+          "health",
+          0,
+          4.69,
+          "8c6c17a645a7e4c9281a2cb89bae1fecd1cb4ebe0d286616212066ea6f51ab89"
+        ],
+        [
+          "smoke",
+          0,
+          6.22,
+          "1beb8f951ee38e8c98730e14ade69dfc63f1686782410a3af8b528fdfb838d57"
+        ],
+        [
+          "queue tenant=demo-merchant-01",
+          0,
+          6.06,
+          "ebd353baf4a36ba95d5dbc74e6ed012728c487b3db7c158274732dbb7ccca608"
+        ],
+        [
+          "audit",
+          0,
+          8.16,
+          "408e24b7b65685029eea8c3125c5825be9387250525d67fe93d92275b06aed41"
+        ]
+      ]
+    },
+    "maple-work": {
+      "source": "243c527259b1334c5f0820001c5a502bd8cadae1",
+      "actions": [
+        [
+          "queue-limit tenant=demo-merchant-01:4:1",
+          0,
+          5.22,
+          "94963545cbef5012dd3accdbaf73c95e356a14f014af0bd916df8f446da08522"
+        ],
+        [
+          "queue-drill",
+          0,
+          44.97,
+          "ce9b358889e69a9a9117b6e0a6f8323315c2a4375db07525adc5a3f2e198169c"
+        ],
+        [
+          "queue-limit tenant=demo-merchant-01:64:32",
+          0,
+          6.42,
+          "bd8d7e256ce6f3b4681880d0e5ad00caa3be75e8b109a9d42b798f96e80b175b"
+        ],
+        [
+          "product-demo",
+          0,
+          10.97,
+          "e0cae28dcc7feb41276df0f4ff908b0f55b93d0faa502406f9516cc76adc470a"
+        ],
+        [
+          "qualify",
+          0,
+          5.19,
+          "c7cb9e46008771293a6a01d66c305b737c00497f52a83cb6612c569929c9a9bf"
+        ],
+        [
+          "governance",
+          0,
+          7.58,
+          "d93da48efbf5a825ca2f88ccf1944ffd031bdfa87f89607f67861cf1fadf1421"
+        ],
+        [
+          "audit",
+          0,
+          17.42,
+          "1a353e1f15bf0a5e350da795e2a5414a2fbab3cb95bf2827f8a90763f14da863"
+        ],
+        [
+          "queue tenant=demo-merchant-02",
+          0,
+          5.47,
+          "6843f658675e09e74da256c80c131b3c7e22ca950ec60cc2774bf34a04e9c3cf"
+        ]
+      ]
+    },
+    "maple-persist": {
+      "source": "116804704844b2f06e12d7af830bfe9d83c93854",
+      "actions": [
+        [
+          "alert-drill",
+          0,
+          123.58,
+          "db41716840c1b852995a338e1e137785694a9ba08bd23460037608da63576ca9"
+        ],
+        [
+          "audit",
+          0,
+          6.41,
+          "98df20ffe7cdba30de3f101c00e7a4baaf741cc01047a748db204426c02c08be"
+        ],
+        [
+          "mark",
+          0,
+          5.55,
+          "9ffd22e9d8c06aabad5d06ad8be9ee4abc725af3be9ec21e1eca6a9ea1cd1cfd"
+        ],
+        [
+          "recreate",
+          0,
+          43.64,
+          "5a2d8def62996b75000bc1c3e702b01e2bb2d66caa96088425d9d55449714239"
+        ],
+        [
+          "health",
+          0,
+          5.08,
+          "c6fedcdde3bc7765646b7ec569b98bf157ec8fa5daa5d6bdf88920617e792d32"
+        ],
+        [
+          "queue tenant=demo-merchant-01",
+          0,
+          4.17,
+          "3608e64b61663b140b113960e38c0e66493316df2b90fedd93258955565d362e"
+        ],
+        [
+          "smoke",
+          0,
+          7.05,
+          "2e798d44d189929544841afe221561bffbce3fc952d6b2b5ad2733c8c1055e47"
+        ],
+        [
+          "product-demo",
+          0,
+          8.73,
+          "2a163b0da23b803216b98b32babb159b8e0d6a6abff7e1aca8448f565f825ab8"
+        ],
+        [
+          "audit",
+          0,
+          6.5,
+          "82d6d5e0803ee6f555dae28ba9146421d230287289e1868a582b900a9ee6eef8"
+        ],
+        [
+          "logs",
+          0,
+          1.73,
+          "428fa4c9ad531ef9e1312dc4a1c580c6e15c17ac6a78b47e6f558a0b083ee357"
+        ]
+      ]
+    },
+    "maple-back": {
+      "source": "116804704844b2f06e12d7af830bfe9d83c93854",
+      "actions": [
+        [
+          "history 1797448941",
+          0,
+          6.5,
+          "4eafdb0ee5e6c71a256a2083643a95433bcbfeba3d94d0fa18593c6b19905952"
+        ],
+        [
+          "evidence",
+          0,
+          3.36,
+          "53dddefdd610087768731c0745956317ed77074e0701a1007bd07c9b16f3476b"
+        ],
+        [
+          "backup",
+          0,
+          7.58,
+          "eef0535a7d1c19ad24f23931bf698ad977f93015c995600767cb31f24d7a8fe7"
+        ],
+        [
+          "stop",
+          0,
+          2.22,
+          "787d65b9f8a68b49dcbcbec7308b039fdeacfc6a53aa2a70b8fa673e2035f2cf"
+        ],
+        [
+          "status",
+          0,
+          1.25,
+          "7f7bc3c0d6fbca1bf9b6e1018b0ed800bc407770179f246fe03d791673133302"
+        ]
+      ]
+    },
+    "maple-recovery": {
+      "source": "116804704844b2f06e12d7af830bfe9d83c93854",
+      "actions": [
+        [
+          "verify <backup>",
+          0,
+          1.38,
+          "866abf0cac639115e4cedcb702e889c6bcdda2a4650b30575fa99dad9feb9638"
+        ],
+        [
+          "restore <backup> -Identity -PostingPort 59040 -RestoreSubnet 10.111.231.0/24",
+          0,
+          31.42,
+          "d73f82b9562efa29ebb757a22e32ef55e201b184985d58c2ab0c50457c3e406d"
+        ],
+        [
+          "verify <backup>",
+          0,
+          1.24,
+          "af8a89dbecc38f8de348eb109d25eee557930a6f15a57e63462312aa3eb0dcb6"
+        ],
+        [
+          "status",
+          0,
+          1.26,
+          "17a0b447e90a61c166706d775b3049b3196462cd28e1a5f6f008344162b0f149"
+        ]
+      ]
+    }
+  },
+  "smoke": {
+    "cedar": {
+      "observations": 5,
+      "first": {
+        "bank_minor": 98000,
+        "batch": "smoke",
+        "done": 5,
+        "fees_minor": 2000,
+        "journal_count": 3,
+        "new": 5,
+        "payment_status": "MATCHED",
+        "payout_status": "MATCHED",
+        "pressureRetries": 0,
+        "receipt_sha256": "2dabe399d6e69d5d1310663c42566ac12853472a6a4fb1afa205a0001c32fb29",
+        "receivable_minor": 0,
+        "verified_replays": 5,
+        "zero_checks": 8
+      }
+    },
+    "maple": {
+      "observations": 2,
+      "first": {
+        "bank_minor": 98000,
+        "batch": "smoke",
+        "done": 5,
+        "fees_minor": 2000,
+        "journal_count": 3,
+        "new": 5,
+        "payment_status": "MATCHED",
+        "payout_status": "MATCHED",
+        "pressureRetries": 0,
+        "receipt_sha256": "d5e9710088236ca6e06a0829b77707507fd1eb21b9ff3dbe74196bee1be89fd5",
+        "receivable_minor": 0,
+        "verified_replays": 5,
+        "zero_checks": 8
+      }
+    }
+  },
+  "product": {
+    "done": 186,
+    "exact_lines": 218,
+    "journals": 109,
+    "new": 186,
+    "outcomes": {
+      "AMBIGUOUS": 2,
+      "AMOUNT_MISMATCH": 3,
+      "MATCHED": 27,
+      "MISSING_BANK": 2,
+      "PENDING": 2
+    },
+    "payments": 36,
+    "payouts": 36,
+    "pressureRetries": 0,
+    "receipt_sha256": "f8fc88b6d16b52f5d4b5135d735b77249ab4eedbf2db47d5aafc62a42ba26d4b",
+    "receipts": 186,
+    "single_bank_oracle": 27,
+    "sums_minor": {
+      "BANK_SETTLEMENT": 110142007,
+      "CAPTURE": 127671350,
+      "PROCESSING_FEE": 2170412
+    },
+    "through": "2026-12-15",
+    "verified_replays": 186,
+    "zero_checks": 8
+  },
+  "pressure": {
+    "bank_minor": 98000,
+    "batch": "pressure",
+    "clearedAfterSeconds": 14.08,
+    "contended": 2,
+    "done": 5,
+    "fees_minor": 2000,
+    "journal_count": 3,
+    "new": 1,
+    "observedAfterSeconds": 18.1,
+    "payment_status": "MATCHED",
+    "payout_status": "MATCHED",
+    "peakQueued": 4,
+    "peersRejecting": 2,
+    "pressureRetries": 0,
+    "receipt_sha256": "5e01a4aef7e339d9c7c7ac1a8510a5af0be9e82a66df82cf1807e0a89c93840f",
+    "receivable_minor": 0,
+    "retryAfterSeconds": 2,
+    "verified_replays": 5,
+    "zero_checks": 8
+  },
+  "disputes": [
+    {
+      "currency": "INR",
+      "done": 5,
+      "excessMinor": 100000,
+      "journalLines": 8,
+      "linesDigest": "8ad3fd5e46fa4d20d04267a07fa3a76876e9b330f386bbf74dca5dcaa94081d7",
+      "new": 5,
+      "payment": "PAY-105",
+      "pressureRetries": 0,
+      "receipt_sha256": "31001bf8dbdf602db0283404323d7a88e4e43c72ec236749be829980cbb143cf",
+      "rule": 2,
+      "sourceExcessMinor": 100000,
+      "status": "STATUS_MISMATCH",
+      "step": "open",
+      "verified_replays": 5
+    },
+    {
+      "currency": "INR",
+      "done": 6,
+      "excessMinor": 1,
+      "journalLines": 10,
+      "linesDigest": "7c16623b35c22739fbd5b7421d8d1516f802d7c74803bc181cf9cfdec6c20018",
+      "new": 1,
+      "payment": "PAY-105",
+      "pressureRetries": 0,
+      "receipt_sha256": "d6d6a67bb56753a3e3da16e9d100768f3f9611b88770df4d2a32afeb15cd9beb",
+      "rule": 2,
+      "sourceExcessMinor": 1,
+      "status": "STATUS_MISMATCH",
+      "step": "partial",
+      "verified_replays": 6
+    },
+    {
+      "currency": "INR",
+      "done": 7,
+      "excessMinor": 0,
+      "journalLines": 12,
+      "linesDigest": "c1cb2d255397584a87751ae17ad14a30164125d73b38171535c2a2280a7877a7",
+      "new": 1,
+      "payment": "PAY-105",
+      "pressureRetries": 0,
+      "receipt_sha256": "a814331a05864bdd00be82e2a26e07f00da668c63199cfd4cbf4298c2e6d66e2",
+      "rule": 2,
+      "sourceExcessMinor": 0,
+      "status": "MATCHED",
+      "step": "resolve",
+      "verified_replays": 7
+    },
+    {
+      "currency": "INR",
+      "done": 7,
+      "excessMinor": 0,
+      "journalLines": 12,
+      "linesDigest": "c1cb2d255397584a87751ae17ad14a30164125d73b38171535c2a2280a7877a7",
+      "new": 0,
+      "payment": "PAY-105",
+      "pressureRetries": 0,
+      "receipt_sha256": "a814331a05864bdd00be82e2a26e07f00da668c63199cfd4cbf4298c2e6d66e2",
+      "rule": 2,
+      "sourceExcessMinor": 0,
+      "status": "MATCHED",
+      "step": "resolve",
+      "verified_replays": 7
+    }
+  ],
+  "restoration": {
+    "tables": {
+      "identitydb": 101,
+      "db": 45
+    },
+    "enabled_operators": 5,
+    "zero_checks": 8,
+    "posting": {
+      "zero_checks": 8,
+      "new": 5,
+      "done": 5,
+      "pressureRetries": 0,
+      "receipt_sha256": "ac0d71f06751766d5f2f8e0cda6f3fee8b6bfba24be708e08900138d792eda89",
+      "verified_replays": 5,
+      "payment_status": "MATCHED",
+      "payout_status": "MATCHED",
+      "journal_count": 3,
+      "bank_minor": 98000,
+      "fees_minor": 2000,
+      "receivable_minor": 0,
+      "cutoff_sha256": "dc07ab370fbd5202e23453123525497d2ca239fa426ee3cc31787e0f0ce3f6fa"
+    }
+  },
+  "browser": {
+    "source": "116804704844b2f06e12d7af830bfe9d83c93854",
+    "application": "d08752a3392787b9a8990030877f551ee0927957",
+    "chromium": "148.0.7778.96",
+    "axe": "4.11.0",
+    "exit": 0,
+    "evidence_sha256": "3e8e38421a85ed876aeffc75f0367642a5c45ab4e10765bec089990c9b6385f3",
+    "screenshot_hashes_checked": 143,
+    "layouts_by_width": {
+      "1440": 40,
+      "1280": 11,
+      "1920": 11,
+      "1024": 11,
+      "768": 11,
+      "390": 12,
+      "360": 41,
+      "320": 12
+    },
+    "axe_checks": 83,
+    "violations": 0,
+    "incomplete_contrast_groups": 44,
+    "node_regions": {
+      "SVG": 25,
+      "outside navigation scrollport": 214,
+      "partly in navigation scrollport": 29,
+      "other visible": 8,
+      "outside viewport": 5,
+      "table": 6,
+      "dialog": 2
+    },
+    "opaque_ratios": {
+      "#52637a on #ffffff": 6.13222500302169,
+      "#17263b on #ffffff": 15.252423872769318,
+      "#c7d5e2 on #102537": 10.466572669089055,
+      "#174b87 on #ffffff": 8.77663555368024,
+      "#922435 on #fff1f2": 7.567934765744965
+    },
+    "flows": [
+      "Keyboard workspace search, Escape, filtered detail, return focus, account and narrow menu",
+      "Source-backed tiles, recent five, chart windows, table alternatives and cutoff links",
+      "36-row ordered and time-keyset pages, bad date, empty, clear, retained filter and receipt-to-ledger trace",
+      "Ambiguous, shortfall, history, focus filter, active ownership, two-part bank settlement and allocation context",
+      "Invalid cutoff, preview invalidation, stable snapshot CSV, operator and receipt audit, policy and onboarding",
+      "Controlled loading, navigation cancellation, offline, simulated 503, redaction and retry",
+      "Simulated HTTP 401 clears confidential view, tenant context and navigation",
+      "Separate empty tenant has no primary payment rows or invented zero balances",
+      "Analyst records a linked note and submits exactly one proposal while in flight",
+      "Second open tab cannot replace a committed decision, HTTP 409 visible",
+      "Independent review sees original receipt, reason and impact, records classification and clears queue entry",
+      "Administrator sees queue, monitoring guidance, principals, sources and policy, no financial review action",
+      "Simulated HTTP 403 clears confidential view, tenant context and navigation"
+    ]
+  },
+  "images": {
+    "applications": {
+      "f474653d771c37c63e9aa036ed363a9fa93afe9d": "sha256:e630398376d45cad77816925c5715f5b841009be6db6eb2e381cea75a9367582",
+      "d08752a3392787b9a8990030877f551ee0927957": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+    },
+    "v2_database": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+    "v21_database": "sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4",
+    "v2_identity": "quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43",
+    "v21_identity": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
+    "prometheus": "sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
+    "grafana": "sha256:00462f7b31409cd4ed040957afdf20791ab961b3b087f7366c58e4a6663dd5d9"
+  }
+}

@@ -55,6 +55,8 @@ jobs:
         run: docker compose -p "verity-ci-${{ github.run_id }}-${{ github.run_attempt }}" -f compose.yml -f .local/ci.override.yml up -d --wait db
       - name: Verify unit, migration, API, SQL, and process tests
         run: sh mvnw -B -ntp verify
+      - name: Check financial class dependencies and write boundaries
+        run: python3 -B -m verify.architecture
       - name: Test the independent reference model
         run: |
           python3 -m unittest discover -s verify -p "test_*.py" -v
@@ -62,8 +64,13 @@ jobs:
           python3 verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
           python3 -m verify.governance_mutations target
           python3 -m verify.compare_lifecycle target/lifecycle-observed.json
+          python3 -m verify.compare_generated target/generated-lifecycle-observed.json
           python3 -m verify.review_demo target/lifecycle-observed.json
           python3 verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+      - name: Verify portable console behavior
+        run: |
+          node --version
+          node --test verify/test-console-pagination.cjs verify/product/charts.test.mjs verify/product/contrast.test.mjs verify/product/format.test.mjs
       - name: Check local API and event contract syntax
         run: |
           python3 -m json.tool specs/openapi.json >/dev/null

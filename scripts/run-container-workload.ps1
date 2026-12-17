@@ -12,6 +12,8 @@ param(
     [switch]$WorkerLoss,
     [switch]$DatabaseOutage,
     [switch]$PoolPressure,
+    [switch]$ProfileGates,
+    [ValidateSet('','disabled','shared','tenant','combined')][string]$AdmissionMode = '',
     [ValidateRange(25,2000)][Nullable[int]]$EventsPerSecond,
     [ValidateRange(0,300)][int]$ReplayPercent = 0,
     [switch]$ProgressProbe,
@@ -67,14 +69,31 @@ try {
     if ($multiTenant -and ($ProfileDrain -or $RecoveryReplay -or $Clients -lt 2)) {
         throw 'Two-tenant workload requires at least two HTTP clients and concurrent admission'
     }
+    if ($ProfileGates -and !$AdmissionMode) {
+        throw 'Nested gate measurements are for the admission comparison only'
+    }
+    if ($AdmissionMode -and (!$multiTenant -or $manifest.logical_payments -gt 1000 -or
+        !$ProfileConcurrent -or $HttpBatch -ne 1 -or $DatabaseOutage -or $WorkerLoss -or $PoolPressure -or $ReplayPercent)) {
+        throw 'Admission comparison requires a bounded two-tenant concurrent single-event workload without other faults'
+    }
     $project = 'verity-check-' + [guid]::NewGuid().ToString('N').Substring(0,10)
     $run = ".local/$project-workload"
     New-Item -ItemType Directory -Path "$run/docker" | Out-Null
     $passwords = @('VERITY_BOOTSTRAP_PASSWORD','VERITY_MIGRATION_PASSWORD','VERITY_DB_PASSWORD',
                    'VERITY_INGEST_PASSWORD','VERITY_AUDIT_PASSWORD')
     if ($multiTenant) { $passwords += 'VERITY_SECOND_INGEST_PASSWORD' }
+    if ($AdmissionMode) { $passwords += @('VERITY_ANALYST_PASSWORD','VERITY_REVIEWER_PASSWORD') }
     foreach ($name in $passwords) {
         [Environment]::SetEnvironmentVariable($name,[guid]::NewGuid().ToString('N'),'Process')
+    }
+    if ($AdmissionMode) {
+        $scopes = foreach($tenant in 'demo-merchant-01','demo-merchant-02') {
+            foreach($source in 'MERCHANT','PROCESSOR','BANK') {
+                $material = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+                "bench-$tenant-$($source.ToLowerInvariant()):$($tenant):$($source):$material"
+            }
+        }
+        $env:VERITY_SIGNING_KEYS = $scopes -join ';'
     }
     $env:VERITY_HTTP_PORT = $HttpPort
     $env:VERITY_WORKER_BATCH_SIZE = $WorkerBatch
@@ -82,7 +101,7 @@ try {
     $env:VERITY_WORKER_ISOLATION = $Isolation
     $env:VERITY_WORKER_CLAIM_LAYOUT = $ClaimLayout
     $env:VERITY_WORKER_REWRITE_BATCHED_INSERTS = $RewriteBatchedInserts.IsPresent.ToString().ToLowerInvariant()
-    $variables = ($passwords + @('VERITY_HTTP_PORT','VERITY_WORKER_BATCH_SIZE','VERITY_WORKER_POLL_MS',
+    $variables = ($passwords + @('VERITY_SIGNING_KEYS','VERITY_HTTP_PORT','VERITY_WORKER_BATCH_SIZE','VERITY_WORKER_POLL_MS',
                                   'VERITY_WORKER_ISOLATION','VERITY_WORKER_CLAIM_LAYOUT',
                                   'VERITY_WORKER_REWRITE_BATCHED_INSERTS')) -join ':'
     $env:WSLENV = if ($env:WSLENV) { "$($env:WSLENV):$variables" } else { $variables }
@@ -111,10 +130,13 @@ networks:
         $composeFiles += @('-f',"$run/network.yml")
     }
     if ($collectProfile) {
+        # Nested SQL separates the gate-row SELECT from work-item insertion.
+        # Track it only in the backlog experiment, never on a deployed database.
+        $nested = if ($ProfileGates) { ', "-c", "pg_stat_statements.track=all"' } else { '' }
         @"
 services:
   db:
-    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "track_wal_io_timing=on"]
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "track_wal_io_timing=on"$nested]
 "@ | Set-Content "$run/profile.yml"
         $composeFiles += @('-f',"$run/profile.yml")
     }
@@ -135,7 +157,7 @@ services:
         rewrite_batched_inserts=[bool]$RewriteBatchedInserts; recovery_replay=[bool]$RecoveryReplay
         profile_drain=[bool]$ProfileDrain; profile_concurrent=[bool]$ProfileConcurrent; worker_loss=[bool]$WorkerLoss; database_outage=[bool]$DatabaseOutage; pool_pressure=[bool]$PoolPressure
         profile_interval_seconds=$ProfileIntervalSeconds; completion_timeout_seconds=$CompletionTimeoutSeconds
-        events_per_second=$EventsPerSecond
+        events_per_second=$EventsPerSecond; admission_mode=$AdmissionMode; profile_gates=[bool]$ProfileGates
         replay_percent=$ReplayPercent
         progress_probe=[bool]$ProgressProbe
         subnet=$NetworkSubnet; distro=$Distro; api_port=$HttpPort
@@ -180,6 +202,21 @@ services:
             if ($LASTEXITCODE) { throw 'Golden source generation failed' }
             python scripts/demo.py "$run/sources" --url $url | Tee-Object "$run/golden.json"
             if ($LASTEXITCODE) { throw 'Golden verification failed' }
+        }
+        if ($AdmissionMode) {
+            $limits = "BEGIN; SELECT configure_queue_limit(NULL,0,0); " +
+                "SELECT configure_queue_limit(tenant_id,0,0) FROM tenants;"
+            if ($AdmissionMode -in 'shared','combined') {
+                $limits += "SELECT configure_queue_limit(NULL,256,128);"
+            }
+            if ($AdmissionMode -in 'tenant','combined') {
+                $limits += "SELECT configure_queue_limit(tenant_id,64,32) FROM tenants;"
+            }
+            $limits += "COMMIT; SELECT coalesce(tenant_id,'GLOBAL'),stop_at,resume_at FROM queue_admission_limits ORDER BY tenant_id NULLS FIRST;"
+            $limits | wsl -d $Distro -- docker exec -i "$project-db-1" psql -XAtq -v ON_ERROR_STOP=1 -U verity_bootstrap -d verity |
+                Set-Content "$run/admission-policy.txt"
+            if ($LASTEXITCODE) { throw 'Admission configuration failed' }
+            $admissionArgs += '--queue-pressure'
         }
         if ($collectProfile) {
             if ($ProfileDrain) {

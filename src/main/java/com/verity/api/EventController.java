@@ -111,7 +111,7 @@ class EventController {
     // A connection lost during rollback can mask the original storage failure.
     // The client must retry the same identity because commit status can be unknown.
     @ExceptionHandler(TransactionSystemException.class)
-    ProblemDetail transactionFailure(TransactionSystemException failure) {
+    ResponseEntity<ProblemDetail> transactionFailure(TransactionSystemException failure) {
         if (failure.getApplicationException() instanceof DataAccessResourceFailureException
                 || failure.getApplicationException() instanceof TransientDataAccessException
                 || failure.getCause() instanceof java.sql.SQLTransientConnectionException) {
@@ -122,8 +122,8 @@ class EventController {
 
     @ExceptionHandler({DataAccessResourceFailureException.class, TransientDataAccessException.class,
             CannotCreateTransactionException.class})
-    ProblemDetail unavailable(RuntimeException failure) {
-        return ReconciliationProblems.storageProblem(failure);
+    ResponseEntity<ProblemDetail> unavailable(RuntimeException failure) {
+        return ReconciliationProblems.storageResponse(failure);
     }
 
     private static ProblemDetail problem(int status, String code, UUID correlation) {

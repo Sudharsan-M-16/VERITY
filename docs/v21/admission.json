@@ -1,0 +1,3738 @@
+{
+  "scope": "Synthetic, single-host signed mixed-tenant admission. Regular 1-12, constrained 13-16, updated database confirmation 17.",
+  "metric_order": [
+    "p50",
+    "p95",
+    "p99"
+  ],
+  "time_unit": "Milliseconds unless the suffix is _s. Rates are events per second, CPU is Docker percent, WAL and temporary files are bytes.",
+  "driver": "Git HEAD when the trial driver launched. source is the exact checkout observed for each workload. application is the packaged source revision.",
+  "runs": [
+    {
+      "number": 1,
+      "driver": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "source": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "exit": 0,
+      "started": "2026-12-16T17:57:13.485940+00:00",
+      "finished": "2026-12-16T17:58:38.790552+00:00",
+      "preflight": {
+        "windows_available_kib": 7266920,
+        "disk_free_bytes": 219262660608,
+        "wsl_available_kib": 15064760
+      },
+      "project": "verity-check-33beac5b49",
+      "driver_log_sha256": "43ff267d238ec8c29f27d3e4dfa06e0d287a6da9b674228cb70a365afbb395ed",
+      "policy": "disabled",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "aa0f10f7b924dbf821d3c15bf6fd1a6b8ee406538a23766df23014326a18e92c",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.969,
+      "accepted_per_s": 70.969,
+      "durable_per_s": 70.897,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.431,
+          "observer_s": 11.746623,
+          "accepted_per_s": 63.969,
+          "durable_per_s": 63.905,
+          "admission_ms": [
+            10.611,
+            23.444,
+            31.787
+          ],
+          "receipt_to_done_ms": [
+            53.002,
+            197.7422,
+            281.6174
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 320,
+          "last_done_s": 51.482793,
+          "longest_gap_s": 0.128539,
+          "oldest_unfinished_s": 0.28622,
+          "sampled_peak": 12
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.84,
+          "observer_s": 1.443982,
+          "accepted_per_s": 21.378,
+          "durable_per_s": 21.401,
+          "admission_ms": [
+            12.039,
+            22.204,
+            32.352
+          ],
+          "receipt_to_done_ms": [
+            51.432,
+            435.4877,
+            728.4162
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.821291,
+          "longest_gap_s": 0.278814,
+          "oldest_unfinished_s": 0.752781,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        81.9289,
+        105.6866,
+        105.6866
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        13
+      ],
+      "samples": 47,
+      "sampled_peak": 12,
+      "sampled_oldest_ready_retry_s": 0.281236,
+      "sampled_lock_waits": {
+        "advisory": 12
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 540.393,
+          "mean_ms": 0.1471,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46260443,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 87.81,
+          "max_mib": 123.8
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 70.83,
+          "max_mib": 355.2
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 8.29,
+          "max_mib": 269.8
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 5.93,
+          "max_mib": 304.4
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 83.0063,
+          "queued": 1,
+          "oldest_seconds": 0.007438
+        },
+        {
+          "http_ms": 81.9289,
+          "queued": 2,
+          "oldest_seconds": 0.044396
+        },
+        {
+          "http_ms": 85.8315,
+          "queued": 2,
+          "oldest_seconds": 0.012557
+        },
+        {
+          "http_ms": 61.6346,
+          "queued": 9,
+          "oldest_seconds": 0.09637
+        },
+        {
+          "http_ms": 103.6081,
+          "queued": 13,
+          "oldest_seconds": 0.210021
+        },
+        {
+          "http_ms": 74.1206,
+          "queued": 2,
+          "oldest_seconds": 0.008798
+        },
+        {
+          "http_ms": 91.5233,
+          "queued": 8,
+          "oldest_seconds": 0.111021
+        },
+        {
+          "http_ms": 105.6866,
+          "queued": 7,
+          "oldest_seconds": 0.070931
+        },
+        {
+          "http_ms": 63.5169,
+          "queued": 2,
+          "oldest_seconds": 0.008054
+        },
+        {
+          "http_ms": 81.3906,
+          "queued": 7,
+          "oldest_seconds": 0.069486
+        },
+        {
+          "http_ms": 67.048,
+          "queued": 9,
+          "oldest_seconds": 0.14083
+        },
+        {
+          "http_ms": 101.2769,
+          "queued": 3,
+          "oldest_seconds": 0.025886
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "driver": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "source": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "exit": 0,
+      "started": "2026-12-16T17:58:38.790552+00:00",
+      "finished": "2026-12-16T18:00:02.993743+00:00",
+      "preflight": {
+        "windows_available_kib": 6697640,
+        "disk_free_bytes": 219116838912,
+        "wsl_available_kib": 15002320
+      },
+      "project": "verity-check-7bdd30dfd4",
+      "driver_log_sha256": "a1d4f6acc85b89bbec0fc8395541ce14818e517b85afe8ada09162a03829244f",
+      "policy": "shared",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "e4e36ea62516d8dad694c7e7a326e14477e7a04682e988b4d036f6f0be616bf7",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.97,
+      "accepted_per_s": 70.97,
+      "durable_per_s": 70.901,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.43,
+          "observer_s": 12.530359,
+          "accepted_per_s": 63.971,
+          "durable_per_s": 63.908,
+          "admission_ms": [
+            11.459,
+            23.814,
+            32.503
+          ],
+          "receipt_to_done_ms": [
+            53.206,
+            210.212,
+            291.2949
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 320,
+          "last_done_s": 51.480125,
+          "longest_gap_s": 0.129165,
+          "oldest_unfinished_s": 0.30827,
+          "sampled_peak": 20
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.843,
+          "observer_s": 1.370122,
+          "accepted_per_s": 21.374,
+          "durable_per_s": 21.307,
+          "admission_ms": [
+            12.037,
+            20.934,
+            33.955
+          ],
+          "receipt_to_done_ms": [
+            56.003,
+            434.6343,
+            688.3169
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.8972,
+          "longest_gap_s": 0.304551,
+          "oldest_unfinished_s": 0.745951,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        65.3651,
+        112.5498,
+        112.5498
+      ],
+      "reviews_during_backlog": 11,
+      "review_queue_range": [
+        0,
+        9
+      ],
+      "samples": 46,
+      "sampled_peak": 20,
+      "sampled_oldest_ready_retry_s": 0.306416,
+      "sampled_lock_waits": {
+        "advisory": 15
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1364.499,
+          "mean_ms": 0.3714,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46644372,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 97.74,
+          "max_mib": 123.8
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 34.54,
+          "max_mib": 373.5
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 11.83,
+          "max_mib": 279.3
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 7.27,
+          "max_mib": 288.0
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 80.8481,
+          "queued": 2,
+          "oldest_seconds": 0.022279
+        },
+        {
+          "http_ms": 64.6359,
+          "queued": 9,
+          "oldest_seconds": 0.137609
+        },
+        {
+          "http_ms": 63.6357,
+          "queued": 8,
+          "oldest_seconds": 0.094879
+        },
+        {
+          "http_ms": 64.8934,
+          "queued": 5,
+          "oldest_seconds": 0.055513
+        },
+        {
+          "http_ms": 112.5498,
+          "queued": 2,
+          "oldest_seconds": 0.012963
+        },
+        {
+          "http_ms": 89.8843,
+          "queued": 1,
+          "oldest_seconds": 0.004078
+        },
+        {
+          "http_ms": 66.0192,
+          "queued": 2,
+          "oldest_seconds": 0.025315
+        },
+        {
+          "http_ms": 83.2393,
+          "queued": 2,
+          "oldest_seconds": 0.015
+        },
+        {
+          "http_ms": 65.3651,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 79.2462,
+          "queued": 3,
+          "oldest_seconds": 0.020801
+        },
+        {
+          "http_ms": 62.9011,
+          "queued": 4,
+          "oldest_seconds": 0.079239
+        },
+        {
+          "http_ms": 62.12,
+          "queued": 8,
+          "oldest_seconds": 0.078162
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "driver": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "source": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "exit": 0,
+      "started": "2026-12-16T18:00:02.993743+00:00",
+      "finished": "2026-12-16T18:01:26.674175+00:00",
+      "preflight": {
+        "windows_available_kib": 5923992,
+        "disk_free_bytes": 218973507584,
+        "wsl_available_kib": 15004704
+      },
+      "project": "verity-check-94cb3a08cd",
+      "driver_log_sha256": "9539f0e65d0d083db37bfd7482635199fba03cb4d3f1f9f47c39faf6a0dcb489",
+      "policy": "tenant",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "aa19fbd5ed2868a855f52447c142f67835da0a194cea042001f4d81b01c1792a",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 71.008,
+      "accepted_per_s": 71.008,
+      "durable_per_s": 71.023,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.403,
+          "observer_s": 13.14816,
+          "accepted_per_s": 64.004,
+          "durable_per_s": 64.018,
+          "admission_ms": [
+            11.661,
+            28.213,
+            37.792
+          ],
+          "receipt_to_done_ms": [
+            56.8655,
+            221.6178,
+            287.3822
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 322,
+          "last_done_s": 51.391456,
+          "longest_gap_s": 0.138847,
+          "oldest_unfinished_s": 0.310835,
+          "sampled_peak": 14
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.839,
+          "observer_s": 1.555902,
+          "accepted_per_s": 21.379,
+          "durable_per_s": 21.428,
+          "admission_ms": [
+            12.677,
+            31.724,
+            50.496
+          ],
+          "receipt_to_done_ms": [
+            60.663,
+            489.2178,
+            732.4543
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 105,
+          "last_done_s": 16.801038,
+          "longest_gap_s": 0.298249,
+          "oldest_unfinished_s": 0.767039,
+          "sampled_peak": 6
+        }
+      },
+      "review_ms": [
+        83.2941,
+        195.9748,
+        195.9748
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        27
+      ],
+      "samples": 46,
+      "sampled_peak": 20,
+      "sampled_oldest_ready_retry_s": 0.28951,
+      "sampled_lock_waits": {
+        "advisory": 12
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1314.811,
+          "mean_ms": 0.3579,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46568990,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 66.68,
+          "max_mib": 127.7
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 63.7,
+          "max_mib": 372.3
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 8.14,
+          "max_mib": 282.1
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 25.28,
+          "max_mib": 299.9
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 195.9748,
+          "queued": 27,
+          "oldest_seconds": 0.353638
+        },
+        {
+          "http_ms": 96.7236,
+          "queued": 8,
+          "oldest_seconds": 0.088182
+        },
+        {
+          "http_ms": 135.259,
+          "queued": 3,
+          "oldest_seconds": 0.024047
+        },
+        {
+          "http_ms": 83.2941,
+          "queued": 6,
+          "oldest_seconds": 0.113645
+        },
+        {
+          "http_ms": 119.0169,
+          "queued": 7,
+          "oldest_seconds": 0.068653
+        },
+        {
+          "http_ms": 92.1209,
+          "queued": 7,
+          "oldest_seconds": 0.077531
+        },
+        {
+          "http_ms": 65.7168,
+          "queued": 8,
+          "oldest_seconds": 0.121065
+        },
+        {
+          "http_ms": 77.6933,
+          "queued": 1,
+          "oldest_seconds": 0.002456
+        },
+        {
+          "http_ms": 74.9308,
+          "queued": 8,
+          "oldest_seconds": 0.155764
+        },
+        {
+          "http_ms": 72.6983,
+          "queued": 8,
+          "oldest_seconds": 0.084699
+        },
+        {
+          "http_ms": 86.8928,
+          "queued": 1,
+          "oldest_seconds": 0.013828
+        },
+        {
+          "http_ms": 70.5771,
+          "queued": 1,
+          "oldest_seconds": 0.01826
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "driver": "0f1b7cdea4cba7db949ea5d3355de6b4fe2f6bc1",
+      "source": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "exit": 0,
+      "started": "2026-12-16T18:01:26.674175+00:00",
+      "finished": "2026-12-16T18:02:53.925827+00:00",
+      "preflight": {
+        "windows_available_kib": 5976396,
+        "disk_free_bytes": 218613628928,
+        "wsl_available_kib": 14994008
+      },
+      "project": "verity-check-d727d6e6a6",
+      "driver_log_sha256": "2ef76188e86d274607982c998d2c1fc5b0291d8af206ea1ab5accd8cefaafdd1",
+      "policy": "combined",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "74c35248110d6279896dfec06577fc793181142f8fbfda026a6c8f0dc594f5da",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.916,
+      "accepted_per_s": 70.916,
+      "durable_per_s": 70.401,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.469,
+          "observer_s": 13.396081,
+          "accepted_per_s": 63.922,
+          "durable_per_s": 63.457,
+          "admission_ms": [
+            13.118,
+            27.417,
+            35.443
+          ],
+          "receipt_to_done_ms": [
+            59.937,
+            304.6491,
+            406.8694
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 321,
+          "last_done_s": 51.846175,
+          "longest_gap_s": 0.124536,
+          "oldest_unfinished_s": 0.427266,
+          "sampled_peak": 31
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.84,
+          "observer_s": 1.551335,
+          "accepted_per_s": 21.377,
+          "durable_per_s": 21.363,
+          "admission_ms": [
+            13.477,
+            20.713,
+            34.404
+          ],
+          "receipt_to_done_ms": [
+            56.9615,
+            419.2166,
+            730.3777
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.85182,
+          "longest_gap_s": 0.246042,
+          "oldest_unfinished_s": 0.755506,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        77.7404,
+        140.4857,
+        140.4857
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        5,
+        10
+      ],
+      "samples": 47,
+      "sampled_peak": 31,
+      "sampled_oldest_ready_retry_s": 0.596661,
+      "sampled_lock_waits": {
+        "advisory": 20
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1633.102,
+          "mean_ms": 0.4445,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 47071215,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 109.94,
+          "max_mib": 124.1
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 37.18,
+          "max_mib": 362.4
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 8.03,
+          "max_mib": 273.7
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 6.09,
+          "max_mib": 300.4
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 140.4857,
+          "queued": 8,
+          "oldest_seconds": 0.132992
+        },
+        {
+          "http_ms": 73.773,
+          "queued": 7,
+          "oldest_seconds": 0.071945
+        },
+        {
+          "http_ms": 113.8942,
+          "queued": 9,
+          "oldest_seconds": 0.131865
+        },
+        {
+          "http_ms": 78.7901,
+          "queued": 9,
+          "oldest_seconds": 0.234823
+        },
+        {
+          "http_ms": 75.5527,
+          "queued": 5,
+          "oldest_seconds": 0.054745
+        },
+        {
+          "http_ms": 105.4887,
+          "queued": 10,
+          "oldest_seconds": 0.105457
+        },
+        {
+          "http_ms": 75.0313,
+          "queued": 5,
+          "oldest_seconds": 0.052033
+        },
+        {
+          "http_ms": 68.0503,
+          "queued": 5,
+          "oldest_seconds": 0.141577
+        },
+        {
+          "http_ms": 79.0175,
+          "queued": 7,
+          "oldest_seconds": 0.078337
+        },
+        {
+          "http_ms": 90.2443,
+          "queued": 5,
+          "oldest_seconds": 0.05935
+        },
+        {
+          "http_ms": 68.7831,
+          "queued": 7,
+          "oldest_seconds": 0.140237
+        },
+        {
+          "http_ms": 77.7404,
+          "queued": 8,
+          "oldest_seconds": 0.088427
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "exit": 0,
+      "started": "2026-12-16T18:24:45.373914+00:00",
+      "finished": "2026-12-16T18:26:11.253697+00:00",
+      "preflight": {
+        "windows_available_kib": 7200456,
+        "disk_free_bytes": 217616084992,
+        "wsl_available_kib": 15114684
+      },
+      "project": "verity-check-446190fa83",
+      "driver_log_sha256": "466ee6e6377cebdd1c42cef4cec0d2d0bcc067e7f08e522f6b9f0fe647b02cae",
+      "policy": "disabled",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "445d281ba69b536d6c6e95e89b0c7e1cc9e25bcbb176fa09ad14b0dcc6288a58",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.988,
+      "accepted_per_s": 70.988,
+      "durable_per_s": 70.919,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.417,
+          "observer_s": 9.129144,
+          "accepted_per_s": 63.986,
+          "durable_per_s": 63.924,
+          "admission_ms": [
+            9.207,
+            15.275,
+            28.027
+          ],
+          "receipt_to_done_ms": [
+            50.425,
+            192.9007,
+            283.8693
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 318,
+          "last_done_s": 51.466975,
+          "longest_gap_s": 0.129738,
+          "oldest_unfinished_s": 0.294673,
+          "sampled_peak": 10
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.843,
+          "observer_s": 1.098732,
+          "accepted_per_s": 21.374,
+          "durable_per_s": 21.394,
+          "admission_ms": [
+            9.986,
+            19.228,
+            29.336
+          ],
+          "receipt_to_done_ms": [
+            56.5905,
+            423.7681,
+            731.6149
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 104,
+          "last_done_s": 16.827037,
+          "longest_gap_s": 0.246318,
+          "oldest_unfinished_s": 0.747066,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        67.667,
+        155.442,
+        155.442
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        11
+      ],
+      "samples": 47,
+      "sampled_peak": 12,
+      "sampled_oldest_ready_retry_s": 0.2485,
+      "sampled_lock_waits": {
+        "advisory": 27
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 547.79,
+          "mean_ms": 0.1491,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46441291,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 81.09,
+          "max_mib": 156.9
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 42.64,
+          "max_mib": 377.9
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 5.03,
+          "max_mib": 259.0
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 5.83,
+          "max_mib": 266.0
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 155.442,
+          "queued": 7,
+          "oldest_seconds": 0.205049
+        },
+        {
+          "http_ms": 66.754,
+          "queued": 10,
+          "oldest_seconds": 0.100317
+        },
+        {
+          "http_ms": 72.4885,
+          "queued": 11,
+          "oldest_seconds": 0.147161
+        },
+        {
+          "http_ms": 77.4417,
+          "queued": 2,
+          "oldest_seconds": 0.013409
+        },
+        {
+          "http_ms": 66.5708,
+          "queued": 10,
+          "oldest_seconds": 0.133884
+        },
+        {
+          "http_ms": 73.7016,
+          "queued": 6,
+          "oldest_seconds": 0.060385
+        },
+        {
+          "http_ms": 63.4275,
+          "queued": 4,
+          "oldest_seconds": 0.132929
+        },
+        {
+          "http_ms": 66.9442,
+          "queued": 8,
+          "oldest_seconds": 0.09641
+        },
+        {
+          "http_ms": 88.2251,
+          "queued": 10,
+          "oldest_seconds": 0.10282
+        },
+        {
+          "http_ms": 67.667,
+          "queued": 8,
+          "oldest_seconds": 0.08353
+        },
+        {
+          "http_ms": 98.7952,
+          "queued": 1,
+          "oldest_seconds": 0.011833
+        },
+        {
+          "http_ms": 64.5705,
+          "queued": 9,
+          "oldest_seconds": 0.098111
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "exit": 0,
+      "started": "2026-12-16T18:26:11.254696+00:00",
+      "finished": "2026-12-16T18:27:35.293090+00:00",
+      "preflight": {
+        "windows_available_kib": 5976836,
+        "disk_free_bytes": 231442280448,
+        "wsl_available_kib": 15054180
+      },
+      "project": "verity-check-598319bb7c",
+      "driver_log_sha256": "1e0aeda0545a79409548793cdd4b8bfae6de4bc0f830601319085498fcde2fea",
+      "policy": "shared",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "4a3f4f5bdc547f0572a738d1275988c0a868daf07ca27b3dc561c3c8d72f209b",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 71.002,
+      "accepted_per_s": 71.002,
+      "durable_per_s": 71.005,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.407,
+          "observer_s": 8.870823,
+          "accepted_per_s": 63.999,
+          "durable_per_s": 64.002,
+          "admission_ms": [
+            9.4,
+            19.795,
+            30.021
+          ],
+          "receipt_to_done_ms": [
+            55.113,
+            191.5159,
+            270.4474
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 317,
+          "last_done_s": 51.405038,
+          "longest_gap_s": 0.124789,
+          "oldest_unfinished_s": 0.290897,
+          "sampled_peak": 9
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.828,
+          "observer_s": 1.052596,
+          "accepted_per_s": 21.392,
+          "durable_per_s": 21.275,
+          "admission_ms": [
+            9.944,
+            16.67,
+            30.278
+          ],
+          "receipt_to_done_ms": [
+            57.5245,
+            436.6348,
+            717.7055
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 104,
+          "last_done_s": 16.920904,
+          "longest_gap_s": 0.192531,
+          "oldest_unfinished_s": 0.76031,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        68.5614,
+        163.8744,
+        163.8744
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        10
+      ],
+      "samples": 48,
+      "sampled_peak": 12,
+      "sampled_oldest_ready_retry_s": 0.139127,
+      "sampled_lock_waits": {
+        "advisory": 6
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1306.283,
+          "mean_ms": 0.3555,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46522955,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 45.22,
+          "max_mib": 123.3
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 50.38,
+          "max_mib": 376.3
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 9.1,
+          "max_mib": 273.9
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 7.39,
+          "max_mib": 285.7
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 163.8744,
+          "queued": 5,
+          "oldest_seconds": 0.051253
+        },
+        {
+          "http_ms": 67.9521,
+          "queued": 10,
+          "oldest_seconds": 0.097889
+        },
+        {
+          "http_ms": 68.5614,
+          "queued": 8,
+          "oldest_seconds": 0.084578
+        },
+        {
+          "http_ms": 62.4155,
+          "queued": 3,
+          "oldest_seconds": 0.017371
+        },
+        {
+          "http_ms": 70.1664,
+          "queued": 3,
+          "oldest_seconds": 0.036247
+        },
+        {
+          "http_ms": 70.3409,
+          "queued": 9,
+          "oldest_seconds": 0.131684
+        },
+        {
+          "http_ms": 71.6055,
+          "queued": 2,
+          "oldest_seconds": 0.05301
+        },
+        {
+          "http_ms": 91.4796,
+          "queued": 1,
+          "oldest_seconds": 0.008942
+        },
+        {
+          "http_ms": 70.7938,
+          "queued": 9,
+          "oldest_seconds": 0.100317
+        },
+        {
+          "http_ms": 61.5404,
+          "queued": 5,
+          "oldest_seconds": 0.043747
+        },
+        {
+          "http_ms": 66.8605,
+          "queued": 8,
+          "oldest_seconds": 0.086338
+        },
+        {
+          "http_ms": 64.0434,
+          "queued": 9,
+          "oldest_seconds": 0.123087
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "bec17e06ad03bb4b711077d260133e7547414707",
+      "exit": 0,
+      "started": "2026-12-16T18:27:35.293090+00:00",
+      "finished": "2026-12-16T18:28:58.906695+00:00",
+      "preflight": {
+        "windows_available_kib": 5704836,
+        "disk_free_bytes": 231309852672,
+        "wsl_available_kib": 15032096
+      },
+      "project": "verity-check-81422cd9f0",
+      "driver_log_sha256": "f0a727b1a4e91d8705535685e0d16b85f08c2969ccb205c255d33b9fccc68dee",
+      "policy": "tenant",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "931c0c9e16bd6c6e29a5e61c5898fb1c824c63a07bcdd07c76c53a91f7391399",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.965,
+      "accepted_per_s": 70.965,
+      "durable_per_s": 70.882,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.434,
+          "observer_s": 9.081717,
+          "accepted_per_s": 63.966,
+          "durable_per_s": 63.891,
+          "admission_ms": [
+            9.587,
+            15.178,
+            28.967
+          ],
+          "receipt_to_done_ms": [
+            55.6345,
+            197.8898,
+            287.4184
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 317,
+          "last_done_s": 51.494186,
+          "longest_gap_s": 0.126453,
+          "oldest_unfinished_s": 0.281169,
+          "sampled_peak": 10
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.84,
+          "observer_s": 1.052941,
+          "accepted_per_s": 21.378,
+          "durable_per_s": 21.345,
+          "admission_ms": [
+            9.908,
+            14.288,
+            27.197
+          ],
+          "receipt_to_done_ms": [
+            57.886,
+            455.9347,
+            699.4896
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 104,
+          "last_done_s": 16.866402,
+          "longest_gap_s": 0.263403,
+          "oldest_unfinished_s": 0.749323,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        66.6502,
+        100.1892,
+        100.1892
+      ],
+      "reviews_during_backlog": 11,
+      "review_queue_range": [
+        0,
+        12
+      ],
+      "samples": 47,
+      "sampled_peak": 12,
+      "sampled_oldest_ready_retry_s": 0.151862,
+      "sampled_lock_waits": {
+        "advisory": 13
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1154.701,
+          "mean_ms": 0.3143,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46438006,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 56.46,
+          "max_mib": 124.1
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 53.06,
+          "max_mib": 399.5
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 6.55,
+          "max_mib": 295.3
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 8.91,
+          "max_mib": 285.3
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 79.6536,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 100.1892,
+          "queued": 2,
+          "oldest_seconds": 0.023186
+        },
+        {
+          "http_ms": 70.8426,
+          "queued": 7,
+          "oldest_seconds": 0.073971
+        },
+        {
+          "http_ms": 64.4528,
+          "queued": 6,
+          "oldest_seconds": 0.093697
+        },
+        {
+          "http_ms": 66.6502,
+          "queued": 12,
+          "oldest_seconds": 0.138346
+        },
+        {
+          "http_ms": 66.5982,
+          "queued": 9,
+          "oldest_seconds": 0.130561
+        },
+        {
+          "http_ms": 64.4951,
+          "queued": 5,
+          "oldest_seconds": 0.050791
+        },
+        {
+          "http_ms": 62.4011,
+          "queued": 7,
+          "oldest_seconds": 0.069756
+        },
+        {
+          "http_ms": 64.9466,
+          "queued": 1,
+          "oldest_seconds": 0.011887
+        },
+        {
+          "http_ms": 91.3613,
+          "queued": 3,
+          "oldest_seconds": 0.021352
+        },
+        {
+          "http_ms": 66.7945,
+          "queued": 4,
+          "oldest_seconds": 0.113409
+        },
+        {
+          "http_ms": 96.987,
+          "queued": 4,
+          "oldest_seconds": 0.030609
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "c97f6fe6fa3cc995f8760f1e8d97c1ff8d970a0e",
+      "exit": 0,
+      "started": "2026-12-16T18:28:58.906695+00:00",
+      "finished": "2026-12-16T18:30:21.745955+00:00",
+      "preflight": {
+        "windows_available_kib": 5504112,
+        "disk_free_bytes": 231168180224,
+        "wsl_available_kib": 15016536
+      },
+      "project": "verity-check-68fcf45743",
+      "driver_log_sha256": "19c1d9257c91a02cfd06a07190ab09c3b432745ef51acd310b03e11185ff7cca",
+      "policy": "combined",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "2ac56e43a91864dbd847344bb5c85aec21fa3f17a044beb8ac72d6c2af5c504e",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.991,
+      "accepted_per_s": 70.991,
+      "durable_per_s": 71.009,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.415,
+          "observer_s": 9.010848,
+          "accepted_per_s": 63.989,
+          "durable_per_s": 64.005,
+          "admission_ms": [
+            9.434,
+            14.963,
+            27.858
+          ],
+          "receipt_to_done_ms": [
+            53.861,
+            195.3309,
+            284.371
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 320,
+          "last_done_s": 51.402148,
+          "longest_gap_s": 0.128139,
+          "oldest_unfinished_s": 0.226769,
+          "sampled_peak": 9
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.834,
+          "observer_s": 1.097162,
+          "accepted_per_s": 21.385,
+          "durable_per_s": 21.274,
+          "admission_ms": [
+            10.534,
+            17.215,
+            30.113
+          ],
+          "receipt_to_done_ms": [
+            56.246,
+            444.8241,
+            704.5968
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.922403,
+          "longest_gap_s": 0.193315,
+          "oldest_unfinished_s": 0.753509,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        70.5767,
+        98.9914,
+        98.9914
+      ],
+      "reviews_during_backlog": 10,
+      "review_queue_range": [
+        0,
+        9
+      ],
+      "samples": 47,
+      "sampled_peak": 9,
+      "sampled_oldest_ready_retry_s": 0.190603,
+      "sampled_lock_waits": {
+        "advisory": 13,
+        "transactionid": 2
+      },
+      "sampled_work_insert_waits": 2,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1893.504,
+          "mean_ms": 0.5154,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46666694,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 59.88,
+          "max_mib": 124.2
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 53.73,
+          "max_mib": 403.5
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 7.21,
+          "max_mib": 290.8
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 8.24,
+          "max_mib": 259.9
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 80.1493,
+          "queued": 2,
+          "oldest_seconds": 0.057773
+        },
+        {
+          "http_ms": 67.7324,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 70.5767,
+          "queued": 3,
+          "oldest_seconds": 0.033545
+        },
+        {
+          "http_ms": 98.9914,
+          "queued": 2,
+          "oldest_seconds": 0.031873
+        },
+        {
+          "http_ms": 71.6973,
+          "queued": 3,
+          "oldest_seconds": 0.031939
+        },
+        {
+          "http_ms": 76.1132,
+          "queued": 1,
+          "oldest_seconds": 0.006839
+        },
+        {
+          "http_ms": 66.4393,
+          "queued": 1,
+          "oldest_seconds": 0.015267
+        },
+        {
+          "http_ms": 64.2664,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 85.3245,
+          "queued": 6,
+          "oldest_seconds": 0.05149
+        },
+        {
+          "http_ms": 62.9531,
+          "queued": 3,
+          "oldest_seconds": 0.020915
+        },
+        {
+          "http_ms": 82.8496,
+          "queued": 3,
+          "oldest_seconds": 0.03025
+        },
+        {
+          "http_ms": 65.1479,
+          "queued": 9,
+          "oldest_seconds": 0.125156
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "c97f6fe6fa3cc995f8760f1e8d97c1ff8d970a0e",
+      "exit": 0,
+      "started": "2026-12-16T18:30:21.745955+00:00",
+      "finished": "2026-12-16T18:31:42.515458+00:00",
+      "preflight": {
+        "windows_available_kib": 5427504,
+        "disk_free_bytes": 231028838400,
+        "wsl_available_kib": 15011320
+      },
+      "project": "verity-check-7e1441d5a9",
+      "driver_log_sha256": "ac8ad566c6e05d49a08540ce49b3aecea757b9a48d6e893e882c9163f332961e",
+      "policy": "disabled",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "a78c1c6b2963e7d63469b558d5d578f727d2b5dfe6e4119278e49f5302f41b4f",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.996,
+      "accepted_per_s": 70.996,
+      "durable_per_s": 70.993,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.411,
+          "observer_s": 9.065738,
+          "accepted_per_s": 63.994,
+          "durable_per_s": 63.991,
+          "admission_ms": [
+            9.217,
+            14.246,
+            26.845
+          ],
+          "receipt_to_done_ms": [
+            55.261,
+            195.1246,
+            280.6699
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 321,
+          "last_done_s": 51.41369,
+          "longest_gap_s": 0.127459,
+          "oldest_unfinished_s": 0.22325,
+          "sampled_peak": 9
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.833,
+          "observer_s": 1.116285,
+          "accepted_per_s": 21.387,
+          "durable_per_s": 21.367,
+          "admission_ms": [
+            10.492,
+            18.398,
+            25.522
+          ],
+          "receipt_to_done_ms": [
+            53.129,
+            432.119,
+            698.9949
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.848513,
+          "longest_gap_s": 0.208311,
+          "oldest_unfinished_s": 0.753939,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        70.3932,
+        120.3819,
+        120.3819
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        13
+      ],
+      "samples": 48,
+      "sampled_peak": 11,
+      "sampled_oldest_ready_retry_s": 0.136163,
+      "sampled_lock_waits": {
+        "advisory": 11
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 441.865,
+          "mean_ms": 0.1203,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46264351,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 50.39,
+          "max_mib": 123.9
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 55.16,
+          "max_mib": 387.8
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 8.32,
+          "max_mib": 290.8
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 9.6,
+          "max_mib": 259.8
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 75.8422,
+          "queued": 1,
+          "oldest_seconds": 0.008112
+        },
+        {
+          "http_ms": 69.5608,
+          "queued": 7,
+          "oldest_seconds": 0.066243
+        },
+        {
+          "http_ms": 68.6371,
+          "queued": 8,
+          "oldest_seconds": 0.123231
+        },
+        {
+          "http_ms": 68.8963,
+          "queued": 7,
+          "oldest_seconds": 0.065893
+        },
+        {
+          "http_ms": 75.7038,
+          "queued": 13,
+          "oldest_seconds": 0.140362
+        },
+        {
+          "http_ms": 69.846,
+          "queued": 7,
+          "oldest_seconds": 0.105866
+        },
+        {
+          "http_ms": 94.591,
+          "queued": 4,
+          "oldest_seconds": 0.033212
+        },
+        {
+          "http_ms": 120.3819,
+          "queued": 6,
+          "oldest_seconds": 0.052484
+        },
+        {
+          "http_ms": 74.2743,
+          "queued": 3,
+          "oldest_seconds": 0.032095
+        },
+        {
+          "http_ms": 67.0412,
+          "queued": 7,
+          "oldest_seconds": 0.068366
+        },
+        {
+          "http_ms": 94.9559,
+          "queued": 8,
+          "oldest_seconds": 0.087926
+        },
+        {
+          "http_ms": 70.3932,
+          "queued": 10,
+          "oldest_seconds": 0.113235
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "c97f6fe6fa3cc995f8760f1e8d97c1ff8d970a0e",
+      "exit": 0,
+      "started": "2026-12-16T18:31:42.516458+00:00",
+      "finished": "2026-12-16T18:33:03.784188+00:00",
+      "preflight": {
+        "windows_available_kib": 5404012,
+        "disk_free_bytes": 231444205568,
+        "wsl_available_kib": 15004632
+      },
+      "project": "verity-check-33c6b34f6d",
+      "driver_log_sha256": "f5810e0e00601b9dab216c4b21759b2ce44351133e6dc1dfcc31472ab143a29a",
+      "policy": "shared",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "be9cd4946bdd640e5a3c55a873d7c039d342dfd4c00a39c1a0c7dbe3957697d0",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.987,
+      "accepted_per_s": 70.987,
+      "durable_per_s": 70.909,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.418,
+          "observer_s": 8.939945,
+          "accepted_per_s": 63.986,
+          "durable_per_s": 63.915,
+          "admission_ms": [
+            9.239,
+            13.293,
+            26.891
+          ],
+          "receipt_to_done_ms": [
+            55.587,
+            196.9813,
+            280.3476
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 320,
+          "last_done_s": 51.474418,
+          "longest_gap_s": 0.125298,
+          "oldest_unfinished_s": 0.296305,
+          "sampled_peak": 9
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.84,
+          "observer_s": 1.071386,
+          "accepted_per_s": 21.377,
+          "durable_per_s": 21.291,
+          "admission_ms": [
+            10.458,
+            15.793,
+            29.84
+          ],
+          "receipt_to_done_ms": [
+            57.6025,
+            447.4696,
+            722.2658
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.908675,
+          "longest_gap_s": 0.245386,
+          "oldest_unfinished_s": 0.746786,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        71.8059,
+        138.2179,
+        138.2179
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        10
+      ],
+      "samples": 48,
+      "sampled_peak": 9,
+      "sampled_oldest_ready_retry_s": 0.139254,
+      "sampled_lock_waits": {
+        "advisory": 8
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1277.448,
+          "mean_ms": 0.3477,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46474149,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 48.79,
+          "max_mib": 125.6
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 52.62,
+          "max_mib": 374.7
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 12.66,
+          "max_mib": 270.6
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 10.0,
+          "max_mib": 293.0
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 78.6766,
+          "queued": 9,
+          "oldest_seconds": 0.111122
+        },
+        {
+          "http_ms": 71.8059,
+          "queued": 8,
+          "oldest_seconds": 0.083265
+        },
+        {
+          "http_ms": 68.4135,
+          "queued": 1,
+          "oldest_seconds": 0.014203
+        },
+        {
+          "http_ms": 88.7619,
+          "queued": 4,
+          "oldest_seconds": 0.04402
+        },
+        {
+          "http_ms": 70.1041,
+          "queued": 9,
+          "oldest_seconds": 0.101846
+        },
+        {
+          "http_ms": 71.4685,
+          "queued": 4,
+          "oldest_seconds": 0.031509
+        },
+        {
+          "http_ms": 138.2179,
+          "queued": 3,
+          "oldest_seconds": 0.021467
+        },
+        {
+          "http_ms": 87.2329,
+          "queued": 6,
+          "oldest_seconds": 0.053336
+        },
+        {
+          "http_ms": 72.112,
+          "queued": 9,
+          "oldest_seconds": 0.120893
+        },
+        {
+          "http_ms": 67.6601,
+          "queued": 10,
+          "oldest_seconds": 0.097852
+        },
+        {
+          "http_ms": 89.3039,
+          "queued": 5,
+          "oldest_seconds": 0.044917
+        },
+        {
+          "http_ms": 62.6405,
+          "queued": 2,
+          "oldest_seconds": 0.005482
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "c97f6fe6fa3cc995f8760f1e8d97c1ff8d970a0e",
+      "exit": 0,
+      "started": "2026-12-16T18:33:03.785189+00:00",
+      "finished": "2026-12-16T18:34:25.630626+00:00",
+      "preflight": {
+        "windows_available_kib": 5217824,
+        "disk_free_bytes": 231315066880,
+        "wsl_available_kib": 14994332
+      },
+      "project": "verity-check-a97b819304",
+      "driver_log_sha256": "c05ea022818f04d8da4e53cbb941a606abb94ca719489e0a947da2fc091dd1bc",
+      "policy": "tenant",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "f848ddac2fa8760e59637d7374374649b15f4c2dd6e68fa0a1fde94746df743c",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 71.012,
+      "accepted_per_s": 71.012,
+      "durable_per_s": 70.989,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.4,
+          "observer_s": 9.195025,
+          "accepted_per_s": 64.008,
+          "durable_per_s": 63.988,
+          "admission_ms": [
+            9.481,
+            18.44,
+            29.584
+          ],
+          "receipt_to_done_ms": [
+            54.292,
+            192.1939,
+            280.9172
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 320,
+          "last_done_s": 51.416068,
+          "longest_gap_s": 0.129746,
+          "oldest_unfinished_s": 0.241523,
+          "sampled_peak": 9
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.835,
+          "observer_s": 1.124925,
+          "accepted_per_s": 21.384,
+          "durable_per_s": 21.367,
+          "admission_ms": [
+            10.434,
+            20.144,
+            30.677
+          ],
+          "receipt_to_done_ms": [
+            53.1635,
+            430.5519,
+            711.6133
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.84834,
+          "longest_gap_s": 0.244284,
+          "oldest_unfinished_s": 0.73299,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        67.8249,
+        86.915,
+        86.915
+      ],
+      "reviews_during_backlog": 10,
+      "review_queue_range": [
+        0,
+        9
+      ],
+      "samples": 47,
+      "sampled_peak": 9,
+      "sampled_oldest_ready_retry_s": 0.148711,
+      "sampled_lock_waits": {
+        "advisory": 9
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1058.002,
+          "mean_ms": 0.288,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46624580,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 49.48,
+          "max_mib": 124.9
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 48.52,
+          "max_mib": 400.6
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 6.9,
+          "max_mib": 266.7
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 9.05,
+          "max_mib": 258.6
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 80.1698,
+          "queued": 7,
+          "oldest_seconds": 0.06331
+        },
+        {
+          "http_ms": 67.4585,
+          "queued": 5,
+          "oldest_seconds": 0.108025
+        },
+        {
+          "http_ms": 64.2318,
+          "queued": 2,
+          "oldest_seconds": 0.02233
+        },
+        {
+          "http_ms": 67.7995,
+          "queued": 3,
+          "oldest_seconds": 0.021158
+        },
+        {
+          "http_ms": 66.7502,
+          "queued": 1,
+          "oldest_seconds": 0.001746
+        },
+        {
+          "http_ms": 71.6465,
+          "queued": 2,
+          "oldest_seconds": 0.008769
+        },
+        {
+          "http_ms": 67.8249,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 77.9537,
+          "queued": 2,
+          "oldest_seconds": 0.007582
+        },
+        {
+          "http_ms": 69.6626,
+          "queued": 9,
+          "oldest_seconds": 0.08715
+        },
+        {
+          "http_ms": 69.2318,
+          "queued": 1,
+          "oldest_seconds": 0.006681
+        },
+        {
+          "http_ms": 86.915,
+          "queued": 6,
+          "oldest_seconds": 0.063961
+        },
+        {
+          "http_ms": 64.7146,
+          "queued": 0,
+          "oldest_seconds": 0
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "driver": "d277600e527fd68e6c6a5486dbe01944b00c4c9b",
+      "source": "c97f6fe6fa3cc995f8760f1e8d97c1ff8d970a0e",
+      "exit": 0,
+      "started": "2026-12-16T18:34:25.631626+00:00",
+      "finished": "2026-12-16T18:35:50.855690+00:00",
+      "preflight": {
+        "windows_available_kib": 4668524,
+        "disk_free_bytes": 230829735936,
+        "wsl_available_kib": 14991996
+      },
+      "project": "verity-check-c9fc395570",
+      "driver_log_sha256": "634bb68b9175b43c1f5274cfcfbeefe68b6fcbdd4510ee309612a57113fa66a2",
+      "policy": "combined",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "0423520651a439d958a31a40b70d69287534b80b9fbf716797a600926394fb05",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.9,
+      "accepted_per_s": 70.9,
+      "durable_per_s": 70.834,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.481,
+          "observer_s": 11.928629,
+          "accepted_per_s": 63.907,
+          "durable_per_s": 63.848,
+          "admission_ms": [
+            10.73,
+            25.769,
+            31.476
+          ],
+          "receipt_to_done_ms": [
+            52.7785,
+            198.0009,
+            283.955
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 318,
+          "last_done_s": 51.529129,
+          "longest_gap_s": 0.134297,
+          "oldest_unfinished_s": 0.256733,
+          "sampled_peak": 10
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.841,
+          "observer_s": 1.347112,
+          "accepted_per_s": 21.376,
+          "durable_per_s": 21.362,
+          "admission_ms": [
+            11.652,
+            20.029,
+            31.284
+          ],
+          "receipt_to_done_ms": [
+            52.6915,
+            428.2531,
+            720.3354
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 104,
+          "last_done_s": 16.852516,
+          "longest_gap_s": 0.301191,
+          "oldest_unfinished_s": 0.753203,
+          "sampled_peak": 2
+        }
+      },
+      "review_ms": [
+        68.5712,
+        140.1253,
+        140.1253
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        1,
+        13
+      ],
+      "samples": 45,
+      "sampled_peak": 10,
+      "sampled_oldest_ready_retry_s": 0.169682,
+      "sampled_lock_waits": {
+        "advisory": 10
+      },
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1448.649,
+          "mean_ms": 0.3943,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46694937,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 76.08,
+          "max_mib": 124.4
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 56.19,
+          "max_mib": 400.8
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 9.09,
+          "max_mib": 267.9
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 22.68,
+          "max_mib": 268.8
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 91.2939,
+          "queued": 13,
+          "oldest_seconds": 0.150581
+        },
+        {
+          "http_ms": 140.1253,
+          "queued": 1,
+          "oldest_seconds": 0.012176
+        },
+        {
+          "http_ms": 82.0777,
+          "queued": 6,
+          "oldest_seconds": 0.067744
+        },
+        {
+          "http_ms": 92.3077,
+          "queued": 7,
+          "oldest_seconds": 0.064829
+        },
+        {
+          "http_ms": 68.122,
+          "queued": 8,
+          "oldest_seconds": 0.091139
+        },
+        {
+          "http_ms": 63.3395,
+          "queued": 1,
+          "oldest_seconds": 0.047643
+        },
+        {
+          "http_ms": 67.6622,
+          "queued": 9,
+          "oldest_seconds": 0.096286
+        },
+        {
+          "http_ms": 69.3631,
+          "queued": 1,
+          "oldest_seconds": 0.007674
+        },
+        {
+          "http_ms": 67.8012,
+          "queued": 7,
+          "oldest_seconds": 0.062709
+        },
+        {
+          "http_ms": 66.4856,
+          "queued": 5,
+          "oldest_seconds": 0.139516
+        },
+        {
+          "http_ms": 76.8374,
+          "queued": 3,
+          "oldest_seconds": 0.104592
+        },
+        {
+          "http_ms": 68.5712,
+          "queued": 8,
+          "oldest_seconds": 0.113405
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "driver": "b703291596e7f8ff8ba56a4a348dec8cda651942",
+      "source": "b703291596e7f8ff8ba56a4a348dec8cda651942",
+      "exit": 0,
+      "started": "2026-12-16T18:36:27.306406+00:00",
+      "finished": "2026-12-16T18:38:31.355893+00:00",
+      "preflight": {
+        "windows_available_kib": 5425164,
+        "disk_free_bytes": 230739587072,
+        "wsl_available_kib": 15009932
+      },
+      "project": "verity-check-eb6e9c89a5",
+      "driver_log_sha256": "5d7fbb275d83a9aa45f8b45899fad328e139ea4c25be353579059f7bc9f27198",
+      "policy": "disabled",
+      "profile": "backlog",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "4b221b415c60061e725593f5ed7577dadff0c697b0325d577ccb623cc9a16dd0",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 69.883,
+      "accepted_per_s": 69.883,
+      "durable_per_s": 39.992,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 52.23,
+          "observer_s": 12.634022,
+          "accepted_per_s": 62.99,
+          "durable_per_s": 36.048,
+          "admission_ms": [
+            11.153,
+            24.16,
+            32.114
+          ],
+          "receipt_to_done_ms": [
+            29403.3315,
+            38035.4011,
+            38797.9697
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 153,
+          "last_done_s": 91.267463,
+          "longest_gap_s": 0.600337,
+          "oldest_unfinished_s": 38.886789,
+          "sampled_peak": 1733
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.841,
+          "observer_s": 1.376193,
+          "accepted_per_s": 21.376,
+          "durable_per_s": 9.631,
+          "admission_ms": [
+            11.546,
+            17.305,
+            30.595
+          ],
+          "receipt_to_done_ms": [
+            9269.0125,
+            18509.0771,
+            19590.3227
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 58,
+          "last_done_s": 37.379935,
+          "longest_gap_s": 1.41094,
+          "oldest_unfinished_s": 18.824745,
+          "sampled_peak": 184
+        }
+      },
+      "review_ms": [
+        67.7216,
+        77.8731,
+        77.8731
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        26,
+        443
+      ],
+      "samples": 78,
+      "sampled_peak": 1733,
+      "sampled_oldest_ready_retry_s": 38.809717,
+      "sampled_lock_waits": {},
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 568.657,
+          "mean_ms": 0.1548,
+          "rows": 3674
+        },
+        "gate_select": {
+          "calls": 3674,
+          "total_ms": 50.065,
+          "mean_ms": 0.0136,
+          "rows": 0
+        }
+      },
+      "wal_bytes": 49425148,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 4,
+          "max_cpu_percent": 54.95,
+          "max_mib": 113.8
+        },
+        "api-1": {
+          "samples": 4,
+          "max_cpu_percent": 40.38,
+          "max_mib": 374.1
+        },
+        "worker-1": {
+          "samples": 4,
+          "max_cpu_percent": 9.96,
+          "max_mib": 289.0
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 70.0868,
+          "queued": 26,
+          "oldest_seconds": 0.299237
+        },
+        {
+          "http_ms": 66.6458,
+          "queued": 72,
+          "oldest_seconds": 0.848297
+        },
+        {
+          "http_ms": 67.7216,
+          "queued": 91,
+          "oldest_seconds": 1.051864
+        },
+        {
+          "http_ms": 77.8731,
+          "queued": 134,
+          "oldest_seconds": 1.599535
+        },
+        {
+          "http_ms": 73.06,
+          "queued": 174,
+          "oldest_seconds": 2.105224
+        },
+        {
+          "http_ms": 71.2634,
+          "queued": 204,
+          "oldest_seconds": 2.40344
+        },
+        {
+          "http_ms": 65.0526,
+          "queued": 238,
+          "oldest_seconds": 2.819762
+        },
+        {
+          "http_ms": 61.2582,
+          "queued": 283,
+          "oldest_seconds": 3.318108
+        },
+        {
+          "http_ms": 68.1656,
+          "queued": 329,
+          "oldest_seconds": 3.856718
+        },
+        {
+          "http_ms": 67.5918,
+          "queued": 351,
+          "oldest_seconds": 4.212097
+        },
+        {
+          "http_ms": 67.6042,
+          "queued": 398,
+          "oldest_seconds": 4.662125
+        },
+        {
+          "http_ms": 70.9158,
+          "queued": 443,
+          "oldest_seconds": 5.193535
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "driver": "b703291596e7f8ff8ba56a4a348dec8cda651942",
+      "source": "b703291596e7f8ff8ba56a4a348dec8cda651942",
+      "exit": 0,
+      "started": "2026-12-16T18:38:31.356892+00:00",
+      "finished": "2026-12-16T18:40:34.479366+00:00",
+      "preflight": {
+        "windows_available_kib": 4654176,
+        "disk_free_bytes": 230609715200,
+        "wsl_available_kib": 14980388
+      },
+      "project": "verity-check-dce0b2a88e",
+      "driver_log_sha256": "ac811b543a72d8c88589195ed5b5932a9e9812336897d071987b061cc3f3ba17",
+      "policy": "shared",
+      "profile": "backlog",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "6f3fb314986fcdb3a92c807003f7ffc8af428417fd70f19bea62d906f238950c",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 44.874,
+      "accepted_per_s": 43.818,
+      "durable_per_s": 41.884,
+      "refused": 88,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3354,
+          "refused": 64,
+          "admission_s": 83.3,
+          "observer_s": 12.642352,
+          "accepted_per_s": 39.496,
+          "durable_per_s": 37.754,
+          "admission_ms": [
+            11.276,
+            23.659,
+            42.411
+          ],
+          "receipt_to_done_ms": [
+            3834.5345,
+            6027.1836,
+            6635.0689
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 148,
+          "last_done_s": 87.14456,
+          "longest_gap_s": 0.593133,
+          "oldest_unfinished_s": 6.410057,
+          "sampled_peak": 252
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 384,
+          "refused": 24,
+          "admission_s": 28.396,
+          "observer_s": 1.362199,
+          "accepted_per_s": 12.678,
+          "durable_per_s": 10.57,
+          "admission_ms": [
+            11.985,
+            27.154,
+            4046.209
+          ],
+          "receipt_to_done_ms": [
+            3668.5065,
+            5853.7538,
+            6223.2245
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 46,
+          "last_done_s": 34.060255,
+          "longest_gap_s": 1.239847,
+          "oldest_unfinished_s": 5.751134,
+          "sampled_peak": 66
+        }
+      },
+      "review_ms": [
+        66.206,
+        116.8486,
+        116.8486
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        47,
+        256
+      ],
+      "samples": 77,
+      "sampled_peak": 256,
+      "sampled_oldest_ready_retry_s": 6.667288,
+      "sampled_lock_waits": {},
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1129.873,
+          "mean_ms": 0.3075,
+          "rows": 3674
+        },
+        "shared_depth": {
+          "calls": 3762,
+          "total_ms": 295.566,
+          "mean_ms": 0.0786,
+          "rows": 3762
+        },
+        "gate_select": {
+          "calls": 3674,
+          "total_ms": 283.023,
+          "mean_ms": 0.077,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 50027141,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 4,
+          "max_cpu_percent": 44.92,
+          "max_mib": 111.0
+        },
+        "api-1": {
+          "samples": 4,
+          "max_cpu_percent": 45.86,
+          "max_mib": 369.8
+        },
+        "worker-1": {
+          "samples": 4,
+          "max_cpu_percent": 7.81,
+          "max_mib": 279.4
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 116.8486,
+          "queued": 47,
+          "oldest_seconds": 0.518733
+        },
+        {
+          "http_ms": 69.7224,
+          "queued": 68,
+          "oldest_seconds": 0.785006
+        },
+        {
+          "http_ms": 68.7022,
+          "queued": 114,
+          "oldest_seconds": 1.335737
+        },
+        {
+          "http_ms": 110.0536,
+          "queued": 160,
+          "oldest_seconds": 1.961237
+        },
+        {
+          "http_ms": 64.4292,
+          "queued": 179,
+          "oldest_seconds": 2.160127
+        },
+        {
+          "http_ms": 66.206,
+          "queued": 221,
+          "oldest_seconds": 2.672723
+        },
+        {
+          "http_ms": 66.9019,
+          "queued": 256,
+          "oldest_seconds": 3.223444
+        },
+        {
+          "http_ms": 64.8307,
+          "queued": 205,
+          "oldest_seconds": 3.414124
+        },
+        {
+          "http_ms": 63.4024,
+          "queued": 175,
+          "oldest_seconds": 3.886255
+        },
+        {
+          "http_ms": 86.5703,
+          "queued": 147,
+          "oldest_seconds": 4.382945
+        },
+        {
+          "http_ms": 63.2445,
+          "queued": 98,
+          "oldest_seconds": 4.730694
+        },
+        {
+          "http_ms": 66.0305,
+          "queued": 103,
+          "oldest_seconds": 5.162692
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "driver": "2621c7f55a3dd4ad85089734c739e97b329da66d",
+      "source": "2621c7f55a3dd4ad85089734c739e97b329da66d",
+      "exit": 0,
+      "started": "2026-12-16T18:41:43.988045+00:00",
+      "finished": "2026-12-16T18:44:00.549232+00:00",
+      "preflight": {
+        "windows_available_kib": 5326388,
+        "disk_free_bytes": 230293839872,
+        "wsl_available_kib": 15000764
+      },
+      "project": "verity-check-7816b3a925",
+      "driver_log_sha256": "be3b8182737d9825682f0c50e598a9ac2a6169c96b1fd35336a2995d2ef83864",
+      "policy": "tenant",
+      "profile": "backlog",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "9425a477bfc02ace5e8288da57a918dc8e33bb127cd9e015f1b54a2f9a6c205c",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 37.246,
+      "accepted_per_s": 36.273,
+      "durable_per_s": 36.166,
+      "refused": 98,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3388,
+          "refused": 98,
+          "admission_s": 100.627,
+          "observer_s": 11.643386,
+          "accepted_per_s": 32.695,
+          "durable_per_s": 32.599,
+          "admission_ms": [
+            10.455,
+            27.354,
+            2026.154
+          ],
+          "receipt_to_done_ms": [
+            780.8195,
+            1599.3291,
+            2045.272
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 134,
+          "last_done_s": 100.922627,
+          "longest_gap_s": 1.19987,
+          "oldest_unfinished_s": 2.639031,
+          "sampled_peak": 64
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.837,
+          "observer_s": 1.283931,
+          "accepted_per_s": 21.381,
+          "durable_per_s": 19.452,
+          "admission_ms": [
+            12.221,
+            21.272,
+            29.416
+          ],
+          "receipt_to_done_ms": [
+            1169.684,
+            1869.2769,
+            2123.0433
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 88,
+          "last_done_s": 18.506697,
+          "longest_gap_s": 1.137856,
+          "oldest_unfinished_s": 1.573773,
+          "sampled_peak": 43
+        }
+      },
+      "review_ms": [
+        63.373,
+        83.3175,
+        83.3175
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        19,
+        81
+      ],
+      "samples": 89,
+      "sampled_peak": 82,
+      "sampled_oldest_ready_retry_s": 2.000102,
+      "sampled_lock_waits": {},
+      "sampled_work_insert_waits": 0,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 654.411,
+          "mean_ms": 0.1781,
+          "rows": 3674
+        },
+        "gate_select": {
+          "calls": 3674,
+          "total_ms": 80.689,
+          "mean_ms": 0.022,
+          "rows": 3674
+        },
+        "tenant_depth": {
+          "calls": 3772,
+          "total_ms": 59.827,
+          "mean_ms": 0.0159,
+          "rows": 3772
+        }
+      },
+      "wal_bytes": 49574986,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 5,
+          "max_cpu_percent": 24.88,
+          "max_mib": 113.2
+        },
+        "api-1": {
+          "samples": 5,
+          "max_cpu_percent": 26.81,
+          "max_mib": 395.5
+        },
+        "worker-1": {
+          "samples": 5,
+          "max_cpu_percent": 10.79,
+          "max_mib": 306.3
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 73.912,
+          "queued": 19,
+          "oldest_seconds": 0.212691
+        },
+        {
+          "http_ms": 65.0281,
+          "queued": 63,
+          "oldest_seconds": 0.721511
+        },
+        {
+          "http_ms": 67.6203,
+          "queued": 72,
+          "oldest_seconds": 1.279953
+        },
+        {
+          "http_ms": 71.4703,
+          "queued": 40,
+          "oldest_seconds": 1.507501
+        },
+        {
+          "http_ms": 62.9654,
+          "queued": 37,
+          "oldest_seconds": 0.96076
+        },
+        {
+          "http_ms": 83.3175,
+          "queued": 81,
+          "oldest_seconds": 0.988957
+        },
+        {
+          "http_ms": 60.8781,
+          "queued": 45,
+          "oldest_seconds": 1.270776
+        },
+        {
+          "http_ms": 61.2986,
+          "queued": 36,
+          "oldest_seconds": 1.69136
+        },
+        {
+          "http_ms": 79.9261,
+          "queued": 65,
+          "oldest_seconds": 1.303065
+        },
+        {
+          "http_ms": 61.6889,
+          "queued": 63,
+          "oldest_seconds": 1.047554
+        },
+        {
+          "http_ms": 60.1785,
+          "queued": 54,
+          "oldest_seconds": 1.582197
+        },
+        {
+          "http_ms": 63.373,
+          "queued": 33,
+          "oldest_seconds": 1.541628
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "driver": "2621c7f55a3dd4ad85089734c739e97b329da66d",
+      "source": "2621c7f55a3dd4ad85089734c739e97b329da66d",
+      "exit": 0,
+      "started": "2026-12-16T18:44:00.549232+00:00",
+      "finished": "2026-12-16T18:46:16.088800+00:00",
+      "preflight": {
+        "windows_available_kib": 5095720,
+        "disk_free_bytes": 230154571776,
+        "wsl_available_kib": 14970220
+      },
+      "project": "verity-check-34dd154405",
+      "driver_log_sha256": "b293948698114daa4d327888e091d7be2f1fb726e8ccc6fa6a5b9d521be2fc4c",
+      "policy": "combined",
+      "profile": "backlog",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "6756467dbb9dc9900aad40ae3384418ba185f6e6a1488bf406f5ad08fe8a8891",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 38.034,
+      "accepted_per_s": 37.059,
+      "durable_per_s": 36.8,
+      "refused": 96,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3386,
+          "refused": 96,
+          "admission_s": 98.492,
+          "observer_s": 11.330202,
+          "accepted_per_s": 33.404,
+          "durable_per_s": 33.171,
+          "admission_ms": [
+            10.376,
+            25.364,
+            2025.225
+          ],
+          "receipt_to_done_ms": [
+            781.831,
+            1636.4149,
+            2206.1666
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 131,
+          "last_done_s": 99.184923,
+          "longest_gap_s": 1.245368,
+          "oldest_unfinished_s": 2.3802,
+          "sampled_peak": 64
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.837,
+          "observer_s": 1.274315,
+          "accepted_per_s": 21.382,
+          "durable_per_s": 19.935,
+          "admission_ms": [
+            12.444,
+            23.537,
+            32.394
+          ],
+          "receipt_to_done_ms": [
+            1298.5335,
+            2008.4916,
+            2287.1519
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 80,
+          "last_done_s": 18.058364,
+          "longest_gap_s": 1.180387,
+          "oldest_unfinished_s": 1.585024,
+          "sampled_peak": 42
+        }
+      },
+      "review_ms": [
+        63.5593,
+        80.9186,
+        80.9186
+      ],
+      "reviews_during_backlog": 12,
+      "review_queue_range": [
+        36,
+        86
+      ],
+      "samples": 87,
+      "sampled_peak": 85,
+      "sampled_oldest_ready_retry_s": 2.017721,
+      "sampled_lock_waits": {
+        "transactionid": 1
+      },
+      "sampled_work_insert_waits": 1,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 978.932,
+          "mean_ms": 0.2664,
+          "rows": 3674
+        },
+        "shared_depth": {
+          "calls": 3770,
+          "total_ms": 213.075,
+          "mean_ms": 0.0565,
+          "rows": 3770
+        },
+        "gate_select": {
+          "calls": 3674,
+          "total_ms": 192.839,
+          "mean_ms": 0.0525,
+          "rows": 7348
+        },
+        "tenant_depth": {
+          "calls": 3770,
+          "total_ms": 34.201,
+          "mean_ms": 0.0091,
+          "rows": 3770
+        }
+      },
+      "wal_bytes": 49790175,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 5,
+          "max_cpu_percent": 46.58,
+          "max_mib": 114.0
+        },
+        "api-1": {
+          "samples": 5,
+          "max_cpu_percent": 47.71,
+          "max_mib": 366.2
+        },
+        "worker-1": {
+          "samples": 5,
+          "max_cpu_percent": 9.11,
+          "max_mib": 290.5
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 80.9186,
+          "queued": 36,
+          "oldest_seconds": 0.46073
+        },
+        {
+          "http_ms": 69.6974,
+          "queued": 70,
+          "oldest_seconds": 0.809821
+        },
+        {
+          "http_ms": 63.5593,
+          "queued": 73,
+          "oldest_seconds": 1.340115
+        },
+        {
+          "http_ms": 69.5006,
+          "queued": 50,
+          "oldest_seconds": 1.715175
+        },
+        {
+          "http_ms": 62.9697,
+          "queued": 45,
+          "oldest_seconds": 1.048349
+        },
+        {
+          "http_ms": 62.817,
+          "queued": 82,
+          "oldest_seconds": 1.041548
+        },
+        {
+          "http_ms": 65.6663,
+          "queued": 75,
+          "oldest_seconds": 1.535847
+        },
+        {
+          "http_ms": 63.8205,
+          "queued": 37,
+          "oldest_seconds": 1.736043
+        },
+        {
+          "http_ms": 62.6845,
+          "queued": 69,
+          "oldest_seconds": 1.606985
+        },
+        {
+          "http_ms": 67.0223,
+          "queued": 86,
+          "oldest_seconds": 1.297428
+        },
+        {
+          "http_ms": 63.4149,
+          "queued": 52,
+          "oldest_seconds": 1.598161
+        },
+        {
+          "http_ms": 63.214,
+          "queued": 39,
+          "oldest_seconds": 1.816218
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "driver": "0eceb5375e000d54ff86b490760aeffb37c1a7f1",
+      "source": "0eceb5375e000d54ff86b490760aeffb37c1a7f1",
+      "exit": 0,
+      "started": "2026-12-16T19:07:00.673069+00:00",
+      "finished": "2026-12-16T19:08:24.295934+00:00",
+      "preflight": {
+        "windows_available_kib": 8198784,
+        "disk_free_bytes": 228393189376,
+        "wsl_available_kib": 14989608
+      },
+      "project": "verity-check-c5b106ca38",
+      "driver_log_sha256": "798f46af7b0f19385aeb0284d6b40ff911ea8368d14a635b626e31f1c18264b8",
+      "policy": "combined",
+      "profile": "regular",
+      "application": "d08752a3392787b9a8990030877f551ee0927957",
+      "images": {
+        "db-1": "sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4",
+        "migrate-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "api-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-1": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+        "worker-2": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7"
+      },
+      "raw_report_sha256": "b00c82e0de443ee82b05ff9c0a655c91205ad36b84ed0dd22771383817e0cf5e",
+      "input_sha256": "a977f20bd7f28346c84abd1e6068e16a3b6c843b0407a17740e105d84d836b2b",
+      "offered_per_s": 70.983,
+      "accepted_per_s": 70.983,
+      "durable_per_s": 70.966,
+      "refused": 0,
+      "accepted": 3650,
+      "tenants": {
+        "demo-merchant-01": {
+          "accepted": 3290,
+          "offered": 3290,
+          "refused": 0,
+          "admission_s": 51.421,
+          "observer_s": 13.263925,
+          "accepted_per_s": 63.981,
+          "durable_per_s": 63.967,
+          "admission_ms": [
+            11.883,
+            25.234,
+            32.381
+          ],
+          "receipt_to_done_ms": [
+            55.7785,
+            194.4919,
+            280.3224
+          ],
+          "verified": [
+            900,
+            180,
+            2210
+          ],
+          "financial_sha256": "7d5c69141351f8d29fb33f6d09205da77a4dadcd5b25c8ea46a0b211457e5157",
+          "ownership_sha256": "b7e15498482a4fa367354360986c51b9d8b0f059aa11f74cb9ea0109acc2863c",
+          "done_by_5s": 320,
+          "last_done_s": 51.432855,
+          "longest_gap_s": 0.119948,
+          "oldest_unfinished_s": 0.294645,
+          "sampled_peak": 9
+        },
+        "demo-merchant-02": {
+          "accepted": 360,
+          "offered": 360,
+          "refused": 0,
+          "admission_s": 16.863,
+          "observer_s": 1.457543,
+          "accepted_per_s": 21.349,
+          "durable_per_s": 21.363,
+          "admission_ms": [
+            11.963,
+            17.729,
+            31.332
+          ],
+          "receipt_to_done_ms": [
+            56.681,
+            428.4137,
+            725.3909
+          ],
+          "verified": [
+            100,
+            20,
+            240
+          ],
+          "financial_sha256": "c2feb54a1252b33bf0735da704268015f1f10d10c3a58ae01acdb45f294efad2",
+          "ownership_sha256": "61502ff31bb51754122465875d0ff301332eaff0be8d762f7a4a6d838239d227",
+          "done_by_5s": 106,
+          "last_done_s": 16.851953,
+          "longest_gap_s": 0.169496,
+          "oldest_unfinished_s": 0.750119,
+          "sampled_peak": 3
+        }
+      },
+      "review_ms": [
+        64.6981,
+        88.0966,
+        88.0966
+      ],
+      "reviews_during_backlog": 10,
+      "review_queue_range": [
+        0,
+        9
+      ],
+      "samples": 46,
+      "sampled_peak": 12,
+      "sampled_oldest_ready_retry_s": 0.185768,
+      "sampled_lock_waits": {
+        "advisory": 9,
+        "transactionid": 1
+      },
+      "sampled_work_insert_waits": 1,
+      "statements": {
+        "work_insert": {
+          "calls": 3674,
+          "total_ms": 1839.153,
+          "mean_ms": 0.5006,
+          "rows": 3674
+        }
+      },
+      "wal_bytes": 46675489,
+      "temp_bytes": 10289152,
+      "deadlocks": 0,
+      "resources": {
+        "db-1": {
+          "samples": 3,
+          "max_cpu_percent": 60.19,
+          "max_mib": 150.4
+        },
+        "api-1": {
+          "samples": 3,
+          "max_cpu_percent": 37.33,
+          "max_mib": 368.1
+        },
+        "worker-1": {
+          "samples": 3,
+          "max_cpu_percent": 10.28,
+          "max_mib": 267.8
+        },
+        "worker-2": {
+          "samples": 3,
+          "max_cpu_percent": 7.86,
+          "max_mib": 293.9
+        }
+      },
+      "invariant_counts": [
+        "unbalanced_journals|0",
+        "events_without_work|0",
+        "duplicate_economic_effects|0",
+        "work_not_done|0",
+        "cross_payout_reuse|0",
+        "allocation_projection_disagreements|0",
+        "posted_without_economic_fact|0",
+        "payment_case_evidence_disagreements|0"
+      ],
+      "raw_reviewer_samples": [
+        {
+          "http_ms": 81.8237,
+          "queued": 8,
+          "oldest_seconds": 0.081808
+        },
+        {
+          "http_ms": 64.6981,
+          "queued": 4,
+          "oldest_seconds": 0.041507
+        },
+        {
+          "http_ms": 77.954,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 64.162,
+          "queued": 9,
+          "oldest_seconds": 0.120311
+        },
+        {
+          "http_ms": 63.0348,
+          "queued": 9,
+          "oldest_seconds": 0.098887
+        },
+        {
+          "http_ms": 88.0966,
+          "queued": 2,
+          "oldest_seconds": 0.021706
+        },
+        {
+          "http_ms": 61.4631,
+          "queued": 7,
+          "oldest_seconds": 0.072474
+        },
+        {
+          "http_ms": 65.5173,
+          "queued": 4,
+          "oldest_seconds": 0.033978
+        },
+        {
+          "http_ms": 70.5963,
+          "queued": 3,
+          "oldest_seconds": 0.033154
+        },
+        {
+          "http_ms": 63.778,
+          "queued": 0,
+          "oldest_seconds": 0
+        },
+        {
+          "http_ms": 67.8313,
+          "queued": 4,
+          "oldest_seconds": 0.042726
+        },
+        {
+          "http_ms": 63.8799,
+          "queued": 1,
+          "oldest_seconds": 0.006414
+        }
+      ]
+    }
+  ]
+}

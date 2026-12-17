@@ -14,7 +14,7 @@ import sys
 import time
 from uuid import UUID
 
-from site_config import V2, CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
+from site_config import V2, V21, V2_REVISIONS, CURRENT, OLD, LEGACY, REPO, APPS, initialize, profile, key, supplied_tls, tls, write
 from site_runtime import Runtime, atomic, fresh, inspect_space, local_engine, require, run, verify_release
 import site_backup
 import site_queue
@@ -42,8 +42,8 @@ def inventory(folder):
 def install(root,args):
     port = args.port if args.port is not None else 58670
     subnet = args.subnet if args.subnet is not None else 40
-    revision = getattr(args,'value',None) or CURRENT
-    require(revision in (CURRENT,V2),'Install requires the full commercial or V2 revision')
+    revision = getattr(args,'value',None) or V21
+    require(revision in (CURRENT,*V2_REVISIONS),'Install requires the full commercial or V2 revision')
     fresh(root.name,port,subnet)
     verify_release(revision,profile(root,port,revision,subnet,True))
     require(root.resolve()==root,'Indirect site directory')
@@ -51,7 +51,10 @@ def install(root,args):
     try:
         initialize(root,port,args.certificates)
         atomic(root/'files.json',inventory(root/'secrets'))
-        atomic(root/'site.json',dict(project=root.name,port=port,subnet=subnet,revision=revision))
+        cfg = dict(project=root.name,port=port,subnet=subnet,revision=revision)
+        if revision == V21:
+            cfg['platform'] = 'v21'
+        atomic(root/'site.json',cfg)
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt):
         # Only the exclusive mkdir above can enter here. Nothing has started.
         incomplete = root.with_name('.'+root.name+'-incomplete-'+secrets.token_hex(10))
@@ -70,7 +73,7 @@ def validate_material(root):
         require(path in expect,'Mandatory deployment material missing')
 
 
-def provision(runtime):
+def provision(runtime, revision=CURRENT):
     people = json.loads((runtime.root/'secrets/people.json').read_text())
     rows = []
     for p in people:
@@ -78,7 +81,15 @@ def provision(runtime):
         require(tenant in ('demo-merchant-01','demo-merchant-02')
                 and role in ('ADMIN','ANALYST','REVIEWER','AUDITOR'),'Unexpected bootstrap grant')
         rows.append(f"('{runtime.issuer}','{subject}','{tenant}','{role}','site-install')")
-    count=runtime.sql("""BEGIN;
+    # Only a new V2 bootstrap chooses defaults. Restart, upgrade and restore
+    # retain database policy, including an explicitly disabled benchmark gate.
+    limits = """
+        SELECT configure_queue_limit(NULL,256,128)
+          WHERE NOT EXISTS(SELECT FROM queue_admission_limits WHERE tenant_id IS NULL);
+        SELECT configure_queue_limit(t.tenant_id,64,32) FROM tenants t
+          WHERE NOT EXISTS(SELECT FROM queue_admission_limits q WHERE q.tenant_id=t.tenant_id);
+    """ if revision in V2_REVISIONS else ""
+    count=runtime.sql("""BEGIN;""" + limits + """
         CREATE TEMP TABLE initial_grants AS SELECT issuer,subject,tenant_id,role,granted_by
           FROM operator_grants WITH NO DATA;
         INSERT INTO initial_grants VALUES """ + ','.join(rows) + """;
@@ -150,14 +161,14 @@ def start(runtime,cfg,spec,action):
     print('Migration complete',flush=True)
     runtime.identity_ready()
     if not (runtime.root/'initialized').exists():
-        provision(runtime)
-        spec = profile(runtime.root,runtime.port,cfg['revision'],cfg['subnet'],False)
+        provision(runtime,cfg['revision'])
+        spec = profile(runtime.root,runtime.port,cfg['revision'],cfg['subnet'],False,cfg.get('platform'))
         runtime.write(spec)
         # Remove the one-use realm import and bootstrap credential mounts.
         runtime.compose('up','-d','--force-recreate','idp')
         runtime.identity_ready()
     services = ['api','peer','worker','prometheus','grafana']
-    if cfg['revision']==V2:
+    if cfg['revision'] in V2_REVISIONS:
         # V24 schedules overlapping debit projections. Never serve pre-rule-2
         # case heads after an upgrade, even when resuming an interrupted start.
         runtime.compose('up','-d',*recreate,'worker')
@@ -187,9 +198,9 @@ def log_levels(lines):
 def target(action, revision):
     """Only adjacent tested application changes. No reverse schema operations."""
     if action == 'upgrade':
-        return {LEGACY: OLD, OLD: CURRENT, CURRENT: V2, V2: None}[revision]
+        return {LEGACY: OLD, OLD: CURRENT, CURRENT: V2, V2: V21, V21: None}[revision]
     if action == 'rollback':
-        return {LEGACY: LEGACY, OLD: LEGACY, CURRENT: OLD, V2: None}[revision]
+        return {LEGACY: LEGACY, OLD: LEGACY, CURRENT: OLD, V2: None, V21: V2}[revision]
     raise ValueError('Unknown transition')
 
 
@@ -204,7 +215,7 @@ def observe(runtime,action,cfg):
         runtime.disarm()
         runtime.stop()
     elif action=='logs':
-        known = profile(runtime.root,cfg['port'],cfg['revision'],cfg['subnet'],False)['services']
+        known = profile(runtime.root,cfg['port'],cfg['revision'],cfg['subnet'],False,cfg.get('platform'))['services']
         names = set(runtime.containers())
         require(names <= known.keys(), 'Unexpected site service')
         counts = {name:log_levels(runtime.compose('logs','--tail','100','--no-color',
@@ -226,7 +237,7 @@ def observe(runtime,action,cfg):
 def verify_site(runtime,action,value,revision):
     from site_check import monitor, check, history
     root,port = runtime.root,runtime.port
-    monitor(root,port,v2=revision==V2)
+    monitor(root,port,v2=revision in V2_REVISIONS)
     if action=='smoke':
         from site_finance import run as financial_check
         print(json.dumps(financial_check(root,port,'smoke'),sort_keys=True))
@@ -281,11 +292,14 @@ def execute(runtime,cfg,args):
         revision = target(action,cfg['revision'])
         require(revision is not None,f'No compatible {action} for this revision')
         require(value==revision,'Supply the full target revision from plan')
+        if V21 in (cfg['revision'],revision):
+            require(cfg.get('platform','v21')=='v21','Unsupported deployment platform')
+            cfg['platform']='v21'
         cfg['revision']=revision
     bootstrap = not (root/'initialized').exists()
-    entering_v2 = action=='upgrade' and cfg['revision']==V2
+    entering_v2 = action=='upgrade' and cfg['revision'] in V2_REVISIONS
     require(not entering_v2 or not bootstrap,'Start and verify the source before upgrading')
-    spec = profile(root,cfg['port'],cfg['revision'],cfg['subnet'],bootstrap)
+    spec = profile(root,cfg['port'],cfg['revision'],cfg['subnet'],bootstrap,cfg.get('platform'))
     validate_material(root)
     verify_release(cfg['revision'],spec)
     if not bootstrap:
@@ -306,7 +320,7 @@ def execute(runtime,cfg,args):
         require(not bootstrap,'Start the site first')
         return runtime.ready(spec)
     if action=='queue-drill':
-        require(not bootstrap and cfg['revision']==V2,'Requires an initialized V2 rehearsal')
+        require(not bootstrap and cfg['revision'] in V2_REVISIONS,'Requires an initialized V2 rehearsal')
         from site_pressure import exercise
         runtime.ready(spec)
         print(json.dumps(exercise(runtime),sort_keys=True))
@@ -363,7 +377,7 @@ def supervise(runtime):
                 continue
             cfg=json.loads((root/'site.json').read_bytes())
             require(cfg['project']==root.name,'Unexpected project')
-            spec=profile(root,cfg['port'],cfg['revision'],cfg['subnet'],False)
+            spec=profile(root,cfg['port'],cfg['revision'],cfg['subnet'],False,cfg.get('platform'))
             validate_material(root)
             verify_release(cfg['revision'],spec)
             runtime.volumes(spec)

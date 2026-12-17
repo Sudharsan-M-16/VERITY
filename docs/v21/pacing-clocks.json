@@ -1,0 +1,47 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.4",
+  "git": "09b4b397c85c715da80616a4d6123a1f522c203a",
+  "probes": {
+    "monotonic": {
+      "implementation": "GetTickCount64()",
+      "resolution": 0.015625,
+      "results": {
+        "demo-merchant-01": {
+          "budget": 270.4109589041096,
+          "samples": 64,
+          "mean_ms": 15.605856249749195,
+          "median_ms": 16.059600020525977,
+          "rate": 64.0785089902434
+        },
+        "demo-merchant-02": {
+          "budget": 29.589041095890412,
+          "samples": 64,
+          "mean_ms": 46.86271718765056,
+          "median_ms": 46.45824999897741,
+          "rate": 21.33892484287112
+        }
+      }
+    },
+    "perf_counter": {
+      "implementation": "QueryPerformanceCounter()",
+      "resolution": 1e-07,
+      "results": {
+        "demo-merchant-01": {
+          "budget": 270.4109589041096,
+          "samples": 64,
+          "mean_ms": 4.054664063005475,
+          "median_ms": 4.03804998495616,
+          "rate": 246.62955659482205
+        },
+        "demo-merchant-02": {
+          "budget": 29.589041095890412,
+          "samples": 64,
+          "mean_ms": 34.15684218725801,
+          "median_ms": 34.17534998152405,
+          "rate": 29.27671107644265
+        }
+      }
+    }
+  }
+}

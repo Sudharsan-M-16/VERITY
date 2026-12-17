@@ -36,6 +36,8 @@ class EventStorageFailureTest {
                     .principal(() -> "ingestor").contentType(batch ? "application/x-ndjson" : "application/json")
                     .content(event.replace("\n", ""))).andReturn().getResponse();
             assertThat(response.getStatus()).isEqualTo(503);
+            assertThat(response.getHeader("Retry-After")).isEqualTo("2");
+            assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
             assertThat(response.getContentAsString()).contains("STORAGE_UNAVAILABLE", "correlationId")
                     .doesNotContain("private query", "closed", "rollback", "eventId");
             String correlation = tools.jackson.databind.json.JsonMapper.builder().build()

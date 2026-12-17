@@ -22,6 +22,27 @@ class SiteRuntimeTest(unittest.TestCase):
         self.root = Path('/home/fixture/verity-tree')
         self.runtime = ops.Runtime(self.root, {'project':'verity-tree','port':59000})
 
+    def test_fresh_v2_provision_bounds_admission_and_preserves_existing_sites(self):
+        from scripts import site as cli
+        for revision in (config.V2, config.V21, config.CURRENT):
+            with self.subTest(revision=revision), TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root/'secrets').mkdir()
+                (root/'secrets/people.json').write_text(json.dumps([
+                    dict(subject='00000000-0000-0000-0000-000000000001',role='AUDITOR')]))
+                runtime = Mock(root=root,issuer='https://fixture')
+                runtime.sql.return_value = '1'
+                cli.provision(runtime, revision)
+                sql = runtime.sql.call_args.args[0]
+                if revision in config.V2_REVISIONS:
+                    self.assertIn('configure_queue_limit(NULL,256,128)',sql)
+                    self.assertIn('configure_queue_limit(t.tenant_id,64,32)',sql)
+                    self.assertIn('WHERE NOT EXISTS',sql)
+                else:
+                    self.assertNotIn('configure_queue_limit',sql)
+                self.assertTrue((root/'initialized').exists())
+                self.assertLess(sql.index('BEGIN;'), sql.index('COMMIT;'))
+
     def test_queue_reads_cannot_alter_policy_and_invalid_scopes_never_reach_the_database(self):
         runtime = Mock()
         for action, arg in [('queue', 'global:50:10'), ('queue-limit', None),
@@ -65,6 +86,43 @@ class SiteRuntimeTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             cli.target('upgrade','0'*40)
 
+    def test_v21_pins_service_updates_through_rollback_without_retargeting_v2(self):
+        from scripts import site as cli
+        legacy = config.profile(self.root,59000,config.V2,60,False)['services']
+        self.assertEqual(legacy['db']['image'],config.IMAGES['db'])
+        self.assertEqual(legacy['idp']['image'],config.KC)
+        updated = config.profile(self.root,59000,config.V21,60,True)['services']
+        self.assertEqual(updated['db']['image'],(config.REPO/'docs/v21/postgres/postgres.id').read_text().strip())
+        self.assertEqual(updated['identitydb']['image'],updated['db']['image'])
+        self.assertNotEqual(updated['db']['image'],legacy['db']['image'])
+        self.assertRegex(updated['idp']['image'],r'^quay\.io/keycloak/keycloak:26\.8\.3@sha256:[0-9a-f]{64}$')
+        with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
+             patch.object(cli,'verify_release'), patch.object(cli,'start') as start, \
+             patch.object(cli.site_backup,'backup') as backup, redirect_stdout(StringIO()):
+            root = Path(tmp)
+            (root/'initialized').touch()
+            runtime = Mock(root=root,project='verity-tree')
+            old = dict(port=59000,subnet=60,project=runtime.project,revision=config.V2)
+            ops.atomic(root/'site.json',old)
+            def snapshot(folder, project):
+                self.assertEqual(json.loads((folder/'site.json').read_bytes()),old)
+                return 'verified'
+            backup.side_effect = snapshot
+            cli.execute(runtime,old.copy(),SimpleNamespace(action='upgrade',value=config.V21))
+            backup.assert_called_once()
+            selected = json.loads((root/'site.json').read_bytes())
+            self.assertEqual(selected,dict(old,revision=config.V21,platform='v21'))
+            cli.execute(runtime,selected,SimpleNamespace(action='rollback',value=config.V2))
+            self.assertEqual(start.call_count,2)
+            for call,rev in zip(start.call_args_list,(config.V21,config.V2)):
+                services = call.args[2]['services']
+                self.assertEqual(services['api']['image'],config.APPS[rev])
+                for name in ('db','identitydb','idp'):
+                    self.assertEqual(services[name]['image'],updated[name]['image'])
+            self.assertEqual(selected,dict(old,platform='v21'))
+            with self.assertRaisesRegex(ValueError,'platform'):
+                config.profile(root,59000,config.V2,60,False,platform='unknown')
+
     def test_bootstrap_removed_and_mounts_separated(self):
         def services(bootstrap):
             return config.profile(self.root,59000,config.CURRENT,60,bootstrap)['services']
@@ -93,6 +151,9 @@ class SiteRuntimeTest(unittest.TestCase):
     def test_v2_pins_forward_before_migrating_after_a_verified_backup(self):
         from scripts import site as cli
         self.assertEqual(cli.target('upgrade',config.CURRENT),config.V2)
+        self.assertEqual(cli.target('upgrade',config.V2),config.V21)
+        self.assertEqual(cli.target('rollback',config.V21),config.V2)
+        self.assertIsNone(cli.target('upgrade',config.V21))
         self.assertIsNone(cli.target('rollback',config.V2))
         with TemporaryDirectory() as tmp, patch.object(cli,'validate_material'), \
              patch.object(cli,'verify_release'), patch.object(cli.site_backup,'backup') as backup:

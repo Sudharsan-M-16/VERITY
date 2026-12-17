@@ -35,7 +35,12 @@ def inventory(node):
     # A stopped staging container may have stale bind mounts. Inspect a fresh,
     # never-started container of its exact image instead, without any mounts.
     pinned = subprocess.check_output(["docker", "inspect", "--format", "{{.Image}}", node], text=True).strip()
-    if pinned != image.split("@")[1]:
+    return inventory_image(image, pinned)
+
+
+def inventory_image(image, pinned):
+    if (not re.fullmatch(r"quay\.io/keycloak/keycloak:[0-9.]+@sha256:[a-f0-9]{64}", image)
+            or pinned != image.split("@")[1]):
         raise ValueError("unexpected running image identity")
     clean = subprocess.check_output(["docker", "create", "--pull=never", "--network=none",
                                      "--read-only", "--label", "verity.audit=identity", pinned], text=True).strip()
@@ -57,5 +62,12 @@ def inventory(node):
 
 
 if __name__ == "__main__":
-    report = inventory(sys.argv[1])
-    Path(sys.argv[2]).write_bytes((json.dumps(report, sort_keys=True, indent=2) + "\n").encode())
+    if sys.argv[1] == "--v21":
+        from scripts.site_config import KC21
+        digest = subprocess.check_output(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", KC21], text=True).strip()
+        report = inventory_image(KC21, digest)
+    else:
+        report = inventory(sys.argv[1])
+    with Path(sys.argv[2]).open("xb") as output:
+        output.write((json.dumps(report, sort_keys=True, indent=2) + "\n").encode())

@@ -7,7 +7,7 @@ mkdir -p .local
 out=$(mktemp -d .local/service-pair.XXXXXXXX)
 echo "$out"
 git rev-parse HEAD > "$out/revision"
-baseline=docs/evidence/2026-12-14-service-pair
+baseline=docs/v21/postgres
 update=docs/evidence/fa79a57-grafana-update
 git diff --quiet HEAD -- infra/postgres infra/monitoring/grafana scripts/build-service-pair.sh "$baseline" "$update" || exit 1
 (cd "$baseline"; sha256sum -c SHA256SUMS)

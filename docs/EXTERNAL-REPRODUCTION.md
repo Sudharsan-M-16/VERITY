@@ -1,5 +1,81 @@
 # Reproduce the scoped local candidate
 
+## V2.1 local checkout
+
+For the fastest evaluation open [the synthetic review](../demo/index.html) from disk, choose **Guide**, follow the split settlement, then compare the dispute before and after a return. Export the selected report. The three snapshots come from [the source-only comparison](v2/engineering.md#try-the-offline-review). This replay has no server, credentials, live posting or import. For the installed console use the [separate operator procedure](PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host).
+
+### Verify a clean copy
+
+Start in an authorized full V2.1 checkout on `codex/verity-v2.1`. This unpublished branch descends from `23632de5a0eb79875f57782792b169d40a5f7701`. The [qualification manifest](v21/qualification.json) binds the tests and demo archive to `f3a07d6c357208981f6761da00fff013a4261f6a`. Check differences before reusing results. The handoff adds documentation and evidence only. Use Git, Python 3.12, Node 24 and PowerShell 7. Stop on any nonzero status. No local data, credentials, package installation or running service is needed for this block.
+
+```powershell
+$expected = (git rev-parse HEAD).Trim()
+$copy = Join-Path $env:TEMP ("verity-v21-" + [guid]::NewGuid().ToString("N"))
+git clone --local --no-hardlinks --config core.autocrlf=false --single-branch --branch codex/verity-v2.1 . $copy
+if ($LASTEXITCODE) { throw 'Clone failed' }
+Set-Location -LiteralPath $copy
+if ((git rev-parse HEAD).Trim() -ne $expected -or (git status --porcelain)) { throw 'Wrong checkout' }
+python -B scripts/check-portable.py
+if ($LASTEXITCODE) { throw 'Portable checks failed' }
+git status --short
+Start-Process (Resolve-Path .\demo\index.html).Path
+```
+
+Expect 142 Python and 14 Node passes, 63 API mappings and no uncommitted files. This command also checks syntax, the PRD, release tree and retained financial fixtures. [Contributing](../CONTRIBUTING.md) and [private reporting](../SECURITY.md) describe change and disclosure boundaries.
+
+### Reproduce integration and financial checks
+
+The recorded run used Windows 11, PowerShell 7.4.13, JDK 21, the repository wrapper (Maven 3.10.3), pre-populated dependency cache, FedoraLinux-42 WSL, Docker 29.5.3 and the verified PostgreSQL 18.7 image below. Use a fresh clone without a `target` directory. Check Windows and WSL disk, memory, host and WSL listeners, existing networks, routes and Docker workloads. Reserve two unused loopback ports and a new unused /24. Check each command separately. Keep heavy work sequential. Never reuse the original project, source database or private operator state.
+
+```powershell
+$db = 'sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4'
+$dbPort = [int](Read-Host 'Unused database port')
+$httpPort = [int](Read-Host 'Distinct unused HTTP port')
+$network = Read-Host 'Verified unused /24 network in CIDR form'
+$env:MAVEN_ARGS = '-o'
+$env:MAVEN_OPTS = '-XX:ActiveProcessorCount=3 -Xmx512m -XX:TieredStopAtLevel=1'
+pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage $db -DbPort $dbPort -NetworkSubnet $network -HttpPort $httpPort -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+if ($LASTEXITCODE) { throw 'Database or durability gate failed' }
+python -B -m verify.architecture
+python -B verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json
+python -B verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json
+python -B -m verify.governance_mutations target
+python -B -m verify.compare_lifecycle target/lifecycle-observed.json
+python -B -m verify.compare_generated target/generated-lifecycle-observed.json
+python -B -m verify.review_demo target/lifecycle-observed.json
+python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
+```
+
+Inspect Surefire and Failsafe XML for 12 and 63 passes respectively with no errors or skips. Verify 73 events, 20 payment projections, 49 journals, four payouts, eight zero-violation observations, 24 generated comparisons and three original lifecycle boundaries. Confirm the database stopped. Save the actual outer status, per-command results and local hashes privately. [Candidate evidence](RELEASE-CANDIDATE.md#v21-local-evaluation) explains the original interrupted shell. Use the [performance protocol](v21/PERFORMANCE.md) only for a separate capacity reproduction. From the clean handoff run `python -B -m verify.outgoing 23632de5a0eb79875f57782792b169d40a5f7701` to check each outgoing tree and local Markdown file references.
+
+### Package the verified demo
+
+Use the exact archive commit so Git preserves its metadata. The expected ZIP SHA-256 is `82fd0fc8657e73a5008fc2dc0ab9ce3e28edbb32922484bf40bb88aceeb43d3c`. Verify the [four individual hashes](v21/qualification.json) as well. Extract the whole folder before opening the HTML. A future approved static host would serve just these four files together as HTML, CSS and JavaScript with relative paths. There is no deployment step here.
+
+```powershell
+$bundle = Join-Path $env:TEMP ("verity-demo-" + [guid]::NewGuid().ToString("N"))
+git archive --format=zip --output="$bundle.zip" f3a07d6c357208981f6761da00fff013a4261f6a demo
+if ($LASTEXITCODE) { throw 'Archive failed' }
+$manifest = Get-Content docs/v21/qualification.json -Raw | ConvertFrom-Json
+if ((Get-FileHash "$bundle.zip").Hash -ne $manifest.static_evaluation.zip_sha256) { throw 'Archive differs' }
+Expand-Archive -LiteralPath "$bundle.zip" -DestinationPath $bundle
+foreach ($file in $manifest.static_evaluation.files.psobject.Properties) {
+    if ((Get-FileHash (Join-Path $bundle $file.Name)).Hash -ne $file.Value) { throw 'Resource differs' }
+}
+Start-Process (Join-Path $bundle 'demo\index.html')
+```
+
+Browser qualification additionally uses Playwright Core 1.65.2, compatible Chromium (159.0.8154.6 here) and axe-core 4.11.0. Make the existing packages resolvable by Node via `NODE_PATH` and ensure Playwright can locate its browser. Use `node verify/review-demo.cjs --file "$bundle\demo"` then `node verify/review-demo.cjs --http "$bundle\demo"`. The second command binds a temporary loopback server under a subdirectory. Each mode should exercise 18 views, 14 captures and six CSV downloads. No browser test dependency ships with the demo.
+
+### V2.1 independent review brief
+
+Use the [review package](#independent-acceptance-package) and [worksheet](#participant-and-reviewer-worksheet) below with [V2.1 identities](v21/qualification.json), [site evidence](v21/operations.json) and [current holds](RESIDUAL-WORK.md#v21-release-holds). Report disagreements and absent evidence separately.
+
+- Engineering reviewers should reproduce the clean build and challenge the [worker and tenant boundaries](v21/REVIEW.md), prerequisite admission, signed retry, concurrent reviewers and rollback on the patched services.
+- Accounting reviewers should derive expected postings independently before comparing the generated histories. Trace fees, overlapping debits, linked returns, late evidence, zero versus unavailable, exclusive ownership, release, shortfall and compensation through a fixed cutoff.
+- Security and release reviewers should inspect grants, revoked access, replay, failure redaction, release identities, supplier holds and custody. Require a genuinely separate authorized signer and approver.
+- Observe first-time users working by keyboard and assistive technology. Review the incomplete contrast groups in the real console and record actual task outcomes. Use the [second-host exercise](#second-host-paired-recovery-exercise) with independent operators and separate provision for monitoring history. Local recovery cannot establish this outcome.
+
 ## V2 local checkout
 
 Use `codex/verity-v2` from the authorized local checkout. The previous commercial branch and its exact console hash checker apply only to their original files. V2 has [its own manifest](v2/qualification.json), [retained financial checks](v2/engineering.md#check-the-retained-evidence) and [offline playback](v2/engineering.md#try-the-offline-review). The published base `5920480` does not include this V2 work.

@@ -1,0 +1,349 @@
+{
+  "scope": "V2.1 local synthetic INR qualification. Earlier experiments retain their own source revisions. No hosted V2.1 or independent approval.",
+  "baseline": "23632de5a0eb79875f57782792b169d40a5f7701",
+  "checked_out_revision": "f3a07d6c357208981f6761da00fff013a4261f6a",
+  "master_prd_sha256": "b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378",
+  "environment": {
+    "windows": "Windows 11 Home 10.0.26300",
+    "cpu": "i7-13620H",
+    "visible_memory_kib": 33172468,
+    "python": "3.12.4",
+    "node": "24.15.0",
+    "powershell": "7.4.13",
+    "jdk": "Temurin 21.0.13.1+2",
+    "maven_wrapper": "3.10.3",
+    "wsl": "FedoraLinux-42",
+    "docker": "29.5.3",
+    "database": "18.7 (Debian 18.7-1.pgdg13+5)"
+  },
+  "artifact": {
+    "application_source": "d08752a3392787b9a8990030877f551ee0927957",
+    "application_image": "sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7",
+    "archive_sha256": "3ec089272db32d7c5606f3c58e17fe9ff73c28186361fd3d6176ef667cf13f8b",
+    "jar_sha256": "e87e3baf29b47da989a584f56843b6c9e17910ae0fb9d44a4676025526aa60c1",
+    "jar_bytes": 35735735,
+    "inventory_sha256": "8dee7c5264ebbfb43a0387e8a4024465d5dcad55f3111245ac39179fd5d7de4b",
+    "components": 219,
+    "nested_jars_verified": 79,
+    "matched_windows_linux": true,
+    "database_image": "sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4",
+    "identity_image": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
+    "service_images": "operations.json",
+    "policy_cases": {
+      "accepted": 2,
+      "rejected": 6
+    },
+    "provenance_log_sha256": "e3f2c4755afa872343db4be20294a3f4adae8cb3481cfb9386e4acd290113520",
+    "trust": "Enrolled local rehearsal only. Untrusted key and changed inventory rejected."
+  },
+  "regression": {
+    "clone": "git clone --quiet --local --no-hardlinks --config core.autocrlf=false --single-branch --branch codex/verity-v2.1 . .local/v21/clean-f3a07d6",
+    "maven_args": "-o",
+    "jvm": "-XX:ActiveProcessorCount=3 -Xmx512m -XX:TieredStopAtLevel=1",
+    "command": "pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4 -DbPort 58995 -NetworkSubnet 10.111.155.0/24 -HttpPort 59028 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify",
+    "project": "verity-check-8701b5ed97",
+    "outer_exit": null,
+    "outer_exit_reason": "Terminal session was no longer available after interruption. BUILD SUCCESS, all reports, last projection comparison and final database stop retained.",
+    "build": "SUCCESS",
+    "log_sha256": "810843922380a6db9c7cffc68457dd5a892b581776c2be5ef423450bfc688272",
+    "junit": {
+      "com.verity.api.EventStorageFailureTest": 1,
+      "com.verity.api.OperatorTokenTest": 1,
+      "com.verity.ingestion.EventCodecTest": 3,
+      "com.verity.matching.PayoutPolicyTest": 1,
+      "com.verity.matching.SubsetRecommendationTest": 2,
+      "com.verity.monitoring.QueueMetricsTest": 4
+    },
+    "postgres": {
+      "com.verity.AdmissionPostgresIT": 5,
+      "com.verity.ArrivalPostgresIT": 1,
+      "com.verity.GeneratedLifecyclePostgresIT": 1,
+      "com.verity.LifecyclePostgresIT": 1,
+      "com.verity.V2PostgresIT": 8,
+      "com.verity.VerityPostgresIT": 47
+    },
+    "clean_clone_checks_log_sha256": "ec583726487278f21fe59b85940bd416626a4191fe97b68f8fb490d08648a98f",
+    "checks_exit": 0,
+    "verified_commands": [
+      "python -B -B -m verify.architecture",
+      "python -B verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json",
+      "python -B verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json",
+      "python -B -m verify.governance_mutations target",
+      "python -B -m verify.compare_lifecycle target/lifecycle-observed.json",
+      "python -B -m verify.compare_generated target/generated-lifecycle-observed.json",
+      "python -B -m verify.review_demo target/lifecycle-observed.json",
+      "python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json",
+      "python -B scripts/check-portable.py"
+    ],
+    "yaml_parsed": [
+      "ci.yml",
+      "release.yml"
+    ],
+    "results": {
+      "java_unit": 12,
+      "postgres_integration": 63,
+      "python": 142,
+      "node": 14,
+      "passed": 231,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "api_operations": 63,
+    "compiled_boundaries": {
+      "edges": 2321,
+      "financial_classes": 118,
+      "controllers_including_nested": 25,
+      "focused_counterexamples": 4
+    },
+    "fixtures_sha256": {
+      "allocation-reacquisition-fixture.json": "56e1aeaee5397796458b2c707165ce0d43480b906c81422046b88d77a2025328",
+      "generated-lifecycle-observed.json": "67f43eb0e68d3ac2c444ced235e18256e08c1884263655b53477674b07297439",
+      "historical-integrity-fixture.json": "d2ad21a62c3542e35563cbaf9de9fb9a4a6002ec6e7adf2e64fdac578a96ce72",
+      "historical-run-fixture.json": "5e1cbc0391200843a7ce6a742e70728e14b311c0c91feeabec5a904db4630dd6",
+      "historical-window-fixture.json": "af5af3ead5293fb3557770cbd19d8dd54bf253d5b87dcf95dc5bf1fc87b39213",
+      "lifecycle-observed.json": "fc3270dbe3afc82872cfc0cc59bf1f9dcf3a16d464e515f66b9bcbe7d909973d",
+      "shortfall-reversal-fixture.json": "3914f0332da1547c496a8fec7a6ef18de71b67c0165d828f76cdc028c9efcb36"
+    }
+  },
+  "financial": {
+    "restart_and_receipt_identity": {
+      "source_events": 5,
+      "replay_status": 200,
+      "payout_status": "MATCHED",
+      "payment_status": "MATCHED",
+      "journal_count": 3,
+      "receivable_minor": 0,
+      "bank_minor": 98000,
+      "fees_minor": 2000
+    },
+    "accepted_run_after_restart": "COMPLETED",
+    "outage": "503 STORAGE_UNAVAILABLE",
+    "seed": 81,
+    "events": 73,
+    "payment_projections": 20,
+    "journals": 49,
+    "payouts": 4,
+    "canonical_sha256": "869f998c3c2565c130662cf6cda125dc89881759bf1d7205a4f5865a70e17108",
+    "invariants": [
+      "unbalanced_journals|0",
+      "events_without_work|0",
+      "duplicate_economic_effects|0",
+      "work_not_done|0",
+      "cross_payout_reuse|0",
+      "allocation_projection_disagreements|0",
+      "posted_without_economic_fact|0",
+      "payment_case_evidence_disagreements|0"
+    ],
+    "durability": {
+      "fsync": "on",
+      "payout_samples": 4,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)",
+      "synchronous_commit": "on",
+      "default_transaction_isolation": "read committed",
+      "negative_last_receipt_samples": 0,
+      "last_receipt_to_final_decision_ms": [
+        94.71449999999999,
+        114.71825,
+        116.99164999999999
+      ],
+      "first_receipt_to_final_decision_ms": [
+        1562.7649999999999,
+        1762.685,
+        1787.4338
+      ]
+    },
+    "original_lifecycle": [
+      {
+        "stage": "Closing review",
+        "deliveries": 34,
+        "receipts": 32,
+        "journals": 16,
+        "payments": 8,
+        "payouts": 7,
+        "owners": 6,
+        "linked_reversals": 0
+      },
+      {
+        "stage": "Late evidence",
+        "deliveries": 10,
+        "receipts": 42,
+        "journals": 24,
+        "payments": 8,
+        "payouts": 8,
+        "owners": 11,
+        "linked_reversals": 2
+      },
+      {
+        "stage": "Dispute resolution",
+        "deliveries": 3,
+        "receipts": 45,
+        "journals": 25,
+        "payments": 8,
+        "payouts": 8,
+        "owners": 6,
+        "linked_reversals": 3
+      }
+    ],
+    "generated": {
+      "seeds": [
+        7,
+        81,
+        915,
+        20261216
+      ],
+      "tenants": 2,
+      "histories": 8,
+      "distinct_receipts": 120,
+      "boundaries": 24,
+      "cumulative_at_each_stage": [
+        {
+          "stage": 1,
+          "deliveries_this_stage": {
+            "202": 64,
+            "200": 8,
+            "409": 8
+          },
+          "receipts": {
+            "DONE": 48,
+            "DONE/DUPLICATE_ECONOMIC_EFFECT": 8,
+            "WAITING/CAPTURE": 8
+          },
+          "payouts": {
+            "PENDING": 8
+          },
+          "journal_count": 40,
+          "linked_reversals": 0,
+          "active_ownership": 0
+        },
+        {
+          "stage": 2,
+          "deliveries_this_stage": {
+            "202": 32
+          },
+          "receipts": {
+            "DONE": 80,
+            "DONE/DUPLICATE_ECONOMIC_EFFECT": 8,
+            "WAITING/CAPTURE": 8
+          },
+          "payouts": {
+            "AMOUNT_MISMATCH": 8
+          },
+          "journal_count": 64,
+          "linked_reversals": 8,
+          "active_ownership": 0
+        },
+        {
+          "stage": 3,
+          "deliveries_this_stage": {
+            "202": 24
+          },
+          "receipts": {
+            "DONE": 88,
+            "DONE/DUPLICATE_ECONOMIC_EFFECT": 8,
+            "WAITING/CAPTURE": 8,
+            "QUARANTINED/INVALID_LIFECYCLE": 16
+          },
+          "payouts": {
+            "INVALID_LIFECYCLE": 8
+          },
+          "journal_count": 72,
+          "linked_reversals": 16,
+          "active_ownership": 0
+        }
+      ]
+    }
+  },
+  "verification_challenges": {
+    "local_java_on_v2_database": [
+      {
+        "source": "e401af7ab7ffa01d5bd1fa18d6f78039dffac0c7",
+        "fault": "return-direction",
+        "rejection": "journal PROCESSOR:CHARGEBACK_REVERSAL:debit-return-105-a differs from the source-only reconstruction",
+        "modified_source_sha256": "4411c03172ee8ff974b1d3e031ad23fdf56e448573d40555b73d12298ce814da",
+        "observed_sha256": "8c36b77cfc1b116976cb7a63d1a9778e91ae9f701a55a1cd0517efcfe18cdc30"
+      },
+      {
+        "source": "e401af7ab7ffa01d5bd1fa18d6f78039dffac0c7",
+        "fault": "refund-direction",
+        "rejection": "journal PROCESSOR:REFUND:ref-105-a differs from the source-only reconstruction",
+        "modified_source_sha256": "ad7487060d381e622db4d3cf428c7741b8138389c2c74c44f4ed5dc0141ba489",
+        "observed_sha256": "9800a852e81397ab4aa40ba711b39867f6acdf1b3f60af26f9d04cd7e18cd402"
+      },
+      {
+        "source": "ca76a86e564e113080aa07dc8300ec195db7345a",
+        "fault": "parent-limit",
+        "rejection": "worker disposition differs from the source-only reconstruction",
+        "modified_source_sha256": "a6967c5a345207907e300be4bcfd52da1874a3fc4575e2e7f76fbf51d714e320",
+        "observed_sha256": "23aeb44d41cd39533f94caa7216fbd58f14828b8d72b34a04a7a4dfa28aec6ef"
+      }
+    ],
+    "mutation_database": "sha256:12d7bf96709609313d60367b188ab4219728f18103b5ace978d85e5dab781c97",
+    "retained_java": [
+      "fee-direction",
+      "missed-overlap"
+    ],
+    "retained_mutation_source": "d8f48bb26894f71e8d7ef5c93c04be174dd45400",
+    "export_corruptions_detected": 10,
+    "previously_verified_formal_models": 6,
+    "previously_detected_formal_counterexamples": 6,
+    "formal_source": "8cdbef8f0879e473892d05ec41bd96e1a2a9837b"
+  },
+  "static_evaluation": {
+    "command": "git archive --format=zip --output=.local/v21/portable/verity-demo.zip f3a07d6c357208981f6761da00fff013a4261f6a demo",
+    "zip_sha256": "82fd0fc8657e73a5008fc2dc0ab9ce3e28edbb32922484bf40bb88aceeb43d3c",
+    "files": {
+      "demo/desk.css": "3e3ff57d998f4317b276385cf379dc8ec627d7bbd7a9a625ecf6ede8dc672336",
+      "demo/desk.js": "40257b2114f927c5d508c35befd669e99df056b81b7f224483abfacc9944669e",
+      "demo/index.html": "297954cc34f0e812fe96e769a9b43fff4ff477c1bad95c3f19c0b0c7d72c06c8",
+      "demo/observations.js": "1a084067c64e522432c63458cefe6439000c5da6f4b83dcbd1c115a97adf231f"
+    },
+    "browser": [
+      {
+        "mode": "file",
+        "command": "node verify/review-demo.cjs --file .local/v21/portable/extracted/demo",
+        "exit": 0,
+        "axe": "4.11.0",
+        "chromium": "159.0.8154.6",
+        "views": 18,
+        "screenshots": 14,
+        "downloads": 6,
+        "violations": 0,
+        "incomplete": 0,
+        "observations": [
+          "File URL works offline. Only four reviewed files requested. No page-level overflow at all six opening widths.",
+          "1280px: split, missing/late, ambiguous, disputed and reversed, duplicate/conflict, invalid, filters, keyboard, dialog focus, report and CSV",
+          "360px: split, missing/late, ambiguous, disputed and reversed, duplicate/conflict, invalid, filters, keyboard, dialog focus, report and CSV"
+        ],
+        "result_sha256": "8889099ba5ad5d00bab6e29191fa45e16cdc65bdec5daffb89848f75d2819861"
+      },
+      {
+        "mode": "loopback",
+        "command": "node verify/review-demo.cjs --http .local/v21/portable/extracted/demo",
+        "exit": 0,
+        "axe": "4.11.0",
+        "chromium": "159.0.8154.6",
+        "views": 18,
+        "screenshots": 14,
+        "downloads": 6,
+        "violations": 0,
+        "incomplete": 0,
+        "observations": [
+          "Loopback subdirectory. Only four reviewed files requested. No page-level overflow at all six opening widths.",
+          "1280px: split, missing/late, ambiguous, disputed and reversed, duplicate/conflict, invalid, filters, keyboard, dialog focus, report and CSV",
+          "360px: split, missing/late, ambiguous, disputed and reversed, duplicate/conflict, invalid, filters, keyboard, dialog focus, report and CSV"
+        ],
+        "result_sha256": "eb82be52608f301a6534f87af4fd6f1ed27936b836f1afe6a4317d57d95f4825"
+      }
+    ]
+  },
+  "supporting_sha256": {
+    "admission-paced.json": "334e917f829a28587dc4282c14a5ab29877ff6002842af67188acf48692084b1",
+    "admission.json": "7063faa56f193bfa5b3632280d7f3c88b21546f57e4d845b5a4581cb827c2f3e",
+    "pacing-clocks.json": "9c0acdd8210473a9518054733a930fbb57cdb67de3bbcf9193b605f0105fd816",
+    "operations.json": "77ff66203aab9f54129b836ca22c1043fc866238c2a4e0c9d290e29712cca265",
+    "postgres/review.json": "e1fe8bd96b9b2e41487dae5b774226d40bb9fab7ca32220657235f2b5eec3852",
+    "identity.json": "df209a87454c92a89b8594f3f4abdc422ef110b3f13edf8704d799b4925f62a9",
+    "supplier-pins.json": "bbdb67437d42bc34067e5cd26c0b8984b68af1e96202b557d57ad09dfaa99ef3"
+  }
+}

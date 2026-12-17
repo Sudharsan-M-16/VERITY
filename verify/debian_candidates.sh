@@ -2,7 +2,11 @@
 # Signed index refresh and read-only package comparison on a disposable local image.
 set -eu
 cd "$(dirname "$0")/.."
-image=$(cat docs/evidence/2026-12-14-service-pair/postgres.id)
+case "$#" in
+    0) image=$(cat docs/evidence/2026-12-14-service-pair/postgres.id);;
+    1) test "$1" = --v21 || exit 2; image=$(cat docs/v21/postgres/postgres.id);;
+    *) exit 2;;
+esac
 test "$(docker image inspect --format '{{.Id}}' "$image")" = "$image"
 ca=$(readlink -f /etc/ssl/certs/ca-certificates.crt || true)
 if ! test -s "$ca"; then ca=$(readlink -f /etc/pki/tls/certs/ca-bundle.crt); fi

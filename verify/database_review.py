@@ -2,7 +2,8 @@
 
 Run verify/debian_candidates.sh once, capturing stdout and stderr separately. Then run
 python -m verify.database_review <stdout> <stderr> --gpgv <path> > fresh.json
-from the root. Keep the old result. A changed package or advisory requires a new review.
+from the root. Append --v21 to both commands for the new persistent image.
+Keep the old result. A changed package or advisory requires a new review.
 """
 import argparse
 import base64
@@ -22,6 +23,9 @@ from verify import pgdg_review as pgdg
 
 ROOT = distribution.ROOT
 INVENTORY = distribution.PAIR / "postgres.tsv"
+V21 = Path("docs/v21/postgres/postgres.tsv")
+SHADOW = "1:4.17.5-0+deb13u1"
+V21_RECORDS = {("sqlite3", "CVE-2026-152923"): "SQLite library"}
 TRACKER = "https://security-tracker.debian.org/tracker/"
 EVIDENCE = ROOT / "fa79a57-database-review.json"
 
@@ -35,16 +39,22 @@ def record(name):
     return json.loads((ROOT / (name + ".json")).read_bytes())
 
 
-def inventory():
-    rows = [line.split("\t") for line in INVENTORY.read_text().splitlines()]
+def inventory(path=INVENTORY):
+    rows = [line.split("\t") for line in path.read_text().splitlines()]
     require(len(rows) == len({r[0] for r in rows}), "duplicate database package")
-    return {name: (binary, source, version) for name, binary, source, version in rows}
+    actual = {name: (binary, source, version) for name, binary, source, version in rows}
+    if path == V21:
+        expected = inventory()
+        for name in ("login.defs", "passwd"):
+            expected[name] = (SHADOW, "shadow", SHADOW)
+        require(actual == expected, "review database inventory delta")
+    return actual
 
 
-def apt_policy(stdout, stderr):
+def apt_policy(stdout, stderr, path=INVENTORY):
     # Compare all four dpkg fields with the selected image. apt-cache may fall
     # back to the installed revision when a package is no longer published.
-    expected = {name: row for name, row in inventory().items() if "pgdg" not in row[2]}
+    expected = {name: row for name, row in inventory(path).items() if "pgdg" not in row[2]}
     slots = {}
     for line in stdout.splitlines():
         name, binary, source, version, candidate, result = line.split("\t")
@@ -53,12 +63,16 @@ def apt_policy(stdout, stderr):
         slots[name] = candidate
     require(not expected and slots, "missing native policy rows")
     prior = record("f429cd5-debian-policy")
-    require(slots == prior["candidate_by_binary"], "policy or version changed")
+    candidates = prior["candidate_by_binary"]
+    if path == V21:
+        candidates.update({"login.defs": SHADOW, "passwd": SHADOW})
+    require(slots == candidates, "policy or version changed")
     matches = re.findall(r"^([0-9a-f]{64})\s+/var/lib/apt/lists/(\S+_InRelease)$", stderr, re.M)
     indexes = {name: digest for digest, name in matches}
     require(len(matches) == len(indexes) and indexes.keys() == prior["indexes"].keys(), "index set differs")
     return dict(binaries=len(slots), newer=[], in_release=indexes,
-                command="sh verify/debian_candidates.sh", candidates="f429cd5-debian-policy.json#candidate_by_binary",
+                command="sh verify/debian_candidates.sh" + (" --v21" if path == V21 else ""),
+                candidates="postgres.tsv (non-PGDG rows)" if path == V21 else "f429cd5-debian-policy.json#candidate_by_binary",
                 note="Native APT and dpkg. SAME can include an installed-only version.")
 
 
@@ -282,11 +296,15 @@ def exposure(identifier, source, linked, programs):
     return "LINKED_SOURCE_ONLY" if linked else "INDIRECT_USE_UNVERIFIED"
 
 
-def debian(raw, baseline):
+def debian(raw, baseline, path=INVENTORY):
     tracker = json.loads(raw)
     old = {(r["source"], r["id"]) for r in baseline["findings"]}
-    expected = old | {("less" if "145754" in i else "perl", i) for i in DIRECT} | PRODUCT_RECORDS.keys()
-    available = {(s, v) for binary, s, v in inventory().values() if "pgdg" not in v}
+    reviewed = PRODUCT_RECORDS | V21_RECORDS if path == V21 else PRODUCT_RECORDS
+    expected = old | {("less" if "145754" in i else "perl", i) for i in DIRECT} | reviewed.keys()
+    available = {(s, v) for binary, s, v in inventory(path).values() if "pgdg" not in v}
+    if path == V21:
+        fixed = tracker["shadow"]["CVE-2026-150246"]["releases"]["trixie"]
+        require(fixed["status"] == "resolved" and fixed["fixed_version"] == SHADOW, "review shadow update")
     programs = record("database-programs")["checks"]
     absent, groups, examined = [], {}, set()
     for source, version in sorted(available):
@@ -302,8 +320,8 @@ def debian(raw, baseline):
             require(not release.get("fixed_version"), "new fixed threshold: " + key)
             require(version in release["repositories"].values(), "review distribution revision: " + source)
             require((source, key) in expected, f"new tracker record for review: {source} {key}")
-            if (source, key) in PRODUCT_RECORDS:
-                feature = PRODUCT_RECORDS[source, key]
+            if (source, key) in reviewed:
+                feature = reviewed[source, key]
             elif key.startswith("TEMP-"):
                 require((source, key) in old, "new temporary record: " + key)
                 feature = "Debian temporary record, no upstream CVE label"
@@ -325,19 +343,22 @@ def debian(raw, baseline):
             context = next((s for sources, s in distribution.CONTEXT.items() if source in sources.split()),
                            "Pager installed. Noninteractive JDBC and batch psql have no intended interactive page display.")
             mitigation, = [m for names, m in PRECAUTIONS.items() if source in names.split()]
-            groups[source] = dict(revision=version, binaries={item["name"]: item["version"] for item in items},
+            binaries = {item["name"]: item["version"] for item in items}
+            if path == V21 and source == "shadow":
+                binaries = {name: SHADOW for name in binaries}
+            groups[source] = dict(revision=version, binaries=binaries,
                                   linked_from=linked, context=context, mitigation=mitigation, findings=issues)
     require(expected == examined, "tracker coverage changed")
     require(absent == baseline["missing_tracker_sources"], "absent sources changed")
     return groups, absent
 
 
-def review(raw, pg, policy):
-    groups, absent = debian(raw, record("distribution-review"))
+def review(raw, pg, policy, path=INVENTORY):
+    groups, absent = debian(raw, record("distribution-review"), path)
     issues = [i for g in groups.values() for i in g["findings"].values()]
     return dict(checked=datetime.now(timezone.utc).isoformat(),
-                image=(distribution.PAIR / "postgres.id").read_text().strip(),
-                inventory_sha256=sha256(INVENTORY.read_bytes()).hexdigest(),
+                image=path.with_suffix(".id").read_text().strip(),
+                inventory_sha256=sha256(path.read_bytes()).hexdigest(),
                 tracker=dict(url=distribution.SOURCES["deb"], sha256=sha256(raw).hexdigest()),
                 policy=policy, pgdg=pg, sources=groups, absent_tracker_sources=absent,
                 status_counts=dict(Counter(i["trixie"] for i in issues)),
@@ -353,7 +374,9 @@ if __name__ == "__main__":
     cli.add_argument("stdout", type=Path)
     cli.add_argument("stderr", type=Path)
     cli.add_argument("--gpgv", default="gpgv")
+    cli.add_argument("--v21", action="store_true")
     args = cli.parse_args()
-    policy = apt_policy(args.stdout.read_text(), args.stderr.read_bytes().decode(errors="replace"))
-    result = review(fetch(distribution.SOURCES["deb"]), pg_release(args.gpgv, record("distribution-review")), policy)
+    path = V21 if args.v21 else INVENTORY
+    policy = apt_policy(args.stdout.read_text(), args.stderr.read_bytes().decode(errors="replace"), path)
+    result = review(fetch(distribution.SOURCES["deb"]), pg_release(args.gpgv, record("distribution-review")), policy, path)
     print(json.dumps(result, indent=2, sort_keys=True))

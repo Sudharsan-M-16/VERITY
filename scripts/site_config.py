@@ -10,16 +10,21 @@ import uuid
 
 REPO = Path(__file__).resolve().parents[1]
 V2 = 'f474653d771c37c63e9aa036ed363a9fa93afe9d'
+V21 = 'd08752a3392787b9a8990030877f551ee0927957'
+V2_REVISIONS = (V2, V21)
 CURRENT = 'a963029569ceab2876c5d3e03f8fcd8d977dca9e'
 OLD = '3630245de3f773c0ed251a48c5421bb66f04a205'
 LEGACY = 'fa79a57903805060b926f9da59424b091baf7d2f'
 IMAGES = json.loads((REPO/'docs/evidence/3630245-local.json').read_bytes())['images']
 APPS = {
+    V21: 'sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7',
     V2: 'sha256:e630398376d45cad77816925c5715f5b841009be6db6eb2e381cea75a9367582',
     CURRENT: 'sha256:b81f10ac488aa25d6cc3139c28a7f4c40e80f02e57e1e2c792cb6cb1af861433',
     OLD: IMAGES['api'],
     LEGACY: 'sha256:0b60925325408e19e6d92e79e110965f5fbc193cf90b3e60727a18c7aa478f03',
 }
+PG21 = 'sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4'
+KC21 = 'quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222'
 KC = 'quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43'
 
 
@@ -170,7 +175,12 @@ SQL
     write(s/'api/server.ssl.key-store-password',(s/'tls/password').read_text())
 
 
-def profile(root,port,revision,subnet,bootstrap):
+def profile(root,port,revision,subnet,bootstrap,platform=None):
+    # A V2 application rollback must keep the upgraded identity schema and
+    # database binaries. Pre-V2.1 sites have no platform marker.
+    if platform is not None and (platform != 'v21' or revision not in V2_REVISIONS):
+        raise ValueError('Unsupported deployment platform')
+    updated = revision == V21 or platform == 'v21'
     s=root/'secrets'
     monitor=REPO/'infra/monitoring'
     issuer=f'https://127.0.0.1:{port+2}/realms/verity'
@@ -186,14 +196,14 @@ def profile(root,port,revision,subnet,bootstrap):
         service.update(kw)
         services[name]=service
     for name,user,database,net in [('db','verity_bootstrap','verity','finance'),('identitydb','postgres','keycloak','identity')]:
-        add(name,IMAGES['db'],net,dict(POSTGRES_USER=user,POSTGRES_DB=database,
+        add(name,PG21 if updated else IMAGES['db'],net,dict(POSTGRES_USER=user,POSTGRES_DB=database,
             POSTGRES_PASSWORD_FILE='/init/bootstrap'),[name+':/var/lib/postgresql',
             f'{s/name}:/init:ro',f'{s/name}/init.sh:/docker-entrypoint-initdb.d/10-site.sh:ro'],'640m',
             healthcheck=dict(test=['CMD','pg_isready','-h','127.0.0.1','-U',user,'-d',database],
                              interval='3s',timeout='3s',retries=40))
     web=[f'{s}/tls/server.crt:/web.crt:ro',f'{s}/tls/server.key:/web.key:ro']
     init=['--import-realm'] if bootstrap else []
-    add('idp',KC,'identity login metrics',dict(KC_CACHE='local',KC_DB='postgres',KC_DB_USERNAME='keycloak',
+    add('idp',KC21 if updated else KC,'identity login metrics',dict(KC_CACHE='local',KC_DB='postgres',KC_DB_USERNAME='keycloak',
         KC_DB_URL='jdbc:postgresql://identitydb:5432/keycloak',KC_HOSTNAME=f'https://127.0.0.1:{port+2}',
         KC_HTTPS_CERTIFICATE_FILE='/web.crt',KC_HTTPS_CERTIFICATE_KEY_FILE='/web.key',
         KC_HEALTH_ENABLED='true',KC_METRICS_ENABLED='true'),

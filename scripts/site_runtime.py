@@ -14,7 +14,7 @@ import tempfile
 import time
 from urllib import request
 
-from site_config import APPS, REPO, V2
+from site_config import APPS, REPO, V2_REVISIONS
 
 
 def require(ok, message):
@@ -248,7 +248,7 @@ class Runtime:
         from site_check import monitor
         for attempt in range(20):
             try:
-                monitor(self.root,self.port,v2=spec['services']['api']['image']==APPS[V2])
+                monitor(self.root,self.port,v2=spec['services']['api']['image'] in {APPS[r] for r in V2_REVISIONS})
                 break
             except (RuntimeError,OSError):
                 if attempt==19:

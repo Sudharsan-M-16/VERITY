@@ -31,7 +31,14 @@ class ReconciliationProblems {
     @ExceptionHandler({TransientDataAccessException.class, RecoverableDataAccessException.class,
             DataAccessResourceFailureException.class, TransactionSystemException.class, CannotCreateTransactionException.class})
     ResponseEntity<ProblemDetail> temporaryStorageFailure(RuntimeException failure) {
-        return ResponseEntity.of(storageProblem(failure)).build();
+        return storageResponse(failure);
+    }
+
+    static ResponseEntity<ProblemDetail> storageResponse(RuntimeException failure) {
+        // A wait hint never asserts that the failed transaction did not commit.
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header("Retry-After", "2").header("Cache-Control", "no-store")
+                .body(storageProblem(failure));
     }
 
     static ProblemDetail storageProblem(RuntimeException failure) {
@@ -42,7 +49,8 @@ class ReconciliationProblems {
         org.slf4j.LoggerFactory.getLogger(ReconciliationProblems.class)
                 .warn("Storage unavailable category={} correlation={}", category, correlation);
         var body = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
-                "Reconciliation storage temporarily unavailable");
+                "Reconciliation storage temporarily unavailable. Check receipt state before retrying. "
+                + "Preserve source identities and payloads.");
         body.setProperty("code", "STORAGE_UNAVAILABLE");
         body.setProperty("correlationId", correlation);
         return body;
