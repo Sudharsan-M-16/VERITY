@@ -53,6 +53,24 @@ class AdmissionProfileTest(unittest.TestCase):
                             for path,body,nonce,valid in captured))
         self.assertNotEqual(captured[0][2],captured[1][2])
 
+    def test_actual_offers_must_explain_retries_and_elapsed_time(self):
+        from bench.admission_evidence import validate_offers
+        tenant = dict(accepted=2, ingest_seconds=2.25, target_events_per_second=10,
+                      pressure=dict(offered_requests=3, rejections=1, start_ns=0, end_ns=2250000000))
+        rows = [[0, 1, 10, 429], [100000000, 100000001, 110000000, 202],
+                [0, 2000000011, 2100000000, 202]]
+        observed = validate_offers(tenant, rows)
+        self.assertEqual(observed["first_offers"], 2)
+        self.assertEqual(observed["attempts"], 3)
+        self.assertEqual(observed["offered_per_s"], 1.333)
+        for broken in (rows[:2], [*rows, rows[-1]],
+                       [*rows[:2], [0, 1900000011, 2000000000, 202]],
+                       [*rows[:2], [0, 2000000011, 2100000000, 503]],
+                       [rows[0], [1, 2, 3, 202], rows[2]],
+                       [rows[0], [0, 2, 3, 202], rows[2]]):
+            with self.subTest(trace=broken), self.assertRaises(ValueError):
+                validate_offers(tenant, broken)
+
     def test_only_explicit_queue_refusals_have_safe_retry_guidance(self):
         def error(status, code, header):
             headers = Message()

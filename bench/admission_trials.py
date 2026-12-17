@@ -70,7 +70,8 @@ def main(args):
     source=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     plan=[]
     for trial in range(1,args.trials+1):
-        for mode in args.modes:
+        # Alternate direction to expose systematic order effects across rounds.
+        for mode in (args.modes if trial % 2 else reversed(args.modes)):
             subnet=f"10.111.{args.first_subnet+len(plan)}.0/24"
             command=["pwsh","-NoProfile","-File","scripts/run-container-workload.ps1",
                 "-InputDirectory",str(args.input.resolve()),"-ReleaseRevision",args.revision,
@@ -78,11 +79,11 @@ def main(args):
                 "-Distro",args.distro,"-NetworkSubnet",subnet,"-HttpPort","59031",
                 "-ProfileConcurrent","-ProfileIntervalSeconds","1","-EventsPerSecond","300",
                 "-HttpBatch","1","-WorkerBatch","8","-Workers","1" if args.backlog else "2","-Clients","8",
-                "-CompletionTimeoutSeconds","300","-AdmissionMode",mode]
+                "-CompletionTimeoutSeconds","300","-AdmissionMode",mode,"-ProfileGates"]
             if args.backlog:
                 # Poll at most 32 records per cycle. 500 ms between polls caps
                 # service below the observed two-tenant arrival rate.
-                command.extend(["-WorkerPollMs","500","-ProfileGates"])
+                command.extend(["-WorkerPollMs","500"])
             plan.append(dict(trial=trial,mode=mode,subnet=subnet,command=command))
     (folder/"plan.json").write_text(json.dumps(dict(source=source,plan=plan),indent=2))
     for item in plan:

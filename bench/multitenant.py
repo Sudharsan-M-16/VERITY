@@ -24,7 +24,9 @@ from verify.workload_input import verified_rows
 class TenantPacer:
     """A fixed share of the offered event budget. Never catch up in bursts."""
 
-    def __init__(self, barrier, share, clock=time.monotonic, sleep=time.sleep):
+    # On Windows before Python 3.13 the monotonic clock can tick much
+    # more slowly than one offer interval. Use the elapsed-time counter.
+    def __init__(self, barrier, share, clock=time.perf_counter, sleep=time.sleep):
         self.barrier = barrier
         self.share = share
         self.clock = clock

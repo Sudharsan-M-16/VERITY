@@ -1,5 +1,6 @@
 """Deterministic tests for the optional shared workload rate."""
 from concurrent.futures import ThreadPoolExecutor
+import time
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -131,6 +132,12 @@ class TenantPacingTest(unittest.TestCase):
 
     def test_rate_tracks_count_not_client_split(self):
         pacers = pacing(self.manifest, 365)
+        # Windows Python 3.12 monotonic() only ticks every 15.625 ms.
+        # Each target interval needs at least one distinct clock tick.
+        for pacer in pacers.values():
+            clock = time.get_clock_info(pacer.clock.__name__)
+            self.assertTrue(clock.monotonic)
+            self.assertLessEqual(clock.resolution, 1 / pacer.share)
         self.assertEqual([p.share for p in pacers.values()], [330, 35])
         with ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(lambda p: p.ready(), pacers.values()))

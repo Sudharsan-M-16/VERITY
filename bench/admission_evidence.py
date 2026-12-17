@@ -21,6 +21,34 @@ def percentile(values):
     return [round(ordered[(p * len(ordered) - 1) // 100], 4) for p in (50, 95, 99)]
 
 
+def validate_offers(tenant, rows):
+    """Verify actual client attempts, including the path from each refusal to a final receipt."""
+    pressure = tenant["pressure"]
+    start, end = pressure["start_ns"], pressure["end_ns"]
+    require(end > start and round((end-start)/1e9, 3) == tenant["ingest_seconds"], "Invalid client window")
+    attempts = {}
+    require(len(rows) == pressure["offered_requests"], "Incomplete offer trace")
+    for offered, sent, returned, status in sorted(rows):
+        require(start <= offered <= sent <= returned <= end and status in (202, 429), "Invalid offer sample")
+        history = attempts.setdefault(offered, [])
+        if history:
+            prior, code = history[-1]
+            require(code == 429 and sent-prior >= 2_000_000_000, "Unjustified or early retry")
+        history.append((returned, status))
+    require(len(attempts) == tenant["accepted"] > 1 and
+            len(rows)-len(attempts) == pressure["rejections"] and
+            all(h[-1][1] == 202 and len(h) <= 31 for h in attempts.values()), "Offer accounting mismatch")
+    first = sorted(attempts)
+    span = first[-1]-first[0]
+    require(span > 0 and (len(first)-1)*1e9 <= tenant["target_events_per_second"]*span,
+            "Initial offers exceed configured budget")
+    delta_ms = [(b-a)/1e6 for a,b in zip(first, first[1:])]
+    return dict(first_offers=len(first), attempts=len(rows),
+                offered_per_s=round(len(rows)*1e9/(end-start), 3),
+                first_offer_gap_ms=percentile(delta_ms), first_offer_span_s=round(span/1e9, 6),
+                attempt_ms=percentile([(t-s)/1e6 for _,s,t,_ in rows]))
+
+
 def gate_timings(folder):
     with (folder / "drain-statements.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -47,9 +75,11 @@ def verify_trial(run, source):
     policy = config["admission_mode"]
     require(policy in ("disabled", "shared", "tenant", "combined"), "Unrecognized policy")
     nested = config.get("profile_gates", False)
+    constrained = nested and config["workers"] == 1
+    profile = "backlog" if constrained else "paced" if nested else "regular"
     require(config["http_batch"] == 1 and config["worker_batch"] == 8 and config["clients"] == 8
             and config["events_per_second"] == 300 and config["profile_interval_seconds"] == 1
-            and (config["workers"], config["worker_poll_ms"]) == ((1, 500) if nested else (2, 100))
+            and (config["workers"], config["worker_poll_ms"]) == ((1, 500) if constrained else (2, 100))
             and not any(config[k] for k in ("worker_loss", "database_outage", "pool_pressure",
                                            "replay_percent", "worktree_dirty")), "Unexpected trial inputs")
     policy_rows = [s for s in (run / "admission-policy.txt").read_text(encoding="utf-8-sig").splitlines() if s]
@@ -83,14 +113,25 @@ def verify_trial(run, source):
     for progress in full["progress"]:
         tenant = progress["tenant"]
         t = report["tenants"][tenant]
+        if profile == "paced":
+            require(t.get("pacing_clock") == "perf_counter" and
+                    0 < t["pacing_resolution_s"] <= 1/t["target_events_per_second"],
+                    "Clock too coarse for this offered rate")
         pressure = t["pressure"]
+        observed = {}
+        if profile == "paced" or "start_ns" in pressure:
+            trace = run / "oracle" / tenant / "oracle" / "admission-attempts.json"
+            observed = validate_offers(t, read(trace))
+            observed["trace_sha256"] = digest(trace)
         rejects = pressure["rejections"]
         require(t["admission_authentication"] == "HMAC-SHA256"
                 and rejects == len(pressure["response_ns"]) == len(pressure["rejected_at_ns"])
                 and rejects + t["accepted"] == pressure["offered_requests"]
                 and pressure["minimum_retry_after_seconds"] == 2, "Malformed request accounting")
         tenants[tenant] = dict(
-            accepted=t["accepted"], offered=pressure["offered_requests"], refused=rejects,
+            actual=observed, accepted=t["accepted"], offered=pressure["offered_requests"], refused=rejects,
+            target_events_per_second=t["target_events_per_second"], pacing_clock=t.get("pacing_clock"),
+            pacing_resolution_s=t.get("pacing_resolution_s"),
             admission_s=t["ingest_seconds"], observer_s=t["observer_receipt_recording_seconds"],
             accepted_per_s=t["accepted_events_per_second"], durable_per_s=round(t["durable_events_per_second"], 3),
             admission_ms=list(t["receipt_latency"][f"p{p}_ms"] for p in (50, 95, 99)),
@@ -103,15 +144,22 @@ def verify_trial(run, source):
             oldest_unfinished_s=max(x["oldest_pending_s"] for x in progress["progress_5s"]),
             sampled_peak=max((s["tenant_queue"] or {}).get(tenant, 0) for s in samples))
     seconds = max(t["admission_s"] for t in tenants.values())
+    if profile == "paced":
+        windows = [t["pressure"] for t in report["tenants"].values()]
+        require(max(w["start_ns"] for w in windows) < min(w["end_ns"] for w in windows),
+                "Tenants did not overlap")
+        seconds = (max(w["end_ns"] for w in windows)-min(w["start_ns"] for w in windows))/1e9
     used = sum(t["accepted"] for t in tenants.values())
     offered = sum(t["offered"] for t in tenants.values())
     require(used == 3650 and all(t["done_by_5s"] > 0 for t in tenants.values()), "Missing tenant progress")
     before, after = [read(run / f"drain-{key}.json")["database"] for key in ("before", "after")]
-    return dict(policy=policy, profile="backlog" if nested else "regular",
-                verifier=config["source_revision"], application=revision, images=images,
+    return dict(policy=policy, profile=profile,
+                source=config["source_revision"], application=revision, images=images,
+                raw_reviewer_samples=[{k: sample[k] for k in ("http_ms", "queued", "oldest_seconds")}
+                                      for sample in reviewers],
                 raw_report_sha256=digest(run / "oracle/multi-tenant-report.json"),
                 input_sha256=config["input"]["event_sha256"],
-                offered_per_s=round(offered/seconds, 3), accepted_per_s=round(used/seconds, 3),
+                client_s=round(seconds, 6), offered_per_s=round(offered/seconds, 3), accepted_per_s=round(used/seconds, 3),
                 durable_per_s=round(report["aggregate_durable_events_per_second"], 3),
                 refused=offered-used, accepted=used, tenants=tenants,
                 review_ms=percentile([x["http_ms"] for x in reviewers]),
