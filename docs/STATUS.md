@@ -1,4 +1,12 @@
-# VERITY V2 handoff
+# VERITY V2.1 handoff
+
+**Local qualification complete for the defined synthetic INR scope.** Branch `codex/verity-v2.1` starts at `23632de5a0eb79875f57782792b169d40a5f7701`. Use `git rev-parse HEAD` in the clean handoff to identify its documentation revision. The [candidate record](RELEASE-CANDIDATE.md#v21-local-evaluation) distinguishes the application, harness and evidence commits. No V2.1 publication, hosted run, project license or production approval.
+
+- Open `demo/index.html` from disk or [verify a fresh copy](EXTERNAL-REPRODUCTION.md#v21-local-checkout). Leave all sites stopped for offline review.
+- For live synthetic data follow [the Maple guide](PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host). Maple, Cedar and recovery containers were stopped with data retained. Never overlap Maple with Willow.
+- Review [the scope](v21/ACCEPTANCE.md), [measured comparison](v21/PERFORMANCE.md), [resumption record](v21/CHECKPOINT.md) and [external decisions](RESIDUAL-WORK.md#v21-release-holds). Preserve evidence and use a new target for any future rehearsal.
+
+## Earlier V2 handoff
 
 **Local evaluation complete.** Branch `codex/verity-v2` in the dedicated `VERITY-v2` checkout starts at `592048054b42455322231d1e7dc6c21722f4af31`. No further engineering or publication is requested in this handoff. No V2 release has been published. Unconditional V29 acceptance and production authorization remain withheld.
 

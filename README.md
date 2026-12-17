@@ -2,11 +2,13 @@
 
 A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is ₹20 missing, or was there a fee? VERITY follows the order, capture, fee and settlement back to their source receipts. When the records disagree, an investigator can show the evidence and a second operator can review the decision.
 
-**Try V2 offline.** Open [demo/index.html](demo/index.html) from a local checkout, or extract the entire demo folder from the ZIP first. On Windows, run `Start-Process (Resolve-Path .\demo\index.html).Path` from the project root. Select **Guide** to trace a split settlement, investigate a disputed debit and export a report. This read-only example uses three verified snapshots of synthetic INR evidence. It needs no account, server, upload or bank connection.
+**Try V2.1 offline.** Open [demo/index.html](demo/index.html) from a local checkout, or extract the entire demo folder from the ZIP first. On Windows, run `Start-Process (Resolve-Path .\demo\index.html).Path` from the project root. Select **Guide** to trace a split settlement, investigate a disputed debit and export a report. This read-only example uses three verified snapshots of synthetic INR evidence. It needs no account, server, upload or bank connection.
 
-[Offline walkthrough](docs/v2/engineering.md#try-the-offline-review) · [Signed V2 console](docs/PERSISTENT-DEPLOYMENT.md#v2-rehearsal) · [Qualification evidence](docs/v2/qualification.json) · [Release limits](docs/RESIDUAL-WORK.md)
+[Walkthrough](docs/v2/engineering.md#try-the-offline-review) · [Verify a clean copy or package the demo](docs/EXTERNAL-REPRODUCTION.md#v21-local-checkout) · [Operate the signed console](docs/PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host) · [Contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
 
-**V2 is a local evaluation.** The [applicable suites](docs/v2/engineering.md#local-qualification-decision) passed 223 tests with no failures or skips. The signed service surfaced a refund and chargeback overlap, retained prior decisions across a populated upgrade and verified recovery from two same-host backup sets. Published console screenshots, tour, hosted checks and scale measurements below retain their original revisions.
+**V2.1 is qualified for local synthetic evaluation.** The [clean-clone checks](docs/v21/qualification.json) recorded 231 passing tests, with no failures or skips. Eight generated histories matched the source-only checker at 24 PostgreSQL observation points. A [four-policy comparison](docs/v21/PERFORMANCE.md) found that tenant limits reduced the small tenant's time to completion while slowing the dominant sender. [Populated upgrade, compatible rollback and isolated recovery](docs/v21/operations.json) used the signed test installation.
+
+Read the [acceptance register](docs/v21/ACCEPTANCE.md) and [release holds](docs/RESIDUAL-WORK.md#v21-release-holds) before evaluating deployment or redistribution. No project license has been chosen. V2.1 has no hosted result or production authorization. The [V2 evidence](docs/v2/qualification.json), screenshots, tour and historical scale results retain their own revisions.
 
 ## Earlier commercial console
 

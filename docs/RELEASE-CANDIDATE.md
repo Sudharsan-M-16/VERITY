@@ -1,5 +1,26 @@
 # VERITY Enterprise local release decision
 
+## V2.1 local evaluation
+
+Branch `codex/verity-v2.1` descends from published `23632de5a0eb79875f57782792b169d40a5f7701`. This is a local synthetic INR candidate. The historical sections below describe their own decisions at the time of each handoff. No V2.1 publication, hosted run or production release was performed.
+
+| Component | Qualified identity |
+|---|---|
+| Application source, existing migrations through V26 | `d08752a3392787b9a8990030877f551ee0927957` |
+| Application image | `sha256:1c948d7f81d39cc25c018b4cc0c24f23c49d54f765d87abf2078c2cc4c52cce7` |
+| Application source archive SHA-256 | `3ec089272db32d7c5606f3c58e17fe9ff73c28186361fd3d6176ef667cf13f8b` |
+| Cross-host JAR SHA-256 | `e87e3baf29b47da989a584f56843b6c9e17910ae0fb9d44a4676025526aa60c1` |
+| [CycloneDX inventory](v21/d08752a-bom.json) SHA-256 | `8dee7c5264ebbfb43a0387e8a4024465d5dcad55f3111245ac39179fd5d7de4b` |
+| PostgreSQL image | `sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4` |
+| Keycloak | `quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222` |
+| Last harness change, corrected benchmark | `4406f14b63f6b45c006891aadf2bc7ecbb940fe7` |
+| Clean clone, regression, demo ZIP | `f3a07d6c357208981f6761da00fff013a4261f6a` |
+| Consolidated [results](v21/qualification.json) and [measurements](v21/PERFORMANCE.md) | `c014bf4e964d3976808ceecec6e502ca00d7dda8` |
+
+The [reproduction procedure](EXTERNAL-REPRODUCTION.md#v21-local-checkout) uses the exact source for each gate. The clean build matched the 35,735,735-byte signed candidate JAR. XML and portable reports establish 12 Java unit, 63 PostgreSQL integration, 142 Python and 14 Node passes, no failures, errors or skips. The parent PowerShell exit status was lost on interruption. Retained output includes `BUILD SUCCESS`, final database stop and the durable reference comparison. Follow-up comparison and portable commands exited 0. The release-policy rehearsal accepted two and rejected six scenarios. Local signing verified the enrolled key and rejected an untrusted key and altered inventory.
+
+[Maple and Cedar](v21/operations.json) identify the separate site-controller revisions, service images, actions and outcomes. One expected incompatible rollback was refused. V2.1 can return to the adjacent V2 application on the updated service pins. Preserve pre-upgrade backups. No schema downgrade is supported. Read the [operator guide](PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host), [acceptance register](v21/ACCEPTANCE.md) and [current holds](RESIDUAL-WORK.md#v21-release-holds). Unconditional V29 acceptance remains withheld.
+
 ## V2 local evaluation
 
 The handoff on `codex/verity-v2` descends from `592048054b42455322231d1e7dc6c21722f4af31`. Commercial publication and hosted results below belong to earlier revisions. V2 remains local. See the [applicable test runs and failure history](v2/engineering.md), [exact inventory](v2/f474653-bom.json) and [manifest](v2/qualification.json).

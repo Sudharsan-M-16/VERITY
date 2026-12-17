@@ -1,5 +1,17 @@
 # Evidence scorecard
 
+## V2.1 evidence update
+
+This update applies to the [qualified application, harness and clean clone](RELEASE-CANDIDATE.md#v21-local-evaluation). The previous scorecards retain their original scope.
+
+| Dimension | Local observation | Limit |
+|---|---|---|
+| Financial correctness and audit | [24 generated boundaries, three worked boundaries and fixed historical exports](v21/qualification.json). Three new Java faults detected. | Shared synthetic specification. Independent accounting review pending. |
+| Concurrency and admission | [Twelve paced trials](v21/PERFORMANCE.md), 43,800 completed events and 144 approved probes. Combined limits cut the median sampled peak from 2,096 to 60. | Slower large-tenant drain, variable throughput, sampled waits, two tenants. No production capacity estimate. |
+| Architecture and reproducibility | [Compiled boundaries](v21/qualification.json), 231 tests, 63 API mappings and identical [cross-environment JAR](v21/REVIEW.md#artifact-metadata). | Local builders, no V2.1 hosted result or independent reproduction. |
+| Operations and authorization | [Paired restore, 146 tables, signed pressure, populated upgrade and rollback](v21/operations.json). | Same host and rehearsal identities. [Supplier and organizational holds](RESIDUAL-WORK.md#v21-release-holds) remain. |
+| Accessibility and evaluation | 13 live flows, 149 layouts and zero reported axe violations in 83 checks. Both [portable demo modes](EXTERNAL-REPRODUCTION.md#package-the-verified-demo) passed. | 44 live contrast groups incomplete. Human tasks, assistive technology, adoption and license terms outstanding. |
+
 ## V2 evidence update
 
 The [V2 record](v2/engineering.md) updates the evidence for financial correctness, contention recovery, overload response, reproducibility and onboarding. The applicable suites passed 223 tests. The offline example requires no account, network or service installation. The signed evaluation demonstrated a populated upgrade, durable replay, bounded retries and two isolated same-host recoveries. The browser identified contrast cases requiring human inspection. These results establish no production service level, independent accounting judgment or user adoption. The commercial scorecard below retains its original measurements.

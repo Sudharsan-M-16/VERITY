@@ -1,5 +1,31 @@
 # Enterprise qualification register
 
+## V2.1 release holds
+
+The [V2.1 register](v21/ACCEPTANCE.md) closes the bounded local work against the [identified builds](RELEASE-CANDIDATE.md#v21-local-evaluation). **No mandatory local engineering change remains in this assignment.** V22-A, V22-B, V22-C and unconditional V29 acceptance remain open. The corrected [benchmark](v21/PERFORMANCE.md) retains the excluded TCP timeout. The [qualification record](v21/qualification.json) preserves the missing parent exit status. Neither result supplies a production guarantee. A repeat failure warrants retaining the exact command, timestamps, service health, listener and workload state before diagnosis.
+
+Use these decisions for V2.1. The older registers below retain the state at the time of those handoffs. A new supplier candidate, authorization or independently reported defect is a reason to revisit the affected gate.
+
+| Requirement | Classification | Who can close it and what to supply |
+|---|---|---|
+| G2.a · V22-A database | UPSTREAM_BLOCKED | Distribution maintainers and the release reviewer must resolve or formally disposition [161 open records, one undetermined record, 32 missing tracker sources and incomplete PGDG branch assurance](v21/postgres/review.json). Require signed package evidence, then repeat affected database, migration, finance and restore gates. |
+| G2.b · V22-B monitoring | UPSTREAM_BLOCKED | Prometheus supplier and release reviewer need supported build evidence covering the [six Go records](evidence/fa79a57-monitoring-review.json). Compare the [pinned release](v21/supplier-pins.json) and revalidate scrapes, alerts and recovery for any replacement. |
+| G2.c · V22-C identity and automation | UPSTREAM_BLOCKED | Identity vendor must address the [OpenTelemetry overlap and archive attribution gaps](v21/identity.json). Action suppliers must establish the actual shipped dependency mapping for [eleven Undici overlaps and three uncorroborated lock rows](product/evidence/a963029-suppliers.json). Review the supported distributions, then repeat applicable identity, upgrade and authorized CI checks. |
+| X1.a · publication, licensing and hosted checks | OWNER_REQUIRED | Owner confirms [rights and terms](v21/LICENSING-DECISION.md), accepts the proposed artifacts and authorizes any distribution and cost-free hosted check on the exact revision. No V2.1 push, website, release or hosted result exists in this qualification. |
+| X1.b · technical defence | OWNER_REQUIRED | Owner demonstrates the workflow, explains the accounting, gate behavior and recovery choices, and diagnoses a failure without assistance. Record observed outcomes against [the exercises](LEARNING.md). |
+| X2.a · independent release decision | INDEPENDENT_REVIEW_REQUIRED | Repository administrator and separate eligible approver verify effective protections and record an independent decision on this exact artifact. Historical solo publication is insufficient. |
+| X2.b · engineering | INDEPENDENT_REVIEW_REQUIRED | Independent developer follows the [clean reproduction](EXTERNAL-REPRODUCTION.md#v21-local-checkout), returns the build and fixture identities, timings and discrepancies. |
+| X2.c · accounting | INDEPENDENT_REVIEW_REQUIRED | An accountant derives expected postings, exposure, evidence ownership, release and reversal history independently. Record and resolve any discrepancies with the [V2.1 cases](v21/REVIEW.md). |
+| X2.d · security | INDEPENDENT_REVIEW_REQUIRED | Authorized assessor tests the declared boundaries under agreed scope and documents residual risk. No independent penetration test, certification or legal assurance is claimed. |
+| X2.e · user experience and accessibility | INDEPENDENT_REVIEW_REQUIRED | Operators and accessibility reviewers examine the 44 incomplete contrast groups, keyboard, zoom, assistive technology and error recovery using the [worksheet](EXTERNAL-REPRODUCTION.md#participant-and-reviewer-worksheet). Return actual task results. |
+| X3.a · off-host recovery | EXTERNAL_ENVIRONMENT_REQUIRED | Operations performs the [second-host exercise](EXTERNAL-REPRODUCTION.md#second-host-paired-recovery-exercise) with fenced writers and protected transfer. Capture loss and recovery times for finance, identity and separately preserved monitoring history. |
+| X3.b · operating objectives | EXTERNAL_ENVIRONMENT_REQUIRED | Operators declare workload and service objectives, observe capacity and availability over an agreed window, prove notification delivery, acknowledgment and incident recovery. |
+| X4.a · custody | OWNER_REQUIRED | Organization independently authenticates the signing identities, documents private key, backup, wrapping-key and revocation custody, and verifies approved artifacts. Rehearsal keys cannot authorize deployment. |
+| X4.b · production CA | OWNER_REQUIRED | PKI owner supplies validated hostnames, certificate issuance, trust, issuer and callback configuration, renewal and recovery evidence. |
+| X4.c · production authorization | OWNER_REQUIRED | Accountable authority decides permitted data, accepted supplier risk, compliance obligations, operational readiness and deployment approval. No production use or live funds are authorized. |
+
+**Separate product decision.** Evidence of independent installation, recurring use, a confirmed commercial problem and willingness to pay still requires actual participants. No outreach, marketplace connector, customer data, pilot or adoption claim is part of this work. The [owner brief](EXTERNAL-REPRODUCTION.md#v21-independent-review-brief) is for independent assessment of this candidate.
+
 ## V2 handoff decision
 
 The current [local V2 run](v2/engineering.md) closes the assigned offline demo, regression and evidence work. No required engineering task remains for this handoff. All release decisions below still need their own evidence for **V2**. Prior commercial publication and hosted CI cannot authorize this revision. No V2 push, hosted job, distribution or licensing decision is part of this handoff.
