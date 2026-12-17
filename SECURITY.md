@@ -6,4 +6,4 @@ Use GitHub's private vulnerability reporting control under the repository Securi
 
 A useful private report identifies the affected revision and configuration, expected boundary, minimal synthetic reproduction, observed result and plausible impact. Preserve evidence without accessing another person's system or data. No testing of third-party or production installations is authorized by this document.
 
-There is no promised response time, bounty, independent attestation or guaranteed support window. The maintainer must acknowledge and assess a report before a coordinated disclosure date can be agreed. The [trust-boundary document](docs/design/security-and-boundaries.md) and [verification record](docs/v2/engineering.md) explain the currently tested scope.
+There is no promised response time, bounty, independent attestation or guaranteed support window. The maintainer must acknowledge and assess a report before a coordinated disclosure date can be agreed. The [trust-boundary document](docs/design/security-and-boundaries.md) and [verification record](docs/v21/ACCEPTANCE.md) explain the currently tested scope.
