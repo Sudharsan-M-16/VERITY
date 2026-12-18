@@ -1,0 +1,91 @@
+{
+  "baseline": "332391d6f17572ea686fea1c917b04d93048c8b7",
+  "scope": "Synthetic INR. Baseline describes previous evidence for every row. Group determines priority, benefit and risk. Record final revisions in the linked results.",
+  "finding": {
+    "gap": "verification gap",
+    "review": "scope limitation under review",
+    "optional": "optional enhancement",
+    "improve": "material improvement",
+    "external": "external dependency",
+    "defect": "confirmed defect"
+  },
+  "groups": {
+    "F": [
+      "high",
+      "Detect wrong financial state, stale acceptance or cross-tenant sharing",
+      "Isolated data and source copies only. Preserve invalid observations."
+    ],
+    "P": [
+      "high",
+      "Measure capacity limits and practical recovery",
+      "Resource contention. Preflight, hard stops and fresh data."
+    ],
+    "B": [
+      "medium",
+      "Rebuild and attribute the unsigned artifact",
+      "Metadata changes alter bytes. Compare content and dependencies."
+    ],
+    "Q": [
+      "high",
+      "Make missing evidence detectable",
+      "Preserve portable evaluation. Check test discovery and negative controls."
+    ],
+    "S": [
+      "high",
+      "Identify supported exposure and compatible fixes",
+      "No intrusive probes. Retest security changes and retain supplier holds."
+    ],
+    "O": [
+      "medium",
+      "Separate rehearsals from genuine operational readiness",
+      "No changes to sites or trust. Preserve history."
+    ],
+    "U": [
+      "medium",
+      "Make verification and reporting usable",
+      "No public demo changes. Keep human and owner decisions open."
+    ]
+  },
+  "rows": [
+    {"id":1,"dimension":"Financial correctness design","group":"F","finding":"review","previous":"Shared accounting assumptions","evidence":"MASTER_PRD.md and PostingPolicy","action":"Trace effects, reversals and cap policy","accept":"Source-only examples and explicit policy limits","status":"planned"},
+    {"id":2,"dimension":"Financial implementation correctness","group":"F","finding":"gap","previous":"12 distinct live histories","evidence":"verify/lifecycle.py","action":"Compare a predeclared grammar to PostgreSQL","accept":"Every seed accounted for and divergences explained","status":"planned"},
+    {"id":3,"dimension":"Database design","group":"F","finding":"review","previous":"Integrity relies on grants, locks and indexes","evidence":"db/migration V2–26","action":"Check constraints and plans on disposable data","accept":"Plan and SQL invariant observations","status":"planned"},
+    {"id":4,"dimension":"Concurrency and transaction correctness","group":"F","finding":"gap","previous":"Receipt and review order affects freshness","evidence":"PaymentCases and V24","action":"Observe lock ownership both ways","accept":"No stale approval committed after prior receipt","status":"planned"},
+    {"id":5,"dimension":"Worker reliability","group":"F","finding":"gap","previous":"Integrity fault can block unrelated tenants","evidence":"LedgerWorker and monitoring/alerts.yml","action":"Inject a deterministic integrity failure","accept":"Observe rollback, alarm conditions and safe drain","status":"planned"},
+    {"id":6,"dimension":"Software architecture","group":"Q","finding":"review","previous":"Boundaries need enforcement","evidence":"verify/architecture.py","action":"Run bytecode boundary checks","accept":"No unauthorized dependencies or writes","status":"planned"},
+    {"id":7,"dimension":"Backend code quality","group":"Q","finding":"review","previous":"JDBC errors can change control flow","evidence":"LedgerWorker and Receipts","action":"Inspect compiler and failure paths","accept":"No silent failed financial operation in probes","status":"planned"},
+    {"id":8,"dimension":"Maintainability","group":"Q","finding":"optional","previous":"One large integration fixture","evidence":"VerityPostgresIT","action":"Weigh grouping against discovery and shared setup","accept":"Keep old assertions and separate new tests by responsibility","status":"planned"},
+    {"id":9,"dimension":"Integration testing","group":"Q","finding":"gap","previous":"Environment-gated tests can skip","evidence":"pom.xml and ci.yml","action":"Make absence visible and fail qualification on skips","accept":"Reject missing and skipped suites","status":"planned"},
+    {"id":10,"dimension":"Independent technical verification","group":"F","finding":"gap","previous":"Reference shares policy and bounded corpus","evidence":"verify/compare_generated.py","action":"Extend existing source-only checks","accept":"Independent code paths compared at all cutoffs","status":"planned"},
+    {"id":11,"dimension":"Property-based and mutation testing","group":"F","finding":"gap","previous":"Nine local or category-driven application faults","evidence":"verify/application_mutation.py","action":"Run five reviewer-selected substitutions","accept":"Matching control, signature and restoration per fault","status":"planned"},
+    {"id":12,"dimension":"Overload and backpressure","group":"P","finding":"review","previous":"Unequal historical load","evidence":"v21/PERFORMANCE.md","action":"Check live policy and feasible matched-rate comparison","accept":"Report arrivals, refusals and actual binding","status":"planned"},
+    {"id":13,"dimension":"Performance engineering","group":"P","finding":"gap","previous":"No multi-hour observation","evidence":"bench/run.py","action":"Measure isolated pilot","accept":"Window retained with actual rates, drain and financial state","status":"planned"},
+    {"id":14,"dimension":"Security engineering","group":"S","finding":"review","previous":"No human security audit","evidence":"design/security-and-boundaries.md","action":"Review session, role and ingestion controls","accept":"Targeted regression plus outstanding risks","status":"planned"},
+    {"id":15,"dimension":"Tenant isolation","group":"F","finding":"gap","previous":"Shared references could corrupt cap checks","evidence":"PayoutTenantPostgresIT and LedgerWorker","action":"Reuse keys across merchants","accept":"Tenant-local totals, denial and mutation results","status":"planned"},
+    {"id":16,"dimension":"DevSecOps and release integrity","group":"Q","finding":"review","previous":"Hosted gate must match candidate","evidence":"ci.yml and release.yml","action":"Audit pins and verify hosted logs","accept":"Hash and results for protected branch and main","status":"planned"},
+    {"id":17,"dimension":"Operational infrastructure","group":"O","finding":"review","previous":"Single-host, signed history only","evidence":"PERSISTENT-DEPLOYMENT.md","action":"Review lifecycle and startup controls","accept":"Document tested scope and preserve installations","status":"planned"},
+    {"id":18,"dimension":"Backup, restore and migration safety","group":"O","finding":"external","previous":"Historical 146-table restore is local","evidence":"scripts/site_backup.py and v21/operations.json","action":"Review paired restore and migration checks","accept":"Match inputs or identify required requalification","status":"planned"},
+    {"id":19,"dimension":"Build reproducibility","group":"B","finding":"gap","previous":"Local digest lacks independent attestation","evidence":".mvn/jvm.config and pom.xml","action":"Repeat clean builds and compare ZIP members","accept":"Record inputs, exact hashes and differences","status":"planned"},
+    {"id":20,"dimension":"Frontend and usability","group":"U","finding":"review","previous":"Automated role journeys only","evidence":"product/verification.md","action":"Check state and navigation evidence","accept":"Validate changed workflows, retain human gate","status":"planned"},
+    {"id":21,"dimension":"Accessibility","group":"U","finding":"review","previous":"Contrast uncertainty and human assessment","evidence":"v21/REVIEW.md","action":"Inspect landmarks, focus and status behavior","accept":"Record accessibility results and gaps","status":"planned"},
+    {"id":22,"dimension":"Documentation and evidence integrity","group":"Q","finding":"improve","previous":"Historical counts apply to different trees","evidence":"source-release/CHECKPOINT.md","action":"Bind reports to commits and preserve failures","accept":"Machine-readable manifest and source hashes","status":"planned"},
+    {"id":23,"dimension":"Developer experience","group":"Q","finding":"review","previous":"Local prerequisites may be missed","evidence":"EXTERNAL-REPRODUCTION.md","action":"Check documented commands on clean source","accept":"Credible paths and explicit exclusions","status":"planned"},
+    {"id":24,"dimension":"Open-source readiness","group":"U","finding":"improve","previous":"Maven license metadata absent","evidence":"LICENSE, NOTICE and pom.xml","action":"Scope Apache-2.0 metadata to original work","accept":"Inspect packaged POM and attribution","status":"planned"},
+    {"id":25,"dimension":"Demonstrated production readiness","group":"O","finding":"external","previous":"Production authority withheld","evidence":"RESIDUAL-WORK.md","action":"Map remaining gates to evidence owners","accept":"No self-issued production decision","status":"planned"},
+    {"id":26,"dimension":"API correctness and compatibility","group":"Q","finding":"review","previous":"Schema and implementation drift risk","evidence":"specs/openapi.json and EventCodec","action":"Check operations, boundaries and errors","accept":"Method mapping and codec tests","status":"planned"},
+    {"id":27,"dimension":"Financial auditability","group":"F","finding":"review","previous":"Balance alone cannot establish ownership","evidence":"invariants.sql and lifecycle fixture","action":"Check ledger lines, links, ownership and approvals","accept":"Exact reconciliation and SQL checks","status":"planned"},
+    {"id":28,"dimension":"Historical reporting integrity","group":"F","finding":"gap","previous":"Late evidence and effective dates differ","evidence":"Historical integrity fixture","action":"Challenge cutoff predicates with M5","accept":"Before, equal and future distinctions","status":"planned"},
+    {"id":29,"dimension":"Data confidentiality and privacy","group":"S","finding":"review","previous":"Source and reports can disclose secrets","evidence":"verify/outgoing.py and SECURITY.md","action":"Review logging, exports and outgoing range","accept":"No private credentials or financial data in changes","status":"planned"},
+    {"id":30,"dimension":"Software supply-chain security","group":"S","finding":"review","previous":"G2 supplier holds","evidence":"v21/supplier-pins.json and source-release/libraries.json","action":"Refresh advisories and scope attribution","accept":"Record exact hits, limits and available fixes","status":"planned"},
+    {"id":31,"dimension":"Test effectiveness and coverage","group":"F","finding":"gap","previous":"Critical predicates unchallenged","evidence":"verify/application_mutation.py","action":"Exercise failure-specific tests","accept":"Control and exact semantic rejection","status":"planned"},
+    {"id":32,"dimension":"Formal verification quality","group":"Q","finding":"review","previous":"Six bounded protocols abstract SQL","evidence":"verify/formal/README.md","action":"Check model correspondence and counterexamples","accept":"Expected results, scope and gaps","status":"planned"},
+    {"id":33,"dimension":"Observability and diagnostics","group":"P","finding":"gap","previous":"Queue health needs observed failure evidence","evidence":"QueueMetrics and alerts.yml","action":"Exercise delayed work and resource observations","accept":"Show delayed versus unavailable and recovered","status":"planned"},
+    {"id":34,"dimension":"Resource efficiency","group":"P","finding":"gap","previous":"Resource drift over time unknown","evidence":"bench/admission_trials.py","action":"Sample host, process and database costs","accept":"Measured time series and safety stops","status":"planned"},
+    {"id":35,"dimension":"Cross-platform evaluation","group":"B","finding":"external","previous":"WSL is not a separate host","evidence":"EXTERNAL-REPRODUCTION.md","action":"Use available JDKs and real hosted CI","accept":"Report OS and toolchain per result","status":"planned"},
+    {"id":36,"dimension":"Release packaging and provenance","group":"B","finding":"review","previous":"New candidate unsigned","evidence":"source-release/DISTRIBUTION.md","action":"Reconcile packaged library hashes and provenance","accept":"Inventory scoped to new artifact with signing hold","status":"planned"},
+    {"id":37,"dimension":"Public demonstration quality","group":"U","finding":"review","previous":"Synthetic static scope","evidence":"verify/review-demo.cjs","action":"Compare live bytes, CSV and offline routes","accept":"Four assets, selected flows, no publishing","status":"planned"},
+    {"id":38,"dimension":"Contributor experience","group":"U","finding":"improve","previous":"Contributor expectations and verification","evidence":"CONTRIBUTING.md","action":"Draft conduct guidance and link verification","accept":"Owner review, no fabricated reporting channel","status":"planned"},
+    {"id":39,"dimension":"Disaster recovery preparedness","group":"O","finding":"external","previous":"Off-host recovery absent","evidence":"EXTERNAL-REPRODUCTION.md and site_backup.py","action":"Check portable recovery exercise","accept":"Identify required custody and independent host evidence","status":"planned"},
+    {"id":40,"dimension":"Commercial evaluation preparedness","group":"U","finding":"external","previous":"Unexecuted Amazon India pilot","evidence":"source-release/PILOT.md","action":"Review paired measurement and analyst workflow","accept":"Consent, metrics and repeat-use criteria","status":"planned"}
+  ]
+}
