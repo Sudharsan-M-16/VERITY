@@ -237,6 +237,10 @@ def verify(run, db, manifest, groups, expected):
     if len(checks) != 8 or set(checks.values()) != {"0"}:
         raise ValueError("Database invariants failed")
     report["sql"] = checks
+    work = json.loads(db.sql(Path("verify/pilot-state.sql").read_text()))
+    if work["events"] != count or work["negative_samples"] or work["ready_or_retry"]:
+        raise ValueError("Unexpected worker timestamp coverage")
+    report["work"] = work
     report["payouts"] = json.loads(db.sql(Path("verify/workload-metrics.sql").read_text()))
     if report["payouts"]["payout_samples"] != manifest["payout_count"]:
         raise ValueError("Incomplete payout timing coverage")
@@ -278,6 +282,7 @@ def timing(run, transactions, responses, finished, identities):
 
 
 def main(args):
+    os.environ["no_proxy"] = "127.0.0.1"
     db = Observer(args.project + "-db-1", args.distro, SEED)
     run = Path(".local") / args.project / "pilot"
     run.mkdir()
@@ -295,6 +300,17 @@ def main(args):
         with db:
             exercise(run, db, url, processes, manifest)
         verify(run, db, manifest, groups, expected)
+        # Preserve plans on a populated database. Only examine read-only predicates.
+        for name, query in (
+            ("payment", "SELECT event_id FROM source_events WHERE tenant_id='demo-merchant-01' "
+                        "AND payment_ref='bench-4181-0-p0'"),
+            ("parent", "SELECT event_id FROM economic_facts WHERE tenant_id='demo-merchant-01' "
+                       "AND source='PROCESSOR' AND event_type='CAPTURE' AND source_record_id='bench-4181-0-p0-cap'"),
+            ("gate", "SELECT count(*) FROM work_items WHERE status IN ('READY','RETRY') "
+                     "AND tenant_id='demo-merchant-01'"),
+        ):
+            plan = db.sql(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {query};")
+            save(run / f"plan-{name}.json", json.loads(plan))
         if any(proc.poll() is not None for proc in processes):
             raise RuntimeError("Application exited during verification")
 
