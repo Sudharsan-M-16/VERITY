@@ -1,6 +1,6 @@
 # Final V2.1 review results
 
-**All six review items passed locally for synthetic INR.** Published main was `eab9fd7726ae032352e1ec24fe73a2306450eb65`. The clean regression and four new fault experiments used `eabc5efebb975e4e7c753792ea5502bf60a854ce`. The [evidence manifest](evidence.json) binds commands, exits, hashes, inputs and observations to their revisions. [Release holds](../RESIDUAL-WORK.md#v21-release-holds) remain in effect.
+**All six review items passed locally for synthetic INR.** The starting point was `eab9fd7726ae032352e1ec24fe73a2306450eb65`. The clean regression and four new fault experiments used `eabc5efebb975e4e7c753792ea5502bf60a854ce`. The [evidence manifest](evidence.json) binds commands, exits, hashes, inputs and observations to their revisions. [Release holds](../RESIDUAL-WORK.md#v21-release-holds) remain in effect.
 
 ## Admission and signed retry
 
@@ -48,7 +48,9 @@ The [five previous application faults](../v21/ACCEPTANCE.md) retain their origin
 
 The [clean checkout procedure](../EXTERNAL-REPRODUCTION.md#v21-local-checkout) passed **242 tests** (12 Java unit, 68 PostgreSQL, 148 Python, 14 Node), zero failures, errors or skips. Windows 11 build 26300, PowerShell 7.4.13, Temurin 21.0.13.1, Maven 3.10.3 via the offline wrapper, Python 3.12.4, Node 24.15.0, FedoraLinux-42 WSL, Docker 29.5.3 and PostgreSQL 18.7. The portable check matched 63 HTTP operations. The integration and durability command exited 0. Storage interruption produced HTTP 503 and restart preserved receipts and completed accepted work. Seed 81 verified 73 events, 49 journals, 20 payment projections, four payouts and eight zero-violation checks. The compiled architecture gate, allocation, reversal, original lifecycle, demo, governance, generated and historical comparisons passed.
 
-[Branch 1197f1c](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50128597546) and [main eab9fd7](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) share one tree. Each hosted run passed 231 tests (12/63/142/14) and 24 generated comparisons. The [original local record](../v21/qualification.json) predates those jobs. This follow-up has local evidence only.
+[Branch 1197f1c](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50128597546) and [main eab9fd7](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) share one tree. Each hosted run passed 231 tests (12/63/142/14) and 24 generated comparisons. The [original local record](../v21/qualification.json) predates those jobs.
+
+[PR #7](https://github.com/Sudharsan-M-16/VERITY/pull/7) merged identical trees for [branch 1d760e8](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50237481922) ([job 154941831735](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50237481922/job/154941831735)) and [main 304adad](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50238168661) ([job 154944066083](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50238168661/job/154944066083)). Each passed **242 tests** (12 Java unit, 68 PostgreSQL, 148 Python, 14 Node) with zero failures, errors or skips. All **51 generated financial comparisons** and corresponding cutoff reports matched across 12 distinct histories, nine shapes and 16 tenant executions. The manifest records hashes of the retained log copies. The local JAR remains unsigned. Linden exercised earlier signed images only.
 
 The [twelve retained trials](../v21/PERFORMANCE.md) offered 222.866, 91.617, 59.690 and 56.198 attempts/s at the median for disabled, shared, tenant and combined modes. Two 64-item caps could reach only 128 against a shared stop of 256 in combined mode. Client waits changed offered load. No new benchmark ran.
 
