@@ -13,8 +13,12 @@ import org.springframework.boot.web.server.context.WebServerApplicationContext;
 class GeneratedLifecyclePostgresIT extends PostgresFixture {
     @Test
     void generatedSourceHistoriesHaveExactReceiptsPostingsAndTenantScopedEvidence() throws Exception {
-        var inputs = JSON.readTree(Files.readString(Path.of("src/test/resources/generated-lifecycle.json")));
-        assertThat(inputs.size()).isEqualTo(8);
+        var inputs = JSON.createArrayNode();
+        for (String fixture : new String[]{"generated-lifecycle.json", "varied-lifecycle.json"}) {
+            var trials = JSON.readTree(Files.readString(Path.of("src/test/resources", fixture)));
+            assertThat(trials.size()).isEqualTo(8);
+            for (var trial : trials) inputs.add(trial);
+        }
         var output = JSON.createArrayNode();
         var originalApp = app;
         var originalJdbc = jdbc;
@@ -35,6 +39,18 @@ class GeneratedLifecyclePostgresIT extends PostgresFixture {
                                 tenant.equals(TENANT) ? "ingestor:" + INGEST : "ingestor-two:" + SECOND_INGEST);
                         output.addObject().put("seed", trial.path("seed").asLong())
                                 .put("tenant", tenant).set("snapshots", observed);
+                    }
+                    // Re-read closed boundaries once both tenants have delivered later evidence.
+                    for (int index = start; index < start + 2; index++) {
+                        var trial = output.get(index);
+                        String auditor = trial.path("tenant").asString().equals(TENANT)
+                                ? "auditor:" + AUDIT : "auditor-two:" + SECOND;
+                        for (var snapshot : trial.path("snapshots")) {
+                            var path = "/api/v1/reports/integrity?asOf=" + snapshot.path("cutoff").asString();
+                            var report = request("GET", path, auditor, null);
+                            assertThat(report.statusCode()).as(report.body()).isEqualTo(200);
+                            snapshot.asObject().set("report", JSON.readTree(report.body()));
+                        }
                     }
                 }
             }
