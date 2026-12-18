@@ -5,6 +5,9 @@ import com.verity.ingestion.EventCodec;
 import com.verity.ingestion.Receipts;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -13,6 +16,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -49,6 +53,52 @@ class AdmissionPostgresIT extends PostgresFixture {
         assertThat(problem.path("code").asString()).isEqualTo("QUEUE_PRESSURE");
         assertThat(UUID.fromString(problem.path("correlationId").asString())).isNotNull();
         assertThat(response.body()).doesNotContain(TENANT, "PV429", "INSERT", "verity_runtime");
+    }
+
+    @Test
+    void managedTenantRuleSurvivesUpgradeAndReapplicationWithoutBackfillingExistingPolicies() throws Exception {
+        String url = freshDatabase(25);
+        String startup = Files.readString(Path.of("src/main/resources/db/migration/afterMigrate.sql"));
+        String managed = Files.readString(Path.of("infra/managed-tenant-admission.sql"));
+        try (var owner = DriverManager.getConnection(url, "verity_owner", OWNER_PASSWORD);
+             var sql = owner.createStatement()) {
+            sql.execute("""
+                    SELECT configure_queue_limit(NULL,0,0);
+                    SELECT configure_queue_limit('demo-merchant-01',0,0);
+                    SELECT configure_queue_limit('demo-merchant-02',40,16);
+                    UPDATE queue_admission_limits SET paused=true WHERE tenant_id='demo-merchant-02';
+                    INSERT INTO tenants VALUES ('before-upgrade');
+                    """);
+            var flyway = Flyway.configure().dataSource(url, "verity_owner", OWNER_PASSWORD).load();
+            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(SCHEMA_VERSION - 25);
+            sql.execute(startup);
+            assertThat(sql.getWarnings().getMessage()).contains("unbounded").doesNotContain("demo-merchant");
+            sql.execute(managed);
+            sql.execute("INSERT INTO tenants VALUES ('later'), ('overridden')");
+            sql.execute("SELECT configure_queue_limit('overridden',7,3)");
+            assertThat(flyway.migrate().migrationsExecuted).isZero();
+            sql.execute(managed);
+            sql.execute("INSERT INTO tenants VALUES ('after-restart')");
+            try (var rows = sql.executeQuery("""
+                    SELECT coalesce(tenant_id,'global'),stop_at,resume_at,paused
+                    FROM queue_admission_limits ORDER BY tenant_id NULLS LAST
+                    """)) {
+                var actual = new ArrayList<String>();
+                while (rows.next()) actual.add(rows.getString(1) + ":" + rows.getInt(2) + ":"
+                        + rows.getInt(3) + ":" + rows.getBoolean(4));
+                assertThat(actual).containsExactly("after-restart:64:32:false", "demo-merchant-01:0:0:false",
+                        "demo-merchant-02:40:16:true", "later:64:32:false", "overridden:7:3:false", "global:0:0:false");
+            }
+            sql.execute("SELECT configure_queue_limit(NULL,256,128)");
+            sql.execute(startup);
+            assertThat((Throwable) sql.getWarnings()).isNull();
+        }
+        try (var runtime = DriverManager.getConnection(url, "verity_runtime", RUNTIME_PASSWORD);
+             var sql = runtime.createStatement()) {
+            assertThatThrownBy(() -> sql.execute("INSERT INTO tenants VALUES ('unauthorized')"))
+                    .isInstanceOfSatisfying(java.sql.SQLException.class,
+                            denied -> assertThat(denied.getSQLState()).isEqualTo("42501"));
+        }
     }
 
     @Test

@@ -160,6 +160,10 @@ def start(runtime,cfg,spec,action):
     runtime.compose('up','--exit-code-from','migrate','--no-deps','migrate')
     print('Migration complete',flush=True)
     runtime.identity_ready()
+    if cfg['revision'] in V2_REVISIONS:
+        # Apply the site rule before opening writers, including on upgrades
+        # from an initialized site where provision() must never run again.
+        runtime.sql((REPO/'infra/managed-tenant-admission.sql').read_text(encoding='utf-8'))
     if not (runtime.root/'initialized').exists():
         provision(runtime,cfg['revision'])
         spec = profile(runtime.root,runtime.port,cfg['revision'],cfg['subnet'],False,cfg.get('platform'))
@@ -169,6 +173,7 @@ def start(runtime,cfg,spec,action):
         runtime.identity_ready()
     services = ['api','peer','worker','prometheus','grafana']
     if cfg['revision'] in V2_REVISIONS:
+        site_queue.warn_if_unbounded(runtime)
         # V24 schedules overlapping debit projections. Never serve pre-rule-2
         # case heads after an upgrade, even when resuming an interrupted start.
         runtime.compose('up','-d',*recreate,'worker')
@@ -312,12 +317,15 @@ def execute(runtime,cfg,args):
         require(runtime.sql("SELECT EXISTS(SELECT 1 FROM flyway_schema_history WHERE version='26' AND success)")=='t',
                 'Queue controls require V2 migration 26')
         print(json.dumps(site_queue.report(runtime,action,value),indent=2))
+        site_queue.warn_if_unbounded(runtime)
         return
     if action in ('check','qualify','audit','mark','history','smoke','product-demo','dispute-demo','rewrap','governance'):
         require(not bootstrap,'Start the site first')
         return verify_site(runtime,action,value,cfg['revision'])
     if action=='health':
         require(not bootstrap,'Start the site first')
+        if cfg['revision'] in V2_REVISIONS:
+            site_queue.warn_if_unbounded(runtime)
         return runtime.ready(spec)
     if action=='queue-drill':
         require(not bootstrap and cfg['revision'] in V2_REVISIONS,'Requires an initialized V2 rehearsal')
