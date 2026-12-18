@@ -263,5 +263,39 @@
     "tenant-fixed.log": "56c26234870e1f3fc7f1004e770d6e532f5688a0f09a12c6002564d7dc283d41",
     "generated.log": "c59e08b5e55e4abf94e771dc292e466e7acebd964f911222f3f920e7cc83a10f",
     "b915e63-portable.log": "f0c043d961e3c0329831322d881b58886ab3834c9dde43acfb35a008fb4a8df4"
+  },
+  "hosted_closure": {
+    "pr": "https://github.com/Sudharsan-M-16/VERITY/pull/7",
+    "git_tree": "0b65a62baa26e8d05b12c2746d2dddc59db24228",
+    "runs": [
+      {
+        "revision": "1d760e800ca66619bf6326071ef02cc88b843335",
+        "run": "https://github.com/Sudharsan-M-16/VERITY/actions/runs/50237481922",
+        "job": 154941831735,
+        "conclusion": "success",
+        "retained_log_sha256": "b3117c128501171de5c940661baa0368b70508da82b0889b743b629af03e4030"
+      },
+      {
+        "revision": "304adad4d36c9d50c5f436899e15ee090e032d5f",
+        "run": "https://github.com/Sudharsan-M-16/VERITY/actions/runs/50238168661",
+        "job": 154944066083,
+        "conclusion": "success",
+        "retained_log_sha256": "fad4445570e9b3730a32e3fa678ca0f799541418f8469240a71b860419fbbbc1"
+      }
+    ],
+    "per_run": {
+      "java_unit": 12,
+      "postgresql": 68,
+      "python": 148,
+      "node": 14,
+      "total": 242,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "generated_comparisons": 51,
+      "distinct_bodies": 12,
+      "stage_shapes": 9,
+      "tenant_executions": 16
+    }
   }
 }
