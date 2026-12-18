@@ -1,0 +1,43 @@
+name: Reproducible bug
+description: Show a defect in a synthetic example, setup step or verification command.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Use synthetic examples only. Remove private paths, names, credentials and raw logs.
+        [Report security problems privately](https://github.com/Sudharsan-M-16/VERITY/security/advisories/new).
+  - type: input
+    id: revision
+    attributes:
+      label: Revision or demo
+      description: Give the commit SHA, release tag or public demo URL.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the OS and relevant tool or browser versions. Specify local file, hosted demo or application.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: List the starting snapshot or synthetic fixture and the exact steps or commands.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect and why?
+      description: For a financial discrepancy include the cutoff, units and arithmetic.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened instead?
+      description: Include a short sanitized result, exit status and any skipped checks.
+    validations:
+      required: true

@@ -1,0 +1,42 @@
+name: Developer evaluation
+description: Share what worked and where you needed help in an unaided synthetic evaluation.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a **public** report. Share only synthetic observations. Leave out identities, logs, screenshots, local paths and all real financial data.
+        [Use private reporting for security concerns](https://github.com/Sudharsan-M-16/VERITY/security/advisories/new).
+  - type: input
+    id: setup
+    attributes:
+      label: Revision and environment
+      description: Tag, commit, archive digest or public URL, OS and relevant tool versions.
+    validations:
+      required: true
+  - type: dropdown
+    id: paths
+    attributes:
+      label: Which paths did you try?
+      multiple: true
+      options:
+        - Hosted demo
+        - Extracted offline demo
+        - Portable verification
+        - Application with disposable PostgreSQL
+        - Other documented setup
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What result could you verify?
+      description: Explain the payout decision, CSV values or check results in your own words. Include failures and skips. If blocked, name the last successful step.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: Where did you need help?
+      description: Give time to the first result or blocker, the first unclear instruction, any assistance and what you would change. Say if you finished unaided.
+    validations:
+      required: true
