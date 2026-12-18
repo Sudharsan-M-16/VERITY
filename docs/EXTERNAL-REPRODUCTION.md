@@ -1,27 +1,82 @@
-# Reproduce the scoped local candidate
+# Developer and evaluator guide
 
 ## Start here
 
-Choose the smallest exercise that answers your question. Use synthetic INR only. Record your commit or downloaded asset hash before reporting results.
+Choose one path. Use **synthetic INR only**. An independent evaluation should record the first attempt, including failures and help needed. No need to complete every path.
 
-1. **Browser.** [Open the static walkthrough](https://sudharsan-m-16.github.io/VERITY/) or extract the source ZIP and open `demo/index.html` with the sibling JS and CSS files intact. No installation or network is needed for the extracted copy. Check [SET-101 and SET-104](../README.md), then use Guide to investigate the disputed debit. Compare snapshot 1 with Late evidence and inspect the reversal in SET-107's Journal. The report has eight records plus a header. Check 98000 paise matched and the blank ambiguous amount. Close the tab to finish. On a blank screen check extraction and local JavaScript permissions.
-2. **Service-free verification.** Use a Git clone for revision checks. A ZIP alone lacks the required Git metadata. From a new parent directory run the following, stopping on any failure.
+| Goal | What you need | What you can check |
+| --- | --- | --- |
+| [Explore a payout](#browser-walkthrough) | A browser with JavaScript | Decisions and exports from saved snapshots |
+| [Check the source](#portable-verification) | Git, Python 3.12, Node 24 | Contracts, portable tests and historical financial observations |
+| [Run the application](#application-smoke-test) | Windows 11, Fedora WSL, JDK 21, PowerShell 7, Docker Compose and dependency access | New synthetic receipts, live processing and restart behavior |
+| [Test a contribution](#reproduce-integration-and-financial-checks) | Disposable PostgreSQL setup | Integration tests and a separate Python comparison of fresh exports |
+
+### Browser walkthrough
+
+Open the [hosted demo](https://sudharsan-m-16.github.io/VERITY/) or extract the [demo ZIP](https://github.com/Sudharsan-M-16/VERITY/releases/download/v2.1.1-rc.1/VERITY-2.1.1-rc.1-demo.zip) and open `demo/index.html`. Keep the CSS and both JavaScript files beside the HTML. If the page stays on “Opening saved examples”, check extraction and local script permissions or use the hosted copy.
+
+Follow [one payout and one ambiguous case](../README.md#follow-a-payout). Then choose **Guide → Investigate a disputed debit** and compare the three snapshots. In **Late evidence**, inspect the reversal in **SET-107 → Journal**. Use **Report → Export all decisions** to check the snapshot you selected. Expect eight records plus a header, even with a search filter. Close the tab to finish.
+
+### Portable verification
+
+Use a full Git clone. The ZIP has no Git history for revision checks. From a new directory, run the commands below and stop on the first error. On Windows substitute `python` for `python3` if needed. Check versions with `python3 --version` and `node --version` if a command fails.
 
 ```sh
 git clone https://github.com/Sudharsan-M-16/VERITY.git
 cd VERITY
+git switch --detach v2.1.1-rc.1
 git rev-parse HEAD
-python -B scripts/check-portable.py
+python3 -B scripts/check-portable.py
+python3 -B -m verify.financial_reproduction
+git status --short
 ```
 
-For the exact prerelease, after publication run `git switch --detach v2.1.1-rc.1` before verification. Expect “Portable verification passed”. Git, Python 3.12 and Node 24 suffice. This checks retained observations and seed inputs. It does not start a database or compare a fresh Java export.
+At the tag expect `553e131576f69163a460b78e69be114570bd5822`, **Portable verification passed** and a clean status. The portable command checks 63 API operations, 148 Python tests, 14 Node tests, retained observations and generated inputs. The [offline financial check](#offline-financial-check) compares a separate seed-81 example with the retained `fa79a57` observations. Look for `"bench-81-1": -150` and `"PROCESSOR_RECEIVABLE": 150`. No database starts.
 
-3. **Run the application from source for testing.** Use [the isolated integration procedure](#reproduce-integration-and-financial-checks) for an ephemeral application with real PostgreSQL and the 20-payment smoke test. It assumes the verified local database image and populated Maven cache. On a cold host use the [Ubuntu CI recipe](../.github/workflows/ci.yml) as the reference for dependencies and service setup in a disposable environment. Never target a populated database. Without the configured database, Maven may skip integration tests. Exporter success requires a separate Python comparison. Check the reports, return codes and database shutdown before reusing ports.
-4. **Persistent console.** [Host preparation](PERSISTENT-DEPLOYMENT.md#install-another-local-site) and [a new site](PERSISTENT-DEPLOYMENT.md#v21-maintenance-and-new-sites) require separately verified signed artifacts and enrollment. The pinned V2.1 build is older. A clone supplies neither a signer nor enrolled images. Reserve four consecutive unused ports and four free /24 networks, check free memory and disk, and run heavy steps sequentially. On a prepared host use a unique site, install, validate, serve, check health, then run the five-event smoke only on a fresh fixture. Stop with `./scripts/site.ps1 $newSite stop` and retain volumes. On failure inspect status and logs privately. Never reuse the examples' site names or remove volumes to fix a collision.
+For contributions, use a branch from `main` and record the actual SHA. The detached tag preserves the original files, including the earlier version of this guide.
 
-Windows 11 with FedoraLinux-42 WSL is the recorded local stack. Ubuntu 24.04 hosted verification covers the CI job only. No full native Linux or macOS installation or universal minimum hardware size is claimed. Browser checks used Chromium. Independent human usability remains open.
+### Application smoke test
 
-**Evaluator handoff.** Try the steps unaided. Record revision, platform and tool versions, chosen path, elapsed time to first result, SET-101 arithmetic, SET-104 uncertainty, CSV checks, first confusing step, command and exit, skips, help needed and any disagreement. Return a [sanitized report](../CONTRIBUTING.md). Use the [review worksheet](#participant-and-reviewer-worksheet) for deeper review.
+This is a short, **database-backed** exercise on a prepared host. It starts an isolated local API, workers and PostgreSQL. It skips Maven tests. For the full integration run, use [the longer procedure](#reproduce-integration-and-financial-checks) in a separate checkout.
+
+Use the tagged checkout above and a fresh PowerShell 7 session. Check [host resources](#environment-and-resource-check), set `JAVA_HOME` to JDK 21, and verify Docker Compose in `FedoraLinux-42`. Check two unused loopback ports, one unused /24 subnet, free disk and memory on Windows and WSL. Run heavy steps sequentially. Never target an existing site or database.
+
+Use the PostgreSQL 18.7 image pinned in [Compose](../compose.yml). The clean build used an empty Maven cache. Docker already had the pinned image. On a new host, Docker needs registry access for that image and the Maven wrapper needs network access for the build. The harness generates temporary credentials.
+
+Run this block from the root of the fresh checkout. The tested path had no spaces. Keep this guide open when you switch to the tag. Choose free ports between 1024 and 65535 and a private subnet that does not overlap any Docker network, VPN or host route.
+
+```powershell
+$dbPort = [int](Read-Host 'Unused database port')
+$httpPort = [int](Read-Host 'Distinct unused HTTP port')
+if ($dbPort -eq $httpPort) { throw 'Choose different ports' }
+$network = Read-Host 'Verified unused /24 network in CIDR form'
+if (-not $network.EndsWith('/24')) { throw 'Expected a /24 subnet' }
+$env:MAVEN_USER_HOME = Join-Path $PWD '.local\maven'
+$env:MAVEN_ARGS = "-Dmaven.repo.local=$env:MAVEN_USER_HOME\repository"
+$env:MAVEN_OPTS = '-XX:ActiveProcessorCount=3 -Xmx512m -XX:TieredStopAtLevel=1'
+.\mvnw.cmd -B -ntp -DskipTests package
+if ($LASTEXITCODE) { throw 'Packaging failed' }
+pwsh -NoProfile -File scripts/verify-local.ps1 -DbPort $dbPort -NetworkSubnet $network -HttpPort $httpPort -UsePackagedBuild -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify
+if ($LASTEXITCODE) { throw 'Smoke failed' }
+```
+
+In `.local/verity-check-*/durability.log`, look for a matched payment and payout, `bank_minor` of `98000` and `fees_minor` of `2000`. The restart exercise compares the receipt IDs and financial results before and after PostgreSQL restarts. The separate 20-payment workload should show 73 accepted events, 49 journals, four payouts and eight SQL checks with zero violations. Check the [recorded hashes](source-release/README.md#application-reproduction).
+
+**Troubleshooting.** Maven reported plugin prefix metadata warnings on the recorded run. Require `BUILD SUCCESS` and exit code zero before proceeding. If packaging fails, check JDK selection and repository access. If Compose fails, check the image digest, WSL path, subnet and ports. Use fresh ports and a new subnet after a collision.
+
+**Shutdown.** The harness stops its database by default. Confirm the generated `verity-check-…-db-1` is stopped with `wsl -d FedoraLinux-42 -- docker ps -a`. If interrupted, use `docker stop` inside Fedora only on that invocation's exact container name. Keep volumes and private logs. Close the PowerShell session to discard its environment settings.
+
+### Supported configurations
+
+- **Source prerelease.** Windows 11 with FedoraLinux-42 WSL covered portable verification and the application smoke test. A separate clean Ubuntu 24.04 WSL checkout passed the portable commands. [Hosted Ubuntu 24.04 CI](source-release/README.md) covers its own service topology. Full native Linux and macOS installations remain unverified. No universal hardware minimum has been measured.
+- **Persistent console.** [Host preparation](PERSISTENT-DEPLOYMENT.md#install-another-local-site) and [site maintenance](PERSISTENT-DEPLOYMENT.md#v21-maintenance-and-new-sites) require separate signed artifacts and enrollment. The clone supplies neither. The earlier V2.1 images have their own qualification. Use a new site, four unused ports and four free /24 networks. Stop with `.\scripts\site.ps1 $newSite stop` and retain the volumes.
+- **Browser.** See [exact engines and test limits](source-release/README.md#browser-checks). A browser replay cannot exercise authentication, live writes or approval workflows.
+
+### Return an evaluation
+
+[Share a sanitized report](https://github.com/Sudharsan-M-16/VERITY/issues/new/choose) with the revision, environment, elapsed time to first result, expected and observed outcomes, exit status, skips, first confusing step and assistance needed. A blocked attempt is useful. Keep private logs local and use [private reporting](../SECURITY.md) for vulnerabilities.
+
+For formal assessment, use the [reviewer handoff](source-release/ASSESSMENT.md). The sections below retain revision-specific procedures. Follow only the section for your chosen build.
 
 ## V2.1 local checkout
 
@@ -73,7 +128,7 @@ Inspect Surefire and Failsafe XML for 12 unit passes and 63 PostgreSQL passes at
 
 ### Package the verified demo
 
-Use the exact archive commit so Git preserves its metadata. The expected ZIP SHA-256 is `82fd0fc8657e73a5008fc2dc0ab9ce3e28edbb32922484bf40bb88aceeb43d3c`. Verify the [four individual hashes](v21/qualification.json) as well. Extract the whole folder before opening the HTML. A future approved static host would serve just these four files together as HTML, CSS and JavaScript with relative paths. There is no deployment step here.
+Use the exact archive commit so Git preserves its metadata. The expected ZIP SHA-256 is `82fd0fc8657e73a5008fc2dc0ab9ce3e28edbb32922484bf40bb88aceeb43d3c`. Verify the [four individual hashes](v21/qualification.json) as well. Extract the whole folder before opening the HTML. This hash belongs to the original V2.1 archive. The [published prerelease ZIP](source-release/README.md#verify-a-download) includes notices and has a different hash.
 
 ```powershell
 $bundle = Join-Path $env:TEMP ("verity-demo-" + [guid]::NewGuid().ToString("N"))

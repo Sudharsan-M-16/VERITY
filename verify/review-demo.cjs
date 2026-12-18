@@ -1,5 +1,5 @@
 // Browser qualification for the offline, synthetic review. No site or accounts required.
-const {chromium} = require("playwright-core");
+const playwright = require("playwright-core");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -10,6 +10,9 @@ const root = path.resolve(__dirname, "..");
 
 const assets = new Map([["index.html","text/html"],["desk.css","text/css"],
   ["desk.js","text/javascript"],["observations.js","text/javascript"]]);
+const engine = process.env.VERITY_DEMO_BROWSER || "chromium";
+if (!["chromium","firefox","webkit"].includes(engine))
+  throw new Error("VERITY_DEMO_BROWSER must be chromium, firefox or webkit");
 const hosted = process.argv[2] === "--http";
 if (process.argv[2] && !hosted && process.argv[2] !== "--file" || process.argv.length > 4)
   throw new Error("Usage: node verify/review-demo.cjs [--file|--http [extracted-demo-directory]]");
@@ -47,7 +50,7 @@ async function verify(browser, entry) {
   const observations = [];
   const resources = new Map([...assets.keys()].map(name=>[new URL(name,entry).href,name]));
   const fetched = new Set();
-  const report = {revision, mode:hosted ? "loopback" : "file", chromium:browser.version(), axe:require("axe-core").version, pages, observations, failures};
+  const report = {revision, mode:hosted ? "loopback" : "file", engine, [engine]:browser.version(), axe:require("axe-core").version, pages, observations, failures};
   const result = path.join(directory, "result.json");
   page.on("pageerror", error => failures.push(error.message));
   page.on("console", msg => { if (msg.type() === "error") failures.push(msg.text()); });
@@ -76,7 +79,9 @@ async function verify(browser, entry) {
     });
     if (findings.violations.length) failures.push([name, findings.violations]);
     pages.push({name, ...findings});
-    if (screenshot) {
+    // Playwright injects inline CSS for screenshots. WebKit blocks it under
+    // the demo CSP. Keep that policy and all console error checks active.
+    if (screenshot && engine !== "webkit") {
       const file = path.join(directory, name + ".png");
       const bytes = await page.screenshot({path:file, fullPage:view !== "report", animations:"disabled"});
       pages.at(-1).sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -84,19 +89,34 @@ async function verify(browser, entry) {
     save();
   }
   try {
-    if (!hosted) await context.setOffline(true);
+    // WebKit offline emulation also prevents navigation to local files.
+    // In that mode intercept and deny everything except the reviewed files.
+    if (!hosted && engine !== "webkit") await context.setOffline(true);
     else await context.route("**/*", route=>resources.has(route.request().url())
       && route.request().method() === "GET" ? route.continue() : route.abort());
     await page.goto(entry);
-    assert.deepEqual([...fetched].sort(), [...assets.keys()].sort(), "Missing demo resources");
+    if (!hosted && engine === "firefox") {
+      // Firefox omits file requests from Playwright events. With networking
+      // disabled check the actual stylesheet and script URLs in the document.
+      const loaded = await page.evaluate(() => [document.URL,
+        ...Array.from(document.styleSheets, sheet => sheet.href),
+        ...Array.from(document.scripts, script => script.src)]);
+      assert.deepEqual(loaded.sort(), [...resources.keys()].sort(), "Missing local demo resources");
+      observations.push("Firefox file URLs checked in the document with offline emulation.");
+    } else {
+      assert.deepEqual([...fetched].sort(), [...assets.keys()].sort(), "Missing demo resources");
+      observations.push(hosted ? "Loopback subdirectory. Only four reviewed resources requested."
+        : engine === "webkit" ? "Local files with network requests blocked by routing."
+        : "Offline emulation. Only four reviewed resources requested.");
+    }
+    if (engine === "webkit") observations.push("No screenshots under the strict style policy.");
     await at("#workspace").waitFor({state:"visible"});
     for (const width of [1440, 1024, 768, 390, 320, 1920]) {
       await page.setViewportSize({width,height:width <= 768 ? 855 : 990});
       await scan("opening", width);
     }
     assert.deepEqual(failures, []);
-    observations.push((hosted ? "Loopback subdirectory." : "File URL works offline.") +
-      " Only four reviewed files requested. No page-level overflow at all six opening widths.");
+    observations.push("No page-level overflow at all six opening widths.");
     for (const width of [1280,360]) {
       await page.setViewportSize({width,height:850});
       await page.reload();
@@ -104,7 +124,13 @@ async function verify(browser, entry) {
       await isText("#detail", /₹980\.00/);
       await isText("#detail", /₹620\.00/);
       await isText("#detail", /₹360\.00/);
-      await click("#guide");
+      // A pointer click in WebKit does not focus the button. Enter from
+      // the keyboard so Escape must return to the actual invoking control.
+      if (engine === "webkit") {
+        await key("Tab");
+        assert.ok(await at("#guide").evaluate(b => b === document.activeElement));
+        await key("Enter");
+      } else await click("#guide");
       await scan("guide", width, false);
       await key("Escape");
       assert.ok(await at("#guide").evaluate(b => b === document.activeElement));
@@ -198,12 +224,12 @@ async function verify(browser, entry) {
     save();
     await context.close();
   }
-  console.log(JSON.stringify({revision, chromium:report.chromium, axe:report.axe, views:pages.length, observations}));
+  console.log(JSON.stringify({revision, engine, [engine]:report[engine], axe:report.axe, views:pages.length, observations}));
 }
 
 (async () => {
   fs.mkdirSync(path.join(root, ".local"), {recursive:true});
-  const browser = await chromium.launch({headless:true});
+  const browser = await playwright[engine].launch({headless:true});
   let server;
   try {
     if (hosted) server = await loopback();

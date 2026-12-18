@@ -20,6 +20,14 @@ Before any non-synthetic evaluation require separate written owner and participa
 2. Time the current workflow and assisted worksheet on the same cases, alternating order. Include preparation, mapping and escalation. Record active minutes per exception separately from elapsed waiting. A second analyst adjudicates disagreements. Leave all real decisions with authorized staff.
 3. Report exact agreements / all cases, wrong clearances, missed exceptions, unsupported cases and outstanding paise. Report paired time differences and median when meaningful. Stop on any false clearance, unexplained monetary difference or handling breach. Advance only with all expected outcomes explained, the agreed time benefit, and voluntary repeat use on another cycle. Otherwise document why to revise or stop. Interest alone is insufficient.
 
+### Case log
+
+Copy the [empty case log](pilot-comparison.csv) to a private working directory. Keep the analyst’s expected result sealed until both runs finish. Use one row per case and cutoff. Count all eligible cases, including unsupported ones. An exact agreement requires the same decision, movement links and amount. Record ambiguity explicitly. Never turn an unknown amount into zero. A clearance where the reviewer expected a hold, or a clearance using the wrong movement, triggers the stop rule.
+
+For a synthetic rehearsal, start with R1 above and vary the cutoff. With B2 absent the outstanding amount is 36,000 paise. If B2 is present with two competing owners, log a hold and retain the uncertainty. Do not count the second snapshot as another merchant or another use cycle. Keep paired time differences in minutes (baseline minus assisted), separate waiting time and record the number of comparable pairs. No timings or participant outcomes are supplied.
+
+### Decision for the cycle
+
 | Blank decision record | Reviewer entry |
 |---|---|
 | Authorization reference, scope, reviewer roles, revision, cutoff | |
