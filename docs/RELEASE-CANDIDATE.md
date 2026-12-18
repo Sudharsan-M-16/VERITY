@@ -2,7 +2,7 @@
 
 ## V2.1 local evaluation
 
-Branch `codex/verity-v2.1` descends from published `23632de5a0eb79875f57782792b169d40a5f7701`. This is a local synthetic INR candidate. The historical sections below describe their own decisions at the time of each handoff. No V2.1 publication, hosted run or production release was performed.
+V2.1 branch [`1197f1c`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50128597546) and published main [`eab9fd7`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) share tree `f53291e10ffec56b67b2738221c75d9bb973703c`. Both hosted runs passed 231 tests each. The following artifacts are for synthetic INR evaluation. The [later local review changes](review-closure/RESULTS.md) have separate evidence. No production release was authorized.
 
 | Component | Qualified identity |
 |---|---|

@@ -2,13 +2,13 @@
 
 ## V2.1 evidence update
 
-This update applies to the [qualified application, harness and clean clone](RELEASE-CANDIDATE.md#v21-local-evaluation). The previous scorecards retain their original scope.
+This update applies to the [qualified application, harness and clean clone](RELEASE-CANDIDATE.md#v21-local-evaluation). The [separate local review results](review-closure/RESULTS.md) close the follow-up findings. The previous scorecards retain their original scope.
 
 | Dimension | Local observation | Limit |
 |---|---|---|
-| Financial correctness and audit | [24 generated boundaries, three worked boundaries and fixed historical exports](v21/qualification.json). Three new Java faults detected. | Shared synthetic specification. Independent accounting review pending. |
-| Concurrency and admission | [Twelve paced trials](v21/PERFORMANCE.md), 43,800 completed events and 144 approved probes. Combined limits cut the median sampled peak from 2,096 to 60. | Slower large-tenant drain, variable throughput, sampled waits, two tenants. No production capacity estimate. |
-| Architecture and reproducibility | [Compiled boundaries](v21/qualification.json), 231 tests, 63 API mappings and identical [cross-environment JAR](v21/REVIEW.md#artifact-metadata). | Local builders, no V2.1 hosted result or independent reproduction. |
+| Financial correctness and audit | [four histories across 24 generated boundaries, three worked boundaries and fixed historical exports](v21/qualification.json). Three new Java faults detected. | Shared synthetic specification. Independent accounting review pending. |
+| Concurrency and admission | [Twelve paced trials](v21/PERFORMANCE.md), 43,800 completed events and 144 approved probes. Median sampled peaks were 2,096 disabled and 60 combined. | Unequal offered rates and slower large-tenant drain. With two tenants the shared cutoff could not bind in combined mode. No production capacity estimate. |
+| Architecture and reproducibility | [Compiled boundaries](v21/qualification.json), 231 tests, 63 API mappings and identical [cross-environment JAR](v21/REVIEW.md#artifact-metadata). | [Hosted V2.1 checks](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) passed. The JAR comparison used local builders. Independent reproduction remains open. |
 | Operations and authorization | [Paired restore, 146 tables, signed pressure, populated upgrade and rollback](v21/operations.json). | Same host and rehearsal identities. [Supplier and organizational holds](RESIDUAL-WORK.md#v21-release-holds) remain. |
 | Accessibility and evaluation | 13 live flows, 149 layouts and zero reported axe violations in 83 checks. Both [portable demo modes](EXTERNAL-REPRODUCTION.md#package-the-verified-demo) passed. | 44 live contrast groups incomplete. Human tasks, assistive technology, adoption and license terms outstanding. |
 

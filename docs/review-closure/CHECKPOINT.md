@@ -1,29 +1,19 @@
 # Final V2.1 review closure
 
-Baseline eab9fd7726ae032352e1ec24fe73a2306450eb65.
-Branch codex/verity-review-closure, isolated VERITY-review checkout.
-No publication, license decision or production release.
+The isolated branch `codex/verity-review-closure` starts at published main `eab9fd7726ae032352e1ec24fe73a2306450eb65`. The [results](RESULTS.md) and [machine-readable evidence](evidence.json) identify the exact tested inputs, failed attempts and limits. Only documentation and evidence follow the clean regression. No publication, license choice or production authorization.
 
-| ID | Acceptance | State |
+| ID | Verified change or disposition | Evidence revision |
 |---|---|---|
-| A | Managed new-tenant defaults, unbounded warnings, existing policy preservation, bootstrap/restart/upgrade coverage | Passed on 119169b at database and managed site |
-| G | Retain identical-reference fixture and compare varied independent histories against PostgreSQL | Passed on focused PostgreSQL export and Python comparison |
-| M | Detect idempotency, tenant predicate, maker separation and admission mutations | Harness ready, live checks pending |
-| J | Bounded jitter guidance and eligible retry protection | Signed client passed |
-| T | Inspect allocation/release/reversal/policy tenant tests and fill consequential gaps | Passed targeted tests |
-| E | Correct prior history counts and hosted status, clarify offered load and test both gates binding | Pending |
-| F | Final affected regression, exact revisions, clean candidate and outgoing audit | Pending |
+| A | Managed admission, late tenants, bootstrap, upgrade, restart and warnings. Explicit disabled, absent and custom settings retained. | Baseline probe `3be054e`, site `119169b`, final integration `eabc5ef` |
+| G | Preserve four mirrored bodies and add eight independently seeded structures. All 51 live comparisons and historical reports agreed. | `ddab68f`, final `eabc5ef` |
+| M | Four targeted application faults rejected. Original source bytes restored. | Harness `b915e63`, controls and mutations `eabc5ef` |
+| J | Recognized signed 429 only, two-second floor plus 1–500 ms, deterministic test offsets. No automatic 503 retry. | `119169b`, `eabc5ef` |
+| T | Ten foreign writes denied without financial or governance changes. Explicit same-maker denial. | `1a5b281`, `eabc5ef` |
+| E | Reconciled two hosted runs, fixture counts and benchmark interpretation. Existing concurrent test exercised both limits. | Hosted `1197f1c` and `eab9fd7`, paced trials `4406f14`, concurrent check `3be054e` and `eabc5ef` |
+| F | Clean regression and all eight follow-up checks exited 0. 242 distinct passes. | `eabc5efebb975e4e7c753792ea5502bf60a854ce` |
 
-## Admission and retry checkpoint
+## Final audit
 
-At 3be054e the focused simultaneousApiInstancesDoNotOversubscribeOrConsumeOtherTenantCapacity test passed on PostgreSQL. It already proves both gates binding at shared 5/2 and first tenant 3/1. In the same isolated database a later tenant had zero policy rows under shared 256/128. Both the new controller and retry tests failed against the baseline. The signed client now waits 2.001–2.500 seconds only after the recognized two-second queue refusal. The test checks the request bytes, distinct signing nonces, retry budget and no HTTP 503 retry.
+Use a clean checkout of the handoff. Run `git rev-parse HEAD`, `git diff --check eab9fd7726ae032352e1ec24fe73a2306450eb65 HEAD` and `python -B -m verify.outgoing eab9fd7726ae032352e1ec24fe73a2306450eb65`. Keep the audit log outside the measured tree. Check the exact handoff with the [fresh-copy procedure](../EXTERNAL-REPRODUCTION.md#v21-local-checkout). No additional database run is needed for documentation-only changes.
 
-The working change passed `python -B -m unittest verify.test_site_runtime` (26) and the local wrapper with `-Dtest=EventCodecTest -Dit.test=AdmissionPostgresIT` (3 unit, 6 PostgreSQL, zero skips). An initial test compilation failed on the SQLWarning overload and was corrected. The isolated database retained 31/7 through restart and gave a new tenant 64/32. The database is stopped. Raw migration emitted the unbounded warning. Private logs are in `.local/review`. At `119169bb183f2d36738fb2f782cbcba904267528` a fresh V2 rehearsal verified enrolled local images, posted five signed events and reproduced their receipt digest after upgrading to V2.1. All 15 controller calls succeeded. Custom 40/16, disabled shared and second tenant, and a new 64/32 tenant survived restart and upgrade. A new post-upgrade tenant received 64/32. All nine containers are stopped and preserved.
-
-## Generated comparisons
-
-The original input SHA-256 is unchanged. Four unique bodies with one event-count pattern still execute twice each. Eight independently seeded bodies add eight patterns, including a closed window with late settlement and a linked bank reversal and replacement. The focused `GeneratedLifecyclePostgresIT,LifecyclePostgresIT` export passed 2 integrations. `python -B -m verify.compare_generated target/generated-lifecycle-observed.json` passed 51 committed boundaries with fixed-cutoff reports after later evidence. The ordinary lifecycle and walkthrough checks also passed. ## Tenant and reviewer checkpoint
-
-Existing V2 coverage rejects cross-tenant payment and payout proposal/review operations. The allocation, release, reversal and policy suites checked same-tenant workflows and selected read or role denials. New `PayoutTenantPostgresIT` drives ten rejected POST requests with authorized roles, same references and real foreign objects, checking exact rows across 21 tables after each rejection. Its transaction-level maker case covers a role change independently of route authorization. An initial compilation tried to access a package-private outcome, corrected by querying the persisted status. The wrapper passed all six focused integrations and three codec tests without skips. ## Mutation controls
-
-The four new faults target transport payload binding, receipt tenant scope, application maker separation and the V25 database gate. The archive restores each changed source in a finally block. Each fault needs a clean control, the exact selected assertion and an otherwise healthy test invocation. `python -B -m unittest verify.test_application_mutation` passed two harness checks. Clean clone `b915e633380932c839814f4d199d377dc59a9f36` stopped before database startup when one of 148 Python tests expected an exact two-second sleep. The observed 2.012 s was within the new contract. The updated finance test injects a 250 ms offset and requires exactly 2.25 s, preserving all receipt assertions. Boundary checks exercise 1 and 500 ms and the actual signing path. Combined runtime and finance tests passed 31/31. Resume the full regression from a clean clone, then run the live mutations.
+Private evidence stays under `.local/review/` and `.local/mutant-*/`. The eleven isolated verification databases and nine Linden containers are stopped. Preserve them. The [remaining requirements](../RESIDUAL-WORK.md#v21-release-holds) belong to the owner, suppliers, independent reviewers and external operators.

@@ -6,12 +6,12 @@ For the fastest evaluation open [the synthetic review](../demo/index.html) from 
 
 ### Verify a clean copy
 
-Start in an authorized full V2.1 checkout on `codex/verity-v2.1`. This unpublished branch descends from `23632de5a0eb79875f57782792b169d40a5f7701`. The [qualification manifest](v21/qualification.json) binds the tests and demo archive to `f3a07d6c357208981f6761da00fff013a4261f6a`. Check differences before reusing results. The handoff adds documentation and evidence only. Use Git, Python 3.12, Node 24 and PowerShell 7. Stop on any nonzero status. No local data, credentials, package installation or running service is needed for this block.
+Start from a clean, full checkout on the branch you intend to verify. Published V2.1 is `eab9fd7726ae032352e1ec24fe73a2306450eb65`. The [qualification manifest](v21/qualification.json) binds the tests and demo archive to `f3a07d6c357208981f6761da00fff013a4261f6a`. Check differences before reusing results. The [local follow-up](review-closure/RESULTS.md) changes source and tests. Use Git, Python 3.12, Node 24 and PowerShell 7. Stop on any nonzero status. No local data, credentials, package installation or running service is needed for this block.
 
 ```powershell
 $expected = (git rev-parse HEAD).Trim()
 $copy = Join-Path $env:TEMP ("verity-v21-" + [guid]::NewGuid().ToString("N"))
-git clone --local --no-hardlinks --config core.autocrlf=false --single-branch --branch codex/verity-v2.1 . $copy
+git clone --local --no-hardlinks --config core.autocrlf=false --single-branch . $copy
 if ($LASTEXITCODE) { throw 'Clone failed' }
 Set-Location -LiteralPath $copy
 if ((git rev-parse HEAD).Trim() -ne $expected -or (git status --porcelain)) { throw 'Wrong checkout' }
@@ -21,7 +21,7 @@ git status --short
 Start-Process (Resolve-Path .\demo\index.html).Path
 ```
 
-Expect 142 Python and 14 Node passes, 63 API mappings and no uncommitted files. This command also checks syntax, the PRD, release tree and retained financial fixtures. [Contributing](../CONTRIBUTING.md) and [private reporting](../SECURITY.md) describe change and disclosure boundaries.
+Expect 142 Python passes on published V2.1 or 148 on the review branch, plus 14 Node passes, 63 API mappings and no uncommitted files. This command also checks syntax, the PRD, release tree and retained financial fixtures. [Contributing](../CONTRIBUTING.md) and [private reporting](../SECURITY.md) describe change and disclosure boundaries.
 
 ### Reproduce integration and financial checks
 
@@ -46,7 +46,7 @@ python -B -m verify.review_demo target/lifecycle-observed.json
 python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
 ```
 
-Inspect Surefire and Failsafe XML for 12 and 63 passes respectively with no errors or skips. Verify 73 events, 20 payment projections, 49 journals, four payouts, eight zero-violation observations, 24 generated comparisons and three original lifecycle boundaries. Confirm the database stopped. Save the actual outer status, per-command results and local hashes privately. [Candidate evidence](RELEASE-CANDIDATE.md#v21-local-evaluation) explains the original interrupted shell. Use the [performance protocol](v21/PERFORMANCE.md) only for a separate capacity reproduction. From the clean handoff run `python -B -m verify.outgoing 23632de5a0eb79875f57782792b169d40a5f7701` to check each outgoing tree and local Markdown file references.
+Inspect Surefire and Failsafe XML for 12 unit passes and 63 PostgreSQL passes on published V2.1 or 68 on the review branch. Require zero errors, failures and skips. Verify 73 events, 20 payment projections, 49 journals, four payouts, eight zero-violation observations and three original lifecycle boundaries. Run the Python comparison even after Maven succeeds. It checks 24 generated boundaries on published V2.1 or 51 with fixed-cutoff reports on the review branch. Confirm database stop and save command statuses and local hashes privately. The [original candidate](RELEASE-CANDIDATE.md#v21-local-evaluation) records an interrupted parent shell. Run `python -B -m verify.outgoing eab9fd7726ae032352e1ec24fe73a2306450eb65` on the review branch to check every outgoing tree and local Markdown file targets.
 
 ### Package the verified demo
 
