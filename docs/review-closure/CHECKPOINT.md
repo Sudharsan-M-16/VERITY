@@ -10,7 +10,7 @@ No publication, license decision or production release.
 | G | Retain identical-reference fixture and compare varied independent histories against PostgreSQL | Passed on focused PostgreSQL export and Python comparison |
 | M | Detect idempotency, tenant predicate, maker separation and admission mutations | Pending |
 | J | Bounded jitter guidance and eligible retry protection | Signed client passed |
-| T | Inspect allocation/release/reversal/policy tenant tests and fill consequential gaps | Pending |
+| T | Inspect allocation/release/reversal/policy tenant tests and fill consequential gaps | Passed targeted tests |
 | E | Correct prior history counts and hosted status, clarify offered load and test both gates binding | Pending |
 | F | Final affected regression, exact revisions, clean candidate and outgoing audit | Pending |
 
@@ -22,4 +22,6 @@ The working change passed `python -B -m unittest verify.test_site_runtime` (26) 
 
 ## Generated comparisons
 
-The original input SHA-256 is unchanged. Four unique bodies with one event-count pattern still execute twice each. Eight independently seeded bodies add eight patterns, including a closed window with late settlement and a linked bank reversal and replacement. The focused `GeneratedLifecyclePostgresIT,LifecyclePostgresIT` export passed 2 integrations. `python -B -m verify.compare_generated target/generated-lifecycle-observed.json` passed 51 committed boundaries with fixed-cutoff reports after later evidence. The ordinary lifecycle and walkthrough checks also passed. Next inspect write denials and prepare mutation controls. See the final register for the clean-tree checks.
+The original input SHA-256 is unchanged. Four unique bodies with one event-count pattern still execute twice each. Eight independently seeded bodies add eight patterns, including a closed window with late settlement and a linked bank reversal and replacement. The focused `GeneratedLifecyclePostgresIT,LifecyclePostgresIT` export passed 2 integrations. `python -B -m verify.compare_generated target/generated-lifecycle-observed.json` passed 51 committed boundaries with fixed-cutoff reports after later evidence. The ordinary lifecycle and walkthrough checks also passed. ## Tenant and reviewer checkpoint
+
+Existing V2 coverage rejects cross-tenant payment and payout proposal/review operations. The allocation, release, reversal and policy suites checked same-tenant workflows and selected read or role denials. New `PayoutTenantPostgresIT` drives ten rejected POST requests with authorized roles, same references and real foreign objects, checking exact rows across 21 tables after each rejection. Its transaction-level maker case covers a role change independently of route authorization. An initial compilation tried to access a package-private outcome, corrected by querying the persisted status. The wrapper passed all six focused integrations and three codec tests without skips. Prepare the four controlled mutation experiments next.
