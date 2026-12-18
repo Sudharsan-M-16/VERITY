@@ -2,15 +2,21 @@
 
 A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is ₹20 missing, or was there a fee? VERITY follows the order, capture, fee and settlement back to their source receipts. When the records disagree, an investigator can show the evidence and a second operator can review the decision.
 
-**Try V2.1 offline.** Open [demo/index.html](demo/index.html) from a local checkout, or extract the entire demo folder from the ZIP first. On Windows, run `Start-Process (Resolve-Path .\demo\index.html).Path` from the project root. Select **Guide** to trace a split settlement, investigate a disputed debit and export a report. This read-only example uses three verified snapshots of synthetic INR evidence. It needs no account, server, upload or bank connection.
+**[Open the interactive demo](https://sudharsan-m-16.github.io/VERITY/)** · [Walkthrough video](docs/product/walkthrough.webm) · [Evaluation guide](docs/EXTERNAL-REPRODUCTION.md#start-here) · [Source release notes](docs/source-release/README.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-[Walkthrough](docs/v2/engineering.md#try-the-offline-review) · [Verify a clean copy or package the demo](docs/EXTERNAL-REPRODUCTION.md#v21-local-checkout) · [Operate the signed console](docs/PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host) · [Contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
+**Start with SET-101.** Two bank lines of ₹620 and ₹360 account for ₹980. After a ₹20 fee the sale reconciles. Search for `bank-104-a` and inspect SET-104. Ambiguous ownership leaves the bank amount unknown. Export the report and check that the amount stays blank. A balanced journal alone cannot resolve that uncertainty.
+
+The [offline demo](demo/index.html) opens from disk after extracting the entire folder. **Guide** walks through three synthetic INR snapshots. No upload, account or live banking connection is involved. The video shows an [earlier console](docs/product/REFERENCES.md). For source verification run `python -B scripts/check-portable.py` in a clean Git clone with Python 3.12 and Node 24. [Database checks and persistent installation](docs/EXTERNAL-REPRODUCTION.md#start-here) have separate prerequisites.
+
+**[Apache-2.0](LICENSE) · Source only.** See [notices](NOTICE). The latest application JAR is unsigned. Earlier signed deployments qualify only their own images. Production use remains unauthorized.
+
+## Published engineering evidence
 
 [PR #7](https://github.com/Sudharsan-M-16/VERITY/pull/7) merged identical trees for [branch 1d760e8](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50237481922) ([job 154941831735](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50237481922/job/154941831735)) and [main 304adad](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50238168661) ([job 154944066083](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50238168661/job/154944066083)). Each passed **242 tests** (12 Java unit, 68 PostgreSQL, 148 Python, 14 Node) with zero failures, errors or skips. All **51 generated financial comparisons** and corresponding cutoff reports matched across 12 distinct histories, nine shapes and 16 tenant executions.
 
 **Earlier V2.1 qualification.** The [clean-clone checks](docs/v21/qualification.json) recorded 231 passing tests, with no failures or skips. Four generated histories ran for both tenants. All 24 PostgreSQL comparisons passed. In a [closed-loop comparison](docs/v21/PERFORMANCE.md), tenant limits shortened completion for the small tenant and slowed the dominant sender. Offered rates varied by policy. [Populated upgrade, compatible rollback and isolated recovery](docs/v21/operations.json) used the signed test installation.
 
-[Earlier hosted checks on V2.1 main](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) passed all 231 tests at `eab9fd7`. The [follow-up review](docs/review-closure/RESULTS.md) records the subsequent qualification. See the [acceptance register](docs/v21/ACCEPTANCE.md) and [release holds](docs/RESIDUAL-WORK.md#v21-release-holds) before deployment or redistribution. Project licensing and production authorization remain open. The [V2 evidence](docs/v2/qualification.json), screenshots, tour and historical scale results retain their own revisions.
+[Earlier hosted checks on V2.1 main](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) passed all 231 tests at `eab9fd7`. The [follow-up review](docs/review-closure/RESULTS.md) records the subsequent qualification. See the [acceptance register](docs/v21/ACCEPTANCE.md) and [release holds](docs/RESIDUAL-WORK.md#v21-release-holds) before deployment or redistribution. Binary distribution and production authorization remain on hold. The [V2 evidence](docs/v2/qualification.json), screenshots, tour and historical scale results retain their own revisions.
 
 ## Earlier commercial console
 

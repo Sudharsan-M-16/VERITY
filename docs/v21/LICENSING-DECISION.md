@@ -1,6 +1,6 @@
 # Owner licensing decision
 
-At the V2.1 handoff no project license was selected or applied by this assignment. The following options and distribution requirements record that earlier decision point. The owner must confirm rights in original code and contributed material before choosing distribution terms.
+At the V2.1 handoff no project license was selected or applied by this assignment. The following options and distribution requirements record that earlier decision point. The [subsequent decision](#source-decision-after-pr-7) records owner confirmation.
 
 | Candidate | What the owner should evaluate |
 |---|---|

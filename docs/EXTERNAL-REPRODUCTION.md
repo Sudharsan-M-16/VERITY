@@ -1,12 +1,35 @@
 # Reproduce the scoped local candidate
 
+## Start here
+
+Choose the smallest exercise that answers your question. Use synthetic INR only. Record your commit or downloaded asset hash before reporting results.
+
+1. **Browser.** [Open the static walkthrough](https://sudharsan-m-16.github.io/VERITY/) or extract the source ZIP and open `demo/index.html` with the sibling JS and CSS files intact. No installation or network is needed for the extracted copy. Check [SET-101 and SET-104](../README.md), then use Guide to investigate the disputed debit. Compare snapshot 1 with Late evidence and inspect the reversal in SET-107's Journal. The report has eight records plus a header. Check 98000 paise matched and the blank ambiguous amount. Close the tab to finish. On a blank screen check extraction and local JavaScript permissions.
+2. **Service-free verification.** Use a Git clone for revision checks. A ZIP alone lacks the required Git metadata. From a new parent directory run the following, stopping on any failure.
+
+```sh
+git clone https://github.com/Sudharsan-M-16/VERITY.git
+cd VERITY
+git rev-parse HEAD
+python -B scripts/check-portable.py
+```
+
+For the exact prerelease, after publication run `git switch --detach v2.1.1-rc.1` before verification. Expect “Portable verification passed”. Git, Python 3.12 and Node 24 suffice. This checks retained observations and seed inputs. It does not start a database or compare a fresh Java export.
+
+3. **Run the application from source for testing.** Use [the isolated integration procedure](#reproduce-integration-and-financial-checks) for an ephemeral application with real PostgreSQL and the 20-payment smoke test. It assumes the verified local database image and populated Maven cache. On a cold host use the [Ubuntu CI recipe](../.github/workflows/ci.yml) as the reference for dependencies and service setup in a disposable environment. Never target a populated database. Without the configured database, Maven may skip integration tests. Exporter success requires a separate Python comparison. Check the reports, return codes and database shutdown before reusing ports.
+4. **Persistent console.** [Host preparation](PERSISTENT-DEPLOYMENT.md#install-another-local-site) and [a new site](PERSISTENT-DEPLOYMENT.md#v21-maintenance-and-new-sites) require separately verified signed artifacts and enrollment. The pinned V2.1 build is older. A clone supplies neither a signer nor enrolled images. Reserve four consecutive unused ports and four free /24 networks, check free memory and disk, and run heavy steps sequentially. On a prepared host use a unique site, install, validate, serve, check health, then run the five-event smoke only on a fresh fixture. Stop with `./scripts/site.ps1 $newSite stop` and retain volumes. On failure inspect status and logs privately. Never reuse the examples' site names or remove volumes to fix a collision.
+
+Windows 11 with FedoraLinux-42 WSL is the recorded local stack. Ubuntu 24.04 hosted verification covers the CI job only. No full native Linux or macOS installation or universal minimum hardware size is claimed. Browser checks used Chromium. Independent human usability remains open.
+
+**Evaluator handoff.** Try the steps unaided. Record revision, platform and tool versions, chosen path, elapsed time to first result, SET-101 arithmetic, SET-104 uncertainty, CSV checks, first confusing step, command and exit, skips, help needed and any disagreement. Return a [sanitized report](../CONTRIBUTING.md). Use the [review worksheet](#participant-and-reviewer-worksheet) for deeper review.
+
 ## V2.1 local checkout
 
 For the fastest evaluation open [the synthetic review](../demo/index.html) from disk, choose **Guide**, follow the split settlement, then compare the dispute before and after a return. Export the selected report. The three snapshots come from [the source-only comparison](v2/engineering.md#try-the-offline-review). This replay has no server, credentials, live posting or import. For the installed console use the [separate operator procedure](PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host).
 
 ### Verify a clean copy
 
-Start from a clean, full checkout on the branch you intend to verify. Published V2.1 is `eab9fd7726ae032352e1ec24fe73a2306450eb65`. The [qualification manifest](v21/qualification.json) binds the tests and demo archive to `f3a07d6c357208981f6761da00fff013a4261f6a`. Check differences before reusing results. The [local follow-up](review-closure/RESULTS.md) changes source and tests. Use Git, Python 3.12, Node 24 and PowerShell 7. Stop on any nonzero status. No local data, credentials, package installation or running service is needed for this block.
+Start from a clean, full checkout on the branch you intend to verify. Earlier V2.1 was `eab9fd7726ae032352e1ec24fe73a2306450eb65`. The [qualification manifest](v21/qualification.json) binds the tests and demo archive to `f3a07d6c357208981f6761da00fff013a4261f6a`. Check differences before reusing results. The [published follow-up](review-closure/RESULTS.md) changes source and tests. Use Git, Python 3.12, Node 24 and PowerShell 7. Stop on any nonzero status. No local data, credentials, package installation or running service is needed for this block.
 
 ```powershell
 $expected = (git rev-parse HEAD).Trim()
@@ -21,7 +44,7 @@ git status --short
 Start-Process (Resolve-Path .\demo\index.html).Path
 ```
 
-Expect 142 Python passes on published V2.1 or 148 on the review branch, plus 14 Node passes, 63 API mappings and no uncommitted files. This command also checks syntax, the PRD, release tree and retained financial fixtures. [Contributing](../CONTRIBUTING.md) and [private reporting](../SECURITY.md) describe change and disclosure boundaries.
+Expect 142 Python passes at `eab9fd7` or 148 at review closure (`304adad`), plus 14 Node passes, 63 API mappings and no uncommitted files. This command also checks syntax, the PRD, release tree and retained financial fixtures. [Contributing](../CONTRIBUTING.md) and [private reporting](../SECURITY.md) describe change and disclosure boundaries.
 
 ### Reproduce integration and financial checks
 
@@ -46,7 +69,7 @@ python -B -m verify.review_demo target/lifecycle-observed.json
 python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json
 ```
 
-Inspect Surefire and Failsafe XML for 12 unit passes and 63 PostgreSQL passes on published V2.1 or 68 on the review branch. Require zero errors, failures and skips. Verify 73 events, 20 payment projections, 49 journals, four payouts, eight zero-violation observations and three original lifecycle boundaries. Run the Python comparison even after Maven succeeds. It checks 24 generated boundaries on published V2.1 or 51 with fixed-cutoff reports on the review branch. Confirm database stop and save command statuses and local hashes privately. The [original candidate](RELEASE-CANDIDATE.md#v21-local-evaluation) records an interrupted parent shell. Run `python -B -m verify.outgoing eab9fd7726ae032352e1ec24fe73a2306450eb65` on the review branch to check every outgoing tree and local Markdown file targets.
+Inspect Surefire and Failsafe XML for 12 unit passes and 63 PostgreSQL passes at `eab9fd7` or 68 at review closure (`304adad`). Require zero errors, failures and skips. Verify 73 events, 20 payment projections, 49 journals, four payouts, eight zero-violation observations and three original lifecycle boundaries. Run the Python comparison even after Maven succeeds. It checks 24 generated boundaries at `eab9fd7` or 51 with fixed-cutoff reports at review closure (`304adad`). Confirm database stop and save command statuses and local hashes privately. The [original candidate](RELEASE-CANDIDATE.md#v21-local-evaluation) records an interrupted parent shell. For the source release run `python -B -m verify.outgoing 304adad4d36c9d50c5f436899e15ee090e032d5f` to check every outgoing tree and local Markdown file targets.
 
 ### Package the verified demo
 

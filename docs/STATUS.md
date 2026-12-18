@@ -1,6 +1,6 @@
 # VERITY V2.1 handoff
 
-**V2.1 was published at [`eab9fd7`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939).** The [candidate record](RELEASE-CANDIDATE.md#v21-local-evaluation) identifies the tested builds. The [published review follow-up](review-closure/RESULTS.md) on `codex/verity-review-closure` adds admission, retry and verification changes. PR #7 merged at `304adad`. Both hosted runs passed 242 tests and 51 comparisons. The latest JAR remains unsigned. Licensing and production authorization remain open.
+**V2.1 was published at [`eab9fd7`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939).** The [candidate record](RELEASE-CANDIDATE.md#v21-local-evaluation) identifies the tested builds. The [published review follow-up](review-closure/RESULTS.md) on `codex/verity-review-closure` adds admission, retry and verification changes. PR #7 merged at `304adad`. Both hosted runs passed 242 tests and 51 comparisons. The latest JAR remains unsigned. See [source licensing and release status](source-release/README.md). Production authorization remains open.
 
 - Open `demo/index.html` from disk or [verify a fresh copy](EXTERNAL-REPRODUCTION.md#v21-local-checkout). Leave all sites stopped for offline review.
 - For live synthetic data follow [the Maple guide](PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host). Maple, Cedar and recovery containers were stopped with data retained. Never overlap Maple with Willow.
