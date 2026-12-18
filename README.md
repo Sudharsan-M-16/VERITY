@@ -6,9 +6,9 @@ A merchant records a ₹1,000 sale. The processor sends ₹980 to the bank. Is �
 
 [Walkthrough](docs/v2/engineering.md#try-the-offline-review) · [Verify a clean copy or package the demo](docs/EXTERNAL-REPRODUCTION.md#v21-local-checkout) · [Operate the signed console](docs/PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host) · [Contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
 
-**V2.1 is qualified for local synthetic evaluation.** The [clean-clone checks](docs/v21/qualification.json) recorded 231 passing tests, with no failures or skips. Eight generated histories matched the source-only checker at 24 PostgreSQL observation points. A [four-policy comparison](docs/v21/PERFORMANCE.md) found that tenant limits reduced the small tenant's time to completion while slowing the dominant sender. [Populated upgrade, compatible rollback and isolated recovery](docs/v21/operations.json) used the signed test installation.
+**V2.1 is qualified for local synthetic evaluation.** The [clean-clone checks](docs/v21/qualification.json) recorded 231 passing tests, with no failures or skips. Four generated histories ran for both tenants. All 24 PostgreSQL comparisons passed. In a [closed-loop comparison](docs/v21/PERFORMANCE.md), tenant limits shortened completion for the small tenant and slowed the dominant sender. Offered rates varied by policy. [Populated upgrade, compatible rollback and isolated recovery](docs/v21/operations.json) used the signed test installation.
 
-Read the [acceptance register](docs/v21/ACCEPTANCE.md) and [release holds](docs/RESIDUAL-WORK.md#v21-release-holds) before evaluating deployment or redistribution. No project license has been chosen. V2.1 has no hosted result or production authorization. The [V2 evidence](docs/v2/qualification.json), screenshots, tour and historical scale results retain their own revisions.
+[Hosted checks on V2.1 main](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50129586939) passed all 231 tests at `eab9fd7`. The [follow-up review](docs/review-closure/RESULTS.md) records the local changes and their separate verification. See the [acceptance register](docs/v21/ACCEPTANCE.md) and [release holds](docs/RESIDUAL-WORK.md#v21-release-holds) before deployment or redistribution. Project licensing and production authorization remain open. The [V2 evidence](docs/v2/qualification.json), screenshots, tour and historical scale results retain their own revisions.
 
 ## Earlier commercial console
 
@@ -29,6 +29,8 @@ https://github.com/user-attachments/assets/ccfe6cbe-6879-4432-b45e-14b558973be1
 *Walkthrough recorded on revision `c89f720`. Screenshots represent the qualified application `a963029`.*
 
 ## Commercial engineering highlights
+
+These results describe the earlier commercial build linked below.
 
 | Metric | Verified result |
 |---|---:|

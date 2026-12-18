@@ -2,7 +2,7 @@
 
 ## Decision
 
-Keep the fresh-site defaults at **256/128 shared and 64/32 per initial tenant**. On this host the two gates together limited the largest observed queue and kept the smaller tenant moving through the burst. They reduced the rate at which the dominant client could finish sending work. Use the [operator guide](../PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host) to inspect installed policy. Existing settings, including disabled limits, survive upgrade. This experiment does not select an optimal production threshold.
+Keep the fresh-site defaults at **256/128 shared and 64/32 per initial tenant**. On this host the tenant limits bounded the burst, kept the smaller tenant moving and slowed the dominant client. The shared gate did not bind in combined mode. Use the [operator guide](../PERSISTENT-DEPLOYMENT.md#v21-on-the-qualified-host) to inspect installed policy. Existing settings, including disabled limits, survive upgrade. This experiment does not select an optimal production threshold.
 
 ## Check the offered load first
 
@@ -16,7 +16,7 @@ Keep the fresh-site defaults at **256/128 shared and 64/32 per initial tenant**.
 
 ## Comparison
 
-Three runs per policy, in forward, reverse and rotated order. Values are medians of the three trial values except the displayed min–max ranges, counts and maxima. Rates in events or attempts per second. Queue and age are sampled READY and RETRY work across both tenants. A count at a review probe can exceed the roughly one-second sampler's peak. The combined global guard did not have to bind at this tenant count and mix.
+Three runs per policy, in forward, reverse and rotated order. Values are medians of the three trial values except the displayed min–max ranges, counts and maxima. Rates in events or attempts per second. Queue and age are sampled READY and RETRY work across both tenants. A count at a review probe can exceed the roughly one-second sampler's peak. In this workload two tenants capped at 64 each could reach at most 128 queued items, below the shared stop at 256. The largest sampled combined peak was 64. The shared row still incurred a lookup and lock. The difference between the tenant and combined arms cannot establish a benefit from the shared cutoff.
 
 | Policy | Offered | Accepted | Durable | Durable range | 429 / attempts | Median sampled peak | Largest sampled age (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -24,6 +24,8 @@ Three runs per policy, in forward, reverse and rotated order. Values are medians
 | Shared | 91.617 | 89.990 | 89.203 | 79.524–132.152 | 150 / 11,100 | 243 | 3.947 |
 | Tenant | 59.690 | 58.176 | 58.000 | 56.601–61.005 | 280 / 11,230 | 62 | 0.426 |
 | Combined | 56.198 | 54.700 | 54.728 | 53.263–56.483 | 304 / 11,254 | 60 | 0.636 |
+
+The offered rates above were unequal. Closed-loop clients waited after refusals, so gated completion tracked arrivals. These trials measure client behavior under pressure. They do not isolate processing capacity at equal load. The [functional check](../review-closure/RESULTS.md) exercises both gates with smaller thresholds.
 
 Each latency cell gives **p50 / p95 / p99 in ms**, medians of within-run percentiles. Admission is initial offer through final receipt, including any two-second waits but excluding pre-offer pacing. Individual attempt latency is in the JSON. Completion is elapsed database receipt to DONE including prerequisite waits. Client samples use nearest rank and database samples use continuous percentiles.
 

@@ -7,6 +7,7 @@ from http.client import HTTPSConnection
 import json
 from pathlib import Path
 import re
+import secrets
 import ssl
 import subprocess
 import sys
@@ -120,7 +121,9 @@ def admit(port, context, producers, query, events):
                 if attempt == 5 or retries >= 60:
                     raise
                 retries += 1
-                time.sleep(2)
+                # QueuePressure validates the two-second floor. Add 1–500 ms
+                # independently per retry so cooperating clients spread out.
+                time.sleep(2 + (1 + secrets.randbelow(500)) / 1000)
     ids = [event_id for _, event_id in first]
     require(len(set(ids)) == len(events) > 0, "Unexpected receipt count")
     for row, event_id in zip(events, ids):

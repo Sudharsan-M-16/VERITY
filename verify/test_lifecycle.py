@@ -3,7 +3,9 @@ import random
 import unittest
 from copy import deepcopy
 
+from verify.compare_generated import reported_totals
 from verify.compare_lifecycle import SCENARIO, equal, read
+from verify.generated_lifecycle import counts, generate, independent
 from verify.lifecycle import History, MAX, canonical, transport
 
 
@@ -21,6 +23,44 @@ def history(rows):
 
 
 class LifecycleTest(unittest.TestCase):
+    def test_generated_mirrors_and_independent_graphs_have_different_coverage(self):
+        mirrored, varied = generate(), independent()
+        self.assertEqual(counts(mirrored), (4, 1, 8, 24))
+        for left, right in zip(mirrored[::2], mirrored[1::2]):
+            self.assertNotEqual(left["tenant"], right["tenant"])
+            self.assertEqual(left["seed"], right["seed"])
+            self.assertEqual(counts([left, right])[0], 1)
+        self.assertEqual(counts(varied), (8, 8, 8, 27))
+        self.assertEqual(len({t["seed"] for t in varied}), len(varied))
+        self.assertEqual(counts(mirrored + varied), (12, 9, 16, 51))
+
+    def test_generated_reports_separate_missing_attribution_from_a_zero_delta(self):
+        outcomes = {}
+        for trial in independent():
+            book = History(trial["tenant"])
+            results = []
+            for stage in trial["stages"]:
+                for row in stage["deliveries"]:
+                    book.receive(row)
+                book.drain()
+                projection = book.project()
+                report = reported_totals(book, projection, "2026-12-02T00:00:00.000000+00:00")
+                status, = report["payouts"]
+                total = report["payouts"][status]
+                self.assertEqual(sum(projection["balances"].values()), 0)
+                self.assertEqual(bool(projection["owners"]), status == "MATCHED")
+                results.append((status, total["observedMinor"], total["unresolvedAbsoluteDeltaMinor"]))
+            outcomes[trial["seed"]] = results
+        self.assertEqual(outcomes[11006][-1], ("AMBIGUOUS", None, None))
+        self.assertEqual(outcomes[11008][-1][2], 1)
+        self.assertEqual(outcomes[11013][-2][0], "MISSING_BANK")
+        self.assertEqual(outcomes[11013][-1][0], "MATCHED")
+        net = outcomes[11002][-3][1]
+        reduced = outcomes[11002][-2][1]
+        self.assertGreater(net, reduced)
+        self.assertEqual(outcomes[11002][-2], ("AMOUNT_MISMATCH", reduced, net - reduced))
+        self.assertEqual(outcomes[11002][-1], ("MATCHED", net, None))
+
     def test_worked_closing_snapshot_and_late_changes(self):
         book = history(STAGES[0]["deliveries"])
         first = book.project()

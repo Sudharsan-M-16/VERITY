@@ -43,6 +43,29 @@ class SiteRuntimeTest(unittest.TestCase):
                 self.assertTrue((root/'initialized').exists())
                 self.assertLess(sql.index('BEGIN;'), sql.index('COMMIT;'))
 
+    def test_managed_starts_protect_only_future_tenants_and_warn_on_unbounded_scopes(self):
+        from scripts import site as cli
+        for action, revision, coverage, expected in (
+                ('start', config.V2, 'f|2', 'unbounded for 2 tenants'),
+                ('upgrade', config.V21, 'f|0', 'shared limit is off'),
+                ('restart', config.V21, 't|1', 'for 1 tenant depends on the shared limit'),
+                ('restart', config.V2, 't|0', '')):
+            with self.subTest(action=action, coverage=coverage), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root/'initialized').touch()
+                runtime = Mock(root=root)
+                runtime.sql.side_effect = lambda query: ('f' if 'projection_refreshes' in query else
+                                                          coverage if 'SELECT EXISTS' in query else '')
+                errors = StringIO()
+                with redirect_stderr(errors), redirect_stdout(StringIO()):
+                    cli.start(runtime, dict(revision=revision), {}, action)
+                queries = [call.args[0] for call in runtime.sql.call_args_list]
+                self.assertIn('AFTER INSERT ON public.tenants', queries[0])
+                self.assertNotIn('configure_queue_limit', ''.join(queries))
+                self.assertEqual(bool(errors.getvalue()), bool(expected))
+                self.assertIn(expected, errors.getvalue())
+                runtime.arm.assert_called_once()
+
     def test_queue_reads_cannot_alter_policy_and_invalid_scopes_never_reach_the_database(self):
         runtime = Mock()
         for action, arg in [('queue', 'global:50:10'), ('queue-limit', None),
@@ -298,7 +321,7 @@ class SiteRuntimeTest(unittest.TestCase):
             root = Path(tmp)
             (root/'initialized').touch()
             runtime = Mock(root=root)
-            runtime.sql.return_value = 't'
+            runtime.sql.side_effect = lambda query: 't' if 'projection_refreshes' in query else 't|0'
             with self.assertRaisesRegex(RuntimeError,'refresh'), redirect_stdout(StringIO()):
                 cli.start(runtime,dict(revision=config.V2),{},'start')
             services = {arg for call in runtime.compose.call_args_list for arg in call.args}

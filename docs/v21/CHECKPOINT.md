@@ -2,12 +2,12 @@
 
 ## Current phase and next exact action
 
-Engineering and documentation handoff on `codex/verity-v2.1`. Use `git rev-parse HEAD` to identify the handoff commit. Audit this exact tree after committing, with the command below. Keep the resulting log outside Git so the measured tree stays identical. If interrupted before a successful audit, resume only that check. The [acceptance register](ACCEPTANCE.md) and [release holds](../RESIDUAL-WORK.md#v21-release-holds) govern all further decisions. No license selection, publication, hosted execution, external service or pilot.
+Engineering and documentation handoff on `codex/verity-v2.1`. Use `git rev-parse HEAD` to identify the handoff commit. Audit this exact tree after committing, with the command below. Keep the resulting log outside Git so the measured tree stays identical. If interrupted before a successful audit, resume only that check. The [acceptance register](ACCEPTANCE.md) and [release holds](../RESIDUAL-WORK.md#v21-release-holds) govern all further decisions. This checkpoint predates publication. [C1](ACCEPTANCE.md) records the subsequent hosted runs.
 
 ## Completed focused checks
 
 - Baseline `23632de5a0eb79875f57782792b169d40a5f7701`. PRD SHA-256 `b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378`.
-- O1 `e31684b`, 8 histories agreed at 24 boundaries. V1 `6ae6a0c`, three additional Java faults rejected at `e401af7` and `ca76a86`. The response test failed before `f418953` and passed with the storage retry guidance.
+- O1 `e31684b`, four distinct histories each ran for two tenants and agreed at 24 boundaries. V1 `6ae6a0c`, three additional Java faults rejected at `e401af7` and `ca76a86`. The response test failed before `f418953` and passed with the storage retry guidance.
 - Q1/R1 `1ba182a` through `09b4b39`. [Maple and Cedar operations](operations.json) capture 81 successful site commands, one expected incompatible rollback refusal and actual command revisions. Verified new defaults, populated V2 upgrade, retained disabled/custom limits, V2 rollback on updated service images, return, restart, preserved identities, all 146 table comparisons on Maple recovery and new posting. U1 live browser passed 13 flows and 149 layouts with zero axe violations across 83 checks. [The review](REVIEW.md#operational-and-browser-evidence) classifies 289 incomplete contrast observations in 44 groups. Independent human assessment remains open.
 - P1 `5882156` retains 17 [clock-limited observations](admission.json). `4406f14b63f6b45c006891aadf2bc7ecbb940fe7` captured 12 [paced results](admission-paced.json), three per policy. All 44,534 attempts accounted for, including 734 pressure retries. All 43,800 logical events completed. Both tenants' financial and ownership hashes agree across all 29 runs. Do not repeat these workloads.
 - B1 signed application `d08752a3392787b9a8990030877f551ee0927957`. See [build and isolation review](REVIEW.md). S1 `0eceb53` and `055c7f2` retain the 219-component inventory, database package results and persistent identity review. Supplier holds remain.
@@ -17,7 +17,7 @@ Engineering and documentation handoff on `codex/verity-v2.1`. Use `git rev-parse
 
 ## Pending acceptance IDs
 
-H1 requires external evidence. C1 hosted execution needs owner authorization. S1 supplier resolution remains blocked, U1 requires human evaluation and D1 needs an independent operator to document reproduction. None authorizes a new local engineering cycle. Unconditional V29 and production approval remain withheld.
+H1 requires external evidence. The later branch and main runs resolved C1 for V2.1. S1 supplier resolution remains blocked, U1 requires human evaluation and D1 needs an independent operator to document reproduction. None authorizes a new local engineering cycle. Unconditional V29 and production approval remain withheld.
 
 ## Last verification commands and results
 

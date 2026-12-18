@@ -32,6 +32,8 @@ class LifecyclePostgresIT extends PostgresFixture {
                         .put("result", body.path(response.statusCode() == 409 ? "code" : "disposition").asString());
             }
             drain();
+            snapshot.put("cutoff", jdbc.queryForObject("SELECT clock_timestamp()", java.time.OffsetDateTime.class)
+                    .toInstant().toString());
             snapshot.set("receipts", rows("""
                     SELECT e.event_id AS id,e.canonical_payload AS payload, w.status, w.reason,
                            f.event_id IS NOT NULL AS recognized,

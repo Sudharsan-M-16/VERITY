@@ -1,0 +1,267 @@
+{
+  "published_base": "eab9fd7726ae032352e1ec24fe73a2306450eb65",
+  "clean_regression": "eabc5efebb975e4e7c753792ea5502bf60a854ce",
+  "source_tree": "ee36726e3b703df16a2e3ebc2f713dcfff763109",
+  "master_prd_sha256": "b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378",
+  "postgres_image": "sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4",
+  "hosted_v21": [
+    {
+      "run": 50128597546,
+      "job": 154569500784,
+      "commit": "1197f1cea7ce378b5bbca9964bfc6e008550990c",
+      "tree": "f53291e10ffec56b67b2738221c75d9bb973703c",
+      "conclusion": "success",
+      "tests": 231,
+      "retained_log_sha256": "10867a5ea48854fa7df615d2ab0936475875b297c7351c28e6b4672270b22d89"
+    },
+    {
+      "run": 50129586939,
+      "job": 154572995080,
+      "commit": "eab9fd7726ae032352e1ec24fe73a2306450eb65",
+      "tree": "f53291e10ffec56b67b2738221c75d9bb973703c",
+      "conclusion": "success",
+      "tests": 231,
+      "retained_log_sha256": "ad688f2c90746037da5221d41c8f70eb671c0a1b58e31c44435b47ae4a9b1052"
+    }
+  ],
+  "clean_clone_gates": [
+    {
+      "name": "portable",
+      "command": "python -B scripts/check-portable.py",
+      "exit": 0,
+      "sha256": "33488b01caf1704acf8c97f3b3e7d6b1b4ea898052c793e369c6a820811ba692"
+    },
+    {
+      "name": "integration",
+      "command": "pwsh -NoProfile -File scripts/verify-local.ps1 -DatabaseImage sha256:615d208f870793830d88c44b88fd39bf1aefc169857f373aba8cb688e8abf6b4 -DbPort 43827 -NetworkSubnet 10.111.11.0/24 -HttpPort 43828 -Durability -SmokePayments 20 -SmokeSeed 81 -DatabaseVerify",
+      "exit": 0,
+      "sha256": "a21e62c4a87c85052efff3d47278cc3151a68ff9e056e5570fc1fb5d7b965f16"
+    },
+    {
+      "name": "architecture",
+      "command": "python -B -m verify.architecture",
+      "exit": 0,
+      "sha256": "99977233e20e641f3bb143dca0b0519da4d1831d99425be2b55dd3b702e417f3"
+    },
+    {
+      "name": "allocation",
+      "command": "python -B verify/check_allocation_fixture.py target/allocation-reacquisition-fixture.json",
+      "exit": 0,
+      "sha256": "69cf85a25080ce0eabca28f4706106aeacffac4ed94e6d0f398a6aeb773c8867"
+    },
+    {
+      "name": "reversal",
+      "command": "python -B verify/check_reversal_fixture.py target/shortfall-reversal-fixture.json",
+      "exit": 0,
+      "sha256": "404d991191490601eb2ba3d5901c68a41b0aa49db3f5361ad84272febadbd108"
+    },
+    {
+      "name": "governance",
+      "command": "python -B -m verify.governance_mutations target",
+      "exit": 0,
+      "sha256": "b8a48a2e9be2b1b6ce210bb89b1ba320e1bac051406c547f2802ae6790aa64da"
+    },
+    {
+      "name": "lifecycle",
+      "command": "python -B -m verify.compare_lifecycle target/lifecycle-observed.json",
+      "exit": 0,
+      "sha256": "0530f1b90acb85e54339795e9e4164f4eb7e211a411473ba3a1195cd906ff407"
+    },
+    {
+      "name": "generated",
+      "command": "python -B -m verify.compare_generated target/generated-lifecycle-observed.json",
+      "exit": 0,
+      "sha256": "a6eea7a007f6d0a5375524b3bd3179bc4989594a8ad7029a7927098aeb34fc0a"
+    },
+    {
+      "name": "walkthrough",
+      "command": "python -B -m verify.review_demo target/lifecycle-observed.json",
+      "exit": 0,
+      "sha256": "8e3b638203fb15764753b24a87568f4b409a6817defbeaa48da055102adae519"
+    },
+    {
+      "name": "historical",
+      "command": "python -B verify/check_historical_fixtures.py target/historical-integrity-fixture.json target/historical-run-fixture.json --window target/historical-window-fixture.json",
+      "exit": 0,
+      "sha256": "962e4f299934accc226e52dc54feb64a2bdf09371bcad100bc43f351f360465c"
+    }
+  ],
+  "tests": {
+    "python": 148,
+    "node": 14,
+    "java": 12,
+    "postgresql": 68,
+    "total": 242,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "unsigned_local_jar": {
+    "bytes": 35736353,
+    "sha256": "7daa0fdcc5d201b965e33e3fc2cde5e0cd6006793935e35fe07965922831747a"
+  },
+  "durability": {
+    "seed": 81,
+    "receipts": 73,
+    "payments": 20,
+    "payouts": 4,
+    "journals": 49,
+    "outage_http": 503,
+    "sql_violations": {
+      "unbalanced_journals": 0,
+      "events_without_work": 0,
+      "duplicate_economic_effects": 0,
+      "work_not_done": 0,
+      "cross_payout_reuse": 0,
+      "allocation_projection_disagreements": 0,
+      "posted_without_economic_fact": 0,
+      "payment_case_evidence_disagreements": 0
+    }
+  },
+  "generated": {
+    "observed_sha256": "6ae1d9d7262d742373293c2efc26db47947455a3ae9235f6118c908e031f08fb",
+    "paired": {
+      "input_sha256": "18b65916252551051ae789c195095aad1dc07410fda9b11908b10be636608d11",
+      "seeds": [
+        7,
+        81,
+        915,
+        20261216
+      ],
+      "bodies": 4,
+      "event_patterns": 1,
+      "tenant_executions": 8,
+      "cutoffs": 24,
+      "deliveries": 136,
+      "final_state": {
+        "receipts": 120,
+        "journals": 72,
+        "owners": 0,
+        "reversal_links": 16
+      }
+    },
+    "independent": {
+      "input_sha256": "c9ac3eb2ef34ee941b2f35e440d43a38589faedb8316936c25b08ab4086f0699",
+      "seeds": [
+        11000,
+        11001,
+        11002,
+        11003,
+        11006,
+        11008,
+        11013,
+        11037
+      ],
+      "bodies": 8,
+      "event_patterns": 8,
+      "tenant_executions": 8,
+      "cutoffs": 27,
+      "deliveries": 97,
+      "final_state": {
+        "receipts": 97,
+        "journals": 67,
+        "owners": 41,
+        "reversal_links": 5
+      }
+    }
+  },
+  "mutations": [
+    {
+      "fault": "idempotency",
+      "selector": "VerityPostgresIT#ingestionReplaysConflictAndTenantIsolation",
+      "control_xml_sha256": "257be46ca62e5e0737ecc3b91f2ce1badb5da73280f18ecee86871f6bc7a7fd2",
+      "rejected_xml_sha256": "131175599b7c8069f797210d6e74bc54e398f8ce27983936b39419b924949ae4",
+      "modified_sha256": "5cc9722bc2c29d9a1d61aa19c16f90a3a06144b000eef6e6bb01558a8f6a0d6a",
+      "restored_sha256": "a4de4a89d8280de1e73cffcd6007fb1111e6d26658501adb93758ddebbadd1bc",
+      "harness_exit": 0,
+      "expected_inner_exit": 1,
+      "verification_log_sha256": "0a24255ebd87598277391986c537e23db44865748c0f8e32e72ed12bc1f203e7"
+    },
+    {
+      "fault": "tenant-predicate",
+      "selector": "VerityPostgresIT#ingestionReplaysConflictAndTenantIsolation",
+      "control_xml_sha256": "257be46ca62e5e0737ecc3b91f2ce1badb5da73280f18ecee86871f6bc7a7fd2",
+      "rejected_xml_sha256": "ac989b76dc28e327be6c48a8e7df8300b601f001d4a18bca3222b9202ba3b3ab",
+      "modified_sha256": "b1ba077e082e250aa8a70170d37ce0e6f1522058f6de19731d5595e03a603173",
+      "restored_sha256": "a4de4a89d8280de1e73cffcd6007fb1111e6d26658501adb93758ddebbadd1bc",
+      "harness_exit": 0,
+      "expected_inner_exit": 1,
+      "verification_log_sha256": "4e6fcd096bfe23c4b6448a05ebc8e3756cb8b35d76c7a2ba163fd124dc54c59d"
+    },
+    {
+      "fault": "maker-review",
+      "selector": "PayoutTenantPostgresIT#reviewerCannotApproveTheirOwnAllocationAfterChangingRoles",
+      "control_xml_sha256": "919aafcf3e6b43ceb7f82cb9c6ca82a5d405200d10ca55ad956c08caf46a65c0",
+      "rejected_xml_sha256": "7e1f1457526da88db6c27b2fd4999a634f4ab5376458ae80edf6d8400efe96d1",
+      "modified_sha256": "67758a135f7ab468ef63e3b72d1ea83d2c785fe554811b96010365c87602fd93",
+      "restored_sha256": "b4ea965acedc857dc506dada3604a9864b4b0e07400352dae93ed4c5866e1e69",
+      "harness_exit": 0,
+      "expected_inner_exit": 1,
+      "verification_log_sha256": "38dcfa79e068779654f01cf0c48aee288c1cd6d8610e5b5867ac862437c0b94c"
+    },
+    {
+      "fault": "admission",
+      "selector": "AdmissionPostgresIT#globalGateSurvivesPeerStartupAndPreservesReplaysAndConflicts",
+      "control_xml_sha256": "441157a2c754f1dfb0946d5f6b2b1c1b5408a93286d1d3926f58fbc24a107a28",
+      "rejected_xml_sha256": "7dcd0bd01ab4cc3bc1b2ddb51039d30ffac932445e541da092a4a0b260e7f8cf",
+      "modified_sha256": "80780cac22ed8bbdb02ba99ebc587d371094540f5d6bc0d786d52b42bc348d0b",
+      "restored_sha256": "f113d374f93df76388efb079f0f6ef9a8346b84f9c6eae47be938c1f335a8929",
+      "harness_exit": 0,
+      "expected_inner_exit": 1,
+      "verification_log_sha256": "1522b9f44e4d1c044a3d06a1678429164f14507df5c5831dbfc2de03d4eca476"
+    }
+  ],
+  "site": {
+    "controller": "119169bb183f2d36738fb2f782cbcba904267528",
+    "from_application": "f474653d771c37c63e9aa036ed363a9fa93afe9d",
+    "to_application": "d08752a3392787b9a8990030877f551ee0927957",
+    "app_pins": "scripts/site_config.py",
+    "actions_passed": 15,
+    "receipt_sha256": "f252f2d79fdf1957ba75fa22e1297ea1c98cdd75fd9b17212c799fb61aa52508",
+    "new_receipts_before": 5,
+    "new_receipts_after": 0,
+    "verified_replays_per_smoke": 5,
+    "sql_zero_checks_per_smoke": 8,
+    "ordered_log_sha256": [
+      "90a10835a33100419c0a7cd7b3ca95c7b749c33089a465de6a7dabd0c353dfa9",
+      "844debd531a609bce9db965bd5b2e9273d976af5840ac9c33c2eae13e55c7cc3",
+      "5857d5af30f7fa13da2a84c9b3218312f3c4e9fcb44d0df3dacb6f229c8cd0e7",
+      "8e7fa9c894a5f73ecbdf50bc8965b28f1ac5e715161f01f8a4a4f294f209a1b6",
+      "365c1ed0b44a778af72b7643c3129ff21b08b24f934e141ae9e0beb315ca76cf",
+      "0ef2831f739926db8c80042512fe31bbea8b9a09487fcec4308f368c77ee0563",
+      "a7aff41914d3a5be3935121ba7b3d50b3b1fca01ccd53465607d83ef8ba9b4a8",
+      "6bf54ada21f2fab92d31e559a984fa00a7678a07a310dfaf03e44fc11bb75fc1",
+      "1fae9a172288fc31e7caf98447be0f707643af40b9355274e19958d98bc31446",
+      "ed7cd84d8a51bb39cb0f57f1bd9829b38404d2b63a63a6491e1be07712d5bb99",
+      "68d83e48197b1af10e040c7505f0f7ec4b2c8fcd7c5f3d823c4aec86898febe5",
+      "e9bb424479117b17b17f901db465f58a65ba0b2c744c3e428fda3fd2d90191bb",
+      "6e59de0153bf700695ebdcbfae3c9108bc7d4fd43c32ca05945ae0c1c87e2d80",
+      "6f8382083e0966a18e1546323eeab6665f0509da8ce7f92e954d1d70c1538b8e",
+      "d379717aa1b39fb987edf4bdeb0360b9626a682b253381690a31b656f73f8971"
+    ],
+    "gate_snapshot_sha256": {
+      "before": "1970cc821b7b4628adeb96b8ff7d672d8f7599df913317f78e616c64819e1963",
+      "restarted": "aae6cd697938784b1e66ee7a3901ffa5282372f7282f715913ba134b125dceeb",
+      "after": "f04102ae367bf6c411153b7ee4529d76b01a44e5f5cef0eeccaa3d59463bfe6a"
+    }
+  },
+  "retained_benchmark": {
+    "file": "docs/v21/admission-paced.json",
+    "sha256": "334e917f829a28587dc4282c14a5ab29877ff6002842af67188acf48692084b1",
+    "runs": 12,
+    "attempts": 44534
+  },
+  "prior_attempts": {
+    "baseline.log": "500a0d921dfedf74909f0a272c9be27d9c10f60786349002474fd138355de0bf",
+    "admission-red.log": "e605a175672a93750d4a6a2d2002142b9c6f80da5b19acf56cddf74dce3db20d",
+    "site-red.log": "12d15ff3904442db42d22c0511cd124533a679930b2291f62effd5e0f02d363b",
+    "site-green.log": "2c0a94957cb5cbcddc3285f66ebf3d05b3fc42e5185a774ed137646ca9e36f7c",
+    "admission.log": "0188ecf990960ff27f4bfe1c8807fe3ef97f8cbdcc7ecf32cd9bbf97eb53bd20",
+    "admission-fixed.log": "dca0478bcd35f4b812dc80a08894d1ff605f3731a2ca8891456e5de414fa3492",
+    "admission-restart.log": "2db533658aea14772e6dbc31ff9abbea44b3cb4d429cf12d40b773d85b4621fd",
+    "tenant.log": "3a468ec31b7a43c140b22340595ffd608228373290129d9dab9b1b0b8a1f245b",
+    "tenant-fixed.log": "56c26234870e1f3fc7f1004e770d6e532f5688a0f09a12c6002564d7dc283d41",
+    "generated.log": "c59e08b5e55e4abf94e771dc292e466e7acebd964f911222f3f920e7cc83a10f",
+    "b915e63-portable.log": "f0c043d961e3c0329831322d881b58886ab3834c9dde43acfb35a008fb4a8df4"
+  }
+}

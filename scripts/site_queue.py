@@ -1,8 +1,30 @@
 """Explicit site-owner control of shared and per-tenant admission policy (schema 26+)."""
 import json
 import re
+import sys
 
 from site_runtime import require
+
+
+def warn_if_unbounded(runtime):
+    # Return only aggregate coverage. Tenant identities stay out of logs.
+    coverage = runtime.sql("""
+        SELECT EXISTS (SELECT FROM queue_admission_limits WHERE tenant_id IS NULL AND stop_at>0),
+               count(*) FROM tenants t WHERE NOT EXISTS (
+                   SELECT FROM queue_admission_limits q WHERE q.tenant_id=t.tenant_id AND q.stop_at>0);
+    """)
+    require(re.fullmatch(r'[tf]\|[0-9]+', coverage), 'Incomplete admission policy check')
+    shared, count = coverage.split('|')
+    tenants = '1 tenant' if count == '1' else f'{count} tenants'
+    if shared == 'f':
+        reason = f'unbounded for {tenants}' if int(count) else 'bounded per tenant only'
+        warning = f'is {reason}, shared limit is off'
+    elif int(count):
+        warning = f'for {tenants} depends on the shared limit alone'
+    else:
+        return
+    print(f'WARNING: Queue admission {warning}. Inspect queue and queue-limit before ingestion.',
+          file=sys.stderr, flush=True)
 
 
 def parse(action, value):
