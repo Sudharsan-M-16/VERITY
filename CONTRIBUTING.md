@@ -1,21 +1,35 @@
 # Contributing to VERITY
 
-Start with [the developer reproduction guide](docs/EXTERNAL-REPRODUCTION.md) and [the V2.1 acceptance register](docs/v21/ACCEPTANCE.md). Use synthetic INR data and an isolated checkout. Keep changes within the agreed product scope.
+Start with [the synthetic walkthrough](https://sudharsan-m-16.github.io/VERITY/) or [a clean reproduction](docs/EXTERNAL-REPRODUCTION.md#start-here). Use an isolated checkout and synthetic INR records. [Report suspected vulnerabilities privately](SECURITY.md).
 
-Before proposing code, identify the affected contract, transaction and test. Reproduce a defect before fixing it. Preserve exact integer amounts, receipt identity, economic idempotency, tenant ownership, maker-checker separation and historical cutoffs. Keep a failed test result and its corrected outcome. A passing journal-balance check alone cannot prove the account direction or economic result.
+## Make a useful first contribution
 
-Run `python -B scripts/check-portable.py` with Git, Python and Node before integration. After a JDK 21 build run `python -B -m verify.architecture` against the compiled classes. It checks direct domain and posting-policy dependencies, floating-point operations, manual JDBC transactions and controller writes through Spring JDBC. Integration tests remain responsible for actual commit, rollback and privilege semantics.
+- Follow the evaluator guide unaided. [Report the first confusing or failing step](https://github.com/Sudharsan-M-16/VERITY/issues/new/choose), your platform and how you checked the result.
+- Reduce a keyboard, focus or small-screen issue to the shortest sequence in the [demo](demo/). Give the browser version, viewport and expected focus target.
+- Trace a sample event from the [fixture](src/test/resources/settlement-lifecycle.json) to its [contract](docs/design/contracts.md). Flag any mismatch with the documented decision or CSV field.
 
-Use the established Maven/PostgreSQL harness for changes to financial writes or schema. Use the source-only financial comparison for lifecycle changes and the native Node suites for presentation logic. Run Python verification for operational tooling. Inspect actual test counts and skips. An integration test run without its database is insufficient.
+For ordinary bugs, include the exact SHA, environment, minimal synthetic input, commands, expected and actual behavior, exit status and skipped checks. Share only the relevant sanitized lines. Keep local paths, personal information, private system names, credentials, MFA material, raw logs and backups out of GitHub.
 
-Do not modify the original master PRD or historical evidence. Add evidence with an exact revision, command, exit code and scope. Keep private credentials, backups, databases, MFA material and local logs out of commits. Submit a focused pull request explaining the failure, correction, verification and remaining limits.
+## Prepare a pull request
 
-Only submit work you have the right to contribute. Intentional submissions follow [Apache-2.0 section 5](LICENSE) unless explicitly stated otherwise. Identify third-party sources, licenses, notices and modifications. Discuss any different terms with the maintainer before submission.
+1. Discuss scope before changing financial policy, schemas, deployment or dependencies. Fork the repository and branch from current `main`. The release guide uses a detached tag for reproduction.
+2. For a fix, reproduce the failure first. Identify the affected contract, transaction and test. Keep the patch focused and include the result before and after.
+3. Protect integer paise, tenant boundaries, receipt identity and one posting per economic fact. Preserve separate maker and reviewer identities, linked corrections and historical cutoffs. Balanced totals alone cannot establish account direction or reconciliation. See [design decisions](docs/adr/) and [security boundaries](docs/design/security-and-boundaries.md).
+4. Leave [the original PRD](docs/MASTER_PRD.md) and retained evidence intact. Add new observations with the revision, command, exit status and scope. Open a PR to `main` with the issue, evidence and remaining limits.
 
-For a potential vulnerability follow [SECURITY.md](SECURITY.md).
+## Choose checks that cover the change
 
-## Report or propose a change
+Start with `python -B scripts/check-portable.py` using Git, Python 3.12 and Node 24. It checks source contracts, fixtures and the Python and Node suites without a service. For prose, also follow the changed links and commands from a fresh checkout.
 
-Use [Issues](https://github.com/Sudharsan-M-16/VERITY/issues) for non-sensitive bugs or [evaluation feedback](docs/EXTERNAL-REPRODUCTION.md#start-here). Include commit, OS and versions, synthetic fixture, minimal steps, expected and actual results, relevant exit codes and skips. Remove names, local paths and all private logs. Route vulnerabilities through [SECURITY.md](SECURITY.md).
+| Area | Additional checks |
+| --- | --- |
+| Demo or presentation | Run the [browser walkthrough](docs/source-release/README.md#browser-checks) for changed views. Check keyboard navigation and exported values. |
+| Java or SQL | Use the [PostgreSQL procedure](docs/EXTERNAL-REPRODUCTION.md#reproduce-integration-and-financial-checks) on a disposable database. After a JDK 21 build, run `python -B -m verify.architecture`. Inspect Surefire and Failsafe counts, errors and skips. |
+| Financial behavior | Compare the **fresh** lifecycle and generated exports with Python as shown in the procedure. Include the expected postings, tenant scope, replay and concurrency effects. |
+| Deployment or recovery | Run the relevant isolated Python tests. Record the affected profile, resources and shutdown result. Never experiment on an existing installation. |
 
-Good first contributions include documenting a verified clean-platform reproduction or reducing a reproducible keyboard issue to a failing demo check. Discuss scope first. Fork, branch from current main, run the applicable checks above, then open a PR linking the issue. For financial changes explain why competing arrivals preserve the [trust boundaries](docs/design/security-and-boundaries.md). The master PRD and retained evidence are protected.
+A green Maven build can include skipped database tests. Export generation alone does not compare outcomes. List any unrun steps and prerequisites in the PR. See [the verification workflow](.github/workflows/ci.yml) for the hosted sequence.
+
+## Rights and attribution
+
+Submit only material you have the right to contribute. Intentional submissions follow [Apache-2.0 section 5](LICENSE) unless explicitly stated otherwise. Identify third-party sources, licenses, notices and modifications. Discuss different terms with the maintainer before submission.
