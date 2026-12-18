@@ -21,13 +21,42 @@ class SiteFinanceTest(unittest.TestCase):
         keys = {r["source"]: object() for r in rows}
         with patch("scripts.site_finance.submit") as send, patch("scripts.site_finance.time.sleep") as pause:
             send.side_effect = [(202,"a"), self.pressure(), (202,"b"), (200,"a"), (200,"b")]
-            ids, _, stats = admit(59000,None,keys,lambda _:["2"],rows)
-            pause.assert_called_once_with(2)
+            with patch("scripts.site_finance.secrets.randbelow", return_value=249) as jitter:
+                ids, _, stats = admit(59000,None,keys,lambda _:["2"],rows)
+            jitter.assert_called_once_with(500)
+            pause.assert_called_once_with(2.25)
             self.assertEqual(ids,["a","b"])
             self.assertEqual([c.args[-1] for c in send.call_args_list], [rows[i] for i in (0,1,1,0,1)])
             self.assertEqual(stats["new"],2)
             self.assertEqual(stats["pressureRetries"],1)
             self.assertEqual(stats["verified_replays"],2)
+
+    def test_signed_retry_keeps_the_document_renews_the_nonce_and_waits_past_the_minimum(self):
+        from scripts import site_finance as finance
+        event = {'source':'PROCESSOR', 'sourceEventId':'retry-1'}
+        producers = {'PROCESSOR': ('lab', b'synthetic')}
+        busy = Mock(status=429)
+        busy.read.return_value = b'{"code":"QUEUE_PRESSURE","correlationId":"00000000-0000-4000-8000-000000000001"}'
+        busy.getheader.return_value = '2'
+        accepted, duplicate = Mock(status=202), Mock(status=200)
+        accepted.read.return_value = duplicate.read.return_value = b'{"eventId":"00000000-0000-4000-8000-000000000002"}'
+        with patch.object(finance,'HTTPSConnection') as make, patch.object(finance.time,'sleep') as wait:
+            conn = make.return_value
+            conn.getresponse.side_effect = [busy, busy, accepted, duplicate]
+            with patch.object(finance.secrets, 'randbelow', side_effect=[0, 499]):
+                ids, _, counts = finance.admit(1, None, producers, lambda _: ['1'], [event])
+            self.assertEqual(ids,['00000000-0000-4000-8000-000000000002'])
+            self.assertEqual(counts['pressureRetries'],2)
+            self.assertEqual([call.args[0] for call in wait.call_args_list], [2.001, 2.5])
+            calls = conn.request.call_args_list
+            self.assertEqual(len({call.args[2] for call in calls}),1)
+            self.assertEqual(len({call.args[3]['X-Verity-Nonce'] for call in calls}),4)
+            self.assertEqual(len({call.args[3]['X-Verity-Signature'] for call in calls}),4)
+            wait.reset_mock()
+            conn.getresponse.side_effect = [Mock(status=503)]
+            with self.assertRaisesRegex(RuntimeError,'HTTP 503'):
+                finance.admit(1, None, producers, lambda _: ['1'], [event])
+            wait.assert_not_called()
 
     def test_client_stops_on_persistent_pressure_or_an_unknown_outcome(self):
         rows = fixture("retry")[:1]

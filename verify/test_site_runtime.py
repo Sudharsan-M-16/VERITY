@@ -271,37 +271,6 @@ class SiteRuntimeTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'already exists'):
                 site_pressure.exercise(self.runtime)
 
-    def test_signed_retry_keeps_the_document_renews_the_nonce_and_waits_past_the_minimum(self):
-        import site_finance as finance
-        event = {'source':'PROCESSOR', 'sourceEventId':'retry-1'}
-        producers = {'PROCESSOR': ('lab', b'synthetic')}
-        busy = Mock(status=429)
-        busy.read.return_value = b'{"code":"QUEUE_PRESSURE","correlationId":"00000000-0000-4000-8000-000000000001"}'
-        busy.getheader.return_value = '2'
-        accepted, duplicate = Mock(status=202), Mock(status=200)
-        accepted.read.return_value = duplicate.read.return_value = b'{"eventId":"00000000-0000-4000-8000-000000000002"}'
-        with patch.object(finance,'HTTPSConnection') as make, patch.object(finance.time,'sleep') as wait:
-            conn = make.return_value
-            conn.getresponse.side_effect = [busy, busy, accepted, duplicate]
-            with patch.object(finance.secrets, 'randbelow', side_effect=[0, 499]):
-                ids, _, counts = finance.admit(1, None, producers, lambda _: ['1'], [event])
-            self.assertEqual(ids,['00000000-0000-4000-8000-000000000002'])
-            self.assertEqual(counts['pressureRetries'],2)
-            self.assertEqual([call.args[0] for call in wait.call_args_list], [2.001, 2.5])
-            calls = conn.request.call_args_list
-            self.assertEqual(len({call.args[2] for call in calls}),1)
-            self.assertEqual(len({call.args[3]['X-Verity-Nonce'] for call in calls}),4)
-            self.assertEqual(len({call.args[3]['X-Verity-Signature'] for call in calls}),4)
-            wait.reset_mock()
-            conn.getresponse.side_effect = [Mock(status=503)]
-            with self.assertRaisesRegex(RuntimeError,'HTTP 503'):
-                finance.admit(1, None, producers, lambda _: ['1'], [event])
-            wait.assert_not_called()
-            conn.getresponse.side_effect = [busy] * 6
-            with self.assertRaises(finance.QueuePressure):
-                finance.admit(1, None, producers, lambda _: ['1'], [event])
-            self.assertEqual(wait.call_count,5)
-
     def test_signed_queue_pressure_requires_the_exact_retry_contract(self):
         from site_finance import QueuePressure
         response = Mock()
