@@ -19,6 +19,7 @@
 # ----------------------------------------------------------------------------
 
 # ----------------------------------------------------------------------------
+# Modified by VERITY to require a separate pinned checksum for the tar.gz fallback.
 # Apache Maven Wrapper startup batch script, version 3.3.4
 #
 # Optional ENV vars

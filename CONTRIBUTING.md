@@ -10,6 +10,6 @@ Use the established Maven/PostgreSQL harness for changes to financial writes or 
 
 Do not modify the original master PRD or historical evidence. Add evidence with an exact revision, command, exit code and scope. Keep private credentials, backups, databases, MFA material and local logs out of commits. Submit a focused pull request explaining the failure, correction, verification and remaining limits.
 
-The owner has not selected a project license. This guide grants no license or contribution rights. Confirm distribution and contribution terms with the owner before submitting original code. Third-party materials retain their own terms. No contributor agreement or transfer of ownership is implied.
+Only submit work you have the right to contribute. Intentional submissions follow [Apache-2.0 section 5](LICENSE) unless explicitly stated otherwise. Identify third-party sources, licenses, notices and modifications. Discuss any different terms with the maintainer before submission.
 
 For a potential vulnerability follow [SECURITY.md](SECURITY.md).
