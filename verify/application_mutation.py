@@ -63,7 +63,46 @@ class Guard:
 # and detector assertions were selected here, on isolated synthetic databases.
 RECEIPTS = "src/main/java/com/verity/ingestion/Receipts.java"
 INGEST_TEST = "ingestionReplaysConflictAndTenantIsolation"
+WORKER = "src/main/java/com/verity/ledger/LedgerWorker.java"
+EFFECT_TEST = "EconomicIdentityPostgresIT"
+# M1–M5 were specified by an external AI reviewer via the owner. The code
+# substitutions and executable evidence were developed here, not by a human auditor.
+REVIEWER_FAULTS = {
+    "M1": Guard(
+        WORKER, "&& Objects.equals(payout, other.payout) &&", "&&",
+        EFFECT_TEST, "payoutReassignmentConflictsWithoutReplacingCapture",
+        ("payout reassignment", "ECONOMIC_CONFLICT", "DUPLICATE_ECONOMIC_EFFECT")),
+    "M2": Guard(
+        "src/main/resources/db/migration/V24__payment_receipt_fence_and_overlap_review.sql",
+        "SELECT pg_advisory_xact_lock(hashtextextended(tenant || ':' || payment, 108732));",
+        "SELECT pg_advisory_xact_lock(hashtextextended(tenant || ':' || payment, 108732)) WHERE false;",
+        "ReceiptFencePostgresIT", "paymentFenceOrdersReceiptAndReview",
+        ("receipt behind review", "BLOCKED", "FINISHED")),
+    "M3": Guard(
+        WORKER, "!Objects.equals(parent.payment(), e.payment()) || !parent.currency()", "!parent.currency()",
+        EFFECT_TEST, "refundCannotSpendAnotherPaymentsCapture",
+        ("foreign payment parent", "QUARANTINED/0", "DONE/1")),
+    "M4": Guard(
+        WORKER,
+        'WHERE f.tenant_id=? AND f.source=? AND f.event_type=? AND e.related_record_ref=?\n'
+        '                """, BigDecimal.class, e.tenant(), e.source(), e.type().name(), e.related());',
+        'WHERE f.source=? AND f.event_type=? AND e.related_record_ref=?\n'
+        '                """, BigDecimal.class, e.source(), e.type().name(), e.related());',
+        EFFECT_TEST, "tenantLocalCapsOnSharedReferences",
+        ("local cap demo-merchant-02 refund", "DONE", "QUARANTINED")),
+    "M5": Guard(
+        "src/main/java/com/verity/api/IntegrityReportController.java",
+        'WHERE j.tenant_id=? AND j.posted_at<=? AND j.effective_at<=?\n'
+        '                GROUP BY l.currency,l.account_code ORDER BY l.currency,l.account_code\n'
+        '                """, tenant, cutoff, cutoff);',
+        'WHERE j.tenant_id=? AND j.posted_at<=?\n'
+        '                GROUP BY l.currency,l.account_code ORDER BY l.currency,l.account_code\n'
+        '                """, tenant, cutoff);',
+        "EffectiveCutoffPostgresIT", "reportSeparatesPostingFromEffectiveTimeAndApproval",
+        ("future capture excluded", "expected: 100", "but was: 137")),
+}
 GUARDS = {
+    **REVIEWER_FAULTS,
     "idempotency": Guard(
         RECEIPTS, "Arrays.equals(previous.canonical(), decoded.canonical())", "previous != null",
         "VerityPostgresIT", INGEST_TEST, ("DUPLICATE", "expected: 409", "but was: 200")),
