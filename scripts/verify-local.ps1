@@ -89,8 +89,15 @@ networks:
         } elseif ($FinancialFixturesOnly) {
             & "$PSScriptRoot/verify-financial-fixtures.ps1" -RunDirectory $run
         } else {
+            $started = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
             .\mvnw.cmd -B -ntp verify 2>&1 | Tee-Object -FilePath "$run/maven-verify.log"
             if ($LASTEXITCODE) { throw 'Maven verification failed' }
+            if ($env:MAVEN_ARGS -match '(?:^|\s)-D(?:it\.test|test|verity\.seed)=') {
+                Write-Warning 'Scoped Maven selection. Full PostgreSQL qualification was not requested.'
+            } else {
+                python -B -m verify.suite_reports --since-ms $started
+                if ($LASTEXITCODE) { throw 'Missing, skipped or incomplete qualification reports' }
+            }
         }
         if ($Pilot) {
             python -B -m bench.pilot $Pilot $project $Distro $HttpPort
