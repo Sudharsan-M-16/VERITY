@@ -4,9 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
+import tools.jackson.databind.JsonNode;
 
 /** Exports seeded observations only. It never computes an expected financial result. */
 @EnabledIfEnvironmentVariable(named = "VERITY_IT_ADMIN_JDBC_URL", matches = ".+")
@@ -19,6 +21,11 @@ class GeneratedLifecyclePostgresIT extends PostgresFixture {
             assertThat(trials.size()).isEqualTo(8);
             for (var trial : trials) inputs.add(trial);
         }
+        var output = observePairs(inputs, false);
+        Files.writeString(Path.of("target/generated-lifecycle-observed.json"), output.toString());
+    }
+
+    static JsonNode observePairs(JsonNode inputs, boolean checkSql) throws Exception {
         var output = JSON.createArrayNode();
         var originalApp = app;
         var originalJdbc = jdbc;
@@ -26,7 +33,8 @@ class GeneratedLifecyclePostgresIT extends PostgresFixture {
         int originalPort = port;
         try {
             for (int start = 0; start < inputs.size(); start += 2) {
-                try (var context = api(freshDatabase())) {
+                var database = freshDatabase();
+                try (var context = api(database)) {
                     app = context;
                     jdbc = context.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
                     worker = context.getBean(com.verity.ledger.LedgerWorker.class);
@@ -52,6 +60,9 @@ class GeneratedLifecyclePostgresIT extends PostgresFixture {
                             snapshot.asObject().set("report", JSON.readTree(report.body()));
                         }
                     }
+                    if (checkSql) {
+                        output.get(start + 1).asObject().set("pairInvariants", invariants(database));
+                    }
                 }
             }
         } finally {
@@ -60,6 +71,29 @@ class GeneratedLifecyclePostgresIT extends PostgresFixture {
             worker = originalWorker;
             port = originalPort;
         }
-        Files.writeString(Path.of("target/generated-lifecycle-observed.json"), output.toString());
+        return output;
+    }
+
+    private static JsonNode invariants(String database) throws Exception {
+        var sql = Files.readString(Path.of("verify/invariants.sql")).replace("\\set ON_ERROR_STOP on", "");
+        var counts = JSON.createObjectNode();
+        try (var connection = DriverManager.getConnection(database, "verity_owner", OWNER_PASSWORD);
+             var statement = connection.createStatement()) {
+            boolean result = statement.execute(sql);
+            while (result || statement.getUpdateCount() != -1) {
+                if (result) {
+                    try (var rows = statement.getResultSet()) {
+                        assertThat(rows.next()).isTrue();
+                        String name = rows.getString(1);
+                        assertThat(counts.has(name)).isFalse();
+                        counts.put(name, rows.getLong(2));
+                        assertThat(rows.wasNull()).isFalse();
+                        assertThat(rows.next()).isFalse();
+                    }
+                }
+                result = statement.getMoreResults();
+            }
+        }
+        return counts;
     }
 }
