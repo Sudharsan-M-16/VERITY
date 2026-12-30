@@ -1,0 +1,1170 @@
+{
+  "base": "332391d6f17572ea686fea1c917b04d93048c8b7",
+  "code_revision": "286b98eb77823a725c7bf0baaa9bbb01c24bd828",
+  "main_source_tree": "dc080c5d40f1fb2009a8d90bb06d24b03ed45c2f",
+  "master_sha256": "b3519cc7bb9bb69eb42dbfe6a3ce625cabe6865eea39ec69e177c73038e94378",
+  "scope": "Local Windows 11 Temurin 21.0.13.1+2 Maven wrapper 3.10.3 Python 3.12.4 Node 24.15.0. Early PostgreSQL runs in Fedora WSL. Hosted verification on Ubuntu 24.04. No distribution.",
+  "checks": {
+    "controls01": {
+      "started": "2026-12-19T03:25:21.295095+00:00",
+      "revision": "b772df85b3e8945c39ff8affc3e0ce4663137e68",
+      "exit": 1,
+      "log": "965bceb93362317d3ae1805888acc5b50d2713b5c253157f0b1928c7c48f84e0",
+      "maven": "-o -Dtest=EventCodecTest -Dit.test=LifecyclePostgresIT,EconomicIdentityPostgresIT,EffectiveCutoffPostgresIT,ReceiptFencePostgresIT,WorkerSchedulePostgresIT,PoisonedHeadPostgresIT",
+      "phase": "verification"
+    },
+    "controls02": {
+      "started": "2026-12-19T03:28:11.590708+00:00",
+      "revision": "b772df85b3e8945c39ff8affc3e0ce4663137e68",
+      "exit": 0,
+      "log": "ff408131edd5860f9bf6909a001e296ab46cf31a3b78e8434c3ad421fc3bca4e",
+      "maven": "-o -Dtest=EventCodecTest -Dit.test=LifecyclePostgresIT,EconomicIdentityPostgresIT,EffectiveCutoffPostgresIT,ReceiptFencePostgresIT,WorkerSchedulePostgresIT,PoisonedHeadPostgresIT",
+      "phase": "completed"
+    },
+    "grammar01": {
+      "started": "2026-12-19T03:30:28.567390+00:00",
+      "revision": "b772df85b3e8945c39ff8affc3e0ce4663137e68",
+      "exit": 0,
+      "log": "3035e1a2c8f405436aa707a268eae11f0eb3ec929bcc5dbc9982fb412656ddc6",
+      "maven": "-o -Dtest=EventCodecTest -Dit.test=GrammarPostgresIT",
+      "phase": "completed"
+    },
+    "driver01": {
+      "started": "2026-12-19T03:38:51.451214+00:00",
+      "revision": "786fb8cd0b8a94c5d787400e0c8cba90bfa04707",
+      "exit": 1,
+      "log": "7f34f3b86ce4734534490eb9d281e2cb4fffa2d7b80fc24e277ea72afbc42acc",
+      "maven": "-o -Dtest=EventCodecTest -Dit.test=LifecyclePostgresIT,EconomicIdentityPostgresIT,EffectiveCutoffPostgresIT,ReceiptFencePostgresIT,WorkerSchedulePostgresIT,PoisonedHeadPostgresIT,AdmissionPostgresIT,PayoutTenantPostgresIT",
+      "phase": "verification"
+    },
+    "driver02": {
+      "started": "2026-12-19T03:41:11.716171+00:00",
+      "revision": "786fb8cd0b8a94c5d787400e0c8cba90bfa04707",
+      "exit": 0,
+      "log": "ad6e6d1edf071242e5b246ed05d0057d203ad1019a1e6b7bc69862883b581f76",
+      "maven": "-o -Dtest=EventCodecTest -Dit.test=LifecyclePostgresIT,EconomicIdentityPostgresIT,EffectiveCutoffPostgresIT,ReceiptFencePostgresIT,WorkerSchedulePostgresIT,PoisonedHeadPostgresIT,AdmissionPostgresIT,PayoutTenantPostgresIT",
+      "phase": "completed"
+    },
+    "integrated01": {
+      "started": "2026-12-30T15:28:42.991282+00:00",
+      "revision": "18189cdb312c76c095ef60330631185c42d7a7d3",
+      "phase": "preflight",
+      "outcome": "preflight stopped, no tests"
+    },
+    "windows_exit": {
+      "portable": 0,
+      "architecture": 0,
+      "check-models.ps1": 0,
+      "fresh_package": [
+        0,
+        0
+      ],
+      "review-demo-http-and-file": {
+        "Chromium 159": [
+          0,
+          0
+        ],
+        "Firefox 153": [
+          0,
+          0
+        ],
+        "WebKit 26.5": [
+          0,
+          0
+        ]
+      },
+      "public-Chromium": 0
+    }
+  },
+  "pilot": [
+    {
+      "experiment": {
+        "image": "db|sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+        "jar": "2cb1645156f00f05b2a2dcf7010282df87a2443c1936c30fc4eb0b3000b92127",
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "mode": "calibration",
+        "python": "3.12.4",
+        "revision": "99e9ca0dd0107f8ec9d73437cad6c6820ff89b6d",
+        "seed": 4181
+      },
+      "start": "2026-12-18T16:04:26.152621+00:00",
+      "job_end": "2026-12-18T16:05:31.327507+00:00",
+      "exit": 0,
+      "first": 300,
+      "status": {
+        "202": 300
+      },
+      "retries": 0,
+      "accepted": 300,
+      "observed_done": 300,
+      "first_span_s": 59.8005,
+      "actual_first_rate": 4.99995809,
+      "last_ack_s": 59.89437,
+      "last_done_s": 59.98242,
+      "resources": {
+        "samples": 3,
+        "seconds": 61.88,
+        "oldest_seconds": 0,
+        "max_ready": 0,
+        "max_outstanding": 0,
+        "db_start_bytes": 10368703,
+        "db_end_bytes": 13375167,
+        "db_peak_bytes": 13375167,
+        "db_cpu_s": 3.448,
+        "db_peak_memory_MiB": 185.25,
+        "min_Windows_MiB": 3970.95,
+        "min_WSL_MiB": 14059.27,
+        "worker_failures": 0,
+        "deadlocks": 0,
+        "restarts": 0,
+        "quarantines": 0,
+        "worker": {
+          "restarts": 0,
+          "cpu_s": 4.75,
+          "peak_RSS_MiB": 185.69,
+          "peak_private_MiB": 214.45
+        },
+        "api": {
+          "restarts": 0,
+          "cpu_s": 23.58,
+          "peak_RSS_MiB": 232.84,
+          "peak_private_MiB": 257.73
+        }
+      },
+      "raw_digest": {
+        "acks.ndjson": "cd2e5d3e542e5b6e99fa5b09dd2a52ad7c99ed69577bcf21abba9c2fae7df667",
+        "attempts.ndjson": "6d2308481d66f29a1e9ac77ebe241f5f8a7ca0de0011225b99b6c9ced5b45356",
+        "done.ndjson": "03c88436d38d18bfc136ab6d5c691c9f2b8edd29a931506a8836c7c5e35e7a5a",
+        "drain.json": "8dea0e2495e51d63080781ef742062818997094bf838dfd996ef00411b622800",
+        "expected.json": "68a1419c31f896cee6909970cf06df0d315d90869c94b8352cfdf895e26cbb17",
+        "experiment.json": "8745b138075ef2ce1779521918372fd9787a13a11713c1c2923c2e9ef18aff85",
+        "invariants.txt": "5e1deae5c097458d95d0cfa52f07f8ed73ae475688533f3bf03845500f58b0f4",
+        "policy.txt": "320a0ceda628cf2fcd4db85422b62c83c1c535a0a30631639d8a1eeac8d64046",
+        "result.json": "3c4f4b0bd0b6fbf48bcd9ad7717505d58b2df8a1176487e75fa61a9b87961c75",
+        "samples.ndjson": "e812463ce91eef3828272369bc0f902de0c388841a527649f8f7111434627735",
+        "window.json": "84b0b39e22ecee5e26099b6ba74d623a4a8a2a8e417dbf97f8b29563e0db195f"
+      },
+      "label": "calibration01",
+      "latency_population": "matched DONE observations",
+      "by_tenant": {
+        "all": {
+          "events": 300,
+          "ack_ms": {
+            "p50": 81.23,
+            "p95": 106.135,
+            "p99": 117.142,
+            "max": 231.446
+          },
+          "observed_ms": {
+            "p50": 222.565,
+            "p95": 1564.559,
+            "p99": 2372.437,
+            "max": 2760.855
+          }
+        },
+        "demo-merchant-01": {
+          "events": 270,
+          "ack_ms": {
+            "p50": 80.737,
+            "p95": 105.239,
+            "p99": 114.609,
+            "max": 231.446
+          },
+          "observed_ms": {
+            "p50": 220.82,
+            "p95": 1513.381,
+            "p99": 2380.486,
+            "max": 2760.855
+          }
+        },
+        "demo-merchant-02": {
+          "events": 30,
+          "ack_ms": {
+            "p50": 85.107,
+            "p95": 136.491,
+            "p99": 143.273,
+            "max": 143.273
+          },
+          "observed_ms": {
+            "p50": 233.718,
+            "p95": 1788.819,
+            "p99": 2050.376,
+            "max": 2050.376
+          }
+        }
+      },
+      "observed_done_per_s_until_last_observation": 5.001465,
+      "stop": "completed calibration",
+      "drain_and_comparison": true,
+      "final": {
+        "elapsed_s": 60.0037702,
+        "observed_done_per_s": 5.001465254268217,
+        "observed_drain_s": 0.0880499
+      }
+    },
+    {
+      "experiment": {
+        "image": "db|sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+        "jar": "2cb1645156f00f05b2a2dcf7010282df87a2443c1936c30fc4eb0b3000b92127",
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "mode": "calibration",
+        "python": "3.12.4",
+        "revision": "af99c5e1b09daeaa4f646e54c6ab23e4d5d0d072",
+        "seed": 4181
+      },
+      "start": "2026-12-18T16:08:30.697954+00:00",
+      "job_end": "2026-12-18T16:09:37.889280+00:00",
+      "exit": 0,
+      "first": 300,
+      "status": {
+        "202": 300
+      },
+      "retries": 0,
+      "accepted": 300,
+      "observed_done": 300,
+      "first_span_s": 59.8074,
+      "actual_first_rate": 4.99937874,
+      "last_ack_s": 59.89894,
+      "last_done_s": 60.1139,
+      "resources": {
+        "samples": 3,
+        "seconds": 62.409,
+        "oldest_seconds": 0.225731,
+        "max_ready": 1,
+        "max_outstanding": 2,
+        "db_start_bytes": 10368703,
+        "db_end_bytes": 13366975,
+        "db_peak_bytes": 13366975,
+        "db_cpu_s": 4.125,
+        "db_peak_memory_MiB": 186.27,
+        "min_Windows_MiB": 3303.0,
+        "min_WSL_MiB": 13602.67,
+        "worker_failures": 0,
+        "deadlocks": 0,
+        "restarts": 0,
+        "quarantines": 0,
+        "worker": {
+          "restarts": 0,
+          "cpu_s": 6.41,
+          "peak_RSS_MiB": 200.37,
+          "peak_private_MiB": 232.0
+        },
+        "api": {
+          "restarts": 0,
+          "cpu_s": 25.31,
+          "peak_RSS_MiB": 233.43,
+          "peak_private_MiB": 259.3
+        }
+      },
+      "raw_digest": {
+        "acks.ndjson": "7d3dc1e258f7a271b52a16a3949a3cb6cb5ddcbc6c8f8a0ccd8e3924fc347a83",
+        "attempts.ndjson": "5f5bfebec8515307490ced887b4d14d23b2045d91e1459f32b8e23d0123ea0f0",
+        "done.ndjson": "25eeaf318211c9bee77e6c2255bd1686d7d485bc839214b75f5e48527c521c20",
+        "drain.json": "cae376d0aea356d191c3e4fddb4d64f9aa1a24932401f25f5ab34ef94262f975",
+        "expected.json": "3d5f6780edef4aee235b87498f835c4db6379feeee61075747dd43e32bb94ed6",
+        "experiment.json": "e5282bb3cfc7716a902a28965d702feb4e275170e056bdd2ebdfd0774f854678",
+        "invariants.txt": "5e1deae5c097458d95d0cfa52f07f8ed73ae475688533f3bf03845500f58b0f4",
+        "plan-gate.json": "851a057d395b7ebb2b548113dab5b0dc2f8f7a16c56830baf684dd8e49c23f8c",
+        "plan-parent.json": "5ac1737dbdb2fef408fd04e41bd3e956122274b6c24cdfed67b243d9da5347e0",
+        "plan-payment.json": "2e6cfdc82c04fc26ebe1b2567b28f2caa75ef64f48b58fa506825ef120d82e10",
+        "policy.txt": "320a0ceda628cf2fcd4db85422b62c83c1c535a0a30631639d8a1eeac8d64046",
+        "result.json": "c59d7a475af17ef18dba1e6667bdd88026c8389dc5a42ade91915f525b5e84ed",
+        "samples.ndjson": "f2d7f2409fb670e6f4006839a9513361afe59c533251223077484389a4b6fa53",
+        "window.json": "544dde374e8bde3946aafc1095bc71c7714eb0046faec11fe0b0538ef0c23bec"
+      },
+      "label": "calibration02",
+      "latency_population": "matched DONE observations",
+      "by_tenant": {
+        "all": {
+          "events": 300,
+          "ack_ms": {
+            "p50": 86.115,
+            "p95": 117.573,
+            "p99": 160.181,
+            "max": 280.767
+          },
+          "observed_ms": {
+            "p50": 224.631,
+            "p95": 1619.928,
+            "p99": 2401.196,
+            "max": 2775.074
+          }
+        },
+        "demo-merchant-01": {
+          "events": 270,
+          "ack_ms": {
+            "p50": 86.844,
+            "p95": 124.345,
+            "p99": 165.653,
+            "max": 280.767
+          },
+          "observed_ms": {
+            "p50": 224.785,
+            "p95": 1550.176,
+            "p99": 2472.259,
+            "max": 2775.074
+          }
+        },
+        "demo-merchant-02": {
+          "events": 30,
+          "ack_ms": {
+            "p50": 79.04,
+            "p95": 105.466,
+            "p99": 111.3,
+            "max": 111.3
+          },
+          "observed_ms": {
+            "p50": 214.976,
+            "p95": 1791.1,
+            "p99": 2036.866,
+            "max": 2036.866
+          }
+        }
+      },
+      "observed_done_per_s_until_last_observation": 4.990526,
+      "stop": "completed calibration",
+      "drain_and_comparison": true,
+      "final": {
+        "elapsed_s": 60.114037,
+        "observed_done_per_s": 4.990525927356703,
+        "observed_drain_s": 0.2149629
+      }
+    },
+    {
+      "experiment": {
+        "image": "db|sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+        "jar": "497f015699d4a17f65f2db920fc3ac9cbeaa92c06f40bd77c185a28968ee2dcc",
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "mode": "calibration",
+        "python": "3.12.4",
+        "revision": "18189cdb312c76c095ef60330631185c42d7a7d3",
+        "seed": 4181
+      },
+      "start": "2026-12-19T03:44:52.808428+00:00",
+      "job_end": "2026-12-19T03:45:58.546426+00:00",
+      "exit": 0,
+      "first": 300,
+      "status": {
+        "202": 300
+      },
+      "retries": 0,
+      "accepted": 300,
+      "observed_done": 300,
+      "first_span_s": 59.8092,
+      "actual_first_rate": 4.99923238,
+      "last_ack_s": 59.87748,
+      "last_done_s": 60.01373,
+      "resources": {
+        "samples": 3,
+        "seconds": 61.841,
+        "oldest_seconds": 0.128817,
+        "max_ready": 0,
+        "max_outstanding": 1,
+        "db_start_bytes": 10442431,
+        "db_end_bytes": 13522623,
+        "db_peak_bytes": 13522623,
+        "db_cpu_s": 3.287,
+        "db_peak_memory_MiB": 137.02,
+        "min_Windows_MiB": 8233.08,
+        "min_WSL_MiB": 13851.21,
+        "worker_failures": 0,
+        "deadlocks": 0,
+        "restarts": 0,
+        "quarantines": 0,
+        "worker": {
+          "restarts": 0,
+          "cpu_s": 4.38,
+          "peak_RSS_MiB": 179.16,
+          "peak_private_MiB": 207.73
+        },
+        "api": {
+          "restarts": 0,
+          "cpu_s": 21.25,
+          "peak_RSS_MiB": 235.83,
+          "peak_private_MiB": 258.33
+        }
+      },
+      "raw_digest": {
+        "acks.ndjson": "56b6845049b3ff31925ede22cc40a9fcc2bbdcd0268a114970005dbf837f9deb",
+        "attempts.ndjson": "02ecc210c65e106b0fe0665eb72d5e5738832763d71d6e0558668f152edf6255",
+        "done.ndjson": "fb5e809384b3cacee575ef56154eb60a82eb018138190e4503ab0875a2ab0d2a",
+        "drain.json": "9121295c05a56c279368f000aa6a9edf6e07bcc82c97898f38ac503c76a75516",
+        "expected.json": "65c0c5fe830e24768dec205f5b2509d2d7de657dc5380fdd7569e27c8d5e2598",
+        "experiment.json": "ba8429ad22c28a2298d6153a19d619724d65fe03266f8c6fe793de36d94444aa",
+        "invariants.txt": "5e1deae5c097458d95d0cfa52f07f8ed73ae475688533f3bf03845500f58b0f4",
+        "plan-gate.json": "326dbb09b238c53692a77910f04d3bed6fab5d6751d3db8a18961533be79bf25",
+        "plan-parent.json": "d28b6b7038c8005691cebf60e3aa86dcbb1045a4b2b27eaf9b8babf6b85494a8",
+        "plan-payment.json": "2c359a26f3876439aa7ec2815340f26f212aece443a26ea21ed3d0a714f4972d",
+        "policy.txt": "320a0ceda628cf2fcd4db85422b62c83c1c535a0a30631639d8a1eeac8d64046",
+        "result.json": "1010037e2ac336c3bd301bd0a4170f4809c2d9ced564b37ec5e48c5bea6cc56a",
+        "samples.ndjson": "839251119df09dd0578b1b0c37adfee27cff2853f83c3b7e55b2326fe5896794",
+        "window.json": "cee1c1372e3c36cebd060e0c9760c51ade7ad01b3c0101f229f0a9e0fac94bae"
+      },
+      "label": "calibration03",
+      "latency_population": "matched DONE observations",
+      "by_tenant": {
+        "all": {
+          "events": 300,
+          "ack_ms": {
+            "p50": 73.439,
+            "p95": 95.544,
+            "p99": 148.021,
+            "max": 222.924
+          },
+          "observed_ms": {
+            "p50": 203.56,
+            "p95": 1581.76,
+            "p99": 2348.763,
+            "max": 2871.461
+          }
+        },
+        "demo-merchant-01": {
+          "events": 270,
+          "ack_ms": {
+            "p50": 73.439,
+            "p95": 97.182,
+            "p99": 152.66,
+            "max": 222.924
+          },
+          "observed_ms": {
+            "p50": 203.448,
+            "p95": 1563.675,
+            "p99": 2360.365,
+            "max": 2871.461
+          }
+        },
+        "demo-merchant-02": {
+          "events": 30,
+          "ack_ms": {
+            "p50": 71.775,
+            "p95": 84.721,
+            "p99": 89.367,
+            "max": 89.367
+          },
+          "observed_ms": {
+            "p50": 203.56,
+            "p95": 1772.223,
+            "p99": 2023.516,
+            "max": 2023.516
+          }
+        }
+      },
+      "observed_done_per_s_until_last_observation": 4.998856,
+      "stop": "completed calibration",
+      "drain_and_comparison": true,
+      "final": {
+        "elapsed_s": 60.013886,
+        "observed_done_per_s": 4.998856045119782,
+        "observed_drain_s": 0.1362536
+      }
+    },
+    {
+      "experiment": {
+        "image": "db|sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+        "jar": "2cb1645156f00f05b2a2dcf7010282df87a2443c1936c30fc4eb0b3000b92127",
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "mode": "sustained",
+        "python": "3.12.4",
+        "revision": "af99c5e1b09daeaa4f646e54c6ab23e4d5d0d072",
+        "seed": 4181
+      },
+      "start": "2026-12-18T16:10:11.235362+00:00",
+      "job_end": "2026-12-18T16:12:57.294809+00:00",
+      "exit": 1,
+      "first": 775,
+      "status": {
+        "202": 775
+      },
+      "retries": 0,
+      "accepted": 775,
+      "observed_done": 775,
+      "first_span_s": 154.8092,
+      "actual_first_rate": 4.99970193,
+      "last_ack_s": 154.90481,
+      "last_done_s": 155.10969,
+      "resources": {
+        "samples": 6,
+        "seconds": 153.934,
+        "oldest_seconds": 2.456093,
+        "max_ready": 2,
+        "max_outstanding": 3,
+        "db_start_bytes": 10368703,
+        "db_end_bytes": 17356479,
+        "db_peak_bytes": 17356479,
+        "db_cpu_s": 9.188,
+        "db_peak_memory_MiB": 148.84,
+        "min_Windows_MiB": 671.89,
+        "min_WSL_MiB": 14050.13,
+        "worker_failures": 0,
+        "deadlocks": 0,
+        "restarts": 0,
+        "quarantines": 0,
+        "worker": {
+          "restarts": 0,
+          "cpu_s": 8.31,
+          "peak_RSS_MiB": 187.64,
+          "peak_private_MiB": 214.42
+        },
+        "api": {
+          "restarts": 0,
+          "cpu_s": 53.58,
+          "peak_RSS_MiB": 224.06,
+          "peak_private_MiB": 246.27
+        }
+      },
+      "raw_digest": {
+        "acks.ndjson": "db988134f5c38d287d464d8ae0cdad2b433e18ad7c45c8f0f74a6b35dec6e2c2",
+        "attempts.ndjson": "fca2c2ecc973468071e055fda8b6c4f14f65536b3a316eb314a9059d0be145ea",
+        "done.ndjson": "4c039a1e74def20ab3c8713267a6ead5c91211bafad0a55962cfc3c63b89708d",
+        "expected.json": "7d819473081d6d5afae5441d6579e3323df87ff43ec37900fe422ca8f5aea87b",
+        "experiment.json": "d2fe61c94eedc55834370662125868ecc7c10649ca7e759a6700f18ca18ada2e",
+        "policy.txt": "320a0ceda628cf2fcd4db85422b62c83c1c535a0a30631639d8a1eeac8d64046",
+        "samples.ndjson": "dba668655cbb587f662722b0924b94c6eff67ee26eb2611124e33708629ec80c",
+        "window.json": "671d2b4f103439419a4508d5e30996ccd1b130234124bd025e101e4109083156"
+      },
+      "label": "sustained01",
+      "latency_population": "matched DONE observations",
+      "by_tenant": {
+        "all": {
+          "events": 775,
+          "ack_ms": {
+            "p50": 81.808,
+            "p95": 126.158,
+            "p99": 306.867,
+            "max": 2572.553
+          },
+          "observed_ms": {
+            "p50": 230.503,
+            "p95": 1705.771,
+            "p99": 2513.051,
+            "max": 3105.497
+          }
+        },
+        "demo-merchant-01": {
+          "events": 700,
+          "ack_ms": {
+            "p50": 80.738,
+            "p95": 124.555,
+            "p99": 238.305,
+            "max": 2394.961
+          },
+          "observed_ms": {
+            "p50": 225.227,
+            "p95": 1680.189,
+            "p99": 2444.746,
+            "max": 3105.497
+          }
+        },
+        "demo-merchant-02": {
+          "events": 75,
+          "ack_ms": {
+            "p50": 89.338,
+            "p95": 159.184,
+            "p99": 2572.553,
+            "max": 2572.553
+          },
+          "observed_ms": {
+            "p50": 251.742,
+            "p95": 2027.556,
+            "p99": 2751.393,
+            "max": 2751.393
+          }
+        }
+      },
+      "observed_done_per_s_until_last_observation": 4.996464,
+      "stop": "Windows memory",
+      "drain_and_comparison": false
+    },
+    {
+      "experiment": {
+        "image": "db|sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+        "jar": "2cb1645156f00f05b2a2dcf7010282df87a2443c1936c30fc4eb0b3000b92127",
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "mode": "sustained",
+        "python": "3.12.4",
+        "revision": "af99c5e1b09daeaa4f646e54c6ab23e4d5d0d072",
+        "seed": 4181
+      },
+      "start": "2026-12-18T16:16:16.092289+00:00",
+      "job_end": "2026-12-18T16:41:23.023430+00:00",
+      "exit": 1,
+      "first": 7515,
+      "status": {
+        "202": 7515
+      },
+      "retries": 0,
+      "accepted": 7515,
+      "observed_done": 7515,
+      "first_span_s": 1502.8086,
+      "actual_first_rate": 4.99997126,
+      "last_ack_s": 1502.95416,
+      "last_done_s": 1503.06658,
+      "resources": {
+        "samples": 51,
+        "seconds": 1502.301,
+        "oldest_seconds": 0.259917,
+        "max_ready": 1,
+        "max_outstanding": 2,
+        "db_start_bytes": 10368703,
+        "db_end_bytes": 71317183,
+        "db_peak_bytes": 71317183,
+        "db_cpu_s": 88.523,
+        "db_peak_memory_MiB": 292.0,
+        "min_Windows_MiB": 433.82,
+        "min_WSL_MiB": 13856.75,
+        "worker_failures": 0,
+        "deadlocks": 0,
+        "restarts": 0,
+        "quarantines": 0,
+        "worker": {
+          "restarts": 0,
+          "cpu_s": 43.95,
+          "peak_RSS_MiB": 211.79,
+          "peak_private_MiB": 236.62
+        },
+        "api": {
+          "restarts": 0,
+          "cpu_s": 494.31,
+          "peak_RSS_MiB": 252.31,
+          "peak_private_MiB": 273.98
+        }
+      },
+      "raw_digest": {
+        "acks.ndjson": "8a05951efff4bcb0105aac0dfdefcd1cadcf86c875e7a08298a727d02213b1f2",
+        "attempts.ndjson": "a20aa2b673268c48b4c5e55f4414bef4a395ea9374472ca083c404a273c3e29a",
+        "done.ndjson": "ba5856cb4c7310fb4884c523f9c01a8941aef0c2f187909ee3fb0db314db0fbc",
+        "expected.json": "ba73bbcbc1dd5ecc01b12b149dec62f10536e9660f3101d5ba64cd04f9088e1f",
+        "experiment.json": "d2fe61c94eedc55834370662125868ecc7c10649ca7e759a6700f18ca18ada2e",
+        "policy.txt": "320a0ceda628cf2fcd4db85422b62c83c1c535a0a30631639d8a1eeac8d64046",
+        "samples.ndjson": "f3589a89fb794801ee160adaddeb8fcca81ac00867494e00f64cf4d783b9038a",
+        "window.json": "5ae02300c3205233037e81212d414691bb97e1538066230f90f0eb576be1a88a"
+      },
+      "label": "sustained02",
+      "latency_population": "matched DONE observations",
+      "by_tenant": {
+        "all": {
+          "events": 7515,
+          "ack_ms": {
+            "p50": 81.975,
+            "p95": 137.446,
+            "p99": 176.869,
+            "max": 592.953
+          },
+          "observed_ms": {
+            "p50": 224.609,
+            "p95": 1603.789,
+            "p99": 2436.131,
+            "max": 3077.767
+          }
+        },
+        "demo-merchant-01": {
+          "events": 6765,
+          "ack_ms": {
+            "p50": 81.767,
+            "p95": 136.519,
+            "p99": 176.869,
+            "max": 308.632
+          },
+          "observed_ms": {
+            "p50": 224.647,
+            "p95": 1619.462,
+            "p99": 2436.131,
+            "max": 3077.767
+          }
+        },
+        "demo-merchant-02": {
+          "events": 750,
+          "ack_ms": {
+            "p50": 84.927,
+            "p95": 141.245,
+            "p99": 182.344,
+            "max": 592.953
+          },
+          "observed_ms": {
+            "p50": 224.53,
+            "p95": 1419.219,
+            "p99": 2466.669,
+            "max": 2889.209
+          }
+        }
+      },
+      "observed_done_per_s_until_last_observation": 4.999779,
+      "stop": "Windows memory",
+      "drain_and_comparison": false
+    },
+    {
+      "experiment": {
+        "image": "db|sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+        "jar": "497f015699d4a17f65f2db920fc3ac9cbeaa92c06f40bd77c185a28968ee2dcc",
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "mode": "sustained",
+        "python": "3.12.4",
+        "revision": "18189cdb312c76c095ef60330631185c42d7a7d3",
+        "seed": 4181
+      },
+      "start": "2026-12-19T03:46:56.120678+00:00",
+      "job_end": "2026-12-19T07:34:43.529769+00:00",
+      "exit": 1,
+      "first": 26097,
+      "status": {
+        "202": 26097
+      },
+      "retries": 0,
+      "accepted": 26097,
+      "observed_done": 26095,
+      "first_span_s": 5219.2091,
+      "actual_first_rate": 4.99999125,
+      "last_ack_s": 5219.28085,
+      "last_done_s": 5219.28499,
+      "resources": {
+        "samples": 174,
+        "seconds": 5191.826,
+        "oldest_seconds": 0.297886,
+        "max_ready": 1,
+        "max_outstanding": 2,
+        "db_start_bytes": 10442431,
+        "db_end_bytes": 221402815,
+        "db_peak_bytes": 221402815,
+        "db_cpu_s": 278.101,
+        "db_peak_memory_MiB": 526.9,
+        "min_Windows_MiB": 2038.39,
+        "min_WSL_MiB": 12516.98,
+        "worker_failures": 0,
+        "deadlocks": 0,
+        "restarts": 0,
+        "quarantines": 0,
+        "worker": {
+          "restarts": 0,
+          "cpu_s": 92.58,
+          "peak_RSS_MiB": 211.46,
+          "peak_private_MiB": 235.82
+        },
+        "api": {
+          "restarts": 0,
+          "cpu_s": 1512.64,
+          "peak_RSS_MiB": 255.92,
+          "peak_private_MiB": 276.7
+        }
+      },
+      "raw_digest": {
+        "acks.ndjson": "d11cc665ef7b2ffceb2aa9296fc45144d8f557f7844934ee95ef5a33b3f4e8ee",
+        "attempts.ndjson": "3236bb559555cdee3fe7c356ae43802759961ad40931a345f2fe907f45446d39",
+        "done.ndjson": "a1d318134d300f59bf93feee672b1a5ab201a04ef3cfbeffd15286c9081bda2d",
+        "expected.json": "0aa94e21b8aed8034bd8a6eca0eefbb389d9067831f8add5b06aad9f5273a137",
+        "experiment.json": "57f472d5484f017ab99005106c18cc93f2238ee51a6fa3c97a584f914f009c55",
+        "policy.txt": "320a0ceda628cf2fcd4db85422b62c83c1c535a0a30631639d8a1eeac8d64046",
+        "samples.ndjson": "2869597c78b77597660d54d076e25b15e6f41292034cf38d355c36bef256adbe",
+        "window.json": "1b1d238c2f4e41954bbb99efb4db600222ceb4a5aa7d6cdf2028d70365eb04d0"
+      },
+      "label": "sustained03",
+      "latency_population": "matched DONE observations",
+      "by_tenant": {
+        "all": {
+          "events": 26095,
+          "ack_ms": {
+            "p50": 69.755,
+            "p95": 89.475,
+            "p99": 103.844,
+            "max": 1740.589
+          },
+          "observed_ms": {
+            "p50": 199.893,
+            "p95": 1607.064,
+            "p99": 2442.977,
+            "max": 3077.151
+          }
+        },
+        "demo-merchant-01": {
+          "events": 23490,
+          "ack_ms": {
+            "p50": 69.768,
+            "p95": 89.448,
+            "p99": 103.871,
+            "max": 1740.589
+          },
+          "observed_ms": {
+            "p50": 199.855,
+            "p95": 1609.64,
+            "p99": 2439.574,
+            "max": 3077.151
+          }
+        },
+        "demo-merchant-02": {
+          "events": 2605,
+          "ack_ms": {
+            "p50": 69.575,
+            "p95": 90.244,
+            "p99": 103.436,
+            "max": 170.469
+          },
+          "observed_ms": {
+            "p50": 200.188,
+            "p95": 1589.048,
+            "p99": 2454.251,
+            "max": 2987.156
+          }
+        }
+      },
+      "observed_done_per_s_until_last_observation": 4.999727,
+      "stop": "scheduling guard after standby",
+      "drain_and_comparison": false
+    }
+  ],
+  "supplier": {
+    "ended": "2026-12-19T03:31:06.590452+00:00",
+    "coordinate_hash": "784007b4289013935bcb3bac351cc08ebac67c30bde5d3d8ad8dec37905deb1f",
+    "hits": [
+      [
+        "Maven",
+        "com.ongres.scram:scram-client",
+        "3.2",
+        [
+          "library or relocated source candidate"
+        ],
+        [
+          "GHSA-p9jg-fcr6-3mhf"
+        ]
+      ],
+      [
+        "Maven",
+        "com.ongres.scram:scram-common",
+        "3.2",
+        [
+          "library or relocated source candidate"
+        ],
+        [
+          "GHSA-p9jg-fcr6-3mhf"
+        ]
+      ],
+      [
+        "Maven",
+        "io.opentelemetry:opentelemetry-api",
+        "1.62.0",
+        [
+          "26.8.3"
+        ],
+        [
+          "GHSA-ccrj-gw8r-854m"
+        ]
+      ],
+      [
+        "Maven",
+        "org.keycloak:keycloak-model-storage-services",
+        "26.8.3",
+        [
+          "26.8.3"
+        ],
+        [
+          "GHSA-8hxp-qmph-w5gq"
+        ]
+      ],
+      [
+        "Maven",
+        "org.keycloak:keycloak-quarkus-server",
+        "26.8.3",
+        [
+          "26.8.3"
+        ],
+        [
+          "GHSA-jgwc-jh89-rpgq"
+        ]
+      ],
+      [
+        "npm",
+        "fast-xml-parser",
+        "5.12.0",
+        [
+          "actions/setup-java lock"
+        ],
+        [
+          "GHSA-7cfw-w2rf-f3jc"
+        ]
+      ],
+      [
+        "npm",
+        "minimatch",
+        "10.2.6",
+        [
+          "actions/setup-java lock"
+        ],
+        [
+          "GHSA-c859-jr93-m5j4",
+          "GHSA-g3hv-75wg-m249"
+        ]
+      ],
+      [
+        "npm",
+        "semver",
+        "7.8.4",
+        [
+          "actions/checkout lock"
+        ],
+        [
+          "GHSA-rfgr-cjwv-66j6"
+        ]
+      ],
+      [
+        "npm",
+        "semver",
+        "7.8.5",
+        [
+          "actions/setup-java lock"
+        ],
+        [
+          "GHSA-rfgr-cjwv-66j6"
+        ]
+      ],
+      [
+        "npm",
+        "undici",
+        "6.27.0",
+        [
+          "actions/checkout lock"
+        ],
+        [
+          "GHSA-2m5v-pch6-74hx",
+          "GHSA-3wwx-pv8p-q78v",
+          "GHSA-4qv8-2p9j-2685",
+          "GHSA-8xcm-r25x-g524",
+          "GHSA-9fm3-97px-rjf6",
+          "GHSA-m8rv-5g2x-5cg5",
+          "GHSA-qrxm-fqhp-jwvm",
+          "GHSA-r53p-7pc4-xj5r",
+          "GHSA-rfgv-xxqx-mfg5",
+          "GHSA-v3r7-h72x-cjcm",
+          "GHSA-xjj6-f33q-929c"
+        ]
+      ]
+    ]
+  },
+  "mutations": {
+    "M1": {
+      "source": "src/main/java/com/verity/ledger/LedgerWorker.java",
+      "remove": "&& Objects.equals(payout, other.payout) &&",
+      "insert": "&&",
+      "observed": "EconomicIdentityPostgresIT#payoutReassignmentConflictsWithoutReplacingCapture rejected the fault (payout reassignment, ECONOMIC_CONFLICT, DUPLICATE_ECONOMIC_EFFECT)",
+      "control_xml": "90f50192f682e575496a3475121b7bccf141ef158ee1348a8915f91924a056d7",
+      "rejection_xml": "85116cc31652607821e55d2ff79b4dc4967ddcdc1ece394e1238f1bbdf9a5313",
+      "mutated": "414bd5462c16eeca2b2025bd69f93f7325071c3b005aab41c659bdd8433c3934",
+      "restored": "49710bb79d0bc1435d401a4b466b5222d8afe9ea22f1111a8ad0943cd283dd9d",
+      "harness_exit": 0,
+      "mutant_exit": 1
+    },
+    "M2": {
+      "source": "src/main/resources/db/migration/V24__payment_receipt_fence_and_overlap_review.sql",
+      "remove": "SELECT pg_advisory_xact_lock(hashtextextended(tenant || ':' || payment, 108732));",
+      "insert": "SELECT pg_advisory_xact_lock(hashtextextended(tenant || ':' || payment, 108732)) WHERE false;",
+      "observed": "ReceiptFencePostgresIT#paymentFenceOrdersReceiptAndReview rejected the fault (receipt behind review, BLOCKED, FINISHED)",
+      "control_xml": "3c8c28a2a2c79ce475229769c0a1014af12180719dcbdfdb019303dde064c291",
+      "rejection_xml": "be7f40914a6fc726d5c3f3b8eaaa10570cd5bf0a929b3ef8c0a1004e162e9afa",
+      "mutated": "175e07609a993d644f72dea6c904a51a001c50535ce5be1fd4d922cd3fe38b1b",
+      "restored": "87c3f4300dbdcb086e7ca542cb842c15e4e1e0040cc11d82db1d419d49f02233",
+      "harness_exit": 0,
+      "mutant_exit": 1
+    },
+    "M3": {
+      "source": "src/main/java/com/verity/ledger/LedgerWorker.java",
+      "remove": "!Objects.equals(parent.payment(), e.payment()) || !parent.currency()",
+      "insert": "!parent.currency()",
+      "observed": "EconomicIdentityPostgresIT#refundCannotSpendAnotherPaymentsCapture rejected the fault (foreign payment parent, QUARANTINED/0, DONE/1)",
+      "control_xml": "90f50192f682e575496a3475121b7bccf141ef158ee1348a8915f91924a056d7",
+      "rejection_xml": "00889d4572c48fb325a627b650f1d7712388228929845ce3aa623f3f9d0c5af4",
+      "mutated": "b83423d250e46377cdce8d8083274d7799be540c09a7eb21d27c4da720751ab3",
+      "restored": "49710bb79d0bc1435d401a4b466b5222d8afe9ea22f1111a8ad0943cd283dd9d",
+      "harness_exit": 0,
+      "mutant_exit": 1
+    },
+    "M4": {
+      "source": "src/main/java/com/verity/ledger/LedgerWorker.java",
+      "remove": "WHERE f.tenant_id=? AND f.source=? AND f.event_type=? AND e.related_record_ref=?\n                \"\"\", BigDecimal.class, e.tenant(), e.source(), e.type().name(), e.related());",
+      "insert": "WHERE f.source=? AND f.event_type=? AND e.related_record_ref=?\n                \"\"\", BigDecimal.class, e.source(), e.type().name(), e.related());",
+      "observed": "EconomicIdentityPostgresIT#tenantLocalCapsOnSharedReferences rejected the fault (local cap demo-merchant-02 refund, DONE, QUARANTINED)",
+      "control_xml": "90f50192f682e575496a3475121b7bccf141ef158ee1348a8915f91924a056d7",
+      "rejection_xml": "cdcbd8d0db33f5a5d57198097e06ea3bea315eb8b8623c40354d9f39ca32ff7c",
+      "mutated": "878c2de6ba07483ccb6a302e07d134e4275a7929fae7a3c8a7884c7a2f52744c",
+      "restored": "49710bb79d0bc1435d401a4b466b5222d8afe9ea22f1111a8ad0943cd283dd9d",
+      "harness_exit": 0,
+      "mutant_exit": 1
+    },
+    "M5": {
+      "source": "src/main/java/com/verity/api/IntegrityReportController.java",
+      "remove": "WHERE j.tenant_id=? AND j.posted_at<=? AND j.effective_at<=?\n                GROUP BY l.currency,l.account_code ORDER BY l.currency,l.account_code\n                \"\"\", tenant, cutoff, cutoff);",
+      "insert": "WHERE j.tenant_id=? AND j.posted_at<=?\n                GROUP BY l.currency,l.account_code ORDER BY l.currency,l.account_code\n                \"\"\", tenant, cutoff);",
+      "observed": "EffectiveCutoffPostgresIT#reportSeparatesPostingFromEffectiveTimeAndApproval rejected the fault (future capture excluded, expected: 100, but was: 137)",
+      "control_xml": "6ca665eed76b968345b0cf0d0421b4de689ee22e281dd4280c4e4b49ae066a2e",
+      "rejection_xml": "8394828ea60c717e0f7599e0895fd474d7600d8de4a9702d8b8c7c8d53703bda",
+      "mutated": "be95911b0f6309aed6f5b5e37f5a98a501cafef3564f2ff2e4164b5d7b42178b",
+      "restored": "c3ad16a34a87819a6ca570429dfb5252ca8d74800f2c345569e30564b4088387",
+      "harness_exit": 0,
+      "mutant_exit": 1
+    }
+  },
+  "public": {
+    "host": "https://sudharsan-m-16.github.io/VERITY/",
+    "engine": "159.0.8154.6",
+    "files": {
+      "index.html": "297954cc34f0e812fe96e769a9b43fff4ff477c1bad95c3f19c0b0c7d72c06c8",
+      "desk.css": "3e3ff57d998f4317b276385cf379dc8ec627d7bbd7a9a625ecf6ede8dc672336",
+      "desk.js": "40257b2114f927c5d508c35befd669e99df056b81b7f224483abfacc9944669e",
+      "observations.js": "1a084067c64e522432c63458cefe6439000c5da6f4b83dcbd1c115a97adf231f"
+    },
+    "errors": [],
+    "storedOrigins": 0,
+    "storedCookies": 0
+  },
+  "build": "497f015699d4a17f65f2db920fc3ac9cbeaa92c06f40bd77c185a28968ee2dcc",
+  "schedules": [
+    9100,
+    9115
+  ],
+  "grammar": {
+    "failures": [],
+    "inputs": {
+      "bodies": 128,
+      "decisions": {
+        "AMBIGUOUS": 13,
+        "AMOUNT_MISMATCH": 56,
+        "ECONOMIC_CONFLICT": 122,
+        "INVALID_LIFECYCLE": 198,
+        "MATCHED": 106,
+        "MISSING_BANK": 12,
+        "MISSING_MERCHANT": 22,
+        "MISSING_PROCESSOR": 58,
+        "PENDING": 497,
+        "STATUS_MISMATCH": 120
+      },
+      "deliveries": 1663,
+      "final_dispositions": {
+        "DONE": 1160,
+        "DONE/DUPLICATE_ECONOMIC_EFFECT": 65,
+        "QUARANTINED/ECONOMIC_CONFLICT": 55,
+        "QUARANTINED/INVALID_LIFECYCLE": 198,
+        "WAITING/CAPTURE": 47
+      },
+      "histories": 128,
+      "http": {
+        "200": 69,
+        "202": 1525,
+        "409": 69
+      },
+      "journal_snapshots": 1745,
+      "ordered_shapes": 128,
+      "owner_snapshots": 119,
+      "sha256": "3f22bbdb340c9bbda3e444d78e2ca883f59d90f0e7d0cc1426c105a9ff3aedd6",
+      "stage_multisets": 126,
+      "stages": 397
+    },
+    "observations_sha256": "96a3946d66598bf7d2d7912c8da1b0d4012371c51036e78a0a872e3d413ee976",
+    "pairs": 64,
+    "seed_range_inclusive": [
+      730000,
+      730127
+    ],
+    "local_control": "grammar01 (pre-driver), all inputs match predeclaration",
+    "summary_sha256": "183c6ae9ad4d30f8f2915b2e4883381aba9a76fb8c5bbe94baf9fc4aec2ad0d5"
+  },
+  "attempt_notes": {
+    "controls01": "QueueProbe failed compilation because registry did not implement AutoCloseable. Explicit close in finally, controls02 passed 3 unit and 8 integration tests before commit d69835a.",
+    "grammar01": "Live Windows grammar on 42.7.14 before commit c6b30f4. Revision fields give checkout HEAD at launch, including for then-uncommitted probes.",
+    "driver01": "Offline Surefire provider absent. Reused local dependencies then driver02 passed 3 unit and 18 integration tests on the patch committed as 18189cd.",
+    "integrated01": "Fedora WSL missing. No chargeable runner or deployment used. Full database gate moved to hosted Verify VERITY.",
+    "build": "Offline clean goal lacked maven-clean-plugin. PowerShell then interrupted a package invocation on Mockito stderr. Two successful fresh outputs used empty target directories and native exit statuses.",
+    "browsers": "The first module path lacked axe. Restored pinned tools locally. Playwright 1.65.2 could launch Chromium only. Version 1.62.0 matched the installed Firefox and WebKit.",
+    "supplier": "Central SHA256 sidecar was unavailable. Verified publisher and Central bytes directly.",
+    "pilot": "Three incomplete sustained trials. Counts and rates use observed traces only. Start-to-last offer rate is (n-1)/span. Last two receipts on attempt 03 have no recorded completion. No failed seeds removed."
+  },
+  "limitations": [
+    "No continuous four-hour result",
+    "No independent accounting or security audit",
+    "No independent reproduction, off-host recovery, participant or commercial evidence",
+    "Prior signed images do not cover this JAR",
+    "Retain supplier, notice, signing and production holds"
+  ],
+  "formal": [
+    {
+      "model": "ReceiptWorker",
+      "exit": 0
+    },
+    {
+      "model": "PartialCommit",
+      "exit": 12
+    },
+    {
+      "model": "ShortfallPosting",
+      "exit": 0
+    },
+    {
+      "model": "PartialShortfall",
+      "exit": 12
+    },
+    {
+      "model": "PayoutReview",
+      "exit": 0
+    },
+    {
+      "model": "StalePayoutReview",
+      "exit": 12
+    },
+    {
+      "model": "MovementOwnership",
+      "exit": 0
+    },
+    {
+      "model": "DuplicateOwnership",
+      "exit": 12
+    },
+    {
+      "model": "AllocationRelease",
+      "exit": 0
+    },
+    {
+      "model": "StaleActiveClaim",
+      "exit": 12
+    },
+    {
+      "model": "CompensatingReversal",
+      "exit": 0
+    },
+    {
+      "model": "MissingReversalCredit",
+      "exit": 12
+    }
+  ],
+  "pilot_protocol": {
+    "seed": 4181,
+    "target_seconds": 14400,
+    "target_per_second": 5,
+    "shared": [
+      256,
+      128
+    ],
+    "tenant": [
+      64,
+      32
+    ],
+    "groups": [
+      90,
+      10
+    ],
+    "specification": "PROTOCOL.md"
+  },
+  "ci": {
+    "run": "https://github.com/Sudharsan-M-16/VERITY/actions/runs/52781690193",
+    "commit": "286b98eb77823a725c7bf0baaa9bbb01c24bd828",
+    "workflow": "ci.yml",
+    "claim_layout": "joined",
+    "review_faults": true,
+    "exit": 0,
+    "java": 12,
+    "postgres": 76,
+    "python": 154,
+    "node": "22.23.5",
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "generated": 51,
+    "grammar": 397,
+    "temurin": "21.0.13-2",
+    "postgres_container_image_id": "sha256:71351f08f4be0e8675d0c8c35c7613b37a8e247e1a346e87ae06592cfa6e2b63"
+  }
+}

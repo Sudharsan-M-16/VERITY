@@ -28,7 +28,7 @@ Start with `python -B scripts/check-portable.py` using Git, Python 3.12 and Node
 | Financial behavior | Compare the **fresh** lifecycle and generated exports with Python as shown in the procedure. Include the expected postings, tenant scope, replay and concurrency effects. |
 | Deployment or recovery | Run the relevant isolated Python tests. Record the affected profile, resources and shutdown result. Never experiment on an existing installation. |
 
-A green Maven build can include skipped database tests. Export generation alone does not compare outcomes. List any unrun steps and prerequisites in the PR. See [the verification workflow](.github/workflows/ci.yml) for the hosted sequence.
+A green Maven build can include skipped database tests. For full qualification start clean and run `python -B -m verify.suite_reports` after Maven verification. See [fault selection and seed replay](docs/qualification/RESULTS.md). Export generation alone does not compare outcomes. List any unrun steps and prerequisites in the PR. See [the verification workflow](.github/workflows/ci.yml) for the hosted sequence.
 
 ## Rights and attribution
 

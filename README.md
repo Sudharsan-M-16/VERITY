@@ -44,6 +44,8 @@ Neither command starts a service. For a fresh calculation, [run the application 
 
 ## Evidence and limits
 
+The [bounded qualification](docs/qualification/RESULTS.md) extends the prerelease checks. [CI on `286b98e`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/52781690193) passed **256 tests** with zero skips. Separate checks matched 397 snapshots from 128 seeded histories and detected five deliberate faults. The four-hour workload was interrupted. No sustained capacity claim follows from the shorter runs.
+
 The [source prerelease](docs/source-release/README.md) is pinned to `553e131`. Both [PR #8 candidate CI](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50242594602) and [merged CI](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50243310253) passed **242 tests** with zero skips and **51 generated financial comparisons** with their cutoff reports. The [PR #7 record](docs/review-closure/RESULTS.md) separately covers [`1d760e8`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50237481922) and [`304adad`](https://github.com/Sudharsan-M-16/VERITY/actions/runs/50238168661).
 
 The Java implementation and Python checks share accounting assumptions. [Performance experiments](docs/v21/PERFORMANCE.md) ran on one host. The [tour and gallery](docs/product/verification.md) show earlier console revisions. The latest application JAR is unsigned, and earlier signed deployments cover only their own images. See [open assurance and recovery requirements](docs/RESIDUAL-WORK.md#v21-release-holds).
