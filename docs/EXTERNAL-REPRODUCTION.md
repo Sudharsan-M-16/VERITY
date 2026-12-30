@@ -103,6 +103,8 @@ Expect 142 Python passes at `eab9fd7` or 148 at review closure (`304adad`), plus
 
 ### Reproduce integration and financial checks
 
+For the bounded qualification branch and later revisions containing [the suite gate](../verify/suite_reports.py), use a clean checkout and the disposable database below. After Maven verification run `python -B -m verify.suite_reports` before accepting any result. It rejects missing methods, skips and incomplete grammar runs. Keep the separate Python export comparisons below. These steps extend the tagged procedure. The tag has no grammar gate.
+
 The recorded run used Windows 11, PowerShell 7.4.13, JDK 21, the repository wrapper (Maven 3.10.3), pre-populated dependency cache, FedoraLinux-42 WSL, Docker 29.5.3 and the verified PostgreSQL 18.7 image below. Use a fresh clone without a `target` directory. Check Windows and WSL disk, memory, host and WSL listeners, existing networks, routes and Docker workloads. Reserve two unused loopback ports and a new unused /24. Check each command separately. Keep heavy work sequential. Never reuse the original project, source database or private operator state.
 
 ```powershell

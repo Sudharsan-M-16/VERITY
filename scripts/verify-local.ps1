@@ -19,6 +19,7 @@ param(
     [ValidateRange(1,16)][int]$SmokeClients = 1,
     [ValidateRange(1,21600)][Nullable[int]]$CompletionTimeoutSeconds,
     [ValidateRange(1,8)][int]$WorkerCount = 2,
+    [ValidateSet('calibration','sustained')][string]$Pilot,
     [switch]$FinancialFixturesOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -26,6 +27,10 @@ $ErrorActionPreference = 'Stop'
 $lifetime = $null
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    if ($Pilot -and (!$DatabaseImage -or !$NetworkSubnet -or !$UsePackagedBuild -or $KeepRunning -or
+            $Durability -or $SmokePayments -or $FinancialFixturesOnly -or $DbPort -eq $HttpPort)) {
+        throw 'The pilot requires a pinned image, verified subnet, distinct ports and a packaged build in a dedicated run.'
+    }
     if ($FinancialFixturesOnly -and ($UsePackagedBuild -or (Test-Path 'target'))) {
         throw 'Financial fixtures need a fresh source directory without target. Use a new archive to preserve earlier evidence.'
     }
@@ -84,10 +89,20 @@ networks:
         } elseif ($FinancialFixturesOnly) {
             & "$PSScriptRoot/verify-financial-fixtures.ps1" -RunDirectory $run
         } else {
+            $started = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
             .\mvnw.cmd -B -ntp verify 2>&1 | Tee-Object -FilePath "$run/maven-verify.log"
             if ($LASTEXITCODE) { throw 'Maven verification failed' }
+            if ($env:MAVEN_ARGS -match '(?:^|\s)-D(?:it\.test|test|verity\.seed)=') {
+                Write-Warning 'Scoped Maven selection. Full PostgreSQL qualification was not requested.'
+            } else {
+                python -B -m verify.suite_reports --since-ms $started
+                if ($LASTEXITCODE) { throw 'Missing, skipped or incomplete qualification reports' }
+            }
         }
-        if ($Durability -or $SmokePayments -gt 0) {
+        if ($Pilot) {
+            python -B -m bench.pilot $Pilot $project $Distro $HttpPort
+            if ($LASTEXITCODE) { throw 'Pilot failed. Preserve the run directory and inspect the recorded observations.' }
+        } elseif ($Durability -or $SmokePayments -gt 0) {
             if ($lifetime.HasExited) { throw 'WSL lifetime ended before durability verification' }
             $timeoutOption = @{}
             if ($null -ne $CompletionTimeoutSeconds) { $timeoutOption.CompletionTimeoutSeconds = $CompletionTimeoutSeconds }

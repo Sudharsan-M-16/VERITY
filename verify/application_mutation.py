@@ -63,7 +63,46 @@ class Guard:
 # and detector assertions were selected here, on isolated synthetic databases.
 RECEIPTS = "src/main/java/com/verity/ingestion/Receipts.java"
 INGEST_TEST = "ingestionReplaysConflictAndTenantIsolation"
+WORKER = "src/main/java/com/verity/ledger/LedgerWorker.java"
+EFFECT_TEST = "EconomicIdentityPostgresIT"
+# M1–M5 were specified by an external AI reviewer via the owner. The code
+# substitutions and executable evidence were developed here, not by a human auditor.
+REVIEWER_FAULTS = {
+    "M1": Guard(
+        WORKER, "&& Objects.equals(payout, other.payout) &&", "&&",
+        EFFECT_TEST, "payoutReassignmentConflictsWithoutReplacingCapture",
+        ("payout reassignment", "ECONOMIC_CONFLICT", "DUPLICATE_ECONOMIC_EFFECT")),
+    "M2": Guard(
+        "src/main/resources/db/migration/V24__payment_receipt_fence_and_overlap_review.sql",
+        "SELECT pg_advisory_xact_lock(hashtextextended(tenant || ':' || payment, 108732));",
+        "SELECT pg_advisory_xact_lock(hashtextextended(tenant || ':' || payment, 108732)) WHERE false;",
+        "ReceiptFencePostgresIT", "paymentFenceOrdersReceiptAndReview",
+        ("receipt behind review", "BLOCKED", "FINISHED")),
+    "M3": Guard(
+        WORKER, "!Objects.equals(parent.payment(), e.payment()) || !parent.currency()", "!parent.currency()",
+        EFFECT_TEST, "refundCannotSpendAnotherPaymentsCapture",
+        ("foreign payment parent", "QUARANTINED/0", "DONE/1")),
+    "M4": Guard(
+        WORKER,
+        'WHERE f.tenant_id=? AND f.source=? AND f.event_type=? AND e.related_record_ref=?\n'
+        '                """, BigDecimal.class, e.tenant(), e.source(), e.type().name(), e.related());',
+        'WHERE f.source=? AND f.event_type=? AND e.related_record_ref=?\n'
+        '                """, BigDecimal.class, e.source(), e.type().name(), e.related());',
+        EFFECT_TEST, "tenantLocalCapsOnSharedReferences",
+        ("local cap demo-merchant-02 refund", "DONE", "QUARANTINED")),
+    "M5": Guard(
+        "src/main/java/com/verity/api/IntegrityReportController.java",
+        'WHERE j.tenant_id=? AND j.posted_at<=? AND j.effective_at<=?\n'
+        '                GROUP BY l.currency,l.account_code ORDER BY l.currency,l.account_code\n'
+        '                """, tenant, cutoff, cutoff);',
+        'WHERE j.tenant_id=? AND j.posted_at<=?\n'
+        '                GROUP BY l.currency,l.account_code ORDER BY l.currency,l.account_code\n'
+        '                """, tenant, cutoff);',
+        "EffectiveCutoffPostgresIT", "reportSeparatesPostingFromEffectiveTimeAndApproval",
+        ("future capture excluded", "expected: 100", "but was: 137")),
+}
 GUARDS = {
+    **REVIEWER_FAULTS,
     "idempotency": Guard(
         RECEIPTS, "Arrays.equals(previous.canonical(), decoded.canonical())", "previous != null",
         "VerityPostgresIT", INGEST_TEST, ("DUPLICATE", "expected: 409", "but was: 200")),
@@ -84,7 +123,7 @@ GUARDS = {
         "AdmissionPostgresIT", "globalGateSurvivesPeerStartupAndPreservesReplaysAndConflicts",
         ("ACCEPTED", "expected: 429", "but was: 202")),
 }
-BUILD_INPUTS = ("pom.xml", ".mvn", "mvnw.cmd", "src", "scripts/verify-local.ps1", "scripts/wsl-lifetime.ps1",
+BUILD_INPUTS = ("pom.xml", ".mvn", "mvnw.cmd", "mvnw", "src", "scripts/verify-local.ps1", "scripts/wsl-lifetime.ps1",
                 "compose.yml", "infra/init-db.sh", "infra/managed-tenant-admission.sql")
 
 
@@ -120,6 +159,12 @@ def git(*args):
 def run(args):
     if git("status", "--porcelain", "--", "verify", "scripts", *BUILD_INPUTS):
         raise ValueError("Commit the source, verifier and harness before running the experiment")
+    if args.ci_fixture:
+        if (args.fault not in REVIEWER_FAULTS or os.getenv("GITHUB_ACTIONS") != "true"
+                or os.getenv("VERITY_IT_ADMIN_JDBC_URL") != "jdbc:postgresql://127.0.0.1:55432/postgres"):
+            raise ValueError("CI mode requires the disposable workflow fixture and a reviewer fault")
+    elif not args.port or not args.subnet:
+        raise ValueError("Local experiments require both port and subnet")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image):
         raise ValueError("Specify a verified local PostgreSQL image by SHA-256")
     revision = git("rev-parse", "HEAD")
@@ -162,9 +207,11 @@ def run(args):
     try:
         path.write_bytes(modified)
         with log.open("xb") as stream:
-            result = subprocess.run(["pwsh", "-NoProfile", "-File", "scripts/verify-local.ps1",
-                                     "-DbPort", str(args.port), "-NetworkSubnet", args.subnet,
-                                     "-DatabaseImage", args.image], cwd=dest, env=env, stdout=stream,
+            command = (["sh", "mvnw", "-B", "-ntp", "verify"] if args.ci_fixture else
+                       ["pwsh", "-NoProfile", "-File", "scripts/verify-local.ps1",
+                        "-DbPort", str(args.port), "-NetworkSubnet", args.subnet,
+                        "-DatabaseImage", args.image])
+            result = subprocess.run(command, cwd=dest, env=env, stdout=stream,
                                     stderr=subprocess.STDOUT, check=not guard)
     finally:
         path.write_bytes(data)
@@ -172,7 +219,8 @@ def run(args):
             raise RuntimeError("Could not restore archived source")
     if guard:
         output = log.read_bytes()
-        if (result.returncode != 1 or b"BUILD FAILURE" not in output or b"Maven verification failed" not in output
+        if (result.returncode != 1 or b"BUILD FAILURE" not in output
+                or (not args.ci_fixture and b"Maven verification failed" not in output)
                 or b"Also failed to stop" in output):
             raise ValueError("Expected a targeted verification failure and clean stop")
         observed = guard_report(dest / "target", guard, True)
@@ -201,6 +249,7 @@ if __name__ == "__main__":
     parser.add_argument("fault", choices=sorted(FAULTS.keys() | GUARDS.keys()))
     parser.add_argument("--control", type=Path, required=True)
     parser.add_argument("--image", required=True)
-    parser.add_argument("--port", type=int, required=True)
-    parser.add_argument("--subnet", required=True)
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--subnet")
+    parser.add_argument("--ci-fixture", action="store_true")
     run(parser.parse_args())
