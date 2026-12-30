@@ -8,6 +8,10 @@ on:
         default: joined
   workflow_dispatch:
     inputs:
+      review_faults:
+        description: Run five reviewer faults in isolated archives after passing controls
+        type: boolean
+        default: false
       claim_layout:
         description: Worker claim query to verify
         type: choice
@@ -78,6 +82,14 @@ jobs:
         run: |
           python3 -m json.tool specs/openapi.json >/dev/null
           python3 -m json.tool specs/events.schema.json >/dev/null
+      - name: Verify reviewer-selected mutations against fresh fixture databases
+        if: github.event_name == 'workflow_dispatch' && inputs.review_faults
+        run: |
+          image="$(docker inspect --format '{{.Image}}' "verity-ci-${{ github.run_id }}-${{ github.run_attempt }}-db-1")"
+          echo "PostgreSQL image $image"
+          for fault in M1 M2 M3 M4 M5; do
+            python3 -B -m verify.application_mutation "$fault" --ci-fixture --image "$image" --control target/lifecycle-observed.json
+          done
       - name: Stop disposable database service
         if: always()
         run: docker compose -p "verity-ci-${{ github.run_id }}-${{ github.run_attempt }}" -f compose.yml -f .local/ci.override.yml stop db
